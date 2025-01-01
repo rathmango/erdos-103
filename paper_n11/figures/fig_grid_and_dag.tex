@@ -1,0 +1,106 @@
+% Two-panel vector TikZ figure: (a) Normalized Grid B (4x8) & symmetry, (b) Proof-dependency DAG
+\begin{tikzpicture}[
+  >=stealth,
+  vlabel/.style={font=\footnotesize\sffamily},
+  slabel/.style={font=\scriptsize\sffamily}
+]
+  % ================= Panel (a): Normalized Grid B (4 x 8) =================
+  \begin{scope}[shift={(0,0)}, scale=2.65]
+    \node[vlabel] at (0.50, 1.24) {\textbf{(a)} Grid B ($4 \times 8$): $28$ valid, $4$ pruned};
+
+    % Draw all 32 cells of [0,1] x [-7/8, 7/8]
+    \foreach \ix in {0,1,2,3} {
+      \foreach \iy in {0,1,2,3,4,5,6,7} {
+        \pgfmathsetmacro{\xzero}{\ix * 0.25}
+        \pgfmathsetmacro{\xone}{(\ix + 1) * 0.25}
+        \pgfmathsetmacro{\yzero}{-0.875 + \iy * 0.21875}
+        \pgfmathsetmacro{\yone}{-0.875 + (\iy + 1) * 0.21875}
+        \filldraw[fill=blue!9, draw=blue!40!black, line width=0.35pt]
+          (\xzero, \yzero) rectangle (\xone, \yone);
+      }
+    }
+
+    % Highlight the 4 pruned anchor-adjacent cells: (0,3), (0,4), (3,3), (3,4)
+    \foreach \ix/\iy in {0/3, 0/4, 3/3, 3/4} {
+      \pgfmathsetmacro{\xzero}{\ix * 0.25}
+      \pgfmathsetmacro{\xone}{(\ix + 1) * 0.25}
+      \pgfmathsetmacro{\yzero}{-0.875 + \iy * 0.21875}
+      \pgfmathsetmacro{\yone}{-0.875 + (\iy + 1) * 0.21875}
+      \filldraw[fill=red!18, draw=red!70!black, line width=0.55pt]
+        (\xzero, \yzero) rectangle (\xone, \yone);
+      \draw[red!65!black, line width=0.35pt]
+        (\xzero, \yzero) -- (\xone, \yone) (\xzero, \yone) -- (\xone, \yzero);
+    }
+
+    % Exact Reuleaux lens boundary
+    \draw[teal!70!black, line width=0.95pt]
+      (0,0) ++(60:1) arc[start angle=60, end angle=-60, radius=1];
+    \draw[teal!70!black, line width=0.95pt]
+      (1,0) ++(120:1) arc[start angle=120, end angle=240, radius=1];
+
+    % Symmetry axes y=0 and x=U/2
+    \draw[black!70, line width=0.65pt, densely dashed] (-0.14, 0) -- (1.16, 0);
+    \draw[black!70, line width=0.65pt, densely dashed] (0.5, -0.98) -- (0.5, 0.99);
+    \node[slabel, black!75, above=1pt] at (1.16, 0.01) {$y{=}0$};
+    \node[slabel, black!75, above=1pt] at (0.50, 0.98) {$x{=}U/2$};
+
+    % Anchors
+    \fill[black] (0, 0) circle[radius=0.025];
+    \fill[black] (1, 0) circle[radius=0.025];
+    \node[slabel, below left=2pt]  at (0.00, -0.02) {$p_0$};
+    \node[slabel, below right=2pt] at (1.00, -0.02) {$p_1$};
+
+    % Footer annotation
+    \node[slabel, black!75] at (0.50, -1.10) {$75{,}790$ canonical $9$-cliques ($\mathrm{diag}^2 < L_{11}$)};
+  \end{scope}
+
+  % ================= Panel (b): Acyclic Proof-Dependency DAG =================
+  \begin{scope}[shift={(5.35, 0)}]
+    \node[vlabel] at (3.95, 3.92) {\textbf{(b)} Acyclic logical dependency chain};
+
+    \tikzset{
+      box/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!6,
+                  line width=0.65pt, align=center, font=\scriptsize\sffamily,
+                  inner sep=4.5pt, text width=3.35cm},
+      widebox/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!6,
+                  line width=0.65pt, align=center, font=\scriptsize\sffamily,
+                  inner sep=4.5pt, text width=4.30cm},
+      thm/.style={rectangle, rounded corners=3pt, draw=teal!75!black, fill=teal!11,
+                  line width=0.85pt, align=center, font=\scriptsize\sffamily\bfseries,
+                  inner sep=5pt, text width=4.45cm},
+      cor/.style={rectangle, rounded corners=3pt, draw=orange!75!black, fill=amber!18,
+                  line width=0.8pt, align=center, font=\scriptsize\sffamily,
+                  inner sep=4.5pt, text width=3.35cm}
+    }
+
+    \node[box] (core) at (1.85, 2.86)
+      {Exact Core $B_{10}^*$ in $\mathbb{Q}(z_{11}^*)$\\Open Disk $B_{1/20}(p_{11}^{\mathrm{cert}})$\\[-1pt]{\tiny $D(11) \le \sqrt{z_{11}^*}$}};
+
+    \node[box] (tree) at (6.05, 2.86)
+      {Bit-Frozen Certificate\\$75{,}790$ roots, $877{,}040$ leaves\\[-1pt]{\tiny I / F / C / L ($6$ frames)}};
+
+    \node[thm] (thm1) at (3.95, 0.92)
+      {Theorem 1.1: $D(11) = \sqrt{z_{11}^*}$\\[-1pt]{\normalfont\tiny via $m$-minimal $A^* \in \arg\min m$}};
+
+    \node[widebox] (mono) at (3.95, -0.40)
+      {Active-Degree-$0$ Monotonicity\\[-1pt]{\tiny \texttt{"C"}-move: $z_0 \uparrow,\; m \downarrow \implies k \le 1$}};
+
+    \node[thm] (thm2) at (3.95, -1.72)
+      {Theorem 1.2: Global Core Presence\\[-1pt]{\normalfont\tiny $\forall A \in \Omega(D(11)),\; A \cong B_{10}^* \cup \{p\}$}};
+
+    \node[cor] (thm3) at (1.85, -3.55)
+      {\textbf{Theorem 1.3:} $|\mathrm{Sym}(B_{10}^*)|=1$\\$h(11) = \infty$ (inj.\ at $\deg \le 2$)};
+
+    \node[cor] (cor1) at (6.05, -3.55)
+      {\textbf{Corollary 1.4:} $\triangle(v_7,v_8,v_9)$\\in every $A \in \Omega(D(11))$ (\#99)};
+
+    % Explicit midline routing strictly below both top-tier .south anchors and above thm1.north
+    \draw[->, black!75, line width=0.75pt] (core.south) -- (1.85, 1.72) -- (2.95, 1.72) -- ([xshift=-1.0cm]thm1.north);
+    \draw[->, black!75, line width=0.75pt] (tree.south) -- (6.05, 1.72) -- (4.95, 1.72) -- ([xshift=1.0cm]thm1.north);
+    \draw[->, black!75, line width=0.75pt] (thm1.south) -- (mono.north);
+    \draw[->, black!75, line width=0.75pt, dashed] (tree.east) -- ++(0.38, 0) |- (mono.east);
+    \draw[->, black!75, line width=0.75pt] (mono.south) -- (thm2.north);
+    \draw[->, black!75, line width=0.75pt] (thm2.south) -- (3.95, -2.56) -- (1.85, -2.56) -- (thm3.north);
+    \draw[->, black!75, line width=0.75pt] (thm2.south) -- (3.95, -2.56) -- (6.05, -2.56) -- (cor1.north);
+  \end{scope}
+\end{tikzpicture}

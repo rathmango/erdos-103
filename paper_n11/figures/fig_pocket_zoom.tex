@@ -1,0 +1,98 @@
+% High-magnification exact vector TikZ figure of the feasible pocket Pbar(B_10*)
+\begin{tikzpicture}[
+  scale=16.5,
+  >=stealth,
+  vlabel/.style={font=\footnotesize\sffamily}
+]
+  % Coordinate frame clip around pocket: x in [0.295, 0.625], y in [0.825, 1.225]
+  \begin{scope}
+    \clip (0.295, 0.825) rectangle (0.625, 1.225);
+
+    % Subtle coordinate grid (step 0.05)
+    \draw[gray!18, line width=0.35pt] (0.25, 0.80) grid[step=0.05] (0.65, 1.25);
+
+    % Shaded feasible pocket Pbar(B_10*)
+    \fill[teal!16]
+      (0.374070, 0.927401)
+      arc[start angle=68.0332, end angle=60.0000, radius=1.000000]
+      arc[start angle=180.0000, end angle=161.8329, radius=1.000000]
+      arc[start angle=141.8749, end angle=147.9911, radius=2.867455]
+      -- cycle;
+
+    % Extended subtle context arcs
+    \draw[blue!45!black, line width=0.45pt, dotted]
+      (0.000000, 0.000000) ++(74:1.000000) arc[start angle=74, end angle=52, radius=1.000000];
+    \draw[teal!65!black, line width=0.45pt, dotted]
+      (1.500000, 0.866025) ++(186:1.000000) arc[start angle=186, end angle=156, radius=1.000000];
+    \draw[red!65!black, line width=0.45pt, dotted]
+      (2.805574, -0.592495) ++(139:2.867455) arc[start angle=139, end angle=151, radius=2.867455];
+
+    % Active pocket boundary arcs
+    \draw[blue!70!black, line width=1.15pt]
+      (0.374070, 0.927401) arc[start angle=68.0332, end angle=60.0000, radius=1.000000];
+    \draw[teal!70!black, line width=1.15pt]
+      (0.500000, 0.866025) arc[start angle=180.0000, end angle=161.8329, radius=1.000000];
+    \draw[red!75!black, line width=1.65pt]
+      (0.549849, 1.177816) arc[start angle=141.8749, end angle=147.9911, radius=2.867455];
+
+    % Certified open disk B_{1/20}(p_11^cert)
+    \coordinate (pc) at (0.451103, 0.950717);
+    \fill[teal!50!black, fill opacity=0.22, draw=teal!80!black, line width=0.95pt]
+      (pc) circle[radius=0.05];
+    \fill[teal!85!black] (pc) circle[radius=0.0032];
+
+    % Radius marker cleanly inside B_{1/20}
+    \draw[teal!80!black, line width=0.6pt, dashed] (pc) -- ++(0.05, 0);
+    \node[font=\scriptsize\sffamily, teal!80!black] at (0.471, 0.971) {$r{=}\frac{1}{20}$};
+    \node[font=\scriptsize\sffamily, teal!80!black] at (0.449, 0.930) {$p_{11}^{\mathrm{cert}}$};
+
+    % Perturbation arrow from midpoint of v3 diameter arc into pocket interior
+    \coordinate (pm) at (0.458644, 1.055005);
+    \fill[red!75!black] (pm) circle[radius=0.0032];
+    \draw[->, red!75!black, line width=1.1pt] (pm) -- ++(0.032, -0.024);
+    \node[font=\scriptsize\sffamily, red!75!black] at (0.491, 1.044) {$h$};
+
+    % Three pocket corners
+    \coordinate (c1) at (0.374070, 0.927401);
+    \coordinate (pH) at (0.500000, 0.866025);
+    \coordinate (c2) at (0.549849, 1.177816);
+    \fill[black] (c1) circle[radius=0.0036];
+    \fill[black] (pH) circle[radius=0.0036];
+    \fill[black] (c2) circle[radius=0.0036];
+
+    % Arc labels cleanly positioned inside plot with zero collisions
+    \node[font=\scriptsize\sffamily, red!75!black, rotate=55, anchor=south] at (0.468, 1.120)
+      {Diameter arc $D_3$ ($m=7$)};
+    \node[font=\scriptsize\sffamily, teal!75!black, rotate=82, anchor=north] at (0.540, 1.015)
+      {Unit arc $\|p-v_9\|=1$};
+    \node[font=\scriptsize\sffamily, blue!70!black, rotate=-25, anchor=north] at (0.420, 0.897)
+      {Unit arc $\|p-v_0\|=1$};
+
+    % c1 callout neatly placed in open upper-left white region inside frame
+    \draw[->, black!75, line width=0.55pt] (0.348, 0.974) -- (0.371, 0.932);
+    \node[font=\scriptsize\sffamily, anchor=south, align=center]
+      at (0.348, 0.976) {$c_1$ (deg $2$)\\[-2pt]$U_0,\; D_3$};
+  \end{scope}
+
+  % Frame border and axis ticks
+  \draw[black!70, line width=0.6pt] (0.295, 0.825) rectangle (0.625, 1.225);
+  \foreach \x in {0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60} {
+    \draw[black!70, line width=0.5pt] (\x, 0.825) -- (\x, 0.818);
+    \node[font=\scriptsize\sffamily, below=1pt] at (\x, 0.818) {$\x$};
+  }
+  \foreach \y in {0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.15, 1.20} {
+    \draw[black!70, line width=0.5pt] (0.295, \y) -- (0.288, \y);
+    \node[font=\scriptsize\sffamily, left=1pt] at (0.288, \y) {$\y$};
+  }
+  \node[vlabel, below=12pt] at (0.460, 0.818) {$x$-coordinate};
+  \node[vlabel, rotate=90, above=24pt] at (0.288, 1.025) {$y$-coordinate};
+
+  % Right-side corner callouts cleanly outside plot box
+  \draw[->, black!75, line width=0.55pt] (0.635, 0.866) -- (0.506, 0.866);
+  \node[font=\scriptsize\sffamily, anchor=west, align=left] at (0.638, 0.866)
+    {$p_H = (\frac{1}{2}, \frac{\sqrt{3}}{2})$\\(deg $3$: $U_0, U_8, U_9$)};
+
+  \draw[->, black!75, line width=0.55pt] (0.635, 1.178) -- (0.556, 1.178);
+  \node[font=\scriptsize\sffamily, anchor=west, align=left] at (0.638, 1.178)
+    {$c_2 \approx (0.550, 1.178)$\\(deg $3$: $U_1, U_9, D_3$)};
+\end{tikzpicture}

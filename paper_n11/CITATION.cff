@@ -1,0 +1,23 @@
+cff-version: "1.2.0"
+message: "If you use this manuscript or exact proof archive, please cite the Zenodo v1.0.0 archival release below (manuscript and figures: CC-BY-4.0; verification code and proof artifacts: Apache-2.0)."
+title: "Minimum Diameter of Eleven Unit-Separated Planar Points: The Common Rigid Ten-Point Core and Continuum-Many Noncongruent Minimizers"
+version: "1.0.0"
+date-released: "2026-12-07"
+license:
+  - "CC-BY-4.0"
+  - "Apache-2.0"
+doi: "10.5281/zenodo.24939551"
+url: "https://doi.org/10.5281/zenodo.24939551"
+repository-code: "https://github.com/rathmango/erdos-103"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24939551"
+    description: "Zenodo v1.0.0 archival bundle (preprint manuscript, bit-frozen exact proof certificate, standalone verifier, and verification receipt)"
+  - type: url
+    value: "https://github.com/rathmango/erdos-103/releases/tag/n11-v1.0.0"
+    description: "Companion GitHub release tag (n11-v1.0.0)"
+authors:
+  - family-names: "Jeong"
+    given-names: "Mingyu"
+    orcid: "https://orcid.org/0009-0004-7781-2004"
+    affiliation: "Independent Researcher, South Korea"

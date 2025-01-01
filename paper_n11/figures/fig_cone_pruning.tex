@@ -1,0 +1,102 @@
+% Two-panel vector TikZ figure: (a) Anchor Active-Cone Pruning, (b) Collinear degree-2 counterexample
+\begin{tikzpicture}[
+  >=stealth,
+  vlabel/.style={font=\footnotesize\sffamily},
+  slabel/.style={font=\scriptsize\sffamily}
+]
+  % ================= Panel (a): Scale-Free Anchor Active-Cone Pruning =================
+  \begin{scope}[shift={(0,0)}]
+    \node[vlabel] at (1.00, 2.38) {\textbf{(a)} Anchor active-cone separation ($h \in \mathbb{Z}^2 \setminus \{0\}$)};
+
+    % Bounding rectangle: x in [-2.65, 4.65], y in [-1.85, 2.05]
+    \begin{scope}
+      \clip (-2.65, -1.85) rectangle (4.65, 2.05);
+      % Separating line through p_a=(0,0) perpendicular to h=(1.0, 0.35): dir (-0.35, 1.0)
+      \fill[blue!7] (-2.65, -1.85) -- (0.65, -1.85) -- (-0.72, 2.05) -- (-2.65, 2.05) -- cycle;
+      \fill[red!7]  (0.65, -1.85) -- (4.65, -1.85) -- (4.65, 2.05) -- (-0.72, 2.05) -- cycle;
+      \draw[black!60, line width=0.75pt, dashed] (0.65, -1.85) -- (-0.72, 2.05);
+    \end{scope}
+
+    % Half-space annotations cleanly inside top corners
+    \node[slabel, blue!70!black, align=center] at (-1.68, 1.56) {$(p_a{-}q)\cdot h > 0$\\(lengthens)};
+    \node[slabel, red!75!black, align=center]  at (2.95, 1.56)  {$(p_a{-}q)\cdot h < 0$\\(shortens)};
+
+    % Anchors
+    \coordinate (pa) at (0, 0);
+    \coordinate (pb) at (3.45, 0);
+
+    % Unit-candidate boxes (cleanly in left blue half-space)
+    \filldraw[fill=blue!22, draw=blue!70!black, line width=0.65pt]
+      (-1.95, 0.32) rectangle (-1.28, 0.88);
+    \filldraw[fill=blue!22, draw=blue!70!black, line width=0.65pt]
+      (-1.68, -1.25) rectangle (-0.98, -0.68);
+    \node[slabel, blue!70!black] at (-1.615, 0.60) {$B_{j_1}$};
+    \node[slabel, blue!70!black] at (-1.33, -0.965) {$B_{j_2}$};
+    \node[slabel, blue!70!black] at (-1.30, -1.56) {$\mathrm{Cand}_U(a)$};
+
+    % Diameter-candidate box + opposite anchor (cleanly in right red half-space)
+    \filldraw[fill=red!20, draw=red!75!black, line width=0.65pt]
+      (2.45, 0.42) rectangle (3.15, 0.98);
+    \node[slabel, red!75!black] at (2.80, 0.70) {$B_{k_1}$};
+    \node[slabel, red!75!black] at (2.95, -1.35) {$\mathrm{Cand}_D(a)$};
+
+    % Rays from p_a stopping cleanly at box edges (never crossing box labels)
+    \draw[blue!60!black, line width=0.6pt, dotted] (pa) -- (-1.28, 0.48);
+    \draw[blue!60!black, line width=0.6pt, dotted] (pa) -- (-0.98, -0.78);
+    \draw[red!70!black, line width=0.75pt, densely dashed] (pa) -- (pb);
+    \draw[red!70!black, line width=0.6pt, dotted] (pa) -- (2.45, 0.56);
+
+    % Perturbation vector h from p_a
+    \draw[->, teal!75!black, line width=1.55pt] (pa) -- (1.42, 0.497);
+    \node[vlabel, teal!75!black, above=2pt] at (1.02, 0.44) {$h \in \mathbb{Z}^2$};
+
+    % Anchor nodes and clean non-overlapping labels
+    \fill[black] (pa) circle[radius=2.4pt];
+    \fill[red!75!black] (pb) circle[radius=2.4pt];
+    \node[slabel, anchor=north west] at (0.10, -0.14) {$p_a = (0,0)$};
+    \node[slabel, anchor=north]      at (3.45, -0.16) {$p_{1-a} = (U,0)$};
+
+    \draw[black!55, line width=0.55pt] (-2.65, -1.85) rectangle (4.65, 2.05);
+  \end{scope}
+
+  % ================= Panel (b): Collinear Degree-2 Counterexample =================
+  \begin{scope}[shift={(6.15,0)}]
+    \node[vlabel] at (2.90, 2.38) {\textbf{(b)} Collinear degree-$2$ trap (no descent vector $h$)};
+
+    \draw[black!55, line width=0.55pt] (-0.55, -1.85) rectangle (6.35, 2.05);
+
+    % Explanatory header cleanly inside top of box
+    \node[slabel, black!85, align=center] at (2.90, 1.58)
+      {Active degree $2$ at $q_0$, yet\\$\{h_x < 0\} \cap \{h_x > 0\} = \emptyset$};
+
+    % Horizontal axis line
+    \draw[gray!45, line width=0.5pt] (-0.25, -0.10) -- (6.05, -0.10);
+
+    % Points q0=(0,0), q1=(1,0), q2=(D,0)
+    \coordinate (q0) at (0.45, -0.10);
+    \coordinate (q1) at (2.75, -0.10);
+    \coordinate (q2) at (5.55, -0.10);
+
+    % Unit segment (q0, q1) and diameter arc (q0, q2)
+    \draw[blue!70!black, line width=1.4pt] (q0) -- (q1);
+    \draw[red!75!black, line width=1.0pt, densely dashed, bend left=24] (q0) to (q2);
+
+    \node[slabel, blue!70!black, below=4pt] at (1.60, -0.10) {unit ($d=1$)};
+    \node[slabel, red!75!black, above=2pt]  at (3.15, 0.62) {diameter ($d=D$)};
+
+    % Opposite required half-spaces at q0
+    \draw[->, blue!70!black, line width=1.15pt] (1.30, -0.96) -- (0.35, -0.96);
+    \node[slabel, blue!70!black, anchor=west] at (1.45, -0.96) {unit edge requires $h_x < 0$};
+
+    \draw[->, red!75!black, line width=1.15pt] (0.35, -1.46) -- (1.30, -1.46);
+    \node[slabel, red!75!black, anchor=west] at (1.45, -1.46) {diameter edge requires $h_x > 0$};
+
+    % Point markers and crisp labels below axis
+    \fill[black] (q0) circle[radius=2.4pt];
+    \fill[blue!70!black] (q1) circle[radius=2.4pt];
+    \fill[red!75!black] (q2) circle[radius=2.4pt];
+    \node[vlabel, below=4pt] at (q0) {$q_0$};
+    \node[vlabel, below=4pt] at (q1) {$q_1$};
+    \node[vlabel, below=4pt] at (q2) {$q_2$};
+  \end{scope}
+\end{tikzpicture}

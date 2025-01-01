@@ -1,0 +1,40 @@
+{
+  "creators": [
+    {
+      "affiliation": "Independent Researcher, South Korea",
+      "name": "Jeong, Mingyu",
+      "orcid": "0009-0004-7781-2004"
+    }
+  ],
+  "description": "Let D(n) be the minimum Euclidean diameter of n planar points with pairwise distances at least 1, and let h(n) count noncongruent minimizers modulo the full planar isometry group E(2) (including reflections). We present a self-contained exact computer-assisted proof for n = 11, establishing D(11) = sqrt(z_11*) in [2.867454500369003359448492764825, 2.867454500369003359448492764826], where z_11* is the unique real root in (8.22, 8.23) of the irreducible quartic 9z^4 - 90z^3 + 132z^2 - 6z + 19. Moreover, every minimizing 11-point configuration is isometric to B_10* union {p} for a common rigid ten-point core B_10* and a point p at distances in [1, D(11)] from every point of B_10*. A contact-graph argument proves that B_10* has trivial E(2)-symmetry and shows that distinct feasible placements of p with at most two unit or diameter contacts (including a certified open disk of radius 1/20) produce pairwise noncongruent minimizers. Hence h(11) has continuum cardinality (h(11) = infinity), settling multiplicity at n = 11 for Erd\u0151s Problem #103. Because B_10* contains a unit equilateral triangle, every minimizing 11-point configuration satisfies the n = 11 case of Erd\u0151s Problem #99; both problems remain open asymptotically. Scale-free anchor active-cone pruning, integer Farkas certificates, and pure-integer subcore rigidity across six diameter frames produce a finite branch-and-bound certificate checked by a standalone Python verifier in exact integer and rational arithmetic with zero floating-point proof decisions.",
+  "doi": "10.5281/zenodo.24939551",
+  "keywords": [
+    "minimum diameter",
+    "planar point sets",
+    "Erdos Problem #103",
+    "Erdos Problem #99",
+    "computer-assisted proof",
+    "Farkas certificates"
+  ],
+  "license": "CC-BY-4.0",
+  "notes": "This Zenodo v1.0.0 record archives the preprint manuscript (paper_n11/main.pdf and LaTeX/TikZ source) together with the bit-frozen exact proof certificate (n11_certificate.json.gz), standalone zero-dependency Python verifier (verify_n11_certificate.py), and verification receipt (n11_verification_receipt.json). Dual licensing: the manuscript and figures are licensed under CC-BY-4.0; the verification code and proof artifacts are licensed under Apache-2.0.",
+  "publication_date": "2026-12-07",
+  "publication_type": "preprint",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/rathmango/erdos-103/releases/tag/n11-v1.0.0",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/rathmango/erdos-103",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "title": "Minimum Diameter of Eleven Unit-Separated Planar Points: The Common Rigid Ten-Point Core and Continuum-Many Noncongruent Minimizers",
+  "upload_type": "publication",
+  "version": "1.0.0"
+}

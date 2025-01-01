@@ -1,0 +1,58 @@
+\begin{thebibliography}{1}
+
+\bibitem{AudetFournierHansenMessine2010}
+Charles Audet, Xavier Fournier, Pierre Hansen, and Fr{\'e}d{\'e}ric Messine.
+\newblock A note on diameters of point sets.
+\newblock {\em Optimization Letters}, 4(4):585--595, 2010.
+\newblock DOI: \url{https://doi.org/10.1007/s11590-010-0185-y}.
+
+\bibitem{BatemanErdos1951}
+Paul Bateman and Paul Erd\H{o}s.
+\newblock Geometrical extrema suggested by a lemma of {B}esicovitch.
+\newblock {\em The American Mathematical Monthly}, 58(5):306--314, 1951.
+\newblock DOI: \url{https://doi.org/10.1080/00029890.1951.11999682}.
+
+\bibitem{BezdekFodor1999}
+Andr{\'a}s Bezdek and Ferenc Fodor.
+\newblock Minimal diameter of certain sets in the plane.
+\newblock {\em Journal of Combinatorial Theory, Series A}, 85(1):105--111,
+  1999.
+\newblock DOI: \url{https://doi.org/10.1006/jcta.1998.2889}.
+
+\bibitem{Erdos1994}
+Paul Erd\H{o}s.
+\newblock Some problems in number theory, combinatorics and combinatorial
+  geometry.
+\newblock {\em Mathematica Pannonica}, 5(2):261--269, 1994.
+\newblock Zbl 0815.11002.
+
+\bibitem{Huang2026Supplement}
+Hanchu Huang.
+\newblock Computational supplement for ``{T}he minimum diameter of nine planar
+  points with pairwise distances at least one''.
+\newblock Zenodo software archive, DOI:
+  \url{https://doi.org/10.5281/zenodo.24812564} (v1:
+  \texttt{10.5281/zenodo.24812565}, v2: \texttt{10.5281/zenodo.24814202}),
+  2026.
+
+\bibitem{Huang2026}
+Hanchu Huang.
+\newblock The minimum diameter of nine planar points with pairwise distances at
+  least one.
+\newblock Hexagon preprint, \url{https://hexagonmath.org/2612.00404v1}, 2026.
+
+\bibitem{Jeong2026}
+Mingyu Jeong.
+\newblock Project 103: Sharp onset ($n \le 7$ vs $n = 8$), planar lattice
+  obstructions, and constructive families for {E}rd{\H{o}}s problem \#103.
+\newblock Zenodo software and formalization archive, DOI:
+  \url{https://doi.org/10.5281/zenodo.24679838} (Palomar Registry
+  \texttt{PALOMAR-2026-11-30-000030}), 2026.
+
+\bibitem{LubachevskyGraham1997}
+B.~D. Lubachevsky and R.~L. Graham.
+\newblock Curved hexagonal packings of equal disks in a circle.
+\newblock {\em Discrete \& Computational Geometry}, 18(2):179--194, 1997.
+\newblock DOI: \url{https://doi.org/10.1007/PL00009314}.
+
+\end{thebibliography}

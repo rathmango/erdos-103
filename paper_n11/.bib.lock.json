@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-12-07T07:25:00Z",
+  "entries": {
+    "BatemanErdos1951": {
+      "source": "crossref",
+      "doi": "10.1080/00029890.1951.11999682",
+      "title": "Geometrical Extrema Suggested by a Lemma of Besicovitch",
+      "year": "1951",
+      "authors": ["Paul Bateman", "Paul Erdos"]
+    },
+    "Erdos1994": {
+      "source": "zbmath",
+      "eprint": "Zbl:0815.11002",
+      "title": "Some problems in number theory, combinatorics and combinatorial geometry",
+      "year": "1994",
+      "authors": ["Paul Erdos"]
+    },
+    "LubachevskyGraham1997": {
+      "source": "crossref",
+      "doi": "10.1007/PL00009314",
+      "title": "Curved Hexagonal Packings of Equal Disks in a Circle",
+      "year": "1997",
+      "authors": ["B. D. Lubachevsky", "R. L. Graham"]
+    },
+    "BezdekFodor1999": {
+      "source": "crossref",
+      "doi": "10.1006/jcta.1998.2889",
+      "title": "Minimal Diameter of Certain Sets in the Plane",
+      "year": "1999",
+      "authors": ["Andras Bezdek", "Ferenc Fodor"]
+    },
+    "AudetFournierHansenMessine2010": {
+      "source": "crossref",
+      "doi": "10.1007/s11590-010-0185-y",
+      "title": "A note on diameters of point sets",
+      "year": "2010",
+      "authors": ["Charles Audet", "Xavier Fournier", "Pierre Hansen", "Frederic Messine"]
+    },
+    "Jeong2026": {
+      "source": "datacite",
+      "doi": "10.5281/zenodo.24679838",
+      "title": "Project 103: Sharp Onset (n <= 7 vs n = 8), Planar Lattice Obstructions, and Constructive Families for Erdos Problem #103",
+      "year": "2026",
+      "authors": ["Mingyu Jeong"]
+    },
+    "Huang2026": {
+      "source": "publisher_primary",
+      "eprint": "hexagon:2612.00404v1",
+      "title": "The minimum diameter of nine planar points with pairwise distances at least one",
+      "year": "2026",
+      "authors": ["Hanchu Huang"]
+    },
+    "Huang2026Supplement": {
+      "source": "datacite",
+      "doi": "10.5281/zenodo.24812564",
+      "title": "Computational supplement for \"The minimum diameter of nine planar points with pairwise distances at least one\"",
+      "year": "2026",
+      "authors": ["Hanchu Huang"]
+    }
+  }
+}
