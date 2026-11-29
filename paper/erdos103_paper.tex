@@ -1,0 +1,302 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\sqsum}{\operatorname{sqSum}}
+
+\title{\textbf{Exact Algebraic $n = 48$ Non-Congruent Twins,\\
+Planar Lattice Dichotomy, and Structural Census\\
+for Erd\H{o}s Problem \#103}}
+
+\author{Mingyu Jeong\thanks{ORCID: \href{https://orcid.org/0009-0004-7781-2004}{0009-0004-7781-2004}. Repository and Lean~4 (\texttt{v4.36.0}) formalization: \url{https://github.com/rathmango/erdos-103}.}}
+
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each integer $n \ge 0$, let $D(n)$ be the minimum Euclidean diameter among all $n$-point subsets $A \subset \R^2$ with minimum pairwise distance at least $1$, and let $h(n) \in \N \cup \{\infty\}$ denote the number of pairwise incongruent (modulo the full planar isometry group $E(2)$, including reflections) $n$-point sets achieving diameter $D(n)$. Erd\H{o}s Problem~\#103 asks whether $\lim_{n\to\infty} h(n) = \infty$; even the weaker question of whether $h(n) \ge 2$ for all sufficiently large $n$ remains open.
+
+We present four main results—all formally verified in Lean~4 (\texttt{v4.36.0} + Mathlib, zero \texttt{sorry}, accepted by six kernel checks: Lean's kernel in paranoid and default modes plus \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron})—together with a 90-digit Krawczyk-certified benchmark census over $n = 2, \dots, 50$:
+\begin{enumerate}
+  \item \textbf{Exact algebraic $n = 48$ non-congruent equal-diameter twins:} We construct two pairwise incongruent unit-separated 48-point configurations $A_{48}, B_{48} \subset \R^2$ over the exact 6-element $\Z$-basis $\frac{1}{6}\{1, \sqrt{3}, c, s, \sqrt{3}c, \sqrt{3}s\}$ sharing the identical algebraic diameter $D_{48} \approx 6.7068389145$, where $D_{48}^2 \approx 44.9816882247$ is the unique root in $(44.97, 44.99)$ (and the largest real root) of the irreducible sextic $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$. This yields $D(48) \le D_{48}$ unconditionally and $h(48) \ge 2$ conditionally on global optimality $D(48) = D_{48}$. While $B_{48}$ matches Matt Van Horn's published record figure \texttt{mm48.gif} to image precision ($0.011$ units RMS), $A_{48}$ is a distinct realization obtained by a coupled 24-vertex rhombus-buffer shear preserving all 93 unit struts and 12 diametral cables. Numerically (outside Lean), 90-digit Krawczyk/LP certification shows both twins are strict isolated rigid local minimisers with zero rattlers.
+  \item \textbf{Unconditional strict covolume exclusion:} For every planar lattice $\Lambda = \Z v_1 + \Z v_2$ with $\covol(\Lambda) > \sqrt{3}/2$, no $n$-point diameter minimiser is congruent to a subset of $\Lambda$ for all sufficiently large $n$.
+  \item \textbf{Triangular-lattice minimiser bridge theorem:} Motivated by Erd\H{o}s's~\cite{Erdos1994} discussion of diameter minimisers and the triangular lattice, we prove via a polygon-free route (2D Hadwiger--Ohmann box Brunn--Minkowski, an angle-free polar support bound, Eisenstein integer divisor bounds, and frontier-point release) that for all sufficiently large $n$, any $n$-point diameter minimiser congruent to a subset of the unit triangular lattice $A_2$ forces $h(n) = \infty$.
+  \item \textbf{General unit-separated planar lattice dichotomy:} Extending~(2) and~(3) via Dirichlet's pigeonhole principle and 2D Hermite--Minkowski reduction, for any planar lattice $\Lambda = \Z v_1 + \Z v_2$ whose nonzero vectors have length $\ge 1$, if an $n$-point minimiser is congruent to a subset of $\Lambda$ for sufficiently large $n$, then $\covol(\Lambda) = \sqrt{3}/2$ ($\Lambda \cong A_2$) and $h(n) = \infty$.
+\end{enumerate}
+We also record an unconditional step-and-saturation dichotomy for all $n \ge 4$ and summarize our 90-digit census across $n = 2 \dots 50$, where $22/49$ benchmark configurations ($14/17 = 82.4\%$ for $n = 34 \dots 50$) admit free rattlers or releasable zero-stress passengers (yielding continuous multiplicity conditional on global optimality of those benchmarks), whereas $n = 48$ exhibits discrete equal-diameter twinning without rattlers.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 52C15, 52C10, 52A40, 11H31. \quad \textbf{arXiv:} \texttt{math.MG}, \texttt{math.CO}, \texttt{math.NT}.
+
+\section{Introduction and Main Results}
+
+Let $\mathcal{S}_n$ denote the family of $n$-element subsets $A \subset \R^2$ satisfying $\|x - y\| \ge 1$ for all distinct $x, y \in A$. Write
+\[
+  D(n) := \inf_{A \in \mathcal{S}_n} \diam(A), \qquad
+  \mathcal{M}_n := \{A \in \mathcal{S}_n : \diam(A) = D(n)\}.
+\]
+By a standard compactness argument (formalized in \texttt{Erdos103/Minimiser.lean}), $\mathcal{M}_n \neq \emptyset$ for every $n \ge 0$. Two sets $A, B \subset \R^2$ are \emph{congruent} ($A \cong B$) if there exists a planar isometry $f \in E(2)$ (allowing reflections) such that $f(A) = B$. The multiplicity function
+\[
+  h(n) := |\mathcal{M}_n / {\cong}| \in \N \cup \{\infty\}
+\]
+counts the congruence classes of $n$-point diameter minimisers.
+
+Erd\H{o}s~\cite{Erdos1994} (see also~\cite{ErdosProblems103}) asked whether $h(n) \to \infty$ as $n \to \infty$, noting that it is not even known whether $h(n) \ge 2$ for all sufficiently large $n$. For small $n$, uniqueness $h(n) = 1$ is formally proved for $n \le 4$ in \texttt{Erdos103/SmallN.lean} (and classically known up to $n = 7$; cf.~\cite{ErdosProblems103}), whereas at $n = 8$ Bezdek and Fodor~\cite{BezdekFodor1999} proved that $D(8) = \frac{1}{2\sin(\pi/14)}$ is attained by a regular unit-side heptagon together with an interior point that moves freely inside a positive-radius central pocket, yielding $h(8) = \infty$ (formalized conditionally on $D(8) = \frac{1}{2\sin(\pi/14)}$ in \texttt{SmallN.lean}). Both Erd\H{o}s Problem~\#103 ($h(n) \to \infty$) and its weaker variant $h(n) \ge 2$ for all large $n$ remain open.
+
+This paper establishes four principal theorems around Problem~\#103—all machine-checked in Lean~4 (\texttt{v4.36.0}) against the self-contained specification \texttt{Challenge.lean} (whose core definitions match~\cite{FormalConjectures} up to the \texttt{Plane}/$\R^2$ abbreviation and \texttt{Erdos103.IsSeparated'} namespace)—alongside supporting structural results and a high-precision computational census for $n = 2, \dots, 50$.
+
+\begin{theorem}[Exact algebraic $n = 48$ non-congruent twins; \texttt{Erdos103/Twins48.lean}]
+\label{thm:twins48}
+Let $P(x) := x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 \in \Z[x]$. There exists $D > 0$ with $44.97 < D^2 < 44.99$ (isolating the unique largest real root $D^2 \approx 44.981688224747$ of the irreducible sextic $P$) such that:
+\begin{enumerate}
+  \item $D(48) \le D$ unconditionally;
+  \item there exist two pairwise incongruent configurations $A_{48}, B_{48} \in \mathcal{S}_{48}$ with $\diam(A_{48}) = \diam(B_{48}) = D$;
+  \item if $D(48) = D$ (global optimality at $n = 48$), then $h(48) \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Distinction between formal and numerical properties at $n = 48$]
+Lean~4 formally certifies Theorem~\ref{thm:twins48} (membership in $\mathcal{S}_{48}$, exact algebraic sextic diameter, $\neg(A_{48} \cong B_{48})$, $D(48) \le D$, and $D(48) = D \implies h(48) \ge 2$) via exact polynomial identities and kernel-checked pure-integer interval arithmetic. Local rigidity, full strut-cable rank ($93/93$), positive LP stress, and absence of rattlers ($\mathrm{rat} = 0$) are certified numerically at 90-digit precision via Krawczyk enclosures in \texttt{experiments/} and are not part of the formal Lean statement.
+\end{remark}
+
+For any $v_1, v_2 \in \R^2$, let $\Lambda(v_1, v_2) := \{a v_1 + b v_2 : a, b \in \Z\}$ denote the planar lattice they span, with covolume $\covol(v_1, v_2) := |\det(v_1, v_2)|$. Let $A_2 := \Lambda\bigl((1,0), (\tfrac{1}{2}, \tfrac{\sqrt{3}}{2})\bigr)$ denote the unit triangular lattice, of covolume $\sqrt{3}/2$.
+
+\begin{theorem}[Unconditional strict covolume exclusion; \texttt{Erdos103/Lattice.lean}]
+\label{thm:covolume}
+For any $v_1, v_2 \in \R^2$ satisfying $\covol(v_1, v_2) > \sqrt{3}/2$, there exists $N_1(v_1, v_2)$ such that for all $n \ge N_1(v_1, v_2)$, no $n$-point diameter minimiser $A \in \mathcal{M}_n$ is congruent to a subset of $\Lambda(v_1, v_2)$.
+\end{theorem}
+
+\begin{theorem}[Triangular-lattice minimiser bridge theorem; \texttt{Erdos103/Bridge.lean}]
+\label{thm:bridge}
+There exists $N_0 \in \N$ such that for every $n \ge N_0$, if there exists an $n$-point diameter minimiser $A \in \mathcal{M}_n$ congruent to a subset of the unit triangular lattice $A_2$, then $h(n) = \infty$.
+\end{theorem}
+
+\begin{theorem}[General unit-separated planar lattice dichotomy; \texttt{Erdos103/Lattice.lean}]
+\label{thm:lattice}
+Let $v_1, v_2 \in \R^2$ satisfy $\|a v_1 + b v_2\| \ge 1$ for all $(a, b) \in \Z^2 \setminus \{(0, 0)\}$. Then $\covol(v_1, v_2) \ge \sqrt{3}/2$, and for all sufficiently large $n$, if there exists an $n$-point diameter minimiser $A \in \mathcal{M}_n$ congruent to a subset of $\Lambda(v_1, v_2)$, then both $\covol(v_1, v_2) = \sqrt{3}/2$ (so $\Lambda(v_1, v_2) \cong A_2$) and $h(n) = \infty$.
+\end{theorem}
+
+\begin{remark}[Scope, antecedent status, and relation to prior work]
+Theorems~\ref{thm:twins48} (parts~1--2) and~\ref{thm:covolume} are unconditionally non-vacuous. For Theorems~\ref{thm:bridge} and~\ref{thm:lattice}, it is unknown whether diameter minimisers can lie in a planar lattice for arbitrarily large $n$ (compare Erd\H{o}s's discussion of Problem~\#99 and Problem~\#103 in~\cite{Erdos1994,ErdosProblems103}); equivalently, their contrapositives rule out all unit-separated planar lattice minimisers whenever $h(n) < \infty$ for large $n$. We also note that the triangular-lattice averaging upper bound $D(n)^2 \le \frac{2\sqrt{3}}{\pi} n$ used as an internal step in our proof of Theorems~\ref{thm:covolume}--\ref{thm:lattice} was independently formalized in \texttt{PALOMAR-2026-10-16-000010} (\texttt{Naveen18888/Erdos-99-Partial}) in the context of Erd\H{o}s Problem~\#99. Novelty claims in this paper are qualified by our literature checks of~\cite{Erdos1994,BezdekFodor1999,ErdosProblems103,FriedmanMaxMin,PalomarEr99}.
+\end{remark}
+
+\section{Exact Algebraic Anatomy of the $n = 48$ Non-Congruent Twins}
+
+\subsection{The 6-Basis Construction and Exact Sextic}
+
+Consider the cubic polynomial over $\Q(\sqrt{3})$
+\[
+  f(c) := (16 c^3 - 11 c - 3) + (4 c^2 - 2 c - 2)\sqrt{3}.
+\]
+On the interval $[0.9555, 0.9556]$, $f(0.9555) < 0 < f(0.9556)$ and $f'(c) \ge 42.6 > 0$, so $f$ has a unique root $c_{48} \approx 0.9555374624890205$ in $[0.9555, 0.9556]$, corresponding to the shear angle $\theta^* = \arccos(c_{48}) \approx 17.14972599^\circ$. Set $s_{48} := \sqrt{1 - c_{48}^2} \approx 0.2948697301861343$, and define the squared diameter
+\[
+  D_{48}^2 := 16 c_{48}^2 + (16 + 4\sqrt{3}) c_{48} + (5 + 2\sqrt{3}) \approx 44.98168822474708.
+\]
+
+\begin{proposition}[Exact algebraic cable balance and irreducible sextic]
+The constants $c_{48}, s_{48}, D_{48}^2$ satisfy:
+\begin{enumerate}
+  \item $(2 c_{48} - 1)(c_{48} + 1) = (2\sqrt{3}\, c_{48} + \sqrt{3} + 1) s_{48}$, whence the two diametral cable families coincide:
+  \[
+    8 c_{48}^2 + 8\sqrt{3}\, c_{48} s_{48} + (12 + 4\sqrt{3}) c_{48} + (4 + 4\sqrt{3}) s_{48} + (9 + 2\sqrt{3}) = D_{48}^2.
+  \]
+  \item $D_{48}^2$ satisfies the exact cubic over $\Q(\sqrt{3})$:
+  \[
+    (D_{48}^2)^3 - (37 + 6\sqrt{3})(D_{48}^2)^2 + (96 + 8\sqrt{3}) D_{48}^2 - 64 = 0,
+  \]
+  whose norm over $\Q$ is the irreducible sextic
+  \[
+    P(D_{48}^2) = (D_{48}^2)^6 - 74 (D_{48}^2)^5 + 1453 (D_{48}^2)^4 - 6944 (D_{48}^2)^3 + 13760 (D_{48}^2)^2 - 12288 D_{48}^2 + 4096 = 0.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Squaring both sides of $(2 c_{48} - 1)(c_{48} + 1) = (2\sqrt{3}\,c_{48} + \sqrt{3} + 1) s_{48}$ and substituting $s_{48}^2 = 1 - c_{48}^2$ yields the polynomial identity
+\[
+  \bigl((2c - 1)(c + 1)\bigr)^2 - (2\sqrt{3}\,c + \sqrt{3} + 1)^2(1 - c^2) = (c + 1) f(c) = 0,
+\]
+and positivity of both sides on $[0.9555, 0.9556]$ yields~(1). Expanding the cubic relation in $c_{48}$ modulo $f(c_{48}) = 0$ and $(\sqrt{3})^2 = 3$ produces an explicit linear-combination identity (verified in \texttt{Twins48.D48sq\_cubic}); multiplying by its Galois conjugate over $\Q(\sqrt{3})$ yields $P(D_{48}^2) = 0$ (\texttt{Twins48.D48sq\_sextic}). Over $\Q$, $P$ is irreducible with six distinct real roots near $1.0322$, $1.2991$, $1.3784$, $2.1250$, $23.1836$, and $44.9817$, so $(44.97, 44.99)$ isolates the unique largest root.
+\end{proof}
+
+\subsection{Geometry of the Rhombus-Buffer Shear Twins and Formal Certification}
+
+Each of the 48 points in both $A_{48}$ (\texttt{config48A}) and $B_{48}$ (\texttt{config48B}) is an exact integer linear combination in the 6-basis $\frac{1}{6}(1, \sqrt{3}, c_{48}, s_{48}, \sqrt{3}c_{48}, \sqrt{3}s_{48})$ with all integer coefficients in $[-12, 12]$ (the complete integer tables \texttt{tableA} and \texttt{tableB} are embedded directly in \texttt{Erdos103/Twins48.lean} and \texttt{experiments/results/n48\_exact\_tables.json}). Both configurations share:
+\begin{itemize}
+  \item an identical 24-vertex fixed frame consisting of the $D_3$-symmetric 21-vertex outer shell and the central unit equilateral triangle at radius $1/\sqrt{3}$;
+  \item 93 unit struts (all satisfied identically as polynomials in $c_{48}, s_{48}, \sqrt{3}$ modulo $c^2 + s^2 = 1$, $(\sqrt{3})^2 = 3$ across 12 strut directions);
+  \item 12 diametral cables (6 from each algebraic family, all identically equal to $D_{48}^2$);
+  \item 19 unit equilateral triangles and 27 chordless unit rhombi; and
+  \item 1,023 inactive pairs with squared distances strictly inside $[1.41026, 43.98169]$ (nearest inactive strut gap $0.18754$, nearest inactive cable gap $0.07497$).
+\end{itemize}
+Passing from $A_{48}$ to $B_{48}$ (Figure~\ref{fig:n48twins}) moves every vertex of the 24-point intermediate annulus by the identical Euclidean chord length $\delta \approx 0.2982$ through a coupled rhombus-buffer shear, keeping the 24-point frame fixed while rewiring the unit-triangle incidence graph from four connected components of sizes $[3, 3, 3, 30]$ ($A_{48}$) into a single 36-vertex component $[36]$ ($B_{48}$). Because the ordered sum of squared pairwise distances $\sqsum(X) := \sum_{p,q \in X} \|p - q\|^2$ is an $E(2)$-invariant (\texttt{Release.sqSum\_congr}), the certified separation
+\[
+  \sqsum(B_{48}) \approx 32700.0449 < 32706 < 32720 < 32726.6417 \approx \sqsum(A_{48})
+\]
+establishes $\neg(A_{48} \cong B_{48})$. In \texttt{Twins48.lean}, all 1,023 inactive pair bounds and the $\sqsum$ separation are certified via sound pure-integer interval arithmetic (denominator $60{,}000$) evaluated solely by Lean's kernel \texttt{decide} (zero \texttt{native\_decide}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \input{fig_twinA}
+    \small Twin A (\texttt{config48A}): $\sqsum \approx 32726.64$, triangle components $[3,3,3,30]$.
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \input{fig_twinB}
+    \small Twin B (\texttt{config48B}, matches \texttt{mm48.gif}): $\sqsum \approx 32700.04$, triangle component $[36]$.
+  \end{minipage}
+  \caption{The exact non-congruent $n = 48$ equal-diameter twins ($D_{48}^2 \approx 44.98168822$). Black vertices form the identical 24-point fixed frame (outer 21-vertex shell plus central equilateral triangle); orange vertices form the 24-point shifted rhombus-buffer band. Solid segments: 93 unit struts; dashed red segments: 12 diametral cables; shaded blue regions: 19 unit equilateral triangles.}
+  \label{fig:n48twins}
+\end{figure}
+
+\section{Polygon-Free Route $\Omega$ and Planar Lattice Dichotomy}
+
+We outline the complete proof architecture for Theorems~\ref{thm:covolume}, \ref{thm:bridge}, and~\ref{thm:lattice}, designed to avoid Pick's theorem, polygon triangulation, and angular sorting.
+
+\subsection{2D Box Brunn--Minkowski and Strict Covolume Exclusion}
+
+For a finite set $S \subset \Z^2$, let $U_0(S) := \bigcup_{(a,b)\in S} (a-\tfrac{1}{2}, a+\tfrac{1}{2}) \times (b-\tfrac{1}{2}, b+\tfrac{1}{2}) \subset \R^2$. Using a self-contained Hadwiger--Ohmann slicing induction on finite disjoint unions of open axis-aligned rectangles (\texttt{Erdos103/BoxBM.lean}), we prove the 2D box Brunn--Minkowski inequality and deduce for the central symmetral $W_0(S) := \frac{1}{2}(U_0(S) - U_0(S))$ that
+\begin{equation}
+\label{eq:boxbm}
+  \vol(W_0(S)) \ge |S|.
+\end{equation}
+On the other hand, averaging the number of translates of $A_2$ falling inside an open disk of radius $R$ yields the exact diameter upper bound (\texttt{Bridge.pi\_div\_four\_mul\_minDiam\_sq\_le}; cf.~\texttt{PALOMAR-2026-10-16-000010})
+\begin{equation}
+\label{eq:omega1}
+  \frac{\pi}{4}\, D(n)^2 \le \frac{\sqrt{3}}{2}\, n \qquad (\forall n \in \N).
+\end{equation}
+
+\begin{proof}[Proof sketch of Theorem~\ref{thm:covolume}]
+Suppose $X \in \mathcal{M}_n$ satisfies $X \subseteq \Lambda(v_1, v_2)$ with $\Delta := \covol(v_1, v_2) > \sqrt{3}/2$, and let $S \subset \Z^2$ be the $n$-element coordinate set with $X = L(S)$, where $L(s, t) = s v_1 + t v_2$. Set $W := L(W_0(S))$ and $C := \|v_1\| + \|v_2\|$. By~\eqref{eq:boxbm} and linearity of Lebesgue measure, $\vol(W) = \Delta \vol(W_0(S)) \ge \Delta n$. Every point of $W$ has norm at most $R := (D(n) + C)/2$, so $W$ lies inside the disk of radius $R$. Comparing areas via~\eqref{eq:omega1} and $D(n) \le \sqrt{2n}$ gives
+\[
+  \Bigl(\Delta - \frac{\sqrt{3}}{2}\Bigr) n \le \frac{\pi C}{2}\sqrt{2n} + \frac{\pi C^2}{4},
+\]
+which fails for all sufficiently large $n$.
+\end{proof}
+
+\subsection{Triangular-Lattice Bridge Theorem (Route $\Omega$)}
+
+Let $X \in \mathcal{M}_n$ satisfy $X \subseteq A_2$ for $n \ge 4$, so $M := D(n)^2 \in \Z_{>0}$. The proof of Theorem~\ref{thm:bridge} combines five components:
+\begin{enumerate}
+  \item \textbf{Frontier release (\texttt{Erdos103/Release.lean}):} If $h(n) < \infty$, then every point of $X$ on the boundary of $\conv(X)$—in particular every extreme point $p \in \ext(\conv(X))$—must possess a diametral partner $q \in X$ with $\|p - q\| = D(n)$; otherwise an outward normal perturbation produces a continuum of minimisers with strictly increasing $\sqsum$.
+  \item \textbf{Parallelogram injectivity (\texttt{Bridge.card\_diamPaired\_le\_normFinset}):} Choosing a diametral partner $\pi(x) \in X$ for each diametrally paired $x \in X$, the map $x \mapsto x - \pi(x)$ is injective into $\{z \in \Z[\zeta] : N(z) = M\}$ (where $\Z[\zeta]$ is the Euclidean domain of Eisenstein integers formalized in \texttt{Erdos103/Eisenstein.lean}), because $u_1 - v_1 = u_2 - v_2$ with $u_1 \neq u_2$ forces $\max(\|u_1 - v_2\|^2, \|u_2 - v_1\|^2) > M$ by the parallelogram law.
+  \item \textbf{Eisenstein divisor bound (\texttt{Eisenstein.card\_normFinset\_pow\_nine\_le}):} Unique factorization in $\Z[\zeta]$ yields $r_{A_2}(M) \le 6\tau(M)$ for all $M > 0$, and an elementary prime-splitting bound gives $r_{A_2}(M)^9 \le C_{\mathrm{div}} M$ for an explicit constant $C_{\mathrm{div}}$.
+  \item \textbf{Angle-free polar support bound (\texttt{Bridge.integral\_supCos\_sq\_le}):} Let $k := |\ext(\conv(X))|$ and $\Phi := \{(a - b)/\|a - b\| : a \neq b \in \ext(\conv(X))\}$ ($|\Phi| \le k^2$). For every $\theta \in (-\pi, \pi)$ and $u_\theta = (\cos\theta, \sin\theta)$, the support function $c(\theta) := \max_{w \in \Phi} \langle w, u_\theta\rangle$ bounds the polar radius of $W = L_{A_2}(W_0(S))$ by $R(\theta) := \frac{1}{2}(D c(\theta) + \sqrt{3})$. On a sector of half-width $\eta = \pi / (6|\Phi|)$ centered away from $\Phi$, Jordan's inequality gives a strict cosine deficit, yielding
+  \[
+    \int_{-\pi}^{\pi} c(\theta)^2\,d\theta \le 2\pi - \frac{\pi}{9|\Phi|^2}.
+  \]
+  Integrating $\frac{1}{2} R(\theta)^2$ against $\vol(W) \ge \frac{\sqrt{3}}{2} n \ge \frac{\pi}{4} D^2$ cancels the leading $\frac{\pi}{4} D^2$ term and forces $D^2 \le 144^2 |\Phi|^4 \le 144^2 k^8$, i.e., $M \le 144^2 k^8$.
+  \item \textbf{Conclusion:} Combining $M \le 144^2 k^8$ with $r_{A_2}(M)^9 \le C_{\mathrm{div}} M$ yields $r_{A_2}(M)^9 < k^9$ (hence $r_{A_2}(M) < k$) once $M > 144^{18} C_{\mathrm{div}}^8$. By pigeonhole, some extreme point of $\conv(X)$ has no diametral partner, forcing $h(n) = \infty$.
+\end{enumerate}
+
+\subsection{General Unit-Separated Planar Lattices}
+
+To prove Theorem~\ref{thm:lattice} without assuming full rank a priori, \texttt{Lattice.covolume\_ne\_zero\_of\_hsep} applies Dirichlet's pigeonhole principle to rule out collinearity: if $\covol(v_1, v_2) = 0$ then $v_2 = \alpha v_1$ with $\|v_1\| \ge 1$, and partitioning $\{k\alpha \bmod 1 : 0 \le k \le M\}$ into $M = \lfloor \|v_1\|\rfloor + 2$ buckets yields $(a, b) \neq (0, 0)$ with $\|a v_1 + b v_2\| < 1$, a contradiction. One-step shortest-vector + B\'ezout + projection reduction then establishes $\covol(v_1, v_2) \ge \sqrt{3}/2$, with equality if and only if $\Lambda(v_1, v_2) \cong A_2$ (\texttt{exists\_isometry\_planarLattice\_eq\_a2}). Combining the strict case (Theorem~\ref{thm:covolume}) and the equality case (Theorem~\ref{thm:bridge}) completes Theorem~\ref{thm:lattice}.
+
+\section{Supporting Structural Results and $n = 2 \dots 50$ Benchmark Census}
+
+\subsection{Unconditional Step-and-Saturation Dichotomy}
+
+In \texttt{Erdos103/Plateau.lean}, we additionally prove that for every $n \ge 4$, either $D(n) < D(n+1)$ strictly with every $n$-minimiser unit-saturating its diametral hull $\{z \in \R^2 : \forall x \in A,\, \|z - x\| \le \diam(A)\}$, or $D(n) = D(n+1)$ and every finite bound $h(n) \le M$ forces $n + 1 \le (2M + 1)(12\sqrt{2(n+1)} + 8)$. While this plateau bound is nontrivial only for $n \ge 2640$ (and no diameter plateau is known for $n \ge 4$), it imposes an explicit structural constraint on any hypothetical bounded-multiplicity subsequence.
+
+\subsection{90-Digit Certified Census Across $n = 2 \dots 50$}
+
+We conducted a contiguous numerical optimization and 90-digit Krawczyk/LP tensegrity certification across $n = 2, \dots, 50$ (\texttt{experiments/}), benchmarked against Erich Friedman's archive~\cite{FriedmanMaxMin} (including Matt Van Horn's November 2026 records for $n = 43 \dots 50$). Every stressed core in $n = 8 \dots 50$ is Krawczyk-certified as a strict local minimiser whose diameter matches the published archive to all tabulated digits (Table~\ref{tab:census}). Summary of multiplicity mechanisms observed (yielding continuous multiplicity conditional on global optimality of the respective benchmark configurations):
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Range & Configs with rattlers / passengers & Incidence & Rigid ($\mathrm{rat} = 0$) $n$ & Bulk rattler fraction \\
+    \midrule
+    $n = 2 \dots 20$ & $4 / 19$ & $21.1\%$ & 15 values & $1.91\%$ \\
+    $n = 21 \dots 33$ & $4 / 13$ & $30.8\%$ & 9 values (incl.\ $n = 32$) & $1.42\%$ \\
+    $n = 34 \dots 42$ & $8 / 9$ & $88.9\%$ & $\{37\}$ & $4.97\%$ \\
+    $n = 43 \dots 50$ & $6 / 8$ & $75.0\%$ & $\{43, 48\}$ & $4.57\%$ \\
+    \midrule
+    $n = 34 \dots 50$ & $14 / 17$ & $82.4\%$ & $\{37, 43, 48\}$ & $4.76\%$ \\
+    \textbf{Total $n = 2 \dots 50$} & \textbf{22 / 49} & \textbf{44.9\%} & \textbf{27 values} & \textbf{3.38\%} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Rattler/passenger incidence across the 90-digit certified $n = 2 \dots 50$ census. The 22 non-rigid cases comprise 18 configurations with strictly free rattlers and 4 configurations ($n = 28, 44, 45, 50$) with zero-stress passengers releasable into strictly positive-radius open pockets; joint independent pocket balls enforcing both pairwise $\ge 1$ and $\le D$ (including coupled pairs at $n = 28$ and $n = 49$) are verified positive at 90 digits.}
+  \label{tab:census}
+\end{table}
+
+Notably, in the upper regime $n = 34 \dots 50$, only three benchmark records are rattler-free: $n = 37$ (9-direction $C_6$ rhombus-zonotope shell), $n = 43$ (an asymmetric rigid configuration, with a competing 1-flip local minimum at $+1.47 \times 10^{-6}$ higher $D^2$), and $n = 48$ (12-direction $C_3$ rhombus-zonotope shell), which—despite having zero rattlers—already exhibits the exact non-congruent equal-diameter twin pair of Theorem~\ref{thm:twins48}.
+
+\section{Machine Verification}
+
+All Lean~4 proofs are checked under \texttt{leanprover/lean4:v4.36.0} with Mathlib \texttt{v4.36.0} using Lean~4's \texttt{module} system across ten \texttt{sorry}-free modules under \texttt{Erdos103/}. The four main theorems (Theorems~\ref{thm:twins48}--\ref{thm:lattice}) are stated self-contained over canonical Mathlib in \texttt{Challenge.lean} (183 lines) and checked against \texttt{Solution.lean} via \texttt{lake comparator --config comparator.json --paranoid}, passing six kernel checks (Lean's kernel in paranoid and default modes plus \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron}) using strictly the standard axioms \texttt{[propext, Quot.sound, Classical.choice]}.
+
+\begin{thebibliography}{9}
+
+\bibitem{BezdekFodor1999}
+A.~Bezdek and F.~Fodor,
+\emph{Minimal diameter of certain sets in the plane},
+J.~Combin.\ Theory Ser.~A \textbf{85} (1999), no.~1, 105--111.
+\href{https://doi.org/10.1006/jcta.1998.2889}{doi:10.1006/jcta.1998.2889}.
+
+\bibitem{Erdos1994}
+P.~Erd\H{o}s,
+\emph{Some problems in number theory, combinatorics and combinatorial geometry},
+Mathematica Pannonica \textbf{5} (1994), no.~2, 261--269.
+
+\bibitem{ErdosProblems103}
+T.~Bloom (curator),
+\emph{Erd\H{o}s Problem \#103} (and \#99),
+\url{https://www.erdosproblems.com/103}.
+
+\bibitem{FormalConjectures}
+Google DeepMind Formal Conjectures Authors,
+\emph{FormalConjectures/ErdosProblems/103.lean},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{FriedmanMaxMin}
+E.~Friedman (with record contributions by M.~Van Horn et al.),
+\emph{Minimizing the Ratio of Maximum to Minimum Distance},
+Erich's Packing Center, \url{https://erich-friedman.github.io/packing/maxmin/}.
+
+\bibitem{PalomarEr99}
+\texttt{Naveen18888},
+\emph{Erd\H{o}s 99 Partial Solution},
+Palomar Registry entry \texttt{PALOMAR-2026-10-16-000010},
+\url{https://github.com/Naveen18888/Erdos-99-Partial}.
+
+\end{thebibliography}
+
+\end{document}

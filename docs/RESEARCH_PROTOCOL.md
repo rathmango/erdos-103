@@ -17,8 +17,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_ddb9a4f0b377` | active (`keep-open`) |
-| Independent Data/Number Verifier | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_250c38ad346e` | active (`keep-open`) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_b5552469e8d9` *(follow-up of `ctx_3d354da39188`)* | active (`keep-open`, idle after Cycle 7 debate) |
+| Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`~3h`, `keep-open`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_0496c75bfee7` *(follow-up of `ctx_bf5b9145e6cf`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 7 delta PASS) |
 
 ## 3. Debate & Verification Logs
 

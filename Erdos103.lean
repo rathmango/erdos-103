@@ -1,1 +1,12 @@
-import Erdos103.Defs
+module
+
+public import Erdos103.Defs
+public import Erdos103.Minimiser
+public import Erdos103.Release
+public import Erdos103.Plateau
+public import Erdos103.SmallN
+public import Erdos103.Eisenstein
+public import Erdos103.BoxBM
+public import Erdos103.Bridge
+public import Erdos103.Lattice
+public import Erdos103.Twins48

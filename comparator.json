@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos103.exists_noncongruent_48_equal_diam_and_two_le_h",
+    "Erdos103.eventually_not_isMinimiser_of_covolume_gt",
+    "Erdos103.eventually_h_eq_top_of_triangularLattice_minimiser",
+    "Erdos103.eventually_h_eq_top_of_lattice_minimiser"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
