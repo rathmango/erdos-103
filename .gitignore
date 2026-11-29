@@ -1,0 +1,20 @@
+# Lean 4 / Lake
+/.lake/
+/build/
+*.olean
+*.ilean
+*.trace
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Local third-party PDFs (keep out of git)
+papers_local/
+
+# OS / Editor
+.DS_Store
+.vscode/.ropeproject

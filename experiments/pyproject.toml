@@ -1,0 +1,17 @@
+[project]
+name = "erdos-103-experiments"
+version = "0.1.0"
+description = "Computational search and exact geometric/congruence verification for Erdős Problem #103"
+requires-python = ">=3.11"
+dependencies = [
+    "ortools>=9.11",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "networkx>=3.4",
+    "sympy>=1.13",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Project 103: Research on Erdős Problem #103"
+message: "If you use this software or formalization, please cite it as below."
+type: software
+authors:
+  - family-names: Jeong
+    given-names: Mingyu
+    orcid: "https://orcid.org/0009-0004-7781-2004"
+repository-code: "https://github.com/rathmango/erdos-103"
+abstract: >-
+  Computational search, exact algebraic/geometric verification, and Lean 4 formal
+  verification for Erdős Problem #103 (number h(n) of incongruent diameter-minimizing
+  unit-separated n-point sets in R^2).
+keywords:
+  - erdos-problems
+  - discrete-geometry
+  - minimum-diameter-point-sets
+  - circle-packing
+  - lean4
