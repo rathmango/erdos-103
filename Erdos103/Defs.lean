@@ -3,24 +3,39 @@ import Mathlib.Data.ENat.Lattice
 import Mathlib.Order.Bounds.Defs
 import Mathlib.Topology.MetricSpace.Bounded
 import Mathlib.Topology.MetricSpace.Isometry
-import Mathlib.Topology.MetricSpace.Separated
+import Mathlib.Topology.MetricSpace.MetricSeparated
 
 /-!
 # Erdős Problem 103 — Core Definitions
 
 Core definitions matching `google-deepmind/formal-conjectures`
-(`FormalConjectures/ErdosProblems/103.lean`, Lean `v4.33.1`).
+(`FormalConjectures/ErdosProblems/103.lean` and
+`FormalConjecturesForMathlib/Topology/MetricSpace/MetricSeparated.lean`, Lean `v4.33.1`).
 All declarations in this file are strictly `sorry`-free.
 -/
+
+open scoped ENNReal
 
 namespace Erdos103
 
 /-- The Euclidean plane `ℝ²` (`EuclideanSpace ℝ (Fin 2)`). -/
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
+/-- A set `s` is `≥ ε`-separated if distinct elements are pairwise at extended distance `≥ ε`.
+Matches `Metric.IsSeparated'` in `FormalConjecturesForMathlib`. -/
+def IsSeparated' {X : Type*} [PseudoEMetricSpace X] (ε : ℝ≥0∞) (s : Set X) : Prop :=
+  s.Pairwise (ε ≤ edist · ·)
+
+/-- On `ℝ²`, `IsSeparated' 1 s` is equivalent to pairwise Euclidean distance `≥ 1`. -/
+theorem isSeparated'_one_iff_dist (s : Set Plane) :
+    IsSeparated' 1 s ↔ s.Pairwise (fun x y => (1 : ℝ) ≤ dist x y) := by
+  refine forall₅_congr fun x _ y _ _ => ?_
+  dsimp only
+  rw [edist_dist, ← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff dist_nonneg]
+
 /-- The sets of `n` points in `ℝ²` whose pairwise distances are all at least `1`. -/
 def separatedSets (n : ℕ) : Set (Finset Plane) :=
-  {B | B.card = n ∧ Metric.IsSeparated' 1 (B : Set Plane)}
+  {B | B.card = n ∧ IsSeparated' 1 (B : Set Plane)}
 
 /-- `A` is a diameter minimiser for `n` if it is a unit-separated `n`-point set whose
 diameter is minimal among all unit-separated `n`-point sets. -/
@@ -39,7 +54,7 @@ noncomputable def h (n : ℕ) : ℕ∞ :=
       ∀ A ∈ S, ∀ B ∈ S, A ≠ B → ¬ Congruent A B), (S.card : ℕ∞)
 
 theorem congruent_refl (A : Finset Plane) : Congruent A A :=
-  ⟨IsometryEquiv.refl Plane, by simp⟩
+  ⟨IsometryEquiv.refl Plane, Set.image_id _⟩
 
 theorem congruent_symm {A B : Finset Plane} (hAB : Congruent A B) : Congruent B A := by
   rcases hAB with ⟨f, hf⟩
