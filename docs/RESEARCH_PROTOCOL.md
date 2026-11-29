@@ -12,10 +12,13 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 ## 2. Active Persistent Orca Sessions
 
+- **Orca Project / Worktree:** `4c043167-c6b5-44a9-89d7-863eb9d6a6b0::/Users/mingyu/erdos-103` (`github:rathmango/erdos-103`)
+- **Orchestration Run ID:** `run_a10bc22bedba`
+
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | *(pending launch)* | pending |
-| Independent Data/Number Verifier | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | *(pending launch)* | pending |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_ddb9a4f0b377` | active (`keep-open`) |
+| Independent Data/Number Verifier | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_250c38ad346e` | active (`keep-open`) |
 
 ## 3. Debate & Verification Logs
 
