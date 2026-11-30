@@ -57,6 +57,35 @@ I would like to share a companion manuscript and machine-checked Lean 4 (`v4.36.
 2. **Unconditional Lattice Covolume Exclusion (`Erdos103/Lattice.lean`):**
    For any planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ with $\operatorname{covol}(\Lambda) > \sqrt{3}/2$, no $n$-point diameter minimiser is congruent to a subset of $\Lambda$ for all sufficiently large $n$.
 3. **Planar Lattice Minimiser Dichotomy (`Erdos103/Bridge.lean`, `Erdos103/Lattice.lean`):**
-   For any unit-separated planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ (full rank proved via Dirichlet pigeonhole), for all sufficiently large $n$, if an $n$-point diameter minimiser is congruent to a subset of $\Lambda$, then $\operatorname{covol}(\Lambda) = \sqrt{3}/2$ ($\Lambda \cong A_2$) and $h(n) = \infty$. (Whether large-$n$ minimisers can ever lie in a planar lattice remains unknown; equivalently, whenever $h(n) < \infty$ for large $n$, no minimiser lies in any unit-separated planar lattice.) The Lean proof avoids Pick's theorem and polygon triangulation via a self-contained 2D Hadwiger–Ohmann box Brunn–Minkowski inequality, an angle-free polar support bound, and Eisenstein integer divisor bounds.
+   For each fixed unit-separated planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ (full rank proved via Dirichlet pigeonhole), for all sufficiently large $n \ge N_0(\Lambda)$, if an $n$-point diameter minimiser is congruent to a subset of $\Lambda$, then $\operatorname{covol}(\Lambda) = \sqrt{3}/2$ ($\Lambda \cong A_2$) and $h(n) = \infty$. (Whether large-$n$ minimisers can ever lie in a planar lattice remains unknown; equivalently, for each fixed unit-separated planar lattice $\Lambda$, whenever $h(n) < \infty$ for $n \ge N_0(\Lambda)$, no minimiser lies in $\Lambda$.) The Lean proof avoids Pick's theorem and polygon triangulation via a self-contained 2D Hadwiger–Ohmann box Brunn–Minkowski inequality, an angle-free polar support bound, and Eisenstein integer divisor bounds.
 4. **90-Digit Certified Census ($n = 2 \dots 50$):**
    Across the benchmark records for $n = 2 \dots 50$, 22/49 (44.9%) — and 14/17 (82.4%) in $n = 34 \dots 50$ — exhibit either strictly free rattlers (18 cases) or releasable zero-stress passengers (4 cases: $n = 28, 44, 45, 50$), with positive joint pocket radii verified at 90 digits, while $n = 48$ exhibits discrete equal-diameter twinning without rattlers.
+
+---
+
+## 3. arXiv `math.MG` Endorsement Request Draft (Endorsement Code `L746GG`)
+
+**Subject:** arXiv `math.MG` endorsement request — Lean 4 verified manuscript on Erdős Problem #103 (Zenodo DOI `10.5281/zenodo.24666420`)
+
+Dear Prof. [Name],
+
+I am an independent researcher (ORCID `0009-0004-7781-2004`) preparing my first arXiv submission in `math.MG` (Metric Geometry) on Erdős Problem #103 (multiplicity $h(n)$ of incongruent minimum-diameter unit-separated $n$-point sets in $\mathbb{R}^2$), and I would be very grateful if you might consider endorsing me for `math.MG`.
+
+The manuscript and its complete Lean 4 (`v4.36.0` + Mathlib, zero `sorry`) formalization are publicly archived so you can inspect the full paper and machine-checked proofs directly:
+
+- **Zenodo Archive (PDF + Source + Lean 4):** `https://doi.org/10.5281/zenodo.24666420`
+- **GitHub Release (`v1.0.0`, commit `151464d8b74e12284ff6d11a2a4de154be4bcd6c`):** `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0`
+- **Palomar Registry (6-kernel Lean 4 verification):** `[PALOMAR_ID_HERE]`
+
+In brief, the manuscript proves (and formalizes in Lean 4 without `sorry`):
+1. An unconditional lattice covolume exclusion ($\operatorname{covol}(\Lambda) > \sqrt{3}/2$) and a fixed-lattice minimiser dichotomy ($\Lambda$ unit-separated $\implies$ for all sufficiently large $n \ge N_0(\Lambda)$, any minimiser in $\Lambda$ forces $\Lambda \cong A_2$ and $h(n) = \infty$), via a self-contained 2D box Brunn–Minkowski proof and Eisenstein divisor bounds.
+2. An explicit algebraic non-congruent equal-diameter rigid twin pair at $n = 48$ (exact irreducible sextic diameter $D_{48}^2 \approx 44.9817$, proving $D(48) = D_{48} \implies h(48) \ge 2$), accompanied by a 90-digit Krawczyk/LP census across $n = 2 \dots 50$.
+
+If you find the work appropriate for `math.MG`, my arXiv endorsement link is:
+- **Endorsement URL:** `https://arxiv.org/auth/endorse?x=L746GG` (Code: `L746GG`)
+
+Thank you very much for your time and consideration.
+
+Sincerely,  
+Mingyu Jeong  
+ORCID: 0009-0004-7781-2004

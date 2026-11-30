@@ -30,7 +30,7 @@ Main results:
    interior vertex with `≤ 2` unit neighbors forces `Erdos103.h n = ⊤`.
 -/
 
-open scoped BigOperators Real ENNReal
+open scoped BigOperators Real ENNReal Classical
 
 @[expose] public section
 
@@ -407,5 +407,25 @@ theorem h_eq_top_of_interior_deg_le_two {n : ℕ} (hn : 2 ≤ n)
   have hfin : h n < ⊤ := lt_top_iff_ne_top.2 hne
   have hge3 := three_le_unitNeighbor_card_of_interior hn hfin hA hpA hpint
   omega
+
+/-- **Interior Unit-Degree Sum Lower Bound (`∀ n ≥ 2`):**
+Whenever `Erdos103.h n < ⊤`, the total sum of unit-distance degrees across any `n`-minimiser `A`
+is at least `3` times the number of interior vertices of `conv A` (equivalently, since
+`∑ p ∈ A, (unitNeighbors A p).card = 2 * |E₁|`, the number of unordered unit struts is at least
+`(3 / 2)` times the number of interior vertices). -/
+theorem three_mul_interior_card_le_sum_unitNeighbors {n : ℕ} (hn : 2 ≤ n) (hfin : h n < ⊤)
+    {A : Finset Plane} (hA : IsMinimiser n A) :
+    3 * (A.filter (fun p => p ∈ interior (convexHull ℝ (A : Set Plane)))).card ≤
+      ∑ p ∈ A, (unitNeighbors A p).card := by
+  classical
+  set Aint : Finset Plane := A.filter (fun p => p ∈ interior (convexHull ℝ (A : Set Plane)))
+  calc 3 * Aint.card
+      = ∑ _p ∈ Aint, 3 := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
+    _ ≤ ∑ p ∈ Aint, (unitNeighbors A p).card := by
+        refine Finset.sum_le_sum fun p hp => ?_
+        have hpf := Finset.mem_filter.1 hp
+        exact three_le_unitNeighbor_card_of_interior hn hfin hA hpf.1 hpf.2
+    _ ≤ ∑ p ∈ A, (unitNeighbors A p).card :=
+        Finset.sum_le_sum_of_subset (Finset.filter_subset _ _)
 
 end Erdos103

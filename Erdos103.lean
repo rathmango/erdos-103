@@ -12,3 +12,5 @@ public import Erdos103.Lattice
 public import Erdos103.Twins48
 public import Erdos103.Caging
 public import Erdos103.DefectBridge
+public import Erdos103.DiskRelease
+public import Erdos103.Triplet61
