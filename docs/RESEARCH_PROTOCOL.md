@@ -17,9 +17,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_85cef2d49667` *(follow-up of `ctx_39e8e741a6cd`)* | active (`keep-open`, idle after Cycle 13 & 13B debates) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_068cfafcb5fe` *(follow-up of `ctx_85cef2d49667`)* | active (`keep-open`, idle after Cycle 14 blank-slate debate) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_28f08e46e51f` *(follow-up of `ctx_e059da46e5bc`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 13 Phase 1 + Phase 2 audits **PASS** — 41/41 new declarations clean, B1 gate falsified on count + soundness) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_cea39d53a026` *(follow-up of `ctx_c6417061854e`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 14 Phase 2 audit: Lean `Tensegrity` + `PlateauCollapse` 34/34 **PASS** `[propext, Classical.choice, Quot.sound]`, Gate 1A **PASS WITH NOTES**) |
 
 ## 3. Debate & Verification Logs
 
