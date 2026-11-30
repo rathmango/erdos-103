@@ -31,6 +31,13 @@ Main results:
    *(No extra hypotheses; note that no large `n` is known to satisfy the antecedent — the
    contrapositive rules out lattice minimisers whenever `h n < ⊤`, while item 3 is
    genuinely non-vacuous.)*
+5. `eventually_uniform_not_isMinimiser_of_covolume_ge`: **Uniform Covolume-Gap Exclusion** —
+   for every `η > 0`, there is a SINGLE threshold `N₀(η)` (independent of the lattice!)
+   such that for all `n ≥ N₀(η)` and EVERY unit-separated planar lattice `Λ = ℤ v₁ + ℤ v₂`
+   with `covolume v₁ v₂ ≥ √3 / 2 + η`, NO `n`-point diameter minimiser is congruent to a
+   subset of `Λ`. *(Proved via Gauss basis reduction: `covolume ≤ 2` feeds a uniform
+   `‖b₁‖ + ‖b₂‖ ≤ 5` bound into `BoxBM`, while `covolume > 2` uses uniform orthogonal
+   strip counting onto `b₁⊥` for `n ≥ 200`.)*
 -/
 
 open MeasureTheory Set
@@ -489,32 +496,21 @@ theorem exists_isometry_planarLattice_eq_a2 (v₁ v₂ : Plane)
   · rintro ⟨p, rfl⟩
     exact ⟨ψ (a2Vec p), ⟨p, (hψ_a2 p).symm⟩, ψ.symm_apply_apply _⟩
 
-/-! ### 2. Strict Covolume Exclusion (`√3 / 2 < covolume v₁ v₂`) -/
+/-! ### 2. Strict Covolume Exclusion (`√3 / 2 < covolume v₁ v₂`) & Uniform Covolume-Gap Exclusion -/
 
-/-- **Strict Covolume Exclusion (Unconditional & Non-Vacuous):**
-If a planar lattice `Λ(v₁, v₂)` has covolume strictly exceeding `√3 / 2` (which already
-implies full rank, and requires no unit-separation hypothesis), then for all sufficiently
-large `n`, NO `n`-point diameter minimiser is congruent to a subset of `Λ`. -/
-theorem eventually_not_isMinimiser_of_covolume_gt (v₁ v₂ : Plane)
-    (hgt : Real.sqrt 3 / 2 < covolume v₁ v₂) :
-    ∀ᶠ n in Filter.atTop,
-      ¬ ∃ A : Finset Plane, IsMinimiser n A ∧ IsLatticeSubset v₁ v₂ A := by
+/-- **Box-Brunn–Minkowski Lattice Area Inequality (Quantitative):**
+For ANY planar lattice `Λ(v₁, v₂)` and ANY `n`-point diameter minimiser `A` congruent to a
+subset of `Λ(v₁, v₂)`,
+`(covolume v₁ v₂ - √3 / 2) * n ≤ (π * (‖v₁‖ + ‖v₂‖) / 2) * √(2 * n) + π * (‖v₁‖ + ‖v₂‖)² / 4`. -/
+private lemma boxBM_minimiser_area_bound (v₁ v₂ : Plane) {n : ℕ}
+    (A : Finset Plane) (hAmin : IsMinimiser n A) (hlat : IsLatticeSubset v₁ v₂ A) :
+    (covolume v₁ v₂ - Real.sqrt 3 / 2) * (n : ℝ) ≤
+      (Real.pi * (‖v₁‖ + ‖v₂‖) / 2) * Real.sqrt (2 * (n : ℝ)) +
+        Real.pi * (‖v₁‖ + ‖v₂‖) ^ 2 / 4 := by
+  rcases hlat with ⟨f, hfsub⟩
   set Δ : ℝ := covolume v₁ v₂
-  set δ : ℝ := Δ - Real.sqrt 3 / 2
-  have hδ : 0 < δ := sub_pos.2 hgt
   set C : ℝ := ‖v₁‖ + ‖v₂‖
   have hC : 0 ≤ C := by positivity
-  -- Choose `N₁` large enough so `δ * n > (π * C / 2) * √(2 * n) + π * C² / 4`
-  set B : ℝ := (Real.pi * C * Real.sqrt 2 + Real.pi * C ^ 2 / 4 + 1) / δ
-  set N₁ : ℕ := max 1 (Nat.ceil (B ^ 2) + 1)
-  rw [Filter.eventually_atTop]
-  refine ⟨N₁, fun n hn ⟨A, hAmin, f, hfsub⟩ => ?_⟩
-  have hn1 : 1 ≤ n := le_trans (le_max_left _ _) hn
-  have hnB : B ^ 2 < (n : ℝ) := by
-    have h1 : Nat.ceil (B ^ 2) + 1 ≤ n := le_trans (le_max_right _ _) hn
-    have h2 : B ^ 2 ≤ (Nat.ceil (B ^ 2) : ℝ) := Nat.le_ceil _
-    have h3 : (Nat.ceil (B ^ 2) : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast h1
-    linarith
   set X : Finset Plane := A.image f
   have hXmin : IsMinimiser n X := isMinimiser_image_isometry hAmin f
   have hXsub : (X : Set Plane) ⊆ planarLattice v₁ v₂ := by
@@ -624,13 +620,19 @@ theorem eventually_not_isMinimiser_of_covolume_gt (v₁ v₂ : Plane)
     rw [hD_eq]; exact pi_div_four_mul_minDiam_sq_le n
   have hD_sqrt : D ≤ Real.sqrt (2 * (n : ℝ)) := by
     rw [hD_eq]; exact minDiam_le_sqrt_two_mul n
-  have hδn : δ * (n : ℝ) ≤ (Real.pi * C / 2) * Real.sqrt (2 * (n : ℝ)) + Real.pi * C ^ 2 / 4 := by
-    have hRsq : Real.pi * R ^ 2 = (Real.pi / 4) * D ^ 2 + (Real.pi * C / 2) * D + Real.pi * C ^ 2 / 4 := by
-      dsimp [R]; ring
-    have hCD : (Real.pi * C / 2) * D ≤ (Real.pi * C / 2) * Real.sqrt (2 * (n : ℝ)) :=
-      mul_le_mul_of_nonneg_left hD_sqrt (by positivity)
-    dsimp [δ]
-    linarith
+  have hRsq : Real.pi * R ^ 2 = (Real.pi / 4) * D ^ 2 + (Real.pi * C / 2) * D + Real.pi * C ^ 2 / 4 := by
+    dsimp [R]; ring
+  have hCD : (Real.pi * C / 2) * D ≤ (Real.pi * C / 2) * Real.sqrt (2 * (n : ℝ)) :=
+    mul_le_mul_of_nonneg_left hD_sqrt (by positivity)
+  linarith
+
+/-- Contradiction helper: if `δ * n ≤ (π * C / 2) * √(2 * n) + π * C² / 4` with `δ > 0, C ≥ 0`,
+then `n ≤ ((π * C * √2 + π * C² / 4 + 1) / δ)²`. -/
+private lemma not_boxBM_area_of_large_n {δ C : ℝ} (hδ : 0 < δ) (hC : 0 ≤ C) {n : ℕ} (hn1 : 1 ≤ n)
+    (hnB : ((Real.pi * C * Real.sqrt 2 + Real.pi * C ^ 2 / 4 + 1) / δ) ^ 2 < (n : ℝ))
+    (hineq : δ * (n : ℝ) ≤ (Real.pi * C / 2) * Real.sqrt (2 * (n : ℝ)) + Real.pi * C ^ 2 / 4) :
+    False := by
+  set B : ℝ := (Real.pi * C * Real.sqrt 2 + Real.pi * C ^ 2 / 4 + 1) / δ
   have hsqrtn_ge1 : (1 : ℝ) ≤ Real.sqrt (n : ℝ) := by
     have hn1R : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
     rw [Real.le_sqrt (by norm_num) (by linarith)]; linarith
@@ -666,6 +668,298 @@ theorem eventually_not_isMinimiser_of_covolume_gt (v₁ v₂ : Plane)
       dsimp [B]; exact mul_div_cancel₀ _ (ne_of_gt hδ)
     linarith
   linarith
+
+/-- **Strict Covolume Exclusion (Unconditional & Non-Vacuous):**
+If a planar lattice `Λ(v₁, v₂)` has covolume strictly exceeding `√3 / 2` (which already
+implies full rank, and requires no unit-separation hypothesis), then for all sufficiently
+large `n`, NO `n`-point diameter minimiser is congruent to a subset of `Λ`. -/
+theorem eventually_not_isMinimiser_of_covolume_gt (v₁ v₂ : Plane)
+    (hgt : Real.sqrt 3 / 2 < covolume v₁ v₂) :
+    ∀ᶠ n in Filter.atTop,
+      ¬ ∃ A : Finset Plane, IsMinimiser n A ∧ IsLatticeSubset v₁ v₂ A := by
+  set δ : ℝ := covolume v₁ v₂ - Real.sqrt 3 / 2
+  have hδ : 0 < δ := sub_pos.2 hgt
+  set C : ℝ := ‖v₁‖ + ‖v₂‖
+  have hC : 0 ≤ C := by positivity
+  set B : ℝ := (Real.pi * C * Real.sqrt 2 + Real.pi * C ^ 2 / 4 + 1) / δ
+  set N₁ : ℕ := max 1 (Nat.ceil (B ^ 2) + 1)
+  rw [Filter.eventually_atTop]
+  refine ⟨N₁, fun n hn ⟨A, hAmin, hlat⟩ => ?_⟩
+  have hn1 : 1 ≤ n := le_trans (le_max_left _ _) hn
+  have hnB : B ^ 2 < (n : ℝ) := by
+    have h1 : Nat.ceil (B ^ 2) + 1 ≤ n := le_trans (le_max_right _ _) hn
+    have h2 : B ^ 2 ≤ (Nat.ceil (B ^ 2) : ℝ) := Nat.le_ceil _
+    have h3 : (Nat.ceil (B ^ 2) : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast h1
+    linarith
+  exact not_boxBM_area_of_large_n hδ hC hn1 hnB (boxBM_minimiser_area_bound v₁ v₂ A hAmin hlat)
+
+/-- Any finite integer set whose pairwise differences are bounded by `L ≥ 0` has cardinality
+at most `L + 1`. -/
+private lemma card_finset_int_le_of_sub_le (T : Finset ℤ) {L : ℝ} (hL : 0 ≤ L)
+    (hdiam : ∀ x ∈ T, ∀ y ∈ T, ((x - y : ℤ) : ℝ) ≤ L) :
+    (T.card : ℝ) ≤ L + 1 := by
+  by_cases hne : T.Nonempty
+  · set m : ℤ := T.min' hne
+    have hm : m ∈ T := Finset.min'_mem T hne
+    have hsub : T ⊆ Finset.Icc m (m + ⌊L⌋) := by
+      intro x hx
+      refine Finset.mem_Icc.2 ⟨Finset.min'_le T x hx, ?_⟩
+      have hle : ((x - m : ℤ) : ℝ) ≤ L := hdiam x hx m hm
+      have hfl : x - m ≤ ⌊L⌋ := Int.le_floor.2 hle
+      omega
+    have hfl_nn : 0 ≤ ⌊L⌋ := Int.floor_nonneg.2 hL
+    have hcard_le : T.card ≤ (Finset.Icc m (m + ⌊L⌋)).card := Finset.card_le_card hsub
+    have hIcc : (Finset.Icc m (m + ⌊L⌋)).card = (⌊L⌋ + 1).toNat := by
+      rw [Int.card_Icc]; congr 1; ring
+    have hcardR : (T.card : ℝ) ≤ ((⌊L⌋ + 1).toNat : ℝ) := by
+      exact_mod_cast (hIcc ▸ hcard_le)
+    have htoNat : (((⌊L⌋ + 1).toNat : ℕ) : ℝ) = (⌊L⌋ : ℝ) + 1 := by
+      have hZ : (((⌊L⌋ + 1).toNat : ℕ) : ℤ) = ⌊L⌋ + 1 := Int.toNat_of_nonneg (by omega)
+      have hR : (((⌊L⌋ + 1).toNat : ℕ) : ℝ) = ((⌊L⌋ + 1 : ℤ) : ℝ) := by exact_mod_cast hZ
+      push_cast at hR
+      exact hR
+    linarith [Int.floor_le L]
+  · rw [Finset.not_nonempty_iff_eq_empty.1 hne, Finset.card_empty, Nat.cast_zero]
+    linarith
+
+/-- **Large-Covolume Orthogonal Strip-Counting Exclusion (`covolume > 2`, `n ≥ 200`):**
+For ANY reduced basis `(b₁, b₂)` with `1 ≤ ‖b₁‖ ≤ ‖b₂‖`, `|⟪b₁, b₂⟫| ≤ ½ ‖b₁‖²`, and
+`covolume b₁ b₂ > 2`, NO `n`-point diameter minimiser with `n ≥ 200` is congruent to a subset
+of `Λ(b₁, b₂)`. -/
+private lemma not_isMinimiser_of_reduced_covolume_gt_two (b₁ b₂ : Plane)
+    (hb1 : (1 : ℝ) ≤ ‖b₁‖) (hb12 : ‖b₁‖ ≤ ‖b₂‖)
+    (hproj : |inner ℝ b₁ b₂| ≤ (1 / 2 : ℝ) * ‖b₁‖ ^ 2)
+    (hgt2 : (2 : ℝ) < covolume b₁ b₂)
+    {n : ℕ} (hn200 : 200 ≤ n)
+    (A : Finset Plane) (hAmin : IsMinimiser n A) (hlat : IsLatticeSubset b₁ b₂ A) :
+    False := by
+  rcases hlat with ⟨f, hfsub⟩
+  set Δ : ℝ := covolume b₁ b₂
+  have hΔ_pos : 0 < Δ := by linarith
+  have hb1_pos : 0 < ‖b₁‖ := by linarith
+  set X : Finset Plane := A.image f
+  have hXmin : IsMinimiser n X := isMinimiser_image_isometry hAmin f
+  have hXsub : (X : Set Plane) ⊆ planarLattice b₁ b₂ := by
+    simpa [X, Finset.coe_image] using hfsub
+  have hXcard : X.card = n := hXmin.1.1
+  set D : ℝ := Metric.diam (X : Set Plane)
+  have hD_eq : D = minDiam n := hXmin.diam_eq
+  have hD_nn : 0 ≤ D := Metric.diam_nonneg
+  -- Pull `X` back to `S : Finset (ℤ × ℤ)` of cardinality `n`
+  have hcoord : ∀ x : Plane, x ∈ X → ∃ p : ℤ × ℤ, (p.1 : ℝ) • b₁ + (p.2 : ℝ) • b₂ = x :=
+    fun x hx => hXsub hx
+  choose coord hcoord_eq using hcoord
+  set S : Finset (ℤ × ℤ) := X.attach.image fun x => coord x.1 x.2
+  have hScard : S.card = n := by
+    have hinj : Function.Injective (fun x : {x // x ∈ X} => coord x.1 x.2) := by
+      intro x₁ x₂ h
+      dsimp only at h
+      apply Subtype.ext
+      rw [← hcoord_eq x₁.1 x₁.2, ← hcoord_eq x₂.1 x₂.2, h]
+    rw [Finset.card_image_of_injective _ hinj, Finset.card_attach, hXcard]
+  have hS_dist : ∀ p ∈ S, ∀ q ∈ S,
+      ‖(((p.1 - q.1 : ℤ) : ℝ) • b₁ + ((p.2 - q.2 : ℤ) : ℝ) • b₂)‖ ≤ D := by
+    intro p hp q hq
+    rcases Finset.mem_image.1 hp with ⟨x, _, rfl⟩
+    rcases Finset.mem_image.1 hq with ⟨y, _, rfl⟩
+    have hx := hcoord_eq x.1 x.2
+    have hy := hcoord_eq y.1 y.2
+    have hdiff : (((coord x.1 x.2).1 - (coord y.1 y.2).1 : ℤ) : ℝ) • b₁ +
+        (((coord x.1 x.2).2 - (coord y.1 y.2).2 : ℤ) : ℝ) • b₂ = x.1 - y.1 := by
+      calc (((coord x.1 x.2).1 - (coord y.1 y.2).1 : ℤ) : ℝ) • b₁ +
+            (((coord x.1 x.2).2 - (coord y.1 y.2).2 : ℤ) : ℝ) • b₂
+          = (((coord x.1 x.2).1 : ℝ) • b₁ + ((coord x.1 x.2).2 : ℝ) • b₂) -
+            (((coord y.1 y.2).1 : ℝ) • b₁ + ((coord y.1 y.2).2 : ℝ) • b₂) := by
+              push_cast; module
+        _ = x.1 - y.1 := by rw [hx, hy]
+    rw [hdiff, ← dist_eq_norm]
+    exact Metric.dist_le_diam_of_mem X.finite_toSet.isBounded x.2 y.2
+  -- Orthogonal vector `e_perp` to `b₁` with `‖e_perp‖ = ‖b₁‖` and `|⟪b₂, e_perp⟫| = Δ`
+  set e_perp : Plane := !₂[-b₁ 1, b₁ 0]
+  have he_norm : ‖e_perp‖ = ‖b₁‖ := by
+    have hsq : ‖e_perp‖ ^ 2 = ‖b₁‖ ^ 2 := by
+      rw [norm_sq_plane_eq, norm_sq_plane_eq]
+      simp [e_perp]; ring
+    nlinarith [norm_nonneg e_perp, norm_nonneg b₁]
+  have hb1_orth : inner ℝ b₁ e_perp = 0 := by
+    rw [inner_plane_eq]; simp [e_perp]; ring
+  have hb2_inner : |inner ℝ b₂ e_perp| = Δ := by
+    rw [inner_plane_eq]; unfold Δ covolume
+    simp only [e_perp, Matrix.cons_val_zero, Matrix.cons_val_one]
+    congr 1; ring
+  -- Bound the number of distinct `b`-fibers (`S.image Prod.snd`) by `D * ‖b₁‖ / Δ + 1`
+  set Bset : Finset ℤ := S.image Prod.snd
+  have hBcard : (Bset.card : ℝ) ≤ D * ‖b₁‖ / Δ + 1 := by
+    refine card_finset_int_le_of_sub_le Bset (by positivity) fun b' hb' b'' hb'' => ?_
+    rcases Finset.mem_image.1 hb' with ⟨p, hpS, rfl⟩
+    rcases Finset.mem_image.1 hb'' with ⟨q, hqS, rfl⟩
+    have hcs := abs_real_inner_le_norm
+      ((((p.1 - q.1 : ℤ) : ℝ) • b₁ + ((p.2 - q.2 : ℤ) : ℝ) • b₂)) e_perp
+    have hlin : inner ℝ (((p.1 - q.1 : ℤ) : ℝ) • b₁ + ((p.2 - q.2 : ℤ) : ℝ) • b₂) e_perp =
+        ((p.2 - q.2 : ℤ) : ℝ) * inner ℝ b₂ e_perp := by
+      rw [inner_add_left, real_inner_smul_left, real_inner_smul_left, hb1_orth, mul_zero, zero_add]
+    rw [hlin, abs_mul, hb2_inner, he_norm] at hcs
+    have hle_D := hS_dist p hpS q hqS
+    have hmul : ((p.2 - q.2 : ℤ) : ℝ) * Δ ≤ D * ‖b₁‖ := by
+      calc ((p.2 - q.2 : ℤ) : ℝ) * Δ
+          ≤ |((p.2 - q.2 : ℤ) : ℝ)| * Δ :=
+            mul_le_mul_of_nonneg_right (le_abs_self _) hΔ_pos.le
+        _ ≤ ‖(((p.1 - q.1 : ℤ) : ℝ) • b₁ + ((p.2 - q.2 : ℤ) : ℝ) • b₂)‖ * ‖b₁‖ := hcs
+        _ ≤ D * ‖b₁‖ := mul_le_mul_of_nonneg_right hle_D hb1_pos.le
+    exact (le_div_iff₀ hΔ_pos).2 hmul
+  -- Bound each fixed-`b` fiber cardinality by `D / ‖b₁‖ + 1`
+  have hfiber_card : ∀ b : ℤ, ((S.filter fun p => p.2 = b).card : ℝ) ≤ D / ‖b₁‖ + 1 := by
+    intro b
+    set F : Finset (ℤ × ℤ) := S.filter fun p => p.2 = b
+    have hF_eq : F.card = (F.image Prod.fst).card := by
+      refine (Finset.card_image_of_injOn fun p hp q hq hfst => ?_).symm
+      have hp2 : p.2 = b := (Finset.mem_filter.1 hp).2
+      have hq2 : q.2 = b := (Finset.mem_filter.1 hq).2
+      exact Prod.ext hfst (hp2.trans hq2.symm)
+    rw [hF_eq]
+    refine card_finset_int_le_of_sub_le (F.image Prod.fst) (by positivity) fun a₁ ha₁ a₂ ha₂ => ?_
+    rcases Finset.mem_image.1 ha₁ with ⟨p, hpF, rfl⟩
+    rcases Finset.mem_image.1 ha₂ with ⟨q, hqF, rfl⟩
+    have hpS : p ∈ S := (Finset.mem_filter.1 hpF).1
+    have hqS : q ∈ S := (Finset.mem_filter.1 hqF).1
+    have hpq2 : p.2 = q.2 := (Finset.mem_filter.1 hpF).2.trans (Finset.mem_filter.1 hqF).2.symm
+    have hle_D := hS_dist p hpS q hqS
+    rw [hpq2, sub_self, Int.cast_zero, zero_smul, add_zero, norm_smul, Real.norm_eq_abs] at hle_D
+    have hmul : ((p.1 - q.1 : ℤ) : ℝ) * ‖b₁‖ ≤ D :=
+      (mul_le_mul_of_nonneg_right (le_abs_self _) hb1_pos.le).trans hle_D
+    exact (le_div_iff₀ hb1_pos).2 hmul
+  -- Multiply fiber count by max fiber size: `n ≤ (D * ‖b₁‖ / Δ + 1) * (D / ‖b₁‖ + 1)`
+  have hn_le_prod : (n : ℝ) ≤ (D * ‖b₁‖ / Δ + 1) * (D / ‖b₁‖ + 1) := by
+    have hpart : S.card = ∑ b ∈ Bset, (S.filter fun p => p.2 = b).card := by
+      rw [← Finset.card_biUnion]
+      · congr 1; ext p; simp [Bset]; exact fun h => ⟨p.1, h⟩
+      · intro b₁' _ b₂' _ hne
+        change Disjoint _ _
+        rw [Finset.disjoint_left]
+        intro p h₁ h₂
+        exact hne ((Finset.mem_filter.1 h₁).2.symm.trans (Finset.mem_filter.1 h₂).2)
+    have hsumR : (n : ℝ) = ∑ b ∈ Bset, ((S.filter fun p => p.2 = b).card : ℝ) := by
+      rw [← hScard, hpart]; push_cast; rfl
+    calc (n : ℝ)
+        = ∑ b ∈ Bset, ((S.filter fun p => p.2 = b).card : ℝ) := hsumR
+      _ ≤ ∑ _b ∈ Bset, (D / ‖b₁‖ + 1) := Finset.sum_le_sum fun b _ => hfiber_card b
+      _ = (Bset.card : ℝ) * (D / ‖b₁‖ + 1) := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (D * ‖b₁‖ / Δ + 1) * (D / ‖b₁‖ + 1) :=
+          mul_le_mul_of_nonneg_right hBcard (by positivity)
+  -- Reduced-basis bound `(3/4) ‖b₁‖² ≤ Δ²`, hence `‖b₁‖ ≤ 2 * Δ` and `n ≤ D² / 2 + 3 * D + 1`
+  have hb1_le_2Δ : ‖b₁‖ ≤ 2 * Δ := by
+    have hcov_sq : Δ ^ 2 = ‖b₁‖ ^ 2 * ‖b₂‖ ^ 2 - inner ℝ b₁ b₂ ^ 2 := covolume_sq_eq b₁ b₂
+    have hproj_sq : inner ℝ b₁ b₂ ^ 2 ≤ ((1 / 2 : ℝ) * ‖b₁‖ ^ 2) ^ 2 := by
+      rw [← sq_abs (inner ℝ b₁ b₂)]
+      exact pow_le_pow_left₀ (abs_nonneg _) hproj 2
+    have h12_sq : ‖b₁‖ ^ 2 ≤ ‖b₂‖ ^ 2 := by nlinarith only [hb1, hb12]
+    have h1_sq : (1 : ℝ) ≤ ‖b₁‖ ^ 2 := by nlinarith only [hb1]
+    have hprod : ‖b₁‖ ^ 4 ≤ ‖b₁‖ ^ 2 * ‖b₂‖ ^ 2 := by nlinarith only [h12_sq, sq_nonneg ‖b₁‖]
+    have h34 : (3 / 4 : ℝ) * ‖b₁‖ ^ 2 ≤ Δ ^ 2 := by
+      have h34' : (3 / 4 : ℝ) * ‖b₁‖ ^ 4 ≤ Δ ^ 2 := by linarith only [hcov_sq, hproj_sq, hprod]
+      nlinarith only [h1_sq, h34', sq_nonneg ‖b₁‖]
+    nlinarith only [h34, hΔ_pos, hb1_pos]
+  have hterm1 : (D * ‖b₁‖ / Δ) * (D / ‖b₁‖) ≤ D ^ 2 / 2 := by
+    have hcancel : (D * ‖b₁‖ / Δ) * (D / ‖b₁‖) = D ^ 2 / Δ := by
+      field_simp [ne_of_gt hΔ_pos, ne_of_gt hb1_pos]
+    rw [hcancel]
+    exact div_le_div_of_nonneg_left (sq_nonneg D) (by positivity) hgt2.le
+  have hterm2 : D * ‖b₁‖ / Δ ≤ 2 * D := by
+    rw [div_le_iff₀ hΔ_pos]; nlinarith only [hb1_le_2Δ, hD_nn]
+  have hterm3 : D / ‖b₁‖ ≤ D := by
+    rw [div_le_iff₀ hb1_pos]; nlinarith only [hb1, hD_nn]
+  have hn_le_D : (n : ℝ) ≤ D ^ 2 / 2 + 3 * D + 1 := by
+    have hexp : (D * ‖b₁‖ / Δ + 1) * (D / ‖b₁‖ + 1) =
+        (D * ‖b₁‖ / Δ) * (D / ‖b₁‖) + D * ‖b₁‖ / Δ + D / ‖b₁‖ + 1 := by ring
+    linarith only [hn_le_prod, hexp, hterm1, hterm2, hterm3]
+  -- Combine with `Bridge` bounds `(π/4) D² ≤ (√3/2) n` and `D ≤ √(2n)` (`n ≥ 200` contradiction!)
+  have hOm1 : (Real.pi / 4) * D ^ 2 ≤ (Real.sqrt 3 / 2) * (n : ℝ) := by
+    rw [hD_eq]; exact pi_div_four_mul_minDiam_sq_le n
+  have hD_sqrt : D ≤ Real.sqrt (2 * (n : ℝ)) := by
+    rw [hD_eq]; exact minDiam_le_sqrt_two_mul n
+  have hsqrt3_lt2 : Real.sqrt 3 < 2 := by
+    nlinarith only [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3]
+  have hDsq_le : D ^ 2 ≤ (4 / 3 : ℝ) * (n : ℝ) := by
+    have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three
+    have h1 : (3 / 4 : ℝ) * D ^ 2 ≤ (Real.pi / 4) * D ^ 2 := by nlinarith only [hpi3, sq_nonneg D]
+    have h2 : (Real.sqrt 3 / 2) * (n : ℝ) ≤ (n : ℝ) := by
+      nlinarith only [hsqrt3_lt2, Nat.cast_nonneg (α := ℝ) n]
+    linarith only [h1, hOm1, h2]
+  have hlin_sqrt : (n : ℝ) - 3 ≤ 9 * Real.sqrt (2 * (n : ℝ)) := by
+    linarith only [hn_le_D, hDsq_le, hD_sqrt]
+  have hn200R : (200 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn200
+  have hsq_contra : ((n : ℝ) - 3) ^ 2 ≤ 162 * (n : ℝ) := by
+    have h1 : ((n : ℝ) - 3) ^ 2 ≤ (9 * Real.sqrt (2 * (n : ℝ))) ^ 2 :=
+      pow_le_pow_left₀ (by linarith only [hn200R]) hlin_sqrt 2
+    have h2 : (9 * Real.sqrt (2 * (n : ℝ))) ^ 2 = 162 * (n : ℝ) := by
+      rw [mul_pow, Real.sq_sqrt (by positivity)]; ring
+    linarith only [h1, h2]
+  nlinarith only [hsq_contra, hn200R]
+
+/-- **Uniform Covolume-Gap Exclusion (Single `N₀(η)` Across ALL Unit-Separated Planar Lattices):**
+For every `η > 0`, there exists a single threshold `N₀(η)` (independent of `v₁, v₂`) such that
+for all `n ≥ N₀(η)` and EVERY unit-separated planar lattice `Λ = ℤ v₁ + ℤ v₂` with
+`covolume v₁ v₂ ≥ √3 / 2 + η`, NO `n`-point diameter minimiser is congruent to a subset of `Λ`. -/
+theorem eventually_uniform_not_isMinimiser_of_covolume_ge {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ n in Filter.atTop,
+      ∀ (v₁ v₂ : Plane),
+        (∀ a b : ℤ, (a, b) ≠ (0, 0) → (1 : ℝ) ≤ ‖(a : ℝ) • v₁ + (b : ℝ) • v₂‖) →
+        Real.sqrt 3 / 2 + η ≤ covolume v₁ v₂ →
+        ¬ ∃ A : Finset Plane, IsMinimiser n A ∧ IsLatticeSubset v₁ v₂ A := by
+  set B : ℝ := (Real.pi * (5 : ℝ) * Real.sqrt 2 + Real.pi * (5 : ℝ) ^ 2 / 4 + 1) / η
+  set N₀ : ℕ := max 200 (Nat.ceil (B ^ 2) + 1)
+  rw [Filter.eventually_atTop]
+  refine ⟨N₀, fun n hn v₁ v₂ hsep hcov ⟨A, hAmin, hlat⟩ => ?_⟩
+  have hn200 : 200 ≤ n := le_trans (le_max_left _ _) hn
+  have hn1 : 1 ≤ n := by omega
+  have hfull : covolume v₁ v₂ ≠ 0 := by
+    have : 0 < covolume v₁ v₂ := by linarith [Real.sqrt_nonneg 3]
+    exact ne_of_gt this
+  obtain ⟨b₁, b₂, hlat_eq, hcov_eq, hb1, hb12, hproj⟩ := exists_reduced_basis v₁ v₂ hfull hsep
+  have hlat_b : IsLatticeSubset b₁ b₂ A := by
+    rcases hlat with ⟨f, hfsub⟩
+    exact ⟨f, by rwa [hlat_eq]⟩
+  have hcov_b : Real.sqrt 3 / 2 + η ≤ covolume b₁ b₂ := hcov_eq.symm ▸ hcov
+  by_cases hle2 : covolume b₁ b₂ ≤ 2
+  · -- Uniform bounded-covolume regime (`covolume ≤ 2`): `‖b₁‖ + ‖b₂‖ ≤ 5` uniformly!
+    have hC_le5 : ‖b₁‖ + ‖b₂‖ ≤ 5 := by
+      have hcov_sq := covolume_sq_eq b₁ b₂
+      have hproj_sq : inner ℝ b₁ b₂ ^ 2 ≤ ((1 / 2 : ℝ) * ‖b₁‖ ^ 2) ^ 2 := by
+        rw [← sq_abs (inner ℝ b₁ b₂)]
+        exact pow_le_pow_left₀ (abs_nonneg _) hproj 2
+      have h12_sq : ‖b₁‖ ^ 2 ≤ ‖b₂‖ ^ 2 := by nlinarith
+      have h1_sq : (1 : ℝ) ≤ ‖b₁‖ ^ 2 := by nlinarith
+      have hb2_sq : (3 / 4 : ℝ) * ‖b₂‖ ^ 2 ≤ 4 := by
+        have hprod : ‖b₁‖ ^ 4 ≤ ‖b₁‖ ^ 2 * ‖b₂‖ ^ 2 := by nlinarith only [h12_sq, sq_nonneg ‖b₁‖]
+        have h34 : (3 / 4 : ℝ) * (‖b₁‖ ^ 2 * ‖b₂‖ ^ 2) ≤ covolume b₁ b₂ ^ 2 := by
+          linarith only [hcov_sq, hproj_sq, hprod]
+        have hcov_nn : 0 ≤ covolume b₁ b₂ := abs_nonneg _
+        have hcov4 : covolume b₁ b₂ ^ 2 ≤ 4 := by nlinarith only [hle2, hcov_nn]
+        have hb2_le : ‖b₂‖ ^ 2 ≤ ‖b₁‖ ^ 2 * ‖b₂‖ ^ 2 := by nlinarith only [h1_sq, sq_nonneg ‖b₂‖]
+        linarith only [h34, hcov4, hb2_le]
+      have hb2_le : ‖b₂‖ ≤ 5 / 2 := by nlinarith only [hb2_sq, norm_nonneg b₂]
+      linarith only [hb12, hb2_le]
+    have harea := boxBM_minimiser_area_bound b₁ b₂ A hAmin hlat_b
+    have hη_le : η * (n : ℝ) ≤ (Real.pi * (5 : ℝ) / 2) * Real.sqrt (2 * (n : ℝ)) +
+        Real.pi * (5 : ℝ) ^ 2 / 4 := by
+      have hC_nn : 0 ≤ ‖b₁‖ + ‖b₂‖ := by positivity
+      have h1 : η * (n : ℝ) ≤ (covolume b₁ b₂ - Real.sqrt 3 / 2) * (n : ℝ) := by
+        nlinarith only [hcov_b, Nat.cast_nonneg (α := ℝ) n]
+      have h2 : (Real.pi * (‖b₁‖ + ‖b₂‖) / 2) * Real.sqrt (2 * (n : ℝ)) ≤
+          (Real.pi * (5 : ℝ) / 2) * Real.sqrt (2 * (n : ℝ)) := by
+        gcongr
+      have h3 : Real.pi * (‖b₁‖ + ‖b₂‖) ^ 2 / 4 ≤ Real.pi * (5 : ℝ) ^ 2 / 4 := by
+        gcongr
+      linarith only [h1, harea, h2, h3]
+    have hnB : B ^ 2 < (n : ℝ) := by
+      have h1 : Nat.ceil (B ^ 2) + 1 ≤ n := le_trans (le_max_right _ _) hn
+      have h2 : B ^ 2 ≤ (Nat.ceil (B ^ 2) : ℝ) := Nat.le_ceil _
+      have h3 : (Nat.ceil (B ^ 2) : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast h1
+      linarith
+    exact not_boxBM_area_of_large_n hη (by norm_num : (0 : ℝ) ≤ 5) hn1 hnB hη_le
+  · -- Large-covolume regime (`covolume > 2`): orthogonal strip counting gives `n < 200`!
+    push Not at hle2
+    exact not_isMinimiser_of_reduced_covolume_gt_two b₁ b₂ hb1 hb12 hproj hle2 hn200 A hAmin hlat_b
 
 /-! ### 3. Combined General Unit-Separated Planar Lattice Dichotomy -/
 

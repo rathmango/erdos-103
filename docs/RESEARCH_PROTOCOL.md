@@ -17,9 +17,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_d9bdebe12acd` *(follow-up of `ctx_c358262ffdca`)* | active (`keep-open`, idle after Cycle 9 debate) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_569a03b22aac` *(follow-up of `ctx_d9bdebe12acd`)* | active (`keep-open`, idle after Cycle 10 debate) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_a9be145dd419` *(follow-up of `ctx_63474c58166d`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 9 audit PASS + E1/C1/W1-W3/N1/F1 fixed) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_3f24cba4faac` *(follow-up of `ctx_a9be145dd419`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 10 audit PASS + E1/V1/F1/F2/N1-N4 fixed) |
 
 ## 3. Debate & Verification Logs
 
@@ -34,7 +34,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | :--- | :--- | :--- | :--- |
 | GitHub Release `v1.0.0` | `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0` | **DONE** (`main` frozen at `151464d8...`) | Keep `main` frozen until Palomar finishes |
 | Zenodo Archive | DOI `10.5281/zenodo.24666420` (`https://zenodo.org/records/24666420`) | **DONE** | Cite in arXiv, `erdosproblems.com/103`, & outreach |
-| Palomar Registry | Submission `3m8vdbbu38rf` (`https://submit.palomar-registry.org/`) | **REGISTERING** (`Register this result` clicked & accepted; `"Registration is under way. The record appears once the change is merged."`) | Re-check in ~3 min to capture minted official `PALOMAR-2026-...` ID & permanent public URL |
-| arXiv (`math.MG`) | Submission `8446263`, Endorsement Code **`L746GG`** (`https://arxiv.org/auth/endorse?x=L746GG`) | **BLOCKED (Endorsement)** | Request endorsement via `OUTREACH_DRAFTS.md` §3 (once Palomar ID mints) from a `math.MG` researcher (`kbezdek@ucalgary.ca` / `fodorf@math.u-szeged.hu` / `k.swanepoel@lse.ac.uk`); once endorsed, upload `paper/erdos103_arxiv.tar.gz` via Aside |
-| `erdosproblems.com/103` | `https://www.erdosproblems.com/forum/thread/103` | **SITE-WIDE SUSPENDED** (`"The ability to post new comments has been suspended."` since Oct 2026) | Forum posting unavailable site-wide; verified Lean results are tracked via Palomar Registry + Zenodo DOI |
-| Erich Friedman & Matt Van Horn | `erichfriedman68@gmail.com` | **READY** (draft in `docs/OUTREACH_DRAFTS.md` §1) | Insert official Palomar ID once minted; ask user before drafting/sending Gmail |
+| Palomar Registry | **`PALOMAR-2026-11-30-000030` (v1)** (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1`) | **PUBLISHED & LIVE** (immutable v1, source preserved by Palomar, independent kernels `nanoda` + `con-ron`, Mathlib-only statement deps, `No blocking problems identified`) | Cite `PALOMAR-2026-11-30-000030` in arXiv endorsement & Friedman outreach emails |
+| arXiv (`math.MG`) | Submission `8446263`, Endorsement Code **`L746GG`** (`https://arxiv.org/auth/endorse?x=L746GG`) | **BLOCKED (Endorsement)** | Request endorsement from `kbezdek@ucalgary.ca` (or backup `fodorf@math.u-szeged.hu` / `k.swanepoel@lse.ac.uk`) citing `PALOMAR-2026-11-30-000030` + Zenodo DOI; once endorsed, upload `paper/erdos103_arxiv.tar.gz` via Aside |
+| `erdosproblems.com/103` | `https://www.erdosproblems.com/forum/thread/103` | **SITE-WIDE SUSPENDED** (`"The ability to post new comments has been suspended."` since Oct 2026) | Forum posting unavailable site-wide; verified Lean results are tracked via `PALOMAR-2026-11-30-000030` + Zenodo DOI |
+| Erich Friedman & Matt Van Horn | `erichfriedman68@gmail.com` | **DRAFT SAVED** (in `rathmango9@gmail.com` & `docs/OUTREACH_DRAFTS.md` §1) | Optionally insert live `PALOMAR-2026-11-30-000030` URL before user sends |

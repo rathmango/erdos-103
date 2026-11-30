@@ -188,12 +188,14 @@ def analyze_pockets(n: int, P: np.ndarray) -> dict[str, Any]:
             rho_joint = min(rho_core_at_Q, min_rat_half_slack)
         else:
             rho_joint = rho_core_at_Q
+        rho_joint_safe = max(0.0, rho_joint - 1e-9)
         pockets.append({
             "vertex": idx,
             "raw_slsqp_clearance": raw_clearances[idx],
             "rho_core_max": rho_core,
             "rho_simultaneous": rho_simul,
             "rho_joint_independent": rho_joint,
+            "rho_joint_independent_safe": rho_joint_safe,
             "rho_core_at_recentered": rho_core_at_Q,
             "shift_from_raw": float(np.linalg.norm(Q[idx] - P[idx])),
             "recentered_xy": Q[idx].tolist(),
