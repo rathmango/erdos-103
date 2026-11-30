@@ -54,18 +54,19 @@ I would like to share a companion manuscript and machine-checked Lean 4 (`v4.36.
 
 ## 3. arXiv `math.MG` Endorsement Request Draft (Endorsement Code `L746GG`)
 
-**To:** `kbezdek@ucalgary.ca` (Prof. Károly Bezdek)  
+**Recommended Primary Recipient:** `fodorf@math.u-szeged.hu` (Prof. Ferenc Fodor, University of Szeged — coauthor of András Bezdek & Ferenc Fodor, *Minimal diameter of certain sets in the plane*, JCTA 85(1), 1999, 105–111; active arXiv `math.MG` author, e.g. `arXiv:2508.21392`)  
+*(Note: Do **not** attribute the 1999 JCTA `n = 8` paper to Prof. Károly Bezdek — the coauthor is his brother **András Bezdek**!)*  
 **Subject:** Quick question / arXiv math.MG endorsement request (Erdős Problem #103)
 
-Dear Prof. Bezdek,
+Dear Prof. Fodor,
 
-Apologies for writing out of the blue. My name is Mingyu Jeong, and I'm a software engineer based in Seoul—I spent 2021–2025 at Speak, an AI company backed by the OpenAI Startup Fund, and lately I've been spending my time exploring how numerical optimization and formal proof assistants like Lean 4 can be applied to classic problems in discrete geometry.
+Apologies for writing out of the blue. My name is Mingyu Jeong, and I'm a software engineer based in Seoul. I spent 2021–2025 at Speak, an AI company backed by the OpenAI Startup Fund, and lately I've been spending my time exploring how numerical optimization and formal proof assistants like Lean 4 can be applied to classic problems in discrete geometry.
 
-I got hooked on Erdős Problem #103 after reading your 1999 paper with Ferenc Fodor on the n = 8 case. Of course the main conjectures (h(n) → ∞ and even h(n) ≥ 2 for large n) remain wide open, but I put together a short manuscript recording a couple of concrete results: a fixed-lattice minimiser exclusion and A₂ dichotomy proved via a self-contained 2D box Brunn–Minkowski argument, and an explicit non-congruent equal-diameter rigid twin pair at n = 48 (sharing the same irreducible sextic diameter) alongside a 90-digit census across n = 2..50.
+I got hooked on Erdős Problem #103 after reading your 1999 paper with András Bezdek on the n = 8 case. Of course the main conjectures (h(n) → ∞ and even h(n) ≥ 2 for large n) remain wide open, but I put together a short manuscript recording a couple of concrete results: a fixed-lattice minimiser exclusion and A₂ dichotomy proved via a self-contained 2D box Brunn–Minkowski argument, and an explicit non-congruent equal-diameter rigid twin pair at n = 48 (sharing the same irreducible sextic diameter) alongside a 90-digit census across n = 2..50.
 
-Because I'm writing from outside academia—and did use AI tools together with numerical solvers during exploration and formalization—I made sure every theorem in the paper is completely formalized and machine-checked in Lean 4 (with no sorry's) so that nothing depends on taking an unknown author's word for it. The PDF and full Lean 4 codebase are archived on Zenodo (https://doi.org/10.5281/zenodo.24666420) and GitHub (https://github.com/rathmango/erdos-103/releases/tag/v1.0.0).
+Because I'm writing from outside academia, and did use AI tools together with numerical solvers during exploration and formalization, I made sure every theorem in the paper is completely formalized and machine-checked in Lean 4 (with no sorry's) so that nothing depends on taking an unknown author's word for it. The result is officially registered on the Palomar Registry (PALOMAR-2026-11-30-000030, independently checked across Lean and external kernels: https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1), and the PDF and full Lean 4 codebase are archived on Zenodo (https://doi.org/10.5281/zenodo.24666420) and GitHub (https://github.com/rathmango/erdos-103/releases/tag/v1.0.0).
 
-I'm hoping to post the manuscript to math.MG, which requires an endorsement for first-time authors. If you ever have a few spare minutes to glance at the paper and feel it belongs in math.MG, my endorsement link is https://arxiv.org/auth/endorse?x=L746GG (code: L746GG). I completely understand if you're busy or prefer not to—either way, thank you for your papers, which were a real joy to read.
+I'm hoping to post the manuscript to math.MG, which requires an endorsement for first-time authors. If you ever have a few spare minutes to glance at the paper and feel it belongs in math.MG, my endorsement link is https://arxiv.org/auth/endorse?x=L746GG (code: L746GG). I completely understand if you're busy or prefer not to; either way, thank you for your 1999 paper, which was a real joy to read.
 
 Warm regards,  
 Mingyu Jeong  

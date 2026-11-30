@@ -17,9 +17,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_569a03b22aac` *(follow-up of `ctx_d9bdebe12acd`)* | active (`keep-open`, idle after Cycle 10 debate) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_d10f6ec8cf3d` *(follow-up of `ctx_218eafec2e53`)* | active (`keep-open`, idle after Cycle 11 tactical debate) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_3f24cba4faac` *(follow-up of `ctx_a9be145dd419`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 10 audit PASS + E1/V1/F1/F2/N1-N4 fixed) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_3d5390cb0509` *(follow-up of `ctx_3f24cba4faac`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 11 audit **PASS** — 6/6 kernels on v1.0 & 44-theorem v1.3 comparator, 669/669 axioms clean) |
 
 ## 3. Debate & Verification Logs
 
@@ -35,6 +35,6 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | GitHub Release `v1.0.0` | `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0` | **DONE** (`main` frozen at `151464d8...`) | Keep `main` frozen until Palomar finishes |
 | Zenodo Archive | DOI `10.5281/zenodo.24666420` (`https://zenodo.org/records/24666420`) | **DONE** | Cite in arXiv, `erdosproblems.com/103`, & outreach |
 | Palomar Registry | **`PALOMAR-2026-11-30-000030` (v1)** (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1`) | **PUBLISHED & LIVE** (immutable v1, source preserved by Palomar, independent kernels `nanoda` + `con-ron`, Mathlib-only statement deps, `No blocking problems identified`) | Cite `PALOMAR-2026-11-30-000030` in arXiv endorsement & Friedman outreach emails |
-| arXiv (`math.MG`) | Submission `8446263`, Endorsement Code **`L746GG`** (`https://arxiv.org/auth/endorse?x=L746GG`) | **BLOCKED (Endorsement)** | Request endorsement from `kbezdek@ucalgary.ca` (or backup `fodorf@math.u-szeged.hu` / `k.swanepoel@lse.ac.uk`) citing `PALOMAR-2026-11-30-000030` + Zenodo DOI; once endorsed, upload `paper/erdos103_arxiv.tar.gz` via Aside |
+| arXiv (`math.MG`) | Submission `8446263`, Endorsement Code **`L746GG`** (`https://arxiv.org/auth/endorse?x=L746GG`) | **HOLD UNTIL v1.2.0** (Endorsement) | Request endorsement from `fodorf@math.u-szeged.hu` (Prof. Ferenc Fodor, co-author of the 1999 `n=8` Bezdek–Fodor paper now unconditionally formalized as `Erdos103.minDiam_eight` & `Erdos103.h_eight = ⊤`!) or backup `k.swanepoel@lse.ac.uk`, bundled with `v1.2.0` + `PALOMAR-2026-11-30-000030` + Zenodo DOI; do NOT send the obsolete `kbezdek@ucalgary.ca` draft |
 | `erdosproblems.com/103` | `https://www.erdosproblems.com/forum/thread/103` | **SITE-WIDE SUSPENDED** (`"The ability to post new comments has been suspended."` since Oct 2026) | Forum posting unavailable site-wide; verified Lean results are tracked via `PALOMAR-2026-11-30-000030` + Zenodo DOI |
-| Erich Friedman & Matt Van Horn | `erichfriedman68@gmail.com` | **DRAFT SAVED** (in `rathmango9@gmail.com` & `docs/OUTREACH_DRAFTS.md` §1) | Optionally insert live `PALOMAR-2026-11-30-000030` URL before user sends |
+| Erich Friedman & Matt Van Horn | `erichfriedman68@gmail.com` | **HOLD UNTIL v1.2.0** (draft in `docs/OUTREACH_DRAFTS.md` §1) | Update with Cycle 10–11 discoveries (`n=127` record `D² ≈ 130.7855` + unconditional `h 8 = ⊤` + `k ≥ 8` CurvedHex refutation) before user sends |

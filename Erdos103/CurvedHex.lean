@@ -39,13 +39,16 @@ Main theorems:
    `(max 1 (Nat.factorial (k - 1) / 2) : ℕ∞) ≤ Erdos103.h (1 + 3 * k * (k + 1))`
    whenever `minDiam (1 + 3 * k * (k + 1)) = 1 / Real.sin (Real.pi / (6 * k))`.
    *Vacuity caveat:* The optimality hypothesis is **false at `k = 6`** (`n = 127`, where
-   90-digit Krawczyk certification yields `D(127)² ≤ 130.7855 < csc²(π/36) ≈ 131.6461`) and
-   **provably false for every `k ≥ 10`** (`minDiam_curvedHex_lt_of_ten_le` below, via
-   `Bridge.pi_div_four_mul_minDiam_sq_le`). Thus the conditional `h`-lower bound is plausibly
-   non-vacuous only for `k ≤ 5`, and non-trivial (`> 1`) at `k = 4` (`n = 61`, `3 ≤ h 61`) and
-   `k = 5` (`n = 91`, `12 ≤ h 91`).
-7. `minDiam_curvedHex_lt_of_ten_le` & `not_isMinimiser_curvedHex_of_ten_le`: Formal refutation of
-   global optimality of the `6k`-gon family for every `k ≥ 10`.
+   90-digit Krawczyk certification yields `D(127)² ≤ 130.7855 < csc²(π/36) ≈ 131.6461`),
+   **false at `k = 7`** (`n = 169`, where 50-digit numerical verification yields
+   `D(169)² ≤ 175.8139 < csc²(π/42) ≈ 179.0643`, audited independently in Cycle 11), and
+   **provably false for every `k ≥ 8`** (`minDiam_curvedHex_lt_of_eight_le` below, via
+   rational-center `A₂` disk cuts at `k = 8, 9` and `Bridge.pi_div_four_mul_minDiam_sq_le` for
+   `k ≥ 10`). Thus the conditional `h`-lower bound is plausibly non-vacuous only for `k ≤ 5`,
+   and non-trivial (`> 1`) at `k = 4` (`n = 61`, `3 ≤ h 61`) and `k = 5` (`n = 91`, `12 ≤ h 91`).
+7. `minDiam_curvedHex_lt_of_ten_le`, `minDiam_curvedHex_lt_of_eight_le`, and
+   `not_isMinimiser_curvedHex_of_eight_le`: Formal refutation of global optimality of the
+   `6k`-gon family for every `k ≥ 8`.
 8. Explicit `k = 5` (`n = 91`) corollaries `minDiam_91_le` and `twelve_le_h_91_of_minDiam_eq`:
    `minDiam 91 ≤ 1 / Real.sin (Real.pi / 30)` and
    `minDiam 91 = 1 / Real.sin (Real.pi / 30) → (12 : ℕ∞) ≤ Erdos103.h 91`.
@@ -2324,6 +2327,230 @@ theorem not_isMinimiser_curvedHex_of_ten_le {k : ℕ} (hk : 10 ≤ k) (π : Fin 
   have hdiam := hmin.diam_eq
   rw [CurvedHex.curvedHex_diam (by omega) π] at hdiam
   have hlt := minDiam_curvedHex_lt_of_ten_le hk
+  change minDiam (1 + 3 * k * (k + 1)) < CurvedHex.diamK k at hlt
+  linarith
+
+/-! ### 8. Rational-Center `A₂` Disk Cuts (`k = 8, 9`) Upgrading Refutation to All `k ≥ 8` -/
+
+private def a2RowFinset : List (ℤ × ℤ × ℤ) → Finset (ℤ × ℤ)
+  | [] => ∅
+  | t :: rest => ((Finset.Icc t.2.1 t.2.2).image fun a => (a, t.1)) ∪ a2RowFinset rest
+
+private def a2RowCount : List (ℤ × ℤ × ℤ) → ℕ
+  | [] => 0
+  | t :: rest => (t.2.2 + 1 - t.2.1).toNat + a2RowCount rest
+
+private def a2RowsSorted : List (ℤ × ℤ × ℤ) → Bool
+  | [] => true
+  | [_] => true
+  | t₁ :: t₂ :: rest => decide (t₁.1 < t₂.1) && a2RowsSorted (t₂ :: rest)
+
+private def a2RowsBounded (d p q M : ℤ) : List (ℤ × ℤ × ℤ) → Bool
+  | [] => true
+  | t :: rest =>
+      let b := t.1
+      let lo := t.2.1
+      let hi := t.2.2
+      let qf := fun a => (d * a - p) ^ 2 + (d * a - p) * (d * b - q) + (d * b - q) ^ 2
+      decide (lo ≤ hi) && decide (qf lo ≤ M) && decide (qf hi ≤ M) && a2RowsBounded d p q M rest
+
+private lemma mem_a2RowFinset_snd_ge {rows : List (ℤ × ℤ × ℤ)} {b₀ : ℤ}
+    (hsort : a2RowsSorted rows = true)
+    (hhead : ∀ t ∈ rows.head?, b₀ ≤ t.1) :
+    ∀ x ∈ a2RowFinset rows, b₀ ≤ x.2 := by
+  induction rows generalizing b₀ with
+  | nil => simp [a2RowFinset]
+  | cons t rest ih =>
+      intro x hx
+      simp only [a2RowFinset, Finset.mem_union, Finset.mem_image] at hx
+      have ht : b₀ ≤ t.1 := hhead t rfl
+      rcases hx with ⟨a, _, rfl⟩ | hrest
+      · exact ht
+      · cases rest with
+        | nil => simp [a2RowFinset] at hrest
+        | cons t₂ rest₂ =>
+            simp only [a2RowsSorted, Bool.and_eq_true, decide_eq_true_eq] at hsort
+            exact ih hsort.2 (fun u hu => by
+              simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hu
+              subst hu; omega) x hrest
+
+private lemma a2RowFinset_card {rows : List (ℤ × ℤ × ℤ)} (hsort : a2RowsSorted rows = true) :
+    (a2RowFinset rows).card = a2RowCount rows := by
+  induction rows with
+  | nil => simp [a2RowFinset, a2RowCount]
+  | cons t rest ih =>
+      simp only [a2RowFinset, a2RowCount]
+      have hsort_rest : a2RowsSorted rest = true := by
+        cases rest with
+        | nil => rfl
+        | cons t₂ rest₂ =>
+            simp only [a2RowsSorted, Bool.and_eq_true] at hsort; exact hsort.2
+      have hdisj : Disjoint ((Finset.Icc t.2.1 t.2.2).image fun a => (a, t.1)) (a2RowFinset rest) := by
+        rw [Finset.disjoint_left]
+        intro x hx₁ hx₂
+        rcases Finset.mem_image.1 hx₁ with ⟨a, _, rfl⟩
+        cases rest with
+        | nil => simp [a2RowFinset] at hx₂
+        | cons t₂ rest₂ =>
+            simp only [a2RowsSorted, Bool.and_eq_true, decide_eq_true_eq] at hsort
+            have hge := mem_a2RowFinset_snd_ge hsort.2 (b₀ := t₂.1)
+              (fun u hu => by simp at hu; subst hu; exact le_rfl) (a, t.1) hx₂
+            dsimp at hge; omega
+      rw [Finset.card_union_of_disjoint hdisj, ih hsort_rest]
+      congr 1
+      rw [Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h), Int.card_Icc]
+
+private lemma a2RowFinset_quad_le {d p q M : ℤ} {rows : List (ℤ × ℤ × ℤ)}
+    (hbnd : a2RowsBounded d p q M rows = true) :
+    ∀ x ∈ a2RowFinset rows,
+      (d * x.1 - p) ^ 2 + (d * x.1 - p) * (d * x.2 - q) + (d * x.2 - q) ^ 2 ≤ M := by
+  induction rows with
+  | nil => simp [a2RowFinset]
+  | cons t rest ih =>
+      simp only [a2RowsBounded, Bool.and_eq_true, decide_eq_true_eq] at hbnd
+      rcases hbnd with ⟨⟨⟨hle, hlo⟩, hhi⟩, hrest⟩
+      intro x hx
+      simp only [a2RowFinset, Finset.mem_union, Finset.mem_image, Finset.mem_Icc] at hx
+      rcases hx with ⟨a, ⟨ha1, ha2⟩, rfl⟩ | hxrest
+      · -- Convexity of `a ↦ Q(a, t.1)` on `[t.2.1, t.2.2]`
+        by_cases heq : t.2.1 = t.2.2
+        · have : a = t.2.1 := by omega
+          subst this; exact hlo
+        · have hspan : 0 < t.2.2 - t.2.1 := by omega
+          set Q : ℤ → ℤ := fun u =>
+            (d * u - p) ^ 2 + (d * u - p) * (d * t.1 - q) + (d * t.1 - q) ^ 2
+          have hconv : (t.2.2 - t.2.1) * Q a =
+              (t.2.2 - a) * Q t.2.1 + (a - t.2.1) * Q t.2.2 -
+                (t.2.2 - t.2.1) * d ^ 2 * (a - t.2.1) * (t.2.2 - a) := by
+            dsimp [Q]; ring
+          have hnonneg : 0 ≤ (t.2.2 - t.2.1) * d ^ 2 * (a - t.2.1) * (t.2.2 - a) := by
+            have h1 : 0 ≤ d ^ 2 := sq_nonneg d
+            have h2 : 0 ≤ a - t.2.1 := by omega
+            have h3 : 0 ≤ t.2.2 - a := by omega
+            positivity
+          have hmul : (t.2.2 - t.2.1) * Q a ≤ (t.2.2 - t.2.1) * M := by nlinarith
+          nlinarith
+      · exact ih hrest x hxrest
+
+/-- General `minDiam` upper bound from any sorted, quadratically bounded `A₂` row list:
+if `∀ (a,b) ∈ S`, `Q_d(a,b) ≤ M` (`d > 0, M ≥ 0`), then `minDiam (a2RowCount rows) ≤ 2 * √M / d`. -/
+private lemma minDiam_le_of_a2Rows {d p q M : ℤ} (hd : 0 < d) (hM : 0 ≤ M)
+    {rows : List (ℤ × ℤ × ℤ)}
+    (hsort : a2RowsSorted rows = true)
+    (hbnd : a2RowsBounded d p q M rows = true) :
+    minDiam (a2RowCount rows) ≤ 2 * Real.sqrt (M : ℝ) / (d : ℝ) := by
+  set S : Finset (ℤ × ℤ) := a2RowFinset rows
+  set A : Finset Plane := S.image a2Vec
+  have hcard : A.card = a2RowCount rows := by
+    rw [Finset.card_image_of_injective _ a2Vec_injective, a2RowFinset_card hsort]
+  have hsep : IsSeparated' 1 (A : Set Plane) := by
+    rw [isSeparated'_one_iff_dist]
+    intro x hx y hy hxy
+    rcases Finset.mem_image.1 (Finset.mem_coe.1 hx) with ⟨u, _, rfl⟩
+    rcases Finset.mem_image.1 (Finset.mem_coe.1 hy) with ⟨v, _, rfl⟩
+    exact one_le_dist_a2Vec (fun h => hxy (congrArg a2Vec h))
+  have hdR : (0 : ℝ) < (d : ℝ) := by exact_mod_cast hd
+  have hMR : (0 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM
+  set c : Plane := ofPair (a2Map ((p : ℝ) / (d : ℝ), (q : ℝ) / (d : ℝ)))
+  have hrad : ∀ x ∈ A, ‖x - c‖ ≤ Real.sqrt (M : ℝ) / (d : ℝ) := by
+    intro x hx
+    rcases Finset.mem_image.1 hx with ⟨u, huS, rfl⟩
+    have hqZ := a2RowFinset_quad_le hbnd u huS
+    have hqR : ((d : ℝ) * (u.1 : ℝ) - (p : ℝ)) ^ 2 +
+        ((d : ℝ) * (u.1 : ℝ) - (p : ℝ)) * ((d : ℝ) * (u.2 : ℝ) - (q : ℝ)) +
+        ((d : ℝ) * (u.2 : ℝ) - (q : ℝ)) ^ 2 ≤ (M : ℝ) := by exact_mod_cast hqZ
+    have hdiff : a2Vec u - c =
+        ofPair (a2Map ((u.1 : ℝ) - (p : ℝ) / (d : ℝ), (u.2 : ℝ) - (q : ℝ) / (d : ℝ))) := by
+      rw [a2Vec_eq_ofPair_a2Map, ← ofPair_sub, ← map_sub]; rfl
+    have hnorm_sq : ‖a2Vec u - c‖ ^ 2 ≤ (Real.sqrt (M : ℝ) / (d : ℝ)) ^ 2 := by
+      rw [hdiff, norm_sq_ofPair, a2Map_norm_sq, div_pow, Real.sq_sqrt hMR]
+      have hid : ((u.1 : ℝ) - (p : ℝ) / (d : ℝ)) ^ 2 +
+          ((u.1 : ℝ) - (p : ℝ) / (d : ℝ)) * ((u.2 : ℝ) - (q : ℝ) / (d : ℝ)) +
+          ((u.2 : ℝ) - (q : ℝ) / (d : ℝ)) ^ 2 =
+          (((d : ℝ) * (u.1 : ℝ) - (p : ℝ)) ^ 2 +
+            ((d : ℝ) * (u.1 : ℝ) - (p : ℝ)) * ((d : ℝ) * (u.2 : ℝ) - (q : ℝ)) +
+            ((d : ℝ) * (u.2 : ℝ) - (q : ℝ)) ^ 2) / (d : ℝ) ^ 2 := by
+        field_simp [ne_of_gt hdR]
+      rw [hid]
+      exact div_le_div_of_nonneg_right hqR (sq_nonneg _)
+    nlinarith [norm_nonneg (a2Vec u - c), div_nonneg (Real.sqrt_nonneg (M : ℝ)) hdR.le]
+  have hdiam : Metric.diam (A : Set Plane) ≤ 2 * Real.sqrt (M : ℝ) / (d : ℝ) := by
+    refine Metric.diam_le_of_forall_dist_le (by positivity) fun x hx y hy => ?_
+    have h1 := hrad x (Finset.mem_coe.1 hx)
+    have h2 := hrad y (Finset.mem_coe.1 hy)
+    have htri : dist x y ≤ ‖x - c‖ + ‖y - c‖ := by
+      rw [dist_eq_norm, show x - y = (x - c) - (y - c) by abel]
+      exact norm_sub_le (x - c) (y - c)
+    have hsum : Real.sqrt (M : ℝ) / (d : ℝ) + Real.sqrt (M : ℝ) / (d : ℝ) =
+        2 * Real.sqrt (M : ℝ) / (d : ℝ) := by ring
+    linarith
+  exact (minDiam_le_of_mem ⟨hcard, hsep⟩).trans hdiam
+
+private def rowsK8 : List (ℤ × ℤ × ℤ) :=
+  [(-8, 2, 7), (-7, 0, 8), (-6, -2, 8), (-5, -3, 9), (-4, -4, 9), (-3, -5, 8),
+   (-2, -6, 8), (-1, -6, 8), (0, -7, 8), (1, -7, 7), (2, -8, 6), (3, -8, 6),
+   (4, -8, 5), (5, -8, 4), (6, -8, 3), (7, -8, 1), (8, -7, 0), (9, -5, -4)]
+
+private def rowsK9 : List (ℤ × ℤ × ℤ) :=
+  [(-9, 3, 7), (-8, 0, 9), (-7, -1, 9), (-6, -3, 10), (-5, -4, 10), (-4, -5, 10),
+   (-3, -6, 10), (-2, -6, 9), (-1, -7, 9), (0, -8, 8), (1, -8, 8), (2, -9, 7),
+   (3, -9, 7), (4, -9, 6), (5, -9, 5), (6, -9, 4), (7, -9, 3), (8, -9, 1),
+   (9, -8, 0), (10, -6, -3)]
+
+/-- **Formal Refutation of `6k`-Gon Optimality for ALL `k ≥ 8`:**
+Combines rational-center `A₂` disk cuts at `k = 8` (`n = 217`, `4R² = 931/4 = 232.75 < csc²(π/48)`)
+and `k = 9` (`n = 271`, `2R = 103/6 < csc(π/54)`) with `minDiam_curvedHex_lt_of_ten_le` (`k ≥ 10`). -/
+theorem minDiam_curvedHex_lt_of_eight_le {k : ℕ} (hk : 8 ≤ k) :
+    minDiam (1 + 3 * k * (k + 1)) < 1 / Real.sin (Real.pi / (6 * (k : ℝ))) := by
+  by_cases hk10 : 10 ≤ k
+  · exact minDiam_curvedHex_lt_of_ten_le hk10
+  · have hk89 : k = 8 ∨ k = 9 := by omega
+    rcases hk89 with rfl | rfl
+    · -- `k = 8` (`n = 217`): `A₂` disk centered at `(1/4, 1/4)` in `A₂`-basis has `diam ≤ √931 / 2`
+      have hle := minDiam_le_of_a2Rows (d := 4) (p := 1) (q := 1) (M := 931)
+        (by decide) (by decide) (rows := rowsK8) (by decide) (by decide)
+      have hcnt : a2RowCount rowsK8 = 1 + 3 * 8 * (8 + 1) := by decide
+      rw [hcnt] at hle
+      have hsin_pos : 0 < Real.sin (Real.pi / (6 * ((8 : ℕ) : ℝ))) :=
+        CurvedHex.sin_pi_div_6k_pos (by decide)
+      have hsin_lt : Real.sin (Real.pi / (6 * ((8 : ℕ) : ℝ))) < (3.1416 : ℝ) / 48 := by
+        have h1 : Real.sin (Real.pi / (6 * ((8 : ℕ) : ℝ))) < Real.pi / (6 * ((8 : ℕ) : ℝ)) :=
+          Real.sin_lt (by positivity)
+        have h2 : Real.pi < (3.1416 : ℝ) := Real.pi_lt_d4
+        norm_num at h1 ⊢; linarith
+      have hlt : 2 * Real.sqrt (931 : ℝ) / (4 : ℝ) < 1 / Real.sin (Real.pi / (6 * ((8 : ℕ) : ℝ))) := by
+        rw [lt_div_iff₀ hsin_pos]
+        have hsq : Real.sqrt (931 : ℝ) < (30.513 : ℝ) := by
+          nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 931), Real.sqrt_nonneg 931]
+        nlinarith [Real.sqrt_nonneg 931]
+      exact lt_of_le_of_lt (by simpa using hle) hlt
+    · -- `k = 9` (`n = 271`): `A₂` disk centered at `(1/4, 1/3)` in `A₂`-basis has `diam ≤ 103 / 6`
+      have hle := minDiam_le_of_a2Rows (d := 12) (p := 3) (q := 4) (M := 10609)
+        (by decide) (by decide) (rows := rowsK9) (by decide) (by decide)
+      have hcnt : a2RowCount rowsK9 = 1 + 3 * 9 * (9 + 1) := by decide
+      rw [hcnt] at hle
+      have hsin_pos : 0 < Real.sin (Real.pi / (6 * ((9 : ℕ) : ℝ))) :=
+        CurvedHex.sin_pi_div_6k_pos (by decide)
+      have hsin_lt : Real.sin (Real.pi / (6 * ((9 : ℕ) : ℝ))) < (3.1416 : ℝ) / 54 := by
+        have h1 : Real.sin (Real.pi / (6 * ((9 : ℕ) : ℝ))) < Real.pi / (6 * ((9 : ℕ) : ℝ)) :=
+          Real.sin_lt (by positivity)
+        have h2 : Real.pi < (3.1416 : ℝ) := Real.pi_lt_d4
+        norm_num at h1 ⊢; linarith
+      have hsq : Real.sqrt (10609 : ℝ) = 103 := by
+        rw [show (10609 : ℝ) = 103 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      have hlt : 2 * Real.sqrt (10609 : ℝ) / (12 : ℝ) < 1 / Real.sin (Real.pi / (6 * ((9 : ℕ) : ℝ))) := by
+        rw [hsq, lt_div_iff₀ hsin_pos]
+        nlinarith
+      exact lt_of_le_of_lt (by simpa using hle) hlt
+
+/-- Every Lubachevsky–Graham `6k`-gon configuration `CurvedHex.curvedHex π` is NOT a diameter
+minimiser for any `k ≥ 8`. -/
+theorem not_isMinimiser_curvedHex_of_eight_le {k : ℕ} (hk : 8 ≤ k) (π : Fin k ≃ ZMod k) :
+    ¬ IsMinimiser (1 + 3 * k * (k + 1)) (CurvedHex.curvedHex π) := by
+  intro hmin
+  have hdiam := hmin.diam_eq
+  rw [CurvedHex.curvedHex_diam (by omega) π] at hdiam
+  have hlt := minDiam_curvedHex_lt_of_eight_le hk
   change minDiam (1 + 3 * k * (k + 1)) < CurvedHex.diamK k at hlt
   linarith
 
