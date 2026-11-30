@@ -1,33 +1,34 @@
 version: "v0.4"
 
 project:
-  name: "Exact algebraic n = 48 non-congruent twins and planar lattice dichotomy for Erdős Problem #103"
+  name: "Sharp onset (n <= 7 vs n = 8), planar lattice obstructions, and constructive families for Erdős Problem #103"
   description: >-
-    Machine-checked Lean 4 proofs of four constructive and asymptotic theorems around Erdős
-    Problem #103, which asks whether the number h(n) of pairwise incongruent (modulo planar
-    isometries including reflections) unit-separated n-point sets in R^2 minimizing Euclidean
-    diameter tends to infinity as n -> infinity. Both Erdős Problem #103 (h(n) -> infinity)
-    and its weaker variant 2 <= h(n) for all large n remain open. This formalization proves:
-    (1) an unconditional exact algebraic construction at n = 48 of two pairwise incongruent
-    unit-separated 48-point configurations sharing the exact same diameter D (with
-    44.97 < D^2 < 44.99, isolating the largest real root ~ 44.9816882247 of the irreducible
-    sextic x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0), establishing
-    minDiam 48 <= D unconditionally and 2 <= h(48) conditionally on global optimality
-    minDiam 48 = D (local rigidity and zero-rattler status of both configurations are verified
-    numerically via Krawczyk/LP certificates outside Lean);
-    (2) unconditional and non-vacuous strict covolume exclusion showing that no planar lattice
-    of covolume strictly greater than sqrt(3)/2 contains an isometric copy of an n-point
-    diameter minimiser for all sufficiently large n;
-    (3) the Triangular-Lattice Minimiser Bridge Theorem (motivated by Erdős's [Er94b]
-    discussion of diameter minimisers and the triangular lattice) proved via a polygon-free
-    architecture combining a 2D Hadwiger-Ohmann box Brunn-Minkowski inequality, an angle-free
-    polar support bound, Eisenstein integer divisor bounds, and frontier-point release,
-    showing that for all sufficiently large n any n-point minimiser congruent to a subset of
-    the unit triangular lattice A_2 forces h(n) = infinity; and
-    (4) the General Unit-Separated Planar Lattice Dichotomy extending (3) to every planar
-    lattice whose nonzero vectors have length >= 1 (full rank proved via Dirichlet's
-    pigeonhole principle), forcing covolume = sqrt(3)/2 and h(n) = infinity for large n
-    (it is not known whether the lattice-minimiser antecedent holds for arbitrarily large n).
+    Machine-checked Lean 4 (v4.36.0 + Mathlib) formalization of 25 constructive, structural,
+    and exact small-n theorems around Erdős Problem #103, which asks whether the number h(n)
+    of pairwise incongruent (modulo planar isometries including reflections) unit-separated
+    n-point sets in R^2 minimizing Euclidean diameter tends to infinity as n -> infinity.
+    Both Erdős Problem #103 (h(n) -> infinity) and its weaker variant 2 <= h(n) for all large n
+    remain open. Building strictly on v1.0.0 (PALOMAR-2026-11-30-000030, whose four theorem
+    statements are preserved verbatim), v1.2.0 formalizes four pillars in a single-file
+    Mathlib-only Challenge.lean:
+    (1) Complete unconditional exact small-n classification for all n <= 8 (Bateman-Erdős 1951
+    for n = 5, 6, 7 and Bezdek-Fodor 1999 for n = 8, using an integral-free 2m-arc Reinhardt
+    proof and exact Stewart/Chebyshev-3 bounds), establishing h(n) = 1 for every n <= 7,
+    h(8) = infinity unconditionally, and both IsLeast {n | 2 <= h n} 8 and IsLeast {n | h n = top} 8;
+    (2) the v1.0.0 flagships: exact algebraic n = 48 non-congruent equal-diameter twins
+    (44.97 < D^2 < 44.99, irreducible sextic), unconditional strict covolume > sqrt(3)/2
+    exclusion, the polygon-free Route Omega A_2-minimiser bridge theorem, and the general
+    unit-separated planar lattice dichotomy;
+    (3) uniform covolume-gap >= sqrt(3)/2 + eta exclusion (threshold N(eta) independent of
+    basis), unconditional Omega(n) off-lattice defect lower bounds for covolume > sqrt(3)/2,
+    quantitative > n^(1/m) (all m >= 9) off-lattice defect lower bounds for every unit-separated
+    planar lattice whenever h(n) < infinity, and interior minimum-degree >= 3 caging;
+    (4) constructive multiplicity families at n = 55 (conditional h(55) = infinity), n = 61
+    (unconditional non-congruent triplet at D = 1/sin(pi/24), including a sqSum-equal
+    non-congruent pair, giving 3 <= h(61) conditionally), and general Lubachevsky-Graham
+    6k-gon families of max(1, (k-1)!/2) pairwise incongruent configurations at n = 1 + 3k(k+1)
+    and D = 1/sin(pi/(6k)) (giving 12 <= h(91) conditionally at k = 5), paired with an
+    unconditional refutation minDiam(1 + 3k(k+1)) < 1/sin(pi/(6k)) for every k >= 8 (n >= 217).
   authors:
     - "Mingyu Jeong (rathmango)"
   responsible_maintainers:
@@ -46,20 +47,44 @@ classification:
     - "11H31"
 
 sources:
-  - title: "Exact algebraic n = 48 non-congruent twins, planar lattice dichotomy, and structural census for Erdős Problem #103"
+  - title: "Sharp onset (n <= 7 vs n = 8), planar lattice obstructions, and constructive families for Erdős Problem #103"
     authors:
       - "Mingyu Jeong"
     type: "original-proof"
     location: "paper/erdos103_paper.tex"
     relationship: "other"
     note: >-
-      Original formal and mathematical presentation developed in this repository (accompanied by
-      the manuscript paper/erdos103_paper.tex): the exact 6-basis algebraic n = 48 equal-diameter
-      non-congruent pair, unconditional strict covolume exclusion, the polygon-free Route Omega
-      Triangular-Lattice Minimiser Bridge Theorem, and the General Unit-Separated Planar Lattice
-      Dichotomy. Novelty is not claimed globally beyond our literature checks of [Er94b],
-      erdosproblems.com/99 and /103, Bezdek-Fodor (1999), PALOMAR-2026-10-16-000010, and
-      Erich Friedman's packing archive.
+      Companion manuscript documenting both the newly formalized classical small-n theorems
+      (Bateman-Erdős 1951 for n = 5, 6, 7 and Bezdek-Fodor 1999 for n = 8 via a zero-integral
+      2m-arc Reinhardt architecture) and the project's original constructive and asymptotic results
+      (exact algebraic n = 48 twins, uniform covolume-gap exclusion, quantitative lattice defect
+      bounds, interior degree-3 caging, general 6k-gon polytype family, and k >= 8 6k-gon
+      refutation). Novelty is not claimed globally beyond our literature checks of Bateman-Erdős
+      (1951), Bezdek-Fodor (1999), Lubachevsky-Graham (1997), [Er94b], erdosproblems.com/99
+      and /103, PALOMAR-2026-10-16-000010, and Erich Friedman's packing archive.
+  - title: "Geometrical extrema suggested by a lemma of Besicovitch"
+    authors:
+      - "Paul Bateman"
+      - "Paul Erdős"
+    type: "paper"
+    location: "American Mathematical Monthly 58(5), 306-314 (1951)"
+    relationship: "background"
+    note: >-
+      Establishes the exact minimal diameters and uniqueness (h(n) = 1) for n = 5, 6, 7
+      (regular pentagon, centred regular pentagon, centred regular hexagon); formalized
+      unconditionally in Erdos103/BatemanErdos.lean.
+  - title: "Minimal diameter of certain sets in the plane"
+    authors:
+      - "András Bezdek"
+      - "Ferenc Fodor"
+    type: "paper"
+    id: "doi:10.1006/jcta.1998.2889"
+    location: "Journal of Combinatorial Theory, Series A 85(1), 105-111 (1999)"
+    relationship: "background"
+    note: >-
+      Establishes the exact minimum diameter D(8) = 1 / (2 sin(pi/14)) at n = 8; formalized
+      unconditionally in Erdos103/BezdekFodor8.lean and combined with SmallN.lean to prove
+      h(8) = infinity unconditionally.
   - title: "Some problems in number theory, combinatorics and combinatorial geometry"
     authors:
       - "Paul Erdős"
@@ -68,8 +93,20 @@ sources:
     relationship: "background"
     note: >-
       Poses Erdős Problem #103 (and related questions on the triangular lattice recorded at
-      erdosproblems.com/99, cf. /103, which motivated our Triangular-Lattice Minimiser Bridge
-      Theorem).
+      erdosproblems.com/99, cf. /103, which motivated our lattice bridge and defect theorems).
+  - title: "Curved hexagonal packings of equal disks in a circle"
+    authors:
+      - "Boris D. Lubachevsky"
+      - "Ronald L. Graham"
+    type: "paper"
+    id: "doi:10.1007/PL00009314"
+    location: "Discrete & Computational Geometry 18, 179-194 (1997)"
+    relationship: "background"
+    note: >-
+      Introduces the curved-hexagonal (6k-gon) disk packings at n = 1 + 3k(k+1) and their
+      (k-1)!/2 dihedral polytype combinatorics; formalized unconditionally for all k >= 1 in
+      Erdos103/CurvedHex.lean (with exact diameter 1/sin(pi/(6k)) and unconditional refutation
+      for all k >= 8).
   - title: "Erdős Problem #103"
     contributors:
       - name: "Thomas Bloom"
@@ -94,20 +131,16 @@ sources:
       n = 48 twin pair matches Matt Van Horn's November 2026 published figure mm48.gif to image
       precision (0.011 units RMS), while config48A is a distinct non-congruent realization of
       identical algebraic diameter found during this project.
-  - title: "Minimal diameter of certain sets in the plane"
-    authors:
-      - "András Bezdek"
-      - "Ferenc Fodor"
-    type: "paper"
-    id: "doi:10.1006/jcta.1998.2889"
-    location: "Journal of Combinatorial Theory, Series A 85(1), 105-111 (1999)"
-    relationship: "background"
-    note: >-
-      Establishes the exact minimum diameter D(8) = 1 / (2 sin(pi/14)) at n = 8; together with
-      a free central point this yields h(8) = infinity (formalized conditionally as a
-      supporting result in Erdos103/SmallN.lean).
 
 related_formalizations:
+  - id: "PALOMAR-2026-11-30-000030"
+    relationship: "supersedes"
+    note: >-
+      v1.2.0 strictly extends v1.0.0 (PALOMAR-2026-11-30-000030 v1), preserving all core
+      definitions and all four v1.0.0 theorem statements verbatim while adding 21 newly verified
+      flagship theorems (including unconditional exact small-n classification for n <= 8,
+      h(8) = top, uniform covolume-gap exclusion, quantitative lattice defects, interior degree-3
+      caging, and the CurvedHex 6k-gon family + k >= 8 refutation).
   - id: "google-deepmind/formal-conjectures"
     relationship: "adapts"
     note: >-
@@ -123,17 +156,17 @@ related_formalizations:
       partial results on Erdős Problem #99 under h(n) < infinity and independently proves the
       triangular-lattice averaging diameter upper bound D(n)^2 <= (2 sqrt(3) / pi) n, which
       overlaps with our internal intermediate lemma pi_div_four_mul_minDiam_sq_le in
-      Erdos103/Bridge.lean. Our four compared theorems on Erdős Problem #103 are distinct.
+      Erdos103/Bridge.lean. Our 25 compared theorems on Erdős Problem #103 are distinct.
 
 status:
   scope: >-
-    The Solution proofs of all four compared theorems (and all ten supporting modules under
-    Erdos103/, including exact small-n baselines n = 0..4, the conditional n = 8 continuum
-    witness in SmallN.lean, and the unconditional step-and-saturation dichotomy in
-    Plateau.lean) compile with zero sorrys and depend strictly on [propext, Quot.sound,
-    Classical.choice]. Challenge.lean intentionally contains four sorrys for the compared
-    theorem statements. Erdős Problem #103 itself (h(n) -> infinity) and global optimality of
-    D48 at n = 48 remain open.
+    The Solution proofs of all 25 compared theorems across all 17 sorry-free modules under
+    Erdos103/ compile with zero errors, zero warnings, and zero sorrys, depending strictly on
+    [propext, Quot.sound, Classical.choice]. Challenge.lean intentionally contains 25 sorrys
+    for the compared theorem statements and imports Mathlib alone. Erdős Problem #103 itself
+    (h(n) -> infinity) and global optimality of D48, D55, D61, D91 remain open; curvedHex_h_lower_bound
+    is provably vacuous for all k >= 8 (and numerically falsified at k = 6, 7), while k = 4, 5
+    remain undefeated candidate minimisers.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -141,6 +174,51 @@ status:
     - "Quot.sound"
     - "Classical.choice"
   main_results:
+    - declaration: "Erdos103.minDiam_four"
+      file: "Erdos103/SmallN.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.minDiam_five"
+      file: "Erdos103/BatemanErdos.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.minDiam_six"
+      file: "Erdos103/BatemanErdos.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.minDiam_seven"
+      file: "Erdos103/BatemanErdos.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.minDiam_eight"
+      file: "Erdos103/BezdekFodor8.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.h_eq_one_of_le_seven"
+      file: "Erdos103/BatemanErdos.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.h_eight"
+      file: "Erdos103/BezdekFodor8.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.least_n_two_le_h"
+      file: "Erdos103/BatemanErdos.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.least_n_h_eq_top"
+      file: "Erdos103/BatemanErdos.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
     - declaration: "Erdos103.exists_noncongruent_48_equal_diam_and_two_le_h"
       file: "Erdos103/Twins48.lean"
       sorry_count: 0
@@ -158,6 +236,66 @@ status:
       comparator_config: "comparator.json"
     - declaration: "Erdos103.eventually_h_eq_top_of_lattice_minimiser"
       file: "Erdos103/Lattice.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.eventually_uniform_not_isMinimiser_of_covolume_ge"
+      file: "Erdos103/Lattice.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.eventually_lattice_defect_linear_of_covolume_gt"
+      file: "Erdos103/DefectBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.eventually_lattice_defect_gt_pow"
+      file: "Erdos103/DefectBridge.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.three_le_unitNeighbor_card_of_interior"
+      file: "Erdos103/Caging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.h_eq_top_of_interior_deg_le_two"
+      file: "Erdos103/Caging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.h_55_eq_top_of_minDiam_eq"
+      file: "Erdos103/DiskRelease.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.exists_three_noncongruent_61_equal_diam"
+      file: "Erdos103/Triplet61.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.three_le_h_61_of_minDiam_eq"
+      file: "Erdos103/Triplet61.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.exists_curvedHex_family"
+      file: "Erdos103/CurvedHex.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.curvedHex_h_lower_bound"
+      file: "Erdos103/CurvedHex.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.twelve_le_h_91_of_minDiam_eq"
+      file: "Erdos103/CurvedHex.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator.json"
+    - declaration: "Erdos103.minDiam_curvedHex_lt_of_eight_le"
+      file: "Erdos103/CurvedHex.lean"
       sorry_count: 0
       axioms: ["propext", "Quot.sound", "Classical.choice"]
       comparator_config: "comparator.json"
@@ -185,21 +323,25 @@ fidelity:
   divergences: >-
     Core definitions match FormalConjectures/ErdosProblems/103.lean up to the Plane/R^2
     abbreviation and Erdos103.IsSeparated' namespace while remaining self-contained over
-    Mathlib. All computations inside Twins48.lean use exact polynomial identities for the 93
-    unit struts and 12 diametral cables together with sound pure-integer interval arithmetic
-    verified by Lean's kernel decide (zero Lean.ofReduceBool); local rigidity (rat = 0, rank
-    93/93, positive LP stress, Krawczyk enclosure) is numerically verified in experiments/ and
-    is not stated in Lean. It is not known whether large-n diameter minimisers can lie in a
-    planar lattice, so the antecedents of the two lattice-minimiser implications may fail for
-    all large n (their contrapositives exclude all lattice minimisers whenever h(n) < infinity,
-    while eventually_not_isMinimiser_of_covolume_gt and the n = 48 twin existence + minDiam 48
-    <= D bounds are unconditionally non-vacuous). Global optimality minDiam 48 = D is
-    explicitly stated as a hypothesis for the final implication 2 <= h(48).
+    Mathlib in Challenge.lean. Pillar 1 (n = 0..8 exact diameters, h(n) = 1 for n <= 7,
+    h(8) = top, and IsLeast {n | 2 <= h n} 8) is 100% unconditional. All finite-table
+    computations inside Twins48.lean and Triplet61.lean use exact algebraic identities and
+    sound pure-integer interval arithmetic verified by Lean's kernel decide (zero
+    Lean.ofReduceBool); local rigidity (rat = 0, full rank, positive LP stress, Krawczyk
+    enclosure) is numerically verified in experiments/ and is not stated in Lean. It is not
+    known whether large-n diameter minimisers can lie in a planar lattice, so the antecedents
+    of the lattice-minimiser implications may fail for all large n (their contrapositives rule
+    out lattice minimisers and force growing off-lattice defects whenever h(n) < infinity,
+    whereas covolume exclusion, uniform covolume-gap exclusion, and linear covolume defects
+    are unconditionally non-vacuous). Global optimality at n = 48, 55, 61, 91 is explicitly
+    stated as a hypothesis; curvedHex_h_lower_bound is provably vacuous for k >= 8 (Theorem
+    minDiam_curvedHex_lt_of_eight_le) and numerically falsified at k = 6, 7.
 
 review:
   status: "agent-reviewed"
   reviewers:
     - "Claude Opus (independent numerical, symbolic, and Lean audit in docs/verifications/)"
   notes: >-
-    Complete multi-cycle audit logs are pinned in docs/verifications/ (Cycles 1-7) and
-    abduction debate logs in docs/debates/. No external human peer review has been conducted yet.
+    Complete multi-cycle audit logs are pinned in docs/verifications/ (Cycles 1-12) and
+    abduction debate logs in docs/debates/ (Cycles 1-12). No external human peer review has
+    been conducted yet.

@@ -1,27 +1,64 @@
-# Scholarly Outreach & Community Notification Drafts (Project 103)
+# Scholarly Outreach & Community Notification Drafts (Project 103 — `v1.2.0`)
 
-> **Release & Registration Tracking (`v1.0.0`, pinned commit `151464d8b74e12284ff6d11a2a4de154be4bcd6c`):**
-> - **GitHub Release:** `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0`
-> - **Zenodo Permanent DOI:** `10.5281/zenodo.24666420` (`https://zenodo.org/records/24666420`)
-> - **Palomar Registry (Official Permanent Record):** `PALOMAR-2026-11-30-000030` v1 (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1`)
+> **Release & Registration Tracking:**
+> - **`v1.0.0` (Published Baseline, commit `151464d8b74e12284ff6d11a2a4de154be4bcd6c`):**
+>   - GitHub Release: `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0`
+>   - Zenodo Permanent DOI: `10.5281/zenodo.24666420` (`https://zenodo.org/records/24666420`)
+>   - Palomar Registry: `PALOMAR-2026-11-30-000030` v1 (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1`)
+> - **`v1.2.0` (Staged on `research/cycle12` — PENDING user merge/tag/Palomar v2/Zenodo v1.2 upload):**
+>   - Single-file pure-Mathlib `Challenge.lean` with **25 compared flagship theorems** across **17 `sorry`-free modules** (all 4 `v1.0.0` statements preserved verbatim), including **unconditional** `∀ n ≤ 7, h n = 1`, `h 8 = ⊤`, `IsLeast {n | 2 ≤ h n} 8`, `IsLeast {n | h n = ⊤} 8`, uniform covolume-gap exclusion, quantitative lattice defects, interior degree-3 caging, and the general Lubachevsky–Graham `6k`-gon family + unconditional `k ≥ 8` refutation.
+>   - *(Fill in the `v1.2.0` GitHub tag URL, Zenodo v1.2 DOI, and Palomar v2 URL once published.)*
 > - **arXiv `math.MG` Endorsement Code:** `L746GG` (`https://arxiv.org/auth/endorse?x=L746GG`, pending submission `8446263`)
 >
-> **Note:** None of the correspondence below is sent automatically without Mingyu Jeong's explicit approval.
+> **Note:** None of the correspondence below is sent automatically without Mingyu Jeong's explicit approval. Do **not** email `kbezdek@ucalgary.ca` (the coauthor of the 1999 JCTA `n = 8` paper is **András Bezdek**, not Károly Bezdek).
 
 ---
 
-## 1. Correspondence to Erich Friedman (and via him, Matt Van Horn) — Benchmark Table & `n = 48` Exact Algebraic Twin Pair
+## 1. arXiv `math.MG` Endorsement Request Draft (Primary Recipient: Prof. Ferenc Fodor)
+
+**To:** `fodorf@math.u-szeged.hu` (Prof. Ferenc Fodor, University of Szeged — coauthor of András Bezdek & Ferenc Fodor, *Minimal diameter of certain sets in the plane*, JCTA 85(1), 1999, 105–111; active arXiv `math.MG` author, e.g. `arXiv:2508.21392`)  
+**Subject:** Lean 4 formalization of Bezdek–Fodor (1999) + Bateman–Erdős (1951) and arXiv math.MG endorsement request (`L746GG`)
+
+Dear Prof. Fodor,
+
+Apologies for writing out of the blue. My name is Mingyu Jeong, and I am a software engineer based in Seoul (2021–2025 at Speak, an OpenAI Startup Fund-backed AI company). Lately I have been exploring how numerical optimization and formal proof assistants like Lean 4 can be applied to classic problems in discrete geometry.
+
+I got hooked on Erdős Problem #103 after reading your 1999 JCTA paper with András Bezdek on the $n = 8$ case. While Erdős Problem #103 itself ($h(n) \to \infty$, and even $h(n) \ge 2$ for large $n$) remains wide open, I recently completed a machine-checked Lean 4 (`v4.36.0` + Mathlib, zero `sorry`) formalization and companion manuscript covering four clusters of results:
+
+1. **Complete unconditional small-$n$ classification and sharp onset threshold ($n \le 8$):** Unconditional Lean 4 formalizations of Bateman–Erdős (1951) for $n = 5, 6, 7$ and your 1999 theorem with András Bezdek for $n = 8$ ($D(8) = \frac{1}{2\sin(\pi/14)}$), proved via an integral-free $2m$-arc Reinhardt inequality and Stewart opposite-edge bounds. Together with free-point release, this gives unconditional machine-checked proofs of $\forall n \le 7,\, h(n) = 1$, $h(8) = \infty$, and $\min\{n \in \mathbb{N} \mid h(n) \ge 2\} = \min\{n \in \mathbb{N} \mid h(n) = \infty\} = 8$ (`least_n_two_le_h`, `least_n_h_eq_top`).
+2. **Planar lattice obstructions & interior caging:** Unconditional uniform covolume-gap exclusion ($\operatorname{covol}(\Lambda) \ge \sqrt{3}/2 + \eta$), unconditional $\Omega(n)$ off-lattice defects for $\operatorname{covol}(\Lambda) > \sqrt{3}/2$, quantitative $> n^{1/m}$ ($m \ge 9$) off-lattice defect bounds for every unit-separated planar lattice when $h(n) < \infty$, and an interior minimum-degree $\ge 3$ caging theorem.
+3. **Exact algebraic $n = 48$ non-congruent rigid twins:** Two pairwise incongruent unit-separated 48-point sets sharing the same irreducible sextic diameter $D_{48}^2 \approx 44.981688\dots$ (with one twin matching Matt Van Horn's `mm48.gif`), certified algebraically in Lean and locally rigid (`rat = 0`) via 90-digit Krawczyk enclosures.
+4. **Lubachevsky–Graham $6k$-gon families & $k \ge 8$ refutation:** An unconditional conceptual construction of $\max(1, (k-1)!/2)$ pairwise incongruent $6k$-gon configurations at $n = 1 + 3k(k+1)$ of exact diameter $1/\sin(\pi/(6k))$ (giving $3 \le h(61)$ and $12 \le h(91)$ conditionally), together with an unconditional proof that $D(1 + 3k(k+1)) < 1/\sin(\pi/(6k))$ for every $k \ge 8$ ($n \ge 217$).
+
+Because I am writing from outside academia and used AI tools alongside numerical solvers during exploration and formalization, I made sure all 25 flagship theorems are completely formalized in Lean 4 against a self-contained pure-Mathlib `Challenge.lean` specification and checked across Lean's kernel (paranoid and default modes) plus four independent re-implementations (`lean4lean`, `nanoda`, `con-leche`, and `con-ron`). The project is registered on the Palomar Registry (`PALOMAR-2026-11-30-000030`, [INSERT v2 URL once uploaded]) and archived on Zenodo ([INSERT v1.2 DOI / `10.5281/zenodo.24666420`]) and GitHub (`https://github.com/rathmango/erdos-103`).
+
+I am hoping to post the companion manuscript to `math.MG`, which requires an endorsement for first-time authors. If you ever have a few spare minutes to glance at the manuscript and feel it belongs in `math.MG`, my endorsement link is `https://arxiv.org/auth/endorse?x=L746GG` (code: `L746GG`). I completely understand if you are busy or prefer not to; either way, thank you for your 1999 paper with András Bezdek, which was a real joy to study and formalize.
+
+Warm regards,  
+Mingyu Jeong  
+Seoul, South Korea  
+GitHub: https://github.com/rathmango/erdos-103  
+ORCID: 0009-0004-7781-2004
+
+---
+
+## 2. Correspondence to Erich Friedman (and via him, Matt Van Horn) — Benchmark Table, `n = 48` Exact Twins & `k = 5, 6, 7` Updates
 
 **To:** `erichfriedman68@gmail.com` (Erich Friedman, verified on `https://erich-friedman.github.io/home/index.html`)  
-**Subject:** A non-congruent equal-diameter twin and exact sextic for n = 48 (maxmin packing)
+**Subject:** Exact sextic & non-congruent twin at n = 48 (plus Lean 4 formalization of n <= 8 and 6k-gon families)
 
 Dear Prof. Friedman (and Matt Van Horn),
 
-Apologies for the cold email—I just wanted to share a neat curiosity we ran into while studying your Packing Center page on minimizing the ratio of maximum to minimum distance. I'm Mingyu Jeong, a software engineer in Seoul (previously at Speak, an OpenAI Startup Fund-backed AI company, from 2021 to 2025), and I've been exploring Erdős Problem #103 using your n = 2..50 table as our benchmark.
+Apologies for the cold email—I just wanted to share a few concrete findings we ran into while using your Packing Center page on minimizing the ratio of maximum to minimum distance as our benchmark for Erdős Problem #103. I'm Mingyu Jeong, a software engineer in Seoul (previously at Speak from 2021 to 2025).
 
-While cross-checking Matt Van Horn's November 2026 records, we noticed that at n = 48 there are actually two non-congruent (even allowing reflections), rattler-free configurations attaining the exact same algebraic diameter D₄₈ ≈ 6.70683891..., where D₄₈² is the largest root of the irreducible sextic x⁶ − 74x⁵ + 1453x⁴ − 6944x³ + 13760x² − 12288x + 4096 = 0. One twin matches mm48.gif, while the second comes from a coupled 24-vertex rhombus-buffer shear preserving the 21-vertex outer shell and central triangle—keeping all 93 unit struts and 12 cables, but changing the ordered sum of squared distances from 32700.04 to 32726.64 (and the unit-triangle graph components from [36] to [3, 3, 3, 30]).
+While cross-checking Matt Van Horn's November 2026 records, we noticed that at $n = 48$ there are actually two pairwise incongruent (even allowing reflections), rattler-free configurations attaining the exact same algebraic diameter $D_{48} \approx 6.70683891\ldots$, where $D_{48}^2$ is the largest root of the irreducible sextic $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$. One twin matches `mm48.gif` (to $0.011$ units RMS), while the second comes from a coupled 24-vertex rhombus-buffer shear preserving the 21-vertex outer shell and central triangle—keeping all 93 unit struts and 12 cables, while changing the ordered sum of squared distances from $32700.04$ to $32726.64$ (and the unit-triangle graph components from `[36]` to `[3, 3, 3, 30]`).
 
-We formalized the exact algebraic realization and non-congruence proof in Lean 4 (zero sorry's) and archived the manuscript and code on Zenodo (https://doi.org/10.5281/zenodo.24666420) and GitHub (https://github.com/rathmango/erdos-103/releases/tag/v1.0.0). If the exact sextic or the twin pair is of any interest for the packing archive, I'd be delighted to send over exact coordinate tables or plots. Thank you both so much for maintaining such a wonderful collection over the years!
+We also completed a full Lean 4 formalization (zero `sorry`s, verified across six Lean kernels) covering:
+- exact diameters and uniqueness for all $n \le 7$ plus unconditional $D(8) = \frac{1}{2\sin(\pi/14)}$ and $h(8) = \infty$,
+- the exact algebraic $n = 48$ twin pair,
+- the $n = 61$ 24-gon triplet (including a `sqSum`-equal non-congruent pair) and the general Lubachevsky–Graham $6k$-gon family of $\max(1, (k-1)!/2)$ pairwise incongruent realizations at $n = 1 + 3k(k+1)$ (with an unconditional proof that $6k$-gons are strictly suboptimal for all $k \ge 8$, and 90-digit certified beating configurations at $k = 6, n = 127$ [$D^2 = 130.7855$] and $k = 7, n = 169$ [$D^2 = 175.8139$], while $k = 5, n = 91$ remains undefeated across 1,143 trials).
+
+The manuscript and full Lean 4 + Python verification codebase are archived on GitHub (`https://github.com/rathmango/erdos-103`) and Zenodo ([INSERT v1.2 DOI / `10.5281/zenodo.24666420`]). If the exact $n = 48$ sextic, twin pair, or coordinate tables are of any interest for the packing archive, I would be delighted to send them over. Thank you both for maintaining such a wonderful collection!
 
 Best regards,  
 Mingyu Jeong  
@@ -31,45 +68,21 @@ ORCID: 0009-0004-7781-2004
 
 ---
 
-## 2. Comment Draft for `erdosproblems.com/103` (Strictly Factual, Zero Overclaiming)
+## 3. Comment Draft for `erdosproblems.com/103` (Strictly Factual, Zero Overclaiming)
 
 > **Status note:** Erdős Problem #103 ($h(n) \to \infty$, and even $h(n) \ge 2$ for all sufficiently large $n$) remains **open**.
 
-I would like to share a companion manuscript and machine-checked Lean 4 (`v4.36.0` + Mathlib) formalization proving several structural and constructive results around Problem #103:
+I would like to share a companion manuscript and machine-checked Lean 4 (`v4.36.0` + Mathlib) formalization (`v1.2.0`, 25 compared theorems in a single-file Mathlib-only `Challenge.lean`, verified across 6 Lean kernels) proving several exact small-$n$, structural, and constructive results around Problem #103:
 
-- **Repository (`v1.0.0`, commit `151464d8b74e12284ff6d11a2a4de154be4bcd6c`):** `https://github.com/rathmango/erdos-103`
-- **Zenodo Archive (DOI):** `https://doi.org/10.5281/zenodo.24666420`
-- **Palomar Registry (6-Kernel Lean 4 Verification):** `PALOMAR-2026-11-30-000030` v1 (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1`)
+- **Repository (`v1.2.0`):** `https://github.com/rathmango/erdos-103`
+- **Zenodo Archive (DOI):** [INSERT v1.2 DOI / `https://doi.org/10.5281/zenodo.24666420`]
+- **Palomar Registry (6-Kernel Lean 4 Verification):** `PALOMAR-2026-11-30-000030` ([INSERT v2 URL once uploaded])
 
-1. **Exact Algebraic Non-Congruent Equal-Diameter Pair at $n = 48$ (`Erdos103/Twins48.lean`):**
-   We construct two pairwise incongruent (modulo full $E(2)$, including reflections) unit-separated 48-point configurations sharing the exact same diameter $D_{48} \approx 6.70683891\ldots$, where $D_{48}^2$ is the largest real root of the irreducible sextic $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$. One twin matches Matt Van Horn's November 2026 record figure `mm48.gif` on Erich Friedman's packing page; the second is a distinct realization obtained by a coupled 24-vertex rhombus-buffer shear preserving the 21-vertex outer shell and central triangle (and all 93 unit struts and 12 cables, while changing the unit-triangle graph components from `[36]` to `[3, 3, 3, 30]` and $\sum_{i,j} d_{ij}^2$ from $32700.04$ to $32726.64$). Numerically (90-digit Krawczyk/LP certification), both twins are strict isolated rigid local minimisers with zero rattlers (`rat = 0`). Formally in Lean 4, we certify $D(48) \le D_{48}$, non-congruence, and the conditional implication $D(48) = D_{48} \implies h(48) \ge 2$.
-2. **Unconditional Lattice Covolume Exclusion (`Erdos103/Lattice.lean`):**
-   For any planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ with $\operatorname{covol}(\Lambda) > \sqrt{3}/2$, no $n$-point diameter minimiser is congruent to a subset of $\Lambda$ for all sufficiently large $n$.
-3. **Planar Lattice Minimiser Dichotomy (`Erdos103/Bridge.lean`, `Erdos103/Lattice.lean`):**
-   For each fixed unit-separated planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ (full rank proved via Dirichlet pigeonhole), for all sufficiently large $n \ge N_0(\Lambda)$, if an $n$-point diameter minimiser is congruent to a subset of $\Lambda$, then $\operatorname{covol}(\Lambda) = \sqrt{3}/2$ ($\Lambda \cong A_2$) and $h(n) = \infty$. (Whether large-$n$ minimisers can ever lie in a planar lattice remains unknown; equivalently, for each fixed unit-separated planar lattice $\Lambda$, whenever $h(n) < \infty$ for $n \ge N_0(\Lambda)$, no minimiser lies in $\Lambda$.) The Lean proof avoids Pick's theorem and polygon triangulation via a self-contained 2D Hadwiger–Ohmann box Brunn–Minkowski inequality, an angle-free polar support bound, and Eisenstein integer divisor bounds.
-4. **90-Digit Certified Census ($n = 2 \dots 50$):**
-   Across the benchmark records for $n = 2 \dots 50$, 22/49 (44.9%) — and 14/17 (82.4%) in $n = 34 \dots 50$ — exhibit either strictly free rattlers (18 cases) or releasable zero-stress passengers (4 cases: $n = 28, 44, 45, 50$), with positive joint pocket radii verified at 90 digits, while $n = 48$ exhibits discrete equal-diameter twinning without rattlers.
-
----
-
-## 3. arXiv `math.MG` Endorsement Request Draft (Endorsement Code `L746GG`)
-
-**Recommended Primary Recipient:** `fodorf@math.u-szeged.hu` (Prof. Ferenc Fodor, University of Szeged — coauthor of András Bezdek & Ferenc Fodor, *Minimal diameter of certain sets in the plane*, JCTA 85(1), 1999, 105–111; active arXiv `math.MG` author, e.g. `arXiv:2508.21392`)  
-*(Note: Do **not** attribute the 1999 JCTA `n = 8` paper to Prof. Károly Bezdek — the coauthor is his brother **András Bezdek**!)*  
-**Subject:** Quick question / arXiv math.MG endorsement request (Erdős Problem #103)
-
-Dear Prof. Fodor,
-
-Apologies for writing out of the blue. My name is Mingyu Jeong, and I'm a software engineer based in Seoul. I spent 2021–2025 at Speak, an AI company backed by the OpenAI Startup Fund, and lately I've been spending my time exploring how numerical optimization and formal proof assistants like Lean 4 can be applied to classic problems in discrete geometry.
-
-I got hooked on Erdős Problem #103 after reading your 1999 paper with András Bezdek on the n = 8 case. Of course the main conjectures (h(n) → ∞ and even h(n) ≥ 2 for large n) remain wide open, but I put together a short manuscript recording a couple of concrete results: a fixed-lattice minimiser exclusion and A₂ dichotomy proved via a self-contained 2D box Brunn–Minkowski argument, and an explicit non-congruent equal-diameter rigid twin pair at n = 48 (sharing the same irreducible sextic diameter) alongside a 90-digit census across n = 2..50.
-
-Because I'm writing from outside academia, and did use AI tools together with numerical solvers during exploration and formalization, I made sure every theorem in the paper is completely formalized and machine-checked in Lean 4 (with no sorry's) so that nothing depends on taking an unknown author's word for it. The result is officially registered on the Palomar Registry (PALOMAR-2026-11-30-000030, independently checked across Lean and external kernels: https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1), and the PDF and full Lean 4 codebase are archived on Zenodo (https://doi.org/10.5281/zenodo.24666420) and GitHub (https://github.com/rathmango/erdos-103/releases/tag/v1.0.0).
-
-I'm hoping to post the manuscript to math.MG, which requires an endorsement for first-time authors. If you ever have a few spare minutes to glance at the paper and feel it belongs in math.MG, my endorsement link is https://arxiv.org/auth/endorse?x=L746GG (code: L746GG). I completely understand if you're busy or prefer not to; either way, thank you for your 1999 paper, which was a real joy to read.
-
-Warm regards,  
-Mingyu Jeong  
-Seoul, South Korea  
-GitHub: https://github.com/rathmango/erdos-103  
-ORCID: 0009-0004-7781-2004
+1. **Complete Unconditional Small-$n$ Classification & Sharp Onset Threshold ($n \le 8$, `Erdos103/SmallN.lean`, `Erdos103/BatemanErdos.lean`, `Erdos103/BezdekFodor8.lean`):**
+   Unconditional Lean 4 formalization of Bateman–Erdős (1951) for $n = 5, 6, 7$ and Bezdek–Fodor (1999) for $n = 8$, establishing exact values of $D(n)$ for every $n \le 8$, $\forall n \le 7,\, h(n) = 1$, $h(8) = \infty$, and $\min\{n \in \mathbb{N} \mid h(n) \ge 2\} = \min\{n \in \mathbb{N} \mid h(n) = \infty\} = 8$ (`least_n_two_le_h`, `least_n_h_eq_top`).
+2. **Exact Algebraic Non-Congruent Equal-Diameter Twins at $n = 48$ (`Erdos103/Twins48.lean`):**
+   Two pairwise incongruent unit-separated 48-point configurations sharing the identical sextic diameter $D_{48}^2 \approx 44.981688\dots$ (one matching Matt Van Horn's `mm48.gif`), certifying $D(48) \le D_{48}$ unconditionally and $D(48) = D_{48} \implies h(48) \ge 2$ conditionally (both twins locally rigid with `rat = 0` via 90-digit Krawczyk certification outside Lean).
+3. **Planar Lattice Obstructions, Quantitative Defects & Interior Caging (`Erdos103/Bridge.lean`, `Erdos103/Lattice.lean`, `Erdos103/DefectBridge.lean`, `Erdos103/Caging.lean`):**
+   Unconditional uniform covolume-gap exclusion ($\operatorname{covol}(\Lambda) \ge \sqrt{3}/2 + \eta$ with $N(\eta)$ independent of basis), unconditional $\Omega(n)$ off-lattice defects for $\operatorname{covol}(\Lambda) > \sqrt{3}/2$, quantitative $> n^{1/m}$ ($\forall m \ge 9$) off-lattice defects for every unit-separated lattice whenever $h(n) < \infty$, and interior minimum-degree $\ge 3$ caging (any interior point of unit-degree $\le 2$ forces $h(n) = \infty$).
+4. **Constructive Multiplicity Families & $6k$-gon Refutation (`Erdos103/DiskRelease.lean`, `Erdos103/Triplet61.lean`, `Erdos103/CurvedHex.lean`):**
+   Conditional $h(55) = \infty$ at $D(55) = 2\sqrt{13}$; unconditional $n = 61$ triplet at $D = 1/\sin(\pi/24)$ (with a `sqSum`-equal non-congruent pair); general unconditional Lubachevsky–Graham $6k$-gon family of $\max(1, (k-1)!/2)$ pairwise incongruent sets at $n = 1 + 3k(k+1)$ of diameter $1/\sin(\pi/(6k))$ (giving $12 \le h(91)$ conditionally at $k = 5$); and an **unconditional refutation** $D(1+3k(k+1)) < 1/\sin(\pi/(6k))$ for all $k \ge 8$ ($n \ge 217$), complemented by 90-digit numerical refutations at $k = 6$ ($n = 127$) and $k = 7$ ($n = 169$).

@@ -16,3 +16,4 @@ public import Erdos103.DiskRelease
 public import Erdos103.Triplet61
 public import Erdos103.CurvedHex
 public import Erdos103.BezdekFodor8
+public import Erdos103.BatemanErdos

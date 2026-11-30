@@ -1,7 +1,9 @@
 cff-version: 1.2.0
-title: "Project 103: Research on Erdős Problem #103"
+title: "Project 103: Sharp Onset (n <= 7 vs n = 8), Planar Lattice Obstructions, and Constructive Families for Erdős Problem #103"
 message: "If you use this software or formalization, please cite it as below."
 type: software
+version: "1.2.0"
+date-released: "2026-11-30"
 authors:
   - family-names: Jeong
     given-names: Mingyu
@@ -9,9 +11,17 @@ authors:
 repository-code: "https://github.com/rathmango/erdos-103"
 license: Apache-2.0
 abstract: >-
-  Computational search, exact algebraic/geometric verification, and Lean 4 formal
-  verification for Erdős Problem #103 (number h(n) of incongruent diameter-minimizing
-  unit-separated n-point sets in R^2).
+  Machine-checked Lean 4 (v4.36.0 + Mathlib) formalization and 90-digit Krawczyk-certified
+  computational study around Erdős Problem #103 (multiplicity h(n) of pairwise incongruent
+  diameter-minimizing unit-separated n-point sets in R^2). Formalizes 25 compared theorems
+  across four pillars: (1) complete unconditional exact small-n classification (n = 0..8:
+  Bateman-Erdős 1951 for n = 5, 6, 7 and Bezdek-Fodor 1999 for n = 8) establishing the sharp
+  onset threshold (h n = 1 for all n <= 7, h 8 = top, and IsLeast {n | 2 <= h n} 8);
+  (2) the exact algebraic n = 48 non-congruent rigid twin pair and planar lattice dichotomy;
+  (3) uniform covolume-gap exclusion, quantitative off-lattice defect bounds (Omega(n) and
+  > n^(1/m) for m >= 9), and interior degree >= 3 caging; and (4) constructive Lubachevsky-Graham
+  6k-gon multiplicity families (n = 55, 61, 91, 1 + 3k(k+1)) together with an unconditional
+  refutation of 6k-gon optimality for all k >= 8 (n >= 217).
 keywords:
   - erdos-problems
   - discrete-geometry

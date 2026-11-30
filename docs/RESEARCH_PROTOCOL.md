@@ -17,9 +17,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_d10f6ec8cf3d` *(follow-up of `ctx_218eafec2e53`)* | active (`keep-open`, idle after Cycle 11 tactical debate) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0e7a61a0c901` *(follow-up of `ctx_d10f6ec8cf3d`)* | active (`keep-open`, idle after Cycle 12 debate) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_3d5390cb0509` *(follow-up of `ctx_3f24cba4faac`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 11 audit **PASS** — 6/6 kernels on v1.0 & 44-theorem v1.3 comparator, 669/669 axioms clean) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_9cb462f8ec99` *(follow-up of `ctx_3d5390cb0509`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 12 + `v1.2.0` audit **PASS** — 25/25 theorems, 6/6 kernels, 813/813 axioms clean, E1+W1-W4 remediated) |
 
 ## 3. Debate & Verification Logs
 

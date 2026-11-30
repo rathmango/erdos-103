@@ -1,8 +1,11 @@
 module
 
+public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
@@ -11,53 +14,61 @@ public import Mathlib.Topology.MetricSpace.Isometry
 public import Mathlib.Topology.MetricSpace.MetricSeparated
 
 /-!
-# Erdős Problem #103 — Exact Algebraic `n = 48` Non-Congruent Twins and Planar Lattice Dichotomy
+# Erdős Problem #103 — Sharp Onset (`n ≤ 7` vs `n = 8`), Planar Lattice Obstructions, and Constructive Families
 
-Challenge statements for Project 103 (`github:rathmango/erdos-103`), self-contained over
-canonical Mathlib. The core problem definitions (`Plane`, `IsSeparated'`, `separatedSets`,
-`IsMinimiser`, `Congruent`, `h`) match `google-deepmind/formal-conjectures`
-(`FormalConjectures/ErdosProblems/103.lean` and `Metric.IsSeparated'`) up to the
-`Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'` namespace.
+Challenge statements for Project 103 (`github:rathmango/erdos-103`, `v1.2.0`), self-contained
+over canonical Mathlib. The core problem definitions (`Plane`, `IsSeparated'`, `separatedSets`,
+`IsMinimiser`, `Congruent`, `h`, `diamImage`, `minDiam`) and planar lattice definitions
+(`a2Vec`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`, `covolume`,
+`IsLatticeSubset`) are preserved verbatim from `v1.0.0` (`PALOMAR-2026-11-30-000030`) and
+match `google-deepmind/formal-conjectures` (`FormalConjectures/ErdosProblems/103.lean` and
+`Metric.IsSeparated'`) up to the `Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'`
+namespace.
 
 Erdős Problem #103 asks whether `h(n) → ∞` as `n → ∞`, where `h(n)` counts the number of
 pairwise incongruent (modulo planar isometries `Plane ≃ᵢ Plane`, including reflections)
 unit-separated `n`-point sets in `ℝ²` minimizing Euclidean diameter `minDiam n`.
 Both Erdős Problem #103 (`h(n) → ∞`) and its weaker variant `2 ≤ h(n)` for all large `n`
-remain open. This Challenge states four machine-checked constructive and asymptotic theorems
-around the problem:
+remain open. This Challenge states 25 machine-checked theorems organized into four pillars:
 
-1. `exists_noncongruent_48_equal_diam_and_two_le_h` (**Unconditional Exact Algebraic `n = 48`
-   Non-Congruent Pair & Conditional Multiplicity**):
-   Explicit exact algebraic construction of two pairwise incongruent unit-separated 48-point
-   configurations sharing the exact same diameter `D` (`44.97 < D² < 44.99`, which isolates
-   the largest real root `≈ 44.9816882247` of the irreducible sextic
-   `x⁶ - 74 x⁵ + 1453 x⁴ - 6944 x³ + 13760 x² - 12288 x + 4096 = 0`), proving
-   `minDiam 48 ≤ D` unconditionally and `minDiam 48 = D → 2 ≤ h 48` conditionally on global
-   optimality at `n = 48`. *(Local rigidity and zero-rattler status of both configurations
-   are verified numerically via Krawczyk/LP certificates in `experiments/` and are not part of
-   this formal Lean statement.)*
-2. `eventually_not_isMinimiser_of_covolume_gt` (**Unconditional & Non-Vacuous Strict Covolume
-   Exclusion**):
-   Any planar lattice `Λ = ℤ v₁ + ℤ v₂` with `covolume v₁ v₂ > √3 / 2` contains no isometric
-   copy of an `n`-point diameter minimiser for all sufficiently large `n`.
-3. `eventually_h_eq_top_of_triangularLattice_minimiser` (**Triangular-Lattice Minimiser
-   Bridge Theorem**):
-   Motivated by Erdős's `[Er94b]` discussion (recorded at `erdosproblems.com/99`, cf. `/103`)
-   of the relationship between diameter minimisers and the triangular lattice: for all
-   sufficiently large `n`, any `n`-point minimiser congruent to a subset of the unit
-   triangular lattice `A₂` forces `h n = ⊤` (infinitely many incongruent minimisers).
-4. `eventually_h_eq_top_of_lattice_minimiser` (**General Unit-Separated Planar Lattice
-   Dichotomy**):
-   For any planar lattice `Λ = ℤ v₁ + ℤ v₂` whose nonzero vectors have length `≥ 1` (which
-   automatically implies full rank via Dirichlet's pigeonhole principle), for all sufficiently
-   large `n`, if an `n`-point minimiser is congruent to a subset of `Λ`, then
-   `covolume v₁ v₂ = √3 / 2` (so `Λ` is isometric to `A₂`) and `h n = ⊤`.
-   *(Note: it is not known whether the lattice-minimiser antecedent in items 3–4 holds for
-   arbitrarily large `n`; the contrapositive rules out all lattice minimisers whenever
-   `h n < ⊤`, whereas items 1–2 are unconditionally non-vacuous.)*
+1. **Exact Small-`n` Classification & Sharp Onset Threshold (`n = 0..8`, 9 unconditional theorems):**
+   - `minDiam_four`, `minDiam_five`, `minDiam_six`, `minDiam_seven`, `minDiam_eight`:
+     exact minimal diameters for all `n ≤ 8` (Bateman–Erdős 1951 for `n = 5, 6, 7`;
+     Bezdek–Fodor 1999 for `n = 8`).
+   - `h_eq_one_of_le_seven`: `∀ n ≤ 7, h n = 1` (unique minimiser up to congruence).
+   - `h_eight`: `h 8 = ⊤` (unconditional continuum of incongruent diameter minimisers at `n = 8`).
+   - `least_n_two_le_h`, `least_n_h_eq_top`: `n = 8` is simultaneously the exact least integer
+     with `2 ≤ h n` and with `h n = ⊤`.
+2. **Original `v1.0.0` Flagships (`PALOMAR-2026-11-30-000030`, 4 theorems — preserved verbatim):**
+   - `exists_noncongruent_48_equal_diam_and_two_le_h`: exact algebraic `n = 48` non-congruent
+     equal-diameter pair isolating the largest real root `≈ 44.9816882247` of the irreducible
+     sextic `x⁶ - 74 x⁵ + 1453 x⁴ - 6944 x³ + 13760 x² - 12288 x + 4096 = 0`.
+   - `eventually_not_isMinimiser_of_covolume_gt`: strict covolume `> √3 / 2` lattice exclusion.
+   - `eventually_h_eq_top_of_triangularLattice_minimiser`: `A₂`-minimiser bridge theorem.
+   - `eventually_h_eq_top_of_lattice_minimiser`: general unit-separated planar lattice dichotomy.
+3. **Uniform Covolume Exclusion, Quantitative Lattice Defects & Interior Caging (5 theorems):**
+   - `eventually_uniform_not_isMinimiser_of_covolume_ge`: uniform covolume-gap `≥ √3 / 2 + η`
+     exclusion with `N(η)` independent of the lattice basis `(v₁, v₂)`.
+   - `eventually_lattice_defect_linear_of_covolume_gt`: unconditional `Ω(n)` off-lattice defect
+     lower bound for any planar lattice of covolume `> √3 / 2`.
+   - `eventually_lattice_defect_gt_pow`: quantitative `> n^{1/m}` (`∀ m ≥ 9`) off-lattice defect
+     lower bound for every unit-separated planar lattice whenever `h n < ⊤`.
+   - `three_le_unitNeighbor_card_of_interior`, `h_eq_top_of_interior_deg_le_two`: every interior
+     point of a minimiser with `h n < ⊤` has unit-distance degree at least `3` (contrapositively,
+     any interior point of degree `≤ 2` forces `h n = ⊤`).
+4. **Constructive Multiplicity Families & CurvedHex `6k`-gon Refutation (7 theorems):**
+   - `h_55_eq_top_of_minDiam_eq`: conditional continuum `h 55 = ⊤` at `D(55) = 2√13`.
+   - `exists_three_noncongruent_61_equal_diam`, `three_le_h_61_of_minDiam_eq`: three pairwise
+     incongruent 61-point Lubachevsky–Graham `24`-gon configurations (including a `sqSum`-iso-spectral
+     non-congruent pair) at exact diameter `1 / sin(π / 24)`.
+   - `exists_curvedHex_family`, `curvedHex_h_lower_bound`, `twelve_le_h_91_of_minDiam_eq`:
+     general `max 1 ((k - 1)! / 2)` pairwise incongruent `6k`-gon family at `n = 1 + 3k(k + 1)`
+     and exact diameter `1 / sin(π / (6k))` (giving `12 ≤ h 91` conditionally at `k = 5`).
+   - `minDiam_curvedHex_lt_of_eight_le`: unconditional refutation of `6k`-gon optimality for
+     every `k ≥ 8` (`n ≥ 217`) via rational-centre `A₂` disk cuts.
 -/
 
-open scoped ENNReal
+open scoped BigOperators ENNReal Classical
 
 @[expose] public section
 
@@ -101,7 +112,7 @@ noncomputable def diamImage (n : ℕ) : Set ℝ :=
 noncomputable def minDiam (n : ℕ) : ℝ :=
   sInf (diamImage n)
 
-/-! ### Planar Lattice Definitions -/
+/-! ### Planar Lattice & Structural Auxiliary Definitions -/
 
 /-- The lattice vector `a e₁ + b e₂ ∈ ℝ²` of the unit triangular lattice `A₂`. -/
 noncomputable def a2Vec (p : ℤ × ℤ) : Plane :=
@@ -128,7 +139,59 @@ def covolume (v₁ v₂ : Plane) : ℝ :=
 def IsLatticeSubset (v₁ v₂ : Plane) (A : Finset Plane) : Prop :=
   ∃ f : Plane ≃ᵢ Plane, f '' (A : Set Plane) ⊆ planarLattice v₁ v₂
 
-/-! ### Compared Main Theorems -/
+/-- The unit-distance neighbors of `p` inside `A`: `{q ∈ A | q ≠ p ∧ dist p q = 1}`. -/
+noncomputable def unitNeighbors (A : Finset Plane) (p : Plane) : Finset Plane := by
+  classical
+  exact A.filter (fun q => q ≠ p ∧ dist p q = 1)
+
+/-- Isometry invariant: sum of all ordered squared pairwise distances in `A`. -/
+noncomputable def sqSum (A : Finset Plane) : ℝ :=
+  ∑ p ∈ A, ∑ q ∈ A, dist p q ^ 2
+
+/-! ### Pillar 1: Complete Small-`n` Exact Classification & Sharp Onset Threshold (`n = 0..8`) -/
+
+/-- Exact minimal diameter at `n = 4`: `minDiam 4 = √2` (unit square). -/
+theorem minDiam_four : minDiam 4 = Real.sqrt 2 := by
+  sorry
+
+/-- **Bateman–Erdős (1951), `n = 5`:** Exact minimal diameter `minDiam 5 = (1 + √5) / 2`. -/
+theorem minDiam_five : minDiam 5 = (1 + Real.sqrt 5) / 2 := by
+  sorry
+
+/-- **Bateman–Erdős (1951), `n = 6`:** Exact minimal diameter `minDiam 6 = √((5 + √5) / 2)`. -/
+theorem minDiam_six : minDiam 6 = Real.sqrt ((5 + Real.sqrt 5) / 2) := by
+  sorry
+
+/-- **Bateman–Erdős (1951), `n = 7`:** Exact minimal diameter `minDiam 7 = 2`. -/
+theorem minDiam_seven : minDiam 7 = 2 := by
+  sorry
+
+/-- **Bezdek–Fodor (1999), `n = 8` (Unconditional):**
+Exact minimal diameter `minDiam 8 = 1 / (2 * sin(π / 14))`. -/
+theorem minDiam_eight : minDiam 8 = 1 / (2 * Real.sin (Real.pi / 14)) := by
+  sorry
+
+/-- **Complete Uniqueness Below `n = 8` (Bateman–Erdős 1951 & Small-`n` Baselines):**
+For every `n ≤ 7`, the minimal-diameter unit-separated `n`-point set is unique up to congruence. -/
+theorem h_eq_one_of_le_seven {n : ℕ} (hn : n ≤ 7) : h n = 1 := by
+  sorry
+
+/-- **Unconditional Continuum of Minimisers at `n = 8` (Bezdek–Fodor 1999 + Free-Point Release):**
+`Erdos103.h 8 = ⊤`. -/
+theorem h_eight : h 8 = ⊤ := by
+  sorry
+
+/-- **Sharp Onset of Non-Uniqueness for Erdős Problem #103:**
+`n = 8` is the least natural number with `2 ≤ h n`. -/
+theorem least_n_two_le_h : IsLeast {n : ℕ | (2 : ℕ∞) ≤ h n} 8 := by
+  sorry
+
+/-- **Sharp Onset of Infinitely Many Minimisers for Erdős Problem #103:**
+`n = 8` is the least natural number with `h n = ⊤`. -/
+theorem least_n_h_eq_top : IsLeast {n : ℕ | h n = ⊤} 8 := by
+  sorry
+
+/-! ### Pillar 2: Original `v1.0.0` Flagships (`PALOMAR-2026-11-30-000030`) -/
 
 /-- **Unconditional Exact Algebraic `n = 48` Non-Congruent Twins & Conditional Multiplicity:**
 There exists an exact diameter `D > 0` with `44.97 < D² < 44.99` (isolating the largest real
@@ -178,6 +241,128 @@ theorem eventually_h_eq_top_of_lattice_minimiser (v₁ v₂ : Plane)
     ∀ᶠ n in Filter.atTop,
       (∃ A : Finset Plane, IsMinimiser n A ∧ IsLatticeSubset v₁ v₂ A) →
         covolume v₁ v₂ = Real.sqrt 3 / 2 ∧ h n = ⊤ := by
+  sorry
+
+/-! ### Pillar 3: Uniform Covolume Exclusion, Quantitative Lattice Defects & Interior Caging -/
+
+/-- **Uniform Covolume-Gap Exclusion Theorem (Unconditional):**
+For every `η > 0`, there is a threshold `N(η)` independent of `(v₁, v₂)` such that for all
+`n ≥ N(η)`, no unit-separated planar lattice of covolume `≥ √3 / 2 + η` contains an isometric
+copy of an `n`-point diameter minimiser. -/
+theorem eventually_uniform_not_isMinimiser_of_covolume_ge {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ n in Filter.atTop,
+      ∀ v₁ v₂ : Plane,
+        (∀ a b : ℤ, (a, b) ≠ (0, 0) → (1 : ℝ) ≤ ‖(a : ℝ) • v₁ + (b : ℝ) • v₂‖) →
+        Real.sqrt 3 / 2 + η ≤ covolume v₁ v₂ →
+        ¬ ∃ A : Finset Plane, IsMinimiser n A ∧ IsLatticeSubset v₁ v₂ A := by
+  sorry
+
+/-- **Unconditional Linear Defect Obstruction (`covolume > √3 / 2`):**
+For every planar lattice `Λ(v₁, v₂)` with `Δ = covolume v₁ v₂ > √3 / 2` and every `ε > 0`,
+for all sufficiently large `n`, every `n`-point diameter minimiser places at least
+`(1 - √3 / (2 Δ) - ε) * n` points outside every isometric copy of `Λ`. -/
+theorem eventually_lattice_defect_linear_of_covolume_gt (v₁ v₂ : Plane)
+    (hgt : Real.sqrt 3 / 2 < covolume v₁ v₂) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in Filter.atTop,
+      ∀ A : Finset Plane, IsMinimiser n A → ∀ f : Plane ≃ᵢ Plane,
+        (1 - Real.sqrt 3 / (2 * covolume v₁ v₂) - ε) * (n : ℝ) ≤
+          (((A.image f).filter (· ∉ planarLattice v₁ v₂)).card : ℝ) := by
+  sorry
+
+/-- **General Unit-Separated Planar Lattice Quantitative Defect Theorem (`∀ m ≥ 9`):**
+For every unit-separated planar lattice `Λ(v₁, v₂)` and every integer `m ≥ 9`, for all
+sufficiently large `n`, if `h n < ⊤`, then every `n`-point diameter minimiser places strictly
+more than `n^{1/m}` points outside every isometric copy of `Λ(v₁, v₂)`. -/
+theorem eventually_lattice_defect_gt_pow (v₁ v₂ : Plane)
+    (hsep : ∀ a b : ℤ, (a, b) ≠ (0, 0) → (1 : ℝ) ≤ ‖(a : ℝ) • v₁ + (b : ℝ) • v₂‖)
+    (m : ℕ) (hm : 9 ≤ m) :
+    ∀ᶠ n in Filter.atTop,
+      h n < ⊤ →
+        ∀ A : Finset Plane, IsMinimiser n A → ∀ f : Plane ≃ᵢ Plane,
+          n < ((A.image f).filter (· ∉ planarLattice v₁ v₂)).card ^ m := by
+  sorry
+
+/-- **Interior Minimum-Degree Obstruction:**
+For every `n ≥ 2` with `h n < ⊤`, every interior point `p ∈ A ∩ interior (convexHull ℝ A)`
+of every `n`-point minimiser `A` has at least `3` unit-distance neighbors in `A`. -/
+theorem three_le_unitNeighbor_card_of_interior {n : ℕ} (hn : 2 ≤ n) (hh : h n < ⊤)
+    {A : Finset Plane} (hA : IsMinimiser n A) {p : Plane} (hpA : p ∈ A)
+    (hpInt : p ∈ interior (convexHull ℝ (A : Set Plane))) :
+    3 ≤ (unitNeighbors A p).card := by
+  sorry
+
+/-- **Interior Degree-≤2 Release Theorem (Contrapositive):**
+If an `n`-point minimiser (`n ≥ 2`) contains an interior point with at most `2` unit-distance
+neighbors, then `h n = ⊤`. -/
+theorem h_eq_top_of_interior_deg_le_two {n : ℕ} (hn : 2 ≤ n)
+    {A : Finset Plane} (hA : IsMinimiser n A) {p : Plane} (hpA : p ∈ A)
+    (hpInt : p ∈ interior (convexHull ℝ (A : Set Plane)))
+    (hdeg : (unitNeighbors A p).card ≤ 2) :
+    h n = ⊤ := by
+  sorry
+
+/-! ### Pillar 4: Constructive Multiplicity Families & CurvedHex `6k`-gon Refutation -/
+
+/-- **Conditional Continuum at `n = 55`:** If `minDiam 55 = 2√13`, then `h 55 = ⊤`. -/
+theorem h_55_eq_top_of_minDiam_eq (hmin : minDiam 55 = 2 * Real.sqrt 13) :
+    h 55 = ⊤ := by
+  sorry
+
+/-- **Unconditional `n = 61` Non-Congruent Triplet (`24`-gon Lubachevsky–Graham Family):**
+Three pairwise incongruent unit-separated 61-point configurations sharing the exact diameter
+`1 / sin(π / 24)`, with `sqSum A = sqSum C` (iso-spectral non-congruent pair) and
+`sqSum A ≠ sqSum B`. -/
+theorem exists_three_noncongruent_61_equal_diam :
+    ∃ A B C : Finset Plane,
+      A ∈ separatedSets 61 ∧
+      B ∈ separatedSets 61 ∧
+      C ∈ separatedSets 61 ∧
+      Metric.diam (A : Set Plane) = 1 / Real.sin (Real.pi / 24) ∧
+      Metric.diam (B : Set Plane) = 1 / Real.sin (Real.pi / 24) ∧
+      Metric.diam (C : Set Plane) = 1 / Real.sin (Real.pi / 24) ∧
+      sqSum A = sqSum C ∧
+      sqSum A ≠ sqSum B ∧
+      ¬ Congruent A B ∧
+      ¬ Congruent A C ∧
+      ¬ Congruent B C := by
+  sorry
+
+/-- **Conditional Multiplicity at `n = 61`:** If `minDiam 61 = 1 / sin(π / 24)`, then `3 ≤ h 61`. -/
+theorem three_le_h_61_of_minDiam_eq
+    (hmin : minDiam 61 = 1 / Real.sin (Real.pi / 24)) :
+    (3 : ℕ∞) ≤ h 61 := by
+  sorry
+
+/-- **General Lubachevsky–Graham Curved-Hexagon Family (`∀ k ≥ 1`, Unconditional):**
+At `n = 1 + 3k(k + 1)`, there exist `max 1 ((k - 1)! / 2)` pairwise incongruent unit-separated
+`n`-point configurations all sharing the exact diameter `1 / sin(π / (6k))`. -/
+theorem exists_curvedHex_family {k : ℕ} (hk : 1 ≤ k) :
+    ∃ S : Finset (Finset Plane),
+      S.card = max 1 ((k - 1).factorial / 2) ∧
+      (∀ A ∈ S, A ∈ separatedSets (1 + 3 * k * (k + 1)) ∧
+        Metric.diam (A : Set Plane) = 1 / Real.sin (Real.pi / (6 * (k : ℝ)))) ∧
+      (∀ A ∈ S, ∀ B ∈ S, A ≠ B → ¬ Congruent A B) := by
+  sorry
+
+/-- **Conditional Curved-Hexagon Multiplicity Lower Bound (`∀ k ≥ 1`):**
+If `minDiam (1 + 3k(k + 1)) = 1 / sin(π / (6k))`, then `max 1 ((k - 1)! / 2) ≤ h (1 + 3k(k + 1))`. -/
+theorem curvedHex_h_lower_bound {k : ℕ} (hk : 1 ≤ k)
+    (hmin : minDiam (1 + 3 * k * (k + 1)) = 1 / Real.sin (Real.pi / (6 * (k : ℝ)))) :
+    ((max 1 ((k - 1).factorial / 2) : ℕ) : ℕ∞) ≤ h (1 + 3 * k * (k + 1)) := by
+  sorry
+
+/-- **Conditional `12 ≤ h 91` Instance (`k = 5`):**
+If `minDiam 91 = 1 / sin(π / 30)`, then `12 ≤ h 91`. -/
+theorem twelve_le_h_91_of_minDiam_eq
+    (hmin : minDiam 91 = 1 / Real.sin (Real.pi / 30)) :
+    (12 : ℕ∞) ≤ h 91 := by
+  sorry
+
+/-- **Unconditional Curved-Hexagon `6k`-gon Refutation (`∀ k ≥ 8`, `n ≥ 217`):**
+For every `k ≥ 8`, the Lubachevsky–Graham `6k`-gon diameter `1 / sin(π / (6k))` is strictly
+suboptimal at `n = 1 + 3k(k + 1)`. -/
+theorem minDiam_curvedHex_lt_of_eight_le {k : ℕ} (hk : 8 ≤ k) :
+    minDiam (1 + 3 * k * (k + 1)) < 1 / Real.sin (Real.pi / (6 * (k : ℝ))) := by
   sorry
 
 end Erdos103

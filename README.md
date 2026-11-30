@@ -2,7 +2,7 @@
 
 **Researcher:** Mingyu Jeong ([ORCID: 0009-0004-7781-2004](https://orcid.org/0009-0004-7781-2004))
 
-Independent mathematical research and machine-checked **Lean 4 (`v4.36.0` + Mathlib `v4.36.0`)** formalization around **Erdős Problem #103** (multiplicity of pairwise incongruent diameter-minimizing unit-separated point sets in $\mathbb{R}^2$), combining exact algebraic/geometric proofs with a 90-digit Krawczyk-certified benchmark census over $n = 2 \dots 50$ and companion manuscript [`paper/erdos103_paper.tex`](paper/erdos103_paper.tex).
+Independent mathematical research and machine-checked **Lean 4 (`v4.36.0` + Mathlib `v4.36.0`)** formalization around **Erdős Problem #103** (multiplicity $h(n)$ of pairwise incongruent diameter-minimizing unit-separated point sets in $\mathbb{R}^2$), combining **25 verified compared theorems** across **17 `sorry`-free Lean modules (~21,000 lines)** with 90-digit Krawczyk-certified computational benchmarks and companion manuscript [`paper/erdos103_paper.tex`](paper/erdos103_paper.tex).
 
 ## Problem Statement
 
@@ -13,42 +13,82 @@ Let $h(n) \in \mathbb{N}_\infty$ count the number of pairwise **incongruent** (m
 - **Main conjecture (`erdos_103`, open):** $\lim_{n \to \infty} h(n) = \infty$.
 - **Weaker open question (`erdos_103.variants.two_le`, open):** $h(n) \ge 2$ for all sufficiently large $n$.
 
-Core definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Congruent`, `h`) match Google DeepMind's [`FormalConjectures/ErdosProblems/103.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/103.lean) up to the `Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'` namespace, and are restated self-contained over canonical Mathlib in [`Challenge.lean`](Challenge.lean).
+Core definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Congruent`, `h`, `minDiam`) are preserved verbatim from `v1.0.0` (`PALOMAR-2026-11-30-000030`) and match Google DeepMind's [`FormalConjectures/ErdosProblems/103.lean`](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/103.lean) up to the `Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'` namespace. All 25 compared theorems are stated self-contained over canonical Mathlib in the single-file specification [`Challenge.lean`](Challenge.lean).
 
-**Status disclaimer:** Erdős Problem #103 itself ($h(n) \to \infty$) and global optimality of $D_{48}$ at $n = 48$ remain **open**. All proofs in `Erdos103/` and `Solution.lean` are strictly `sorry`-free and depend only on the standard Lean axioms `[propext, Quot.sound, Classical.choice]`.
+**Status disclaimer:** Erdős Problem #103 itself ($h(n) \to \infty$), its weaker variant $h(n) \ge 2$ for all large $n$, and global optimality at $n = 48, 55, 61, 91$ remain **open**. Every proof under `Erdos103/` and `Solution.lean` is strictly `sorry`-free, contains zero `native_decide`, and depends only on the standard Lean axioms `[propext, Quot.sound, Classical.choice]`.
 
 ---
 
 ## Verified Compared Theorems (`Challenge.lean` / `Solution.lean` / `comparator.json`)
 
-| Theorem | Module | Status / Scope | Mathematical Statement |
-| :--- | :--- | :--- | :--- |
-| `Erdos103.exists_noncongruent_48_equal_diam_and_two_le_h` | `Erdos103/Twins48.lean` | **Unconditional twin existence & $D(48)$ upper bound; conditional $2 \le h(48)$** | Explicit exact algebraic construction of two pairwise incongruent unit-separated 48-point configurations (`config48A` and `config48B`, where `config48B` matches Matt Van Horn's `mm48.gif` to image precision) sharing the exact same diameter $D$ with $44.97 < D^2 < 44.99$ satisfying the irreducible sextic $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$, proving $D(48) \le D$ unconditionally and $D(48) = D \implies 2 \le h(48)$. *(Local rigidity / `rat = 0` is numerically certified in `experiments/`, not formalized in Lean.)* |
-| `Erdos103.eventually_not_isMinimiser_of_covolume_gt` | `Erdos103/Lattice.lean` | **Unconditional & non-vacuous** | Any planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ with $\operatorname{covol}(\Lambda) > \sqrt{3}/2$ contains no isometric copy of an $n$-point diameter minimiser for all sufficiently large $n$. |
-| `Erdos103.eventually_h_eq_top_of_triangularLattice_minimiser` | `Erdos103/Bridge.lean` | **Conditional on lattice antecedent** | **Triangular-Lattice Minimiser Bridge Theorem** (motivated by Erdős's `[Er94b]` discussion of minimisers and the triangular lattice, proved via polygon-free Route $\Omega$): for all sufficiently large $n$, if an $n$-point minimiser is congruent to a subset of $A_2$, then $h(n) = \infty$. |
-| `Erdos103.eventually_h_eq_top_of_lattice_minimiser` | `Erdos103/Lattice.lean` | **Conditional on lattice antecedent** | **General Unit-Separated Planar Lattice Dichotomy:** for *every* unit-separated planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ (full rank proved via Dirichlet pigeonhole), for all sufficiently large $n$, any $n$-point minimiser congruent to a subset of $\Lambda$ forces $\operatorname{covol}(\Lambda) = \sqrt{3}/2$ ($\Lambda \cong A_2$) and $h(n) = \infty$. *(Antecedent is not known to hold for arbitrarily large $n$; contrapositive rules out all lattice minimisers whenever $h(n) < \infty$.)* |
+### Pillar 1 — Complete Exact Small-$n$ Classification & Sharp Onset Threshold (`n = 0..8`, 9 unconditional theorems)
 
-### Supporting Verified Modules in `Erdos103/` (all `sorry`-free)
-- `Erdos103/Defs.lean` & `Erdos103/Minimiser.lean` — Core definitions, compactness existence of minimisers, `minDiam`, monotonicity, and elementary square-grid upper bound $D(n) \le \sqrt{2n}$.
-- `Erdos103/Release.lean` — `sqSum` congruence invariant, continuous release mechanisms, frontier diametral-partner theorem, and unconditional degree-$\le 1$ plateau theorem.
-- `Erdos103/Plateau.lean` — Unconditional step-and-saturation dichotomy (`step_saturation_or_multiplicity`, `eventually_strict_step_and_saturated_of_bounded_h`; note the plateau multiplicity bound becomes nontrivial for $n \ge 2640$, and no plateau $D(n) = D(n+1)$ is known for $n \ge 4$).
-- `Erdos103/SmallN.lean` — Exact small-$n$ baselines ($h(0) = h(1) = h(2) = h(3) = h(4) = 1$, $D(4) = \sqrt{2}$) and the $n = 8$ regular heptagon + free central rattler continuum witness (`minDiam_eight_le`, `h_eight_eq_top_of_minDiam_eq`, which combines with Bezdek–Fodor 1999 to give $h(8) = \infty$).
-- `Erdos103/Eisenstein.lean` — Self-contained `EuclideanDomain` formalization of $\mathbb{Z}[\zeta]$, uniform representation bound $r_{A_2}(M) \le 6\tau(M)$, and elementary divisor bound $r_{A_2}(M)^9 \le C \cdot M$.
-- `Erdos103/BoxBM.lean` — Self-contained 2D Hadwiger–Ohmann open-box Brunn–Minkowski inequality and central symmetral volume bound $\operatorname{vol}(\tfrac{1}{2}(U - U)) \ge |S|$.
+Covers all exact values of $D(n)$ and $h(n)$ known to us in published mathematics (Bateman–Erdős 1951 for $n = 5, 6, 7$; Bezdek–Fodor 1999 for $n = 8$) and proves unconditionally that **$n = 8$ is the exact onset of non-uniqueness and infinite multiplicity**:
+
+| Theorem | Module | Scope | Mathematical Statement |
+| :--- | :--- | :--- | :--- |
+| `Erdos103.minDiam_four` | `Erdos103/SmallN.lean` | **Unconditional** | $D(4) = \sqrt{2}$ (unit square; $h(0)=\dots=h(4)=1$ also proved). |
+| `Erdos103.minDiam_five` | `Erdos103/BatemanErdos.lean` | **Unconditional** | $D(5) = \frac{1+\sqrt{5}}{2} = \frac{1}{2\sin(\pi/10)}$ (regular pentagon; Bateman–Erdős 1951). |
+| `Erdos103.minDiam_six` | `Erdos103/BatemanErdos.lean` | **Unconditional** | $D(6) = \sqrt{\frac{5+\sqrt{5}}{2}} = 2\sin(2\pi/5)$ (centred regular pentagon; Bateman–Erdős 1951). |
+| `Erdos103.minDiam_seven` | `Erdos103/BatemanErdos.lean` | **Unconditional** | $D(7) = 2$ (centred regular hexagon; Bateman–Erdős 1951). |
+| `Erdos103.minDiam_eight` | `Erdos103/BezdekFodor8.lean` | **Unconditional** | $D(8) = \frac{1}{2\sin(\pi/14)}$ (unit-side regular heptagon + central point; Bezdek–Fodor 1999). |
+| `Erdos103.h_eq_one_of_le_seven` | `Erdos103/BatemanErdos.lean` | **Unconditional** | $\forall n \le 7,\ h(n) = 1$ (unique minimiser up to congruence for every $n \le 7$). |
+| `Erdos103.h_eight` | `Erdos103/BezdekFodor8.lean` | **Unconditional** | $h(8) = \infty$ (unconditional continuum of incongruent diameter minimisers at $n = 8$). |
+| `Erdos103.least_n_two_le_h` | `Erdos103/BatemanErdos.lean` | **Unconditional** | $\operatorname{IsLeast}\{n \in \mathbb{N} \mid 2 \le h(n)\}\ 8$ (exact onset of non-uniqueness). |
+| `Erdos103.least_n_h_eq_top` | `Erdos103/BatemanErdos.lean` | **Unconditional** | $\operatorname{IsLeast}\{n \in \mathbb{N} \mid h(n) = \infty\}\ 8$ (exact onset of infinite multiplicity). |
+
+### Pillar 2 — Original `v1.0.0` Flagships (`PALOMAR-2026-11-30-000030`, 4 theorems — preserved verbatim)
+
+| Theorem | Module | Scope | Mathematical Statement |
+| :--- | :--- | :--- | :--- |
+| `Erdos103.exists_noncongruent_48_equal_diam_and_two_le_h` | `Erdos103/Twins48.lean` | **Unconditional twins & $D(48) \le D$; conditional $2 \le h(48)$** | Explicit exact algebraic construction of two pairwise incongruent unit-separated 48-point configurations (`config48A` and `config48B`, matching Matt Van Horn's `mm48.gif` to `0.011` RMS) sharing the identical diameter $D$ with $44.97 < D^2 < 44.99$ satisfying $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$, proving $D(48) \le D$ unconditionally and $D(48) = D \implies 2 \le h(48)$. *(Local rigidity / `rat = 0` is 90-digit Krawczyk-certified in `experiments/`.)* |
+| `Erdos103.eventually_not_isMinimiser_of_covolume_gt` | `Erdos103/Lattice.lean` | **Unconditional & non-vacuous** | Any planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ with $\operatorname{covol}(\Lambda) > \sqrt{3}/2$ contains no isometric copy of an $n$-point minimiser for all sufficiently large $n$. |
+| `Erdos103.eventually_h_eq_top_of_triangularLattice_minimiser` | `Erdos103/Bridge.lean` | **Conditional on lattice antecedent** | For all sufficiently large $n$, any $n$-point minimiser congruent to a subset of $A_2$ forces $h(n) = \infty$ (polygon-free Route $\Omega$). |
+| `Erdos103.eventually_h_eq_top_of_lattice_minimiser` | `Erdos103/Lattice.lean` | **Conditional on lattice antecedent** | For *every* unit-separated planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$, for all large $n$, any minimiser congruent to a subset of $\Lambda$ forces $\operatorname{covol}(\Lambda) = \sqrt{3}/2$ ($\Lambda \cong A_2$) and $h(n) = \infty$. *(Contrapositive excludes all lattice minimisers whenever $h(n) < \infty$.)* |
+
+### Pillar 3 — Uniform Covolume Exclusion, Quantitative Lattice Defects & Interior Caging (5 theorems)
+
+| Theorem | Module | Scope | Mathematical Statement |
+| :--- | :--- | :--- | :--- |
+| `Erdos103.eventually_uniform_not_isMinimiser_of_covolume_ge` | `Erdos103/Lattice.lean` | **Unconditional & non-vacuous** | For every $\eta > 0$, there exists $N(\eta)$ **independent of $(v_1, v_2)$** such that for all $n \ge N(\eta)$, no unit-separated planar lattice with $\operatorname{covol}(\Lambda) \ge \sqrt{3}/2 + \eta$ contains an isometric copy of an $n$-point minimiser. |
+| `Erdos103.eventually_lattice_defect_linear_of_covolume_gt` | `Erdos103/DefectBridge.lean` | **Unconditional & non-vacuous** | For every planar lattice $\Lambda$ with $\Delta = \operatorname{covol}(\Lambda) > \sqrt{3}/2$ and $\varepsilon > 0$, eventually every $n$-minimiser places at least $(1 - \frac{\sqrt{3}}{2\Delta} - \varepsilon) n$ points outside every isometric copy of $\Lambda$. |
+| `Erdos103.eventually_lattice_defect_gt_pow` | `Erdos103/DefectBridge.lean` | **Conditional on $h(n) < \infty$** | For every unit-separated planar lattice $\Lambda$ and every integer $m \ge 9$, eventually $h(n) < \infty$ forces every $n$-minimiser to place strictly more than $n^{1/m}$ points outside every isometric copy of $\Lambda$. |
+| `Erdos103.three_le_unitNeighbor_card_of_interior` | `Erdos103/Caging.lean` | **Unconditional for $n \ge 2$** | Whenever $h(n) < \infty$, every interior point $p \in A \cap \operatorname{int}(\operatorname{conv} A)$ of every $n$-minimiser has at least $3$ unit-distance neighbors in $A$. |
+| `Erdos103.h_eq_top_of_interior_deg_le_two` | `Erdos103/Caging.lean` | **Unconditional for $n \ge 2$** | Contrapositively, any $n$-minimiser containing an interior point with $\le 2$ unit neighbors (including collinear degree-2 bridges) forces $h(n) = \infty$. |
+
+### Pillar 4 — Constructive Multiplicity Families & CurvedHex `6k`-gon Refutation (7 theorems)
+
+| Theorem | Module | Scope | Mathematical Statement |
+| :--- | :--- | :--- | :--- |
+| `Erdos103.h_55_eq_top_of_minDiam_eq` | `Erdos103/DiskRelease.lean` | **Conditional on $D(55) = 2\sqrt{13}$** | If $D(55) = 2\sqrt{13}$, then $h(55) = \infty$ via collinear degree-2 bridge release on the centred $A_2$-disk of radius $\sqrt{13}$ (the general `a2Disk` family is conditional and known false for $a = 1$ and numerically for $a = 3$). |
+| `Erdos103.exists_three_noncongruent_61_equal_diam` | `Erdos103/Triplet61.lean` | **Unconditional** | Explicit algebraic construction of **three** pairwise incongruent unit-separated 61-point Lubachevsky–Graham 24-gon configurations all of exact diameter $1/\sin(\pi/24)$, including a `sqSum`-equal non-congruent pair separated by higher unit-graph invariants. |
+| `Erdos103.three_le_h_61_of_minDiam_eq` | `Erdos103/Triplet61.lean` | **Conditional on $D(61) = \csc(\pi/24)$** | If $D(61) = 1/\sin(\pi/24)$, then $3 \le h(61)$. |
+| `Erdos103.exists_curvedHex_family` | `Erdos103/CurvedHex.lean` | **Unconditional ($\forall k \ge 1$)** | Purely conceptual (zero coordinate tables) construction of $\max(1, (k-1)!/2)$ pairwise incongruent unit-separated configurations at $n = 1 + 3k(k+1)$ sharing the exact diameter $1/\sin(\pi/(6k))$. |
+| `Erdos103.curvedHex_h_lower_bound` | `Erdos103/CurvedHex.lean` | **Conditional ($\forall k \ge 1$; vacuous for $k \ge 8$)** | If $D(1+3k(k+1)) = 1/\sin(\pi/(6k))$, then $\max(1, (k-1)!/2) \le h(1+3k(k+1))$. |
+| `Erdos103.twelve_le_h_91_of_minDiam_eq` | `Erdos103/CurvedHex.lean` | **Conditional on $D(91) = \csc(\pi/30)$** | Specializing $k = 5$ gives $12 \le h(91)$ conditionally (undefeated across 1,143 independent adversarial trials). |
+| `Erdos103.minDiam_curvedHex_lt_of_eight_le` | `Erdos103/CurvedHex.lean` | **Unconditional ($\forall k \ge 8$)** | **Exact refutation of $6k$-gon optimality:** for every $k \ge 8$ ($n \ge 217$), $D(1+3k(k+1)) < 1/\sin(\pi/(6k))$ strictly via rational-centre $A_2$ disk cuts (and numerically refuted at $k = 6, 7$: $n = 127$ certified $D^2 = 130.7855 < 131.646$, $n = 169$ certified $D^2 = 175.8139 < 179.064$). |
+
+### All 17 Verified Modules in `Erdos103/` (strictly `sorry`-free)
+- `Defs.lean`, `Minimiser.lean`, `Release.lean`, `Plateau.lean` — Core definitions, compactness existence, `sqSum` congruence invariant, continuous release mechanisms, and the unconditional step-and-saturation dichotomy.
+- `SmallN.lean`, `BezdekFodor8.lean`, `BatemanErdos.lean` — Complete unconditional small-$n$ classification ($n = 0 \dots 8$), integral-free $2m$-arc Reinhardt inequality, Stewart opposite-edge bounds, and sharp threshold theorems (`h_eq_one_of_le_seven`, `h_eight`, `least_n_two_le_h`, `least_n_h_eq_top`).
+- `Eisenstein.lean`, `BoxBM.lean`, `Bridge.lean`, `Lattice.lean`, `DefectBridge.lean`, `Caging.lean` — Self-contained $\mathbb{Z}[\zeta]$ Euclidean domain, 2D Hadwiger–Ohmann box Brunn–Minkowski, polygon-free Route $\Omega$ lattice bridge, uniform covolume-gap exclusion, quantitative off-lattice defect bounds, and interior degree-3 caging.
+- `Twins48.lean`, `DiskRelease.lean`, `Triplet61.lean`, `CurvedHex.lean` — Exact algebraic $n = 48$ rigid twin pair, $n = 55$ collinear bridge release, $n = 61$ non-congruent triplet, general $6k$-gon polytype family ($\forall k \ge 1$), and $k \ge 8$ $6k$-gon refutation.
 
 ---
 
-## Proof Architecture, Related Formalizations & Computational Census
+## Proof Architecture, Related Formalizations & Computational Benchmarks
 
-1. **Exact Algebraic Certificate for the $n = 48$ Non-Congruent Twins (`Twins48.lean`):**
-   Both `config48A` (ours, `sqSum ≈ 32726.64`, triangle components `[3,3,3,30]`) and `config48B` (matching Matt Van Horn's November 2026 published figure `mm48.gif` to `0.011` units RMS, `sqSum ≈ 32700.04`, triangle component `[36]`) are $C_3$-symmetric realizations over the exact 6-basis $(1, \sqrt{3}, c, s, \sqrt{3}c, \sqrt{3}s)/6$ with $(16c^3 - 11c - 3) + (4c^2 - 2c - 2)\sqrt{3} = 0$. All 93 unit struts and all 12 cables hold as exact polynomial identities; all 1,023 inactive pairs and the strict `sqSum` separation (`sqSum B < sqSum A`) are certified via sound integer-interval arithmetic in Lean's kernel (`decide`, zero `native_decide` / `Lean.ofReduceBool`). Numerically (outside Lean), Krawczyk/LP certification confirms both configurations are strict isolated rigid local minimisers (`rat = 0`, rank `93/93`, 19 unit triangles, 27 unit rhombi).
-2. **Route $\Omega$ (Polygon-Free Lattice Bridge, `Bridge.lean` & `Lattice.lean`):**
-   Avoids Pick's theorem, polygon triangulation, and angle sorting by combining (a) parallelogram injectivity into Eisenstein norm shells (`Eisenstein.lean`), (b) an exact lattice-averaging area bound $(\pi/4) D(n)^2 \le (\sqrt{3}/2) n$ (`pi_div_four_mul_minDiam_sq_le`), (c) 2D box Brunn–Minkowski (`BoxBM.lean`), (d) an angle-free polar support bound via Jordan's inequality forcing $M = D^2 \le 144^2 k^8$ ($k = |\operatorname{ext}(\operatorname{conv} X)|$), and (e) Dirichlet pigeonhole + 2D Hermite–Minkowski basis reduction (`Lattice.lean`).
+1. **Integral-Free $2m$-Arc Reinhardt & Universal Inner-Hull Architecture (`BezdekFodor8.lean`, `BatemanErdos.lean`):**
+   Proves Reinhardt's perimeter inequality $\operatorname{Perim}(P) \le 2m D \sin(\pi/(2m))$ purely algebraically without `MeasureTheory` or integrals by subdividing $[0, 2\pi)$ into $2m$ signed-antipodal arcs and applying finite Jensen convexity. Combined with the universal inner-hull shrinking bound $\operatorname{dist}(p_1, p_2) \le D - 2/D$, Stewart opposite-edge inequalities, exact 4-corner radial gap convexity, and an exact Chebyshev-3 polynomial kill for $n = 7$, this yields unconditional proofs of Bateman–Erdős ($n = 5, 6, 7$) and Bezdek–Fodor ($n = 8$).
+2. **Route $\Omega$, Uniform Covolume-Gap Exclusion & Quantitative Lattice Defects (`Bridge.lean`, `Lattice.lean`, `DefectBridge.lean`):**
+   Combines 2D box Brunn–Minkowski (`BoxBM.lean`), Eisenstein norm-shell divisor bounds (`Eisenstein.lean`), an angle-free polar support bound, Gauss basis reduction + strip counting for the uniform covolume-gap threshold $N(\eta)$, and Cramer Gram-matrix concyclic $A_2$ bounds for the $> n^{1/m}$ ($m \ge 9$) quantitative defect obstruction.
 3. **Related Formalizations:**
-   - [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/ErdosProblems/103.lean`): upstream conjecture statement matched up to the `Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'` namespace.
-   - `PALOMAR-2026-10-16-000010` ([`Naveen18888/Erdos-99-Partial`](https://github.com/Naveen18888/Erdos-99-Partial)): proves partial results on Erdős Problem #99 under $h(n) < \infty$ and independently establishes the triangular-lattice averaging upper bound $D(n)^2 \le \frac{2\sqrt{3}}{\pi} n$, overlapping with our internal lemma `pi_div_four_mul_minDiam_sq_le` in `Erdos103/Bridge.lean`.
-4. **90-Digit Certified Benchmark Census ($n = 2 \dots 50$, `experiments/`):**
-   Complete contiguous census across $n = 2 \dots 50$ compared against Erich Friedman's archive ([*Minimizing the Ratio of Maximum to Minimum Distance*](https://erich-friedman.github.io/packing/maxmin/)), with 90-digit Krawczyk local-minimiser certificates (`experiments/probe_n43_50.py`), positive pocket-inradius verification (`experiments/pocket_inradius.py`, including joint independent balls enforcing both pairwise $\ge 1$ and $\le D$ for coupled rattler pairs at $n = 28$ and $n = 49$), and exact symbolic dissection (`experiments/dissect_n48_twins.py`). Across $n = 2 \dots 50$, $22/49$ ($44.9\%$) benchmark configurations — $18$ with strictly free rattlers and $4$ ($n = 28, 44, 45, 50$) with releasable zero-stress passengers — exhibit continuous multiplicity (conditional on global optimality of those benchmark configurations; $14/17 = 82.4\%$ for $n = 34 \dots 50$), while $n = 48$ exhibits, to our knowledge within this literature benchmark, the first rattler-free non-congruent equal-diameter twin pair.
+   - `PALOMAR-2026-11-30-000030` v1 (`v1.0.0` of this repository): all core definitions and all four v1.0.0 compared theorems are preserved verbatim in `v1.2.0`.
+   - [`google-deepmind/formal-conjectures`](https://github.com/google-deepmind/formal-conjectures) (`FormalConjectures/ErdosProblems/103.lean`): upstream conjecture definitions matched up to the `Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'` namespace.
+   - `PALOMAR-2026-10-16-000010` ([`Naveen18888/Erdos-99-Partial`](https://github.com/Naveen18888/Erdos-99-Partial)): proves partial results on Erdős Problem #99 under $h(n) < \infty$ and independently formalizes the triangular-lattice averaging bound $D(n)^2 \le \frac{2\sqrt{3}}{\pi} n$ (overlapping with our internal lemma `pi_div_four_mul_minDiam_sq_le`).
+4. **90-Digit Certified Benchmarks (`experiments/`):**
+   - Contiguous 90-digit Krawczyk/LP census over $n = 2 \dots 50$ against Erich Friedman's archive: $22/49$ ($44.9\%$; $14/17 = 82.4\%$ for $n = 34 \dots 50$) admit free rattlers or releasable zero-stress passengers, while $n = 48$ exhibits rattler-free equal-diameter twinning.
+   - Higher-$n$ adversarial probes: $n = 53$ certified $D^2 = 51.22424119102396$; $n = 91$ 30-gon family ($12$ exact polytypes in $\mathbb{Z}[\zeta_{30}]$) undefeated across 1,143 independent trials; $n = 127$ ($k = 6$) 36-gon beaten with certified $D^2 = 130.78549736159060$ (9 free points, 118-point rigid core) and $n = 169$ ($k = 7$) 42-gon beaten at $D^2 = 175.8139$, empirically confirming the $k = 5 \to 6$ curved-hexagon phase transition proved unconditionally for all $k \ge 8$.
 
 ---
 
@@ -59,7 +99,7 @@ Core definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Cong
 lake exe cache get
 lake build
 
-# Verify Challenge vs Solution against comparator.json (Linux with bwrap)
+# Verify Challenge (25 theorems) vs Solution across all 6 kernels (Linux with bwrap)
 lake comparator --config comparator.json --paranoid
 
 # Python computational verification (90-digit Krawczyk & exact n=48 tables)
@@ -70,6 +110,6 @@ cd experiments && uv sync && uv run python dissect_n48_twins.py
 
 - **Companion Manuscript:** [`paper/erdos103_paper.tex`](paper/erdos103_paper.tex) (with exact TikZ figures [`paper/fig_twinA.tex`](paper/fig_twinA.tex), [`paper/fig_twinB.tex`](paper/fig_twinB.tex), and arXiv bundle [`paper/erdos103_arxiv.tar.gz`](paper/erdos103_arxiv.tar.gz))
 - **Research Protocol:** [`AGENTS.md`](AGENTS.md) & [`docs/RESEARCH_PROTOCOL.md`](docs/RESEARCH_PROTOCOL.md)
-- **Abduction Debate Logs:** [`docs/debates/`](docs/debates/)
-- **Independent Verification Audits:** [`docs/verifications/`](docs/verifications/)
+- **Abduction Debate Logs:** [`docs/debates/`](docs/debates/) (Cycles 1–12)
+- **Independent Verification Audits:** [`docs/verifications/`](docs/verifications/) (Cycles 1–12)
 - **License:** [Apache-2.0](LICENSE)

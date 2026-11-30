@@ -4,13 +4,13 @@ public import Erdos103.Defs
 public import Erdos103.Minimiser
 public import Erdos103.SmallN
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.Convex.Hull
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Convex.Hull
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic
@@ -37,51 +37,51 @@ namespace BezdekFodor8
 
 /-! ### 1. Basic Planar Geometry, Concavity of `sin`, and Taylor Bounds on `D₈` -/
 
-private lemma plane_ext {x y : Plane} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
+lemma plane_ext {x y : Plane} (h0 : x 0 = y 0) (h1 : x 1 = y 1) : x = y := by
   ext i; fin_cases i
   · exact h0
   · exact h1
 
 /-- 2D determinant (signed cross product) `u₀ v₁ - u₁ v₀`. -/
-private def det2 (u v : Plane) : ℝ := u 0 * v 1 - u 1 * v 0
+def det2 (u v : Plane) : ℝ := u 0 * v 1 - u 1 * v 0
 
 /-- Unit radial vector `u(θ) = (cos θ, sin θ)`. -/
-private noncomputable def uVec (θ : ℝ) : Plane := !₂[Real.cos θ, Real.sin θ]
+noncomputable def uVec (θ : ℝ) : Plane := !₂[Real.cos θ, Real.sin θ]
 
 /-- Unit tangent vector `t(θ) = (-sin θ, cos θ)` (`+90°` rotation of `uVec θ`). -/
-private noncomputable def tVec (θ : ℝ) : Plane := !₂[-Real.sin θ, Real.cos θ]
+noncomputable def tVec (θ : ℝ) : Plane := !₂[-Real.sin θ, Real.cos θ]
 
-private lemma det2_self (u : Plane) : det2 u u = 0 := by
+lemma det2_self (u : Plane) : det2 u u = 0 := by
   simp only [det2]; ring
 
-private lemma det2_anticomm (u v : Plane) : det2 u v = -det2 v u := by
+lemma det2_anticomm (u v : Plane) : det2 u v = -det2 v u := by
   simp only [det2]; ring
 
-private lemma det2_add_right (u v w : Plane) : det2 u (v + w) = det2 u v + det2 u w := by
+lemma det2_add_right (u v w : Plane) : det2 u (v + w) = det2 u v + det2 u w := by
   simp only [det2, PiLp.add_apply]; ring
 
-private lemma det2_sub_right (u v w : Plane) : det2 u (v - w) = det2 u v - det2 u w := by
+lemma det2_sub_right (u v w : Plane) : det2 u (v - w) = det2 u v - det2 u w := by
   simp only [det2, PiLp.sub_apply]; ring
 
-private lemma det2_add_left (u v w : Plane) : det2 (u + v) w = det2 u w + det2 v w := by
+lemma det2_add_left (u v w : Plane) : det2 (u + v) w = det2 u w + det2 v w := by
   simp only [det2, PiLp.add_apply]; ring
 
-private lemma det2_sub_left (u v w : Plane) : det2 (u - v) w = det2 u w - det2 v w := by
+lemma det2_sub_left (u v w : Plane) : det2 (u - v) w = det2 u w - det2 v w := by
   simp only [det2, PiLp.sub_apply]; ring
 
-private lemma det2_smul_right (c : ℝ) (u v : Plane) : det2 u (c • v) = c * det2 u v := by
+lemma det2_smul_right (c : ℝ) (u v : Plane) : det2 u (c • v) = c * det2 u v := by
   simp only [det2, PiLp.smul_apply, smul_eq_mul]; ring
 
-private lemma det2_smul_left (c : ℝ) (u v : Plane) : det2 (c • u) v = c * det2 u v := by
+lemma det2_smul_left (c : ℝ) (u v : Plane) : det2 (c • u) v = c * det2 u v := by
   simp only [det2, PiLp.smul_apply, smul_eq_mul]; ring
 
-private lemma det2_neg_right (u v : Plane) : det2 u (-v) = -det2 u v := by
+lemma det2_neg_right (u v : Plane) : det2 u (-v) = -det2 u v := by
   simp only [det2, PiLp.neg_apply]; ring
 
-private lemma det2_zero_right (u : Plane) : det2 u 0 = 0 := by
+lemma det2_zero_right (u : Plane) : det2 u 0 = 0 := by
   simp [det2]
 
-private lemma det2_sum_right {ι : Type*} (s : Finset ι) (u : Plane) (f : ι → Plane) :
+lemma det2_sum_right {ι : Type*} (s : Finset ι) (u : Plane) (f : ι → Plane) :
     det2 u (∑ i ∈ s, f i) = ∑ i ∈ s, det2 u (f i) := by
   classical
   induction s using Finset.induction_on with
@@ -89,26 +89,26 @@ private lemma det2_sum_right {ι : Type*} (s : Finset ι) (u : Plane) (f : ι �
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha, det2_add_right, ih]
 
-private lemma norm_uVec (θ : ℝ) : ‖uVec θ‖ = 1 := by
+lemma norm_uVec (θ : ℝ) : ‖uVec θ‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
   simp only [uVec, Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs]
   rw [Real.cos_sq_add_sin_sq, Real.sqrt_one]
 
-private lemma norm_tVec (θ : ℝ) : ‖tVec θ‖ = 1 := by
+lemma norm_tVec (θ : ℝ) : ‖tVec θ‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Fin.sum_univ_two]
   simp only [tVec, Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs, neg_sq]
   rw [Real.sin_sq_add_cos_sq, Real.sqrt_one]
 
-private lemma tVec_add_pi (θ : ℝ) : tVec (θ + Real.pi) = -tVec θ := by
+lemma tVec_add_pi (θ : ℝ) : tVec (θ + Real.pi) = -tVec θ := by
   apply plane_ext <;> simp [tVec, Real.sin_add_pi, Real.cos_add_pi]
 
-private lemma tVec_add_two_pi (θ : ℝ) : tVec (θ + 2 * Real.pi) = tVec θ := by
+lemma tVec_add_two_pi (θ : ℝ) : tVec (θ + 2 * Real.pi) = tVec θ := by
   apply plane_ext <;> simp [tVec, Real.sin_add_two_pi, Real.cos_add_two_pi]
 
-private lemma tVec_sub_pi (θ : ℝ) : tVec (θ - Real.pi) = -tVec θ := by
+lemma tVec_sub_pi (θ : ℝ) : tVec (θ - Real.pi) = -tVec θ := by
   apply plane_ext <;> simp [tVec, Real.sin_sub_pi, Real.cos_sub_pi]
 
-private lemma uVec_add_two_pi (θ : ℝ) : uVec (θ + 2 * Real.pi) = uVec θ := by
+lemma uVec_add_two_pi (θ : ℝ) : uVec (θ + 2 * Real.pi) = uVec θ := by
   apply plane_ext <;> simp [uVec, Real.sin_add_two_pi, Real.cos_add_two_pi]
 
 private lemma tVec_sub_eq (a b : ℝ) :
@@ -138,38 +138,38 @@ private lemma norm_tVec_sub {a b : ℝ} (hab : a ≤ b) (hpi : b - a ≤ 2 * Rea
     mul_nonneg zero_le_two (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith))
   exact abs_of_nonneg hnn
 
-private lemma det2_uVec (α β : ℝ) : det2 (uVec α) (uVec β) = Real.sin (β - α) := by
+lemma det2_uVec (α β : ℝ) : det2 (uVec α) (uVec β) = Real.sin (β - α) := by
   simp only [det2, uVec, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [Real.sin_sub]; ring
 
-private lemma det2_tVec (α β : ℝ) : det2 (tVec α) (tVec β) = Real.sin (β - α) := by
+lemma det2_tVec (α β : ℝ) : det2 (tVec α) (tVec β) = Real.sin (β - α) := by
   simp only [det2, tVec, Matrix.cons_val_zero, Matrix.cons_val_one]
   rw [Real.sin_sub]; ring
 
-private lemma tVec_sub_pi_div_two (θ : ℝ) : tVec (θ - Real.pi / 2) = uVec θ := by
+lemma tVec_sub_pi_div_two (θ : ℝ) : tVec (θ - Real.pi / 2) = uVec θ := by
   apply plane_ext
   · simp only [tVec, uVec, Matrix.cons_val_zero]
     rw [Real.sin_sub_pi_div_two]; ring
   · simp only [tVec, uVec, Matrix.cons_val_one]
     rw [Real.cos_sub_pi_div_two]
 
-private lemma inner_plane_eq (u v : Plane) :
+lemma inner_plane_eq (u v : Plane) :
     inner ℝ u v = u 0 * v 0 + u 1 * v 1 := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
   simp [mul_comm]
 
-private lemma norm_sq_plane (u : Plane) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
+lemma norm_sq_plane (u : Plane) : ‖u‖ ^ 2 = u 0 ^ 2 + u 1 ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
   simp only [Real.norm_eq_abs, sq_abs]
 
-private lemma dist_sq_plane (u v : Plane) : dist u v ^ 2 = (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 := by
+lemma dist_sq_plane (u v : Plane) : dist u v ^ 2 = (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 := by
   rw [dist_eq_norm, norm_sq_plane]; simp
 
-private lemma inner_sq_add_det2_sq (u v : Plane) :
+lemma inner_sq_add_det2_sq (u v : Plane) :
     inner ℝ u v ^ 2 + det2 u v ^ 2 = ‖u‖ ^ 2 * ‖v‖ ^ 2 := by
   rw [inner_plane_eq, det2, norm_sq_plane, norm_sq_plane]; ring
 
-private lemma uVec_add_eq (φ ψ : ℝ) :
+lemma uVec_add_eq (φ ψ : ℝ) :
     uVec (φ + ψ) = Real.cos ψ • uVec φ + Real.sin ψ • tVec φ := by
   apply plane_ext
   · simp only [uVec, tVec, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul,
@@ -179,7 +179,7 @@ private lemma uVec_add_eq (φ ψ : ℝ) :
       Matrix.cons_val_one, Matrix.cons_val_zero]
     rw [Real.sin_add]; ring
 
-private lemma plane_decomp_uVec_tVec (φ : ℝ) (w : Plane) :
+lemma plane_decomp_uVec_tVec (φ : ℝ) (w : Plane) :
     w = inner ℝ (uVec φ) w • uVec φ + det2 (uVec φ) w • tVec φ := by
   have hsc := Real.sin_sq_add_cos_sq φ
   apply plane_ext
@@ -191,15 +191,15 @@ private lemma plane_decomp_uVec_tVec (φ : ℝ) (w : Plane) :
     linear_combination -w 1 * hsc
 
 /-- Polar angle `angle2 w ∈ (-π, π]` via `Complex.arg`. -/
-private noncomputable def angle2 (w : Plane) : ℝ := Complex.arg ⟨w 0, w 1⟩
+noncomputable def angle2 (w : Plane) : ℝ := Complex.arg ⟨w 0, w 1⟩
 
-private lemma complex_norm_eq (w : Plane) : ‖(⟨w 0, w 1⟩ : ℂ)‖ = ‖w‖ := by
+lemma complex_norm_eq (w : Plane) : ‖(⟨w 0, w 1⟩ : ℂ)‖ = ‖w‖ := by
   have h1 : ‖(⟨w 0, w 1⟩ : ℂ)‖ ^ 2 = w 0 ^ 2 + w 1 ^ 2 := by
     rw [Complex.sq_norm, Complex.normSq_apply]; ring
   rw [← norm_sq_plane] at h1
   nlinarith [norm_nonneg (⟨w 0, w 1⟩ : ℂ), norm_nonneg w]
 
-private lemma eq_norm_smul_uVec_angle2 (w : Plane) : w = ‖w‖ • uVec (angle2 w) := by
+lemma eq_norm_smul_uVec_angle2 (w : Plane) : w = ‖w‖ • uVec (angle2 w) := by
   by_cases hw : w = 0
   · subst hw; simp
   · have hzc : (⟨w 0, w 1⟩ : ℂ) ≠ 0 := by
@@ -220,7 +220,7 @@ private lemma eq_norm_smul_uVec_angle2 (w : Plane) : w = ‖w‖ • uVec (angle
       change w 1 = ‖w‖ * (w 1 / ‖w‖)
       field_simp [hnorm_pos.ne']
 
-private lemma angle2_mem_Ioc (w : Plane) : -Real.pi < angle2 w ∧ angle2 w ≤ Real.pi :=
+lemma angle2_mem_Ioc (w : Plane) : -Real.pi < angle2 w ∧ angle2 w ≤ Real.pi :=
   ⟨Complex.neg_pi_lt_arg _, Complex.arg_le_pi _⟩
 
 /-- Concavity of `Real.sin` on `[0, π]`. -/
@@ -442,7 +442,7 @@ private lemma reinhardt_m5_cap_lt :
 /-! ### 2. Extreme Points `extremePts A` and Finite Convex-Hull Helpers -/
 
 /-- Membership in `convexHull ℝ (S : Set Plane)` as an explicit weighted sum. -/
-private lemma mem_convexHull_finset_iff {S : Finset Plane} {p : Plane} :
+lemma mem_convexHull_finset_iff {S : Finset Plane} {p : Plane} :
     p ∈ convexHull ℝ (S : Set Plane) ↔
       ∃ w : Plane → ℝ, (∀ x ∈ S, 0 ≤ w x) ∧ ∑ x ∈ S, w x = 1 ∧ ∑ x ∈ S, w x • x = p := by
   rw [Finset.convexHull_eq]
@@ -456,15 +456,15 @@ private lemma mem_convexHull_finset_iff {S : Finset Plane} {p : Plane} :
     simpa [hw1] using hsum
 
 /-- The strictly extreme points of a finite planar set `A`. -/
-private noncomputable def extremePts (A : Finset Plane) : Finset Plane := by
+noncomputable def extremePts (A : Finset Plane) : Finset Plane := by
   classical
   exact A.filter (fun v => v ∉ convexHull ℝ ((A.erase v : Finset Plane) : Set Plane))
 
-private lemma extremePts_subset (A : Finset Plane) : extremePts A ⊆ A := by
+lemma extremePts_subset (A : Finset Plane) : extremePts A ⊆ A := by
   classical
   exact Finset.filter_subset _ _
 
-private lemma notMem_convexHull_erase_of_mem_extremePts {A : Finset Plane} {v : Plane}
+lemma notMem_convexHull_erase_of_mem_extremePts {A : Finset Plane} {v : Plane}
     (hv : v ∈ extremePts A) :
     v ∉ convexHull ℝ (((extremePts A).erase v : Finset Plane) : Set Plane) := by
   classical
@@ -588,7 +588,7 @@ private lemma mem_convexHull_erase_of_eq {A S : Finset Plane} {v : Plane}
       _ = v := inv_smul_smul₀ hden_pos.ne' v
 
 /-- Finite Krein–Milman theorem: `convexHull ℝ A = convexHull ℝ (extremePts A)`. -/
-private lemma convexHull_extremePts (A : Finset Plane) :
+lemma convexHull_extremePts (A : Finset Plane) :
     convexHull ℝ (A : Set Plane) = convexHull ℝ ((extremePts A : Finset Plane) : Set Plane) := by
   classical
   suffices h : ∀ (k : ℕ) (S : Finset Plane),
@@ -660,13 +660,13 @@ private lemma sum_nonneg_of_mem_convexHull {S : Finset Plane} {p : Plane}
 
 /-! ### 3. Integral-Free `2m`-Arc Reinhardt Perimeter Bound & `CyclicPoly` -/
 
-private def cyclicNext {m : ℕ} (hm : 0 < m) (i : Fin m) : Fin m :=
+def cyclicNext {m : ℕ} (hm : 0 < m) (i : Fin m) : Fin m :=
   ⟨(i.1 + 1) % m, Nat.mod_lt _ hm⟩
 
-private def cyclicPrev {m : ℕ} (hm : 0 < m) (i : Fin m) : Fin m :=
+def cyclicPrev {m : ℕ} (hm : 0 < m) (i : Fin m) : Fin m :=
   ⟨(i.1 + m - 1) % m, Nat.mod_lt _ hm⟩
 
-private lemma cyclicNext_cyclicPrev {m : ℕ} (hm : 0 < m) (i : Fin m) :
+lemma cyclicNext_cyclicPrev {m : ℕ} (hm : 0 < m) (i : Fin m) :
     cyclicNext hm (cyclicPrev hm i) = i := by
   apply Fin.ext
   simp only [cyclicNext, cyclicPrev]
@@ -679,7 +679,7 @@ private lemma cyclicNext_cyclicPrev {m : ℕ} (hm : 0 < m) (i : Fin m) :
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
     rw [h1, show i.1 - 1 + 1 = i.1 by omega, Nat.mod_eq_of_lt i.2]
 
-private lemma cyclicPrev_cyclicNext {m : ℕ} (hm : 0 < m) (i : Fin m) :
+lemma cyclicPrev_cyclicNext {m : ℕ} (hm : 0 < m) (i : Fin m) :
     cyclicPrev hm (cyclicNext hm i) = i := by
   apply Fin.ext
   simp only [cyclicNext, cyclicPrev]
@@ -688,7 +688,7 @@ private lemma cyclicPrev_cyclicNext {m : ℕ} (hm : 0 < m) (i : Fin m) :
   · have h1 : (i.1 + 1) % m = i.1 + 1 := Nat.mod_eq_of_lt (by omega)
     rw [h1, show i.1 + 1 + m - 1 = i.1 + m by omega, Nat.add_mod_right, Nat.mod_eq_of_lt i.2]
 
-private lemma cyclicNext_ne_self {m : ℕ} (hm : 2 ≤ m) (i : Fin m) :
+lemma cyclicNext_ne_self {m : ℕ} (hm : 2 ≤ m) (i : Fin m) :
     cyclicNext (by omega) i ≠ i := by
   intro h
   have hv := congrArg Fin.val h
@@ -698,14 +698,14 @@ private lemma cyclicNext_ne_self {m : ℕ} (hm : 2 ≤ m) (i : Fin m) :
   · have h2 : i.1 + 1 = m := by omega
     rw [h2, Nat.mod_self] at hv; omega
 
-private lemma cyclicNext_bijective {m : ℕ} (hm : 0 < m) : Function.Bijective (cyclicNext hm) :=
+lemma cyclicNext_bijective {m : ℕ} (hm : 0 < m) : Function.Bijective (cyclicNext hm) :=
   Function.bijective_iff_has_inverse.2
     ⟨cyclicPrev hm, cyclicPrev_cyclicNext hm, cyclicNext_cyclicPrev hm⟩
 
 /-- A strictly extreme planar finite set `E` of cardinality `m ≥ 3`, ordered cyclically
 counterclockwise around its centroid, together with its supporting half-plane property and
 integral-free `2m`-arc Reinhardt perimeter bound. -/
-private structure CyclicPoly (E : Finset Plane) (m : ℕ) where
+structure CyclicPoly (E : Finset Plane) (m : ℕ) where
   hm : 3 ≤ m
   v : Fin m → Plane
   v_mem : ∀ i, v i ∈ E
@@ -881,7 +881,7 @@ private lemma sum_subdivision_eq_perim {m N : ℕ} (hm : 3 ≤ m)
         simp
 
 /-- **Integral-Free `2m`-Arc Reinhardt Bound from Angle Sequence `α`.** -/
-private lemma reinhardt_of_edge_angles {m : ℕ} (hm : 3 ≤ m)
+lemma reinhardt_of_edge_angles {m : ℕ} (hm : 3 ≤ m)
     (v : Fin m → Plane) (α : Fin (m + 1) → ℝ)
     (hα_strict : StrictMono α)
     (hα_wrap : α (Fin.last m) = α 0 + 2 * Real.pi)
@@ -1295,7 +1295,7 @@ private lemma reinhardt_of_edge_angles {m : ℕ} (hm : 3 ≤ m)
 /-- Helper Step A of `exists_cyclicPoly`: cyclic angular ordering of an extreme set `E`
 around its centroid `c`, with strictly positive ray-to-ray angles `Δφ ∈ (0, π)` and strictly
 positive edge left turns `det2 (e_i) (e_{i+1}) > 0`. -/
-private structure CyclicOrder (E : Finset Plane) (m : ℕ) where
+structure CyclicOrder (E : Finset Plane) (m : ℕ) where
   hm : 3 ≤ m
   c : Plane
   v : Fin m → Plane
@@ -1315,7 +1315,7 @@ private structure CyclicOrder (E : Finset Plane) (m : ℕ) where
     0 < det2 (v (cyclicNext (by omega) i) - v i)
              (v (cyclicNext (by omega) (cyclicNext (by omega) i)) - v (cyclicNext (by omega) i))
 
-private lemma exists_cyclicOrder {E : Finset Plane} {m : ℕ} (hm : 3 ≤ m) (hcard : E.card = m)
+lemma exists_cyclicOrder {E : Finset Plane} {m : ℕ} (hm : 3 ≤ m) (hcard : E.card = m)
     (hext : ∀ v ∈ E, v ∉ convexHull ℝ ((E.erase v : Finset Plane) : Set Plane)) :
     Nonempty (CyclicOrder E m) := by
   classical
@@ -1701,7 +1701,7 @@ private lemma exists_cyclicOrder {E : Finset Plane} {m : ℕ} (hm : 3 ≤ m) (hc
 
 /-- Helper Step B of `exists_cyclicPoly`: construct strictly increasing edge direction angles
 `α : Fin (m + 1) → ℝ` with `α_m = α_0 + 2π` and `e_i = dist(v_i, v_{i+1}) • tVec (α_i)`. -/
-private lemma exists_edge_angles {E : Finset Plane} {m : ℕ} (O : CyclicOrder E m) :
+lemma exists_edge_angles {E : Finset Plane} {m : ℕ} (O : CyclicOrder E m) :
     ∃ α : Fin (m + 1) → ℝ,
       StrictMono α ∧
       α (Fin.last m) = α 0 + 2 * Real.pi ∧
@@ -2036,7 +2036,7 @@ private lemma support_nonneg_of_edge_angles {E : Finset Plane} {m : ℕ} (O : Cy
 
 /-- Every strictly extreme finite set `E` of cardinality `m ≥ 3` admits a counterclockwise
 `CyclicPoly E m` structure. -/
-private lemma exists_cyclicPoly {E : Finset Plane} {m : ℕ} (hm : 3 ≤ m) (hcard : E.card = m)
+lemma exists_cyclicPoly {E : Finset Plane} {m : ℕ} (hm : 3 ≤ m) (hcard : E.card = m)
     (hext : ∀ v ∈ E, v ∉ convexHull ℝ ((E.erase v : Finset Plane) : Set Plane)) :
     Nonempty (CyclicPoly E m) := by
   obtain ⟨O⟩ := exists_cyclicOrder hm hcard hext
@@ -2120,7 +2120,7 @@ private lemma sqrt_le_of_le_sq {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (h : x 
 
 /-- **Polarization Shell Bound:** Every interior point `p ∈ conv E` that is unit-separated from all
 vertices of `E` satisfies `dist w p ^ 2 ≤ D ^ 2 - 1` for every vertex `w ∈ E`. -/
-private lemma dist_sq_le_diam_sq_sub_one {E : Finset Plane} {p w : Plane} {D : ℝ}
+lemma dist_sq_le_diam_sq_sub_one {E : Finset Plane} {p w : Plane} {D : ℝ}
     (hp : p ∈ convexHull ℝ (E : Set Plane))
     (hw : w ∈ E)
     (hsep : ∀ v ∈ E, 1 ≤ dist p v)
@@ -2453,7 +2453,7 @@ private lemma dist_le_diam_sub_two_div_core {E' : Finset Plane} {d D : ℝ}
 /-- **Universal Inner-Hull Shrinking Theorem:** Any two points `p₁, p₂ ∈ conv E` that are
 unit-separated from every extreme vertex `v ∈ E` satisfy `dist p₁ p₂ ≤ D - 2 / D`
 (for `√2 ≤ D < 9 / 4` and `dist p₁ p₂ ≤ D`). -/
-private lemma dist_le_diam_sub_two_div {E : Finset Plane} {p₁ p₂ : Plane} {D : ℝ}
+lemma dist_le_diam_sub_two_div {E : Finset Plane} {p₁ p₂ : Plane} {D : ℝ}
     (hp₁ : p₁ ∈ convexHull ℝ (E : Set Plane))
     (hp₂ : p₂ ∈ convexHull ℝ (E : Set Plane))
     (hsep₁ : ∀ v ∈ E, 1 ≤ dist p₁ v)
@@ -2956,7 +2956,7 @@ private lemma ray_exit_edge {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m)
   exact hX_eq
 
 /-- Packaged Stewart opposite-edge data for a unit-separated interior pair `(p, q)`. -/
-private structure RayPair {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m) (D : ℝ) (p q : Plane) where
+structure RayPair {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m) (D : ℝ) (p q : Plane) where
   iX : Fin m
   iY : Fin m
   hne : iX ≠ iY
@@ -2976,7 +2976,7 @@ private structure RayPair {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m) (D :
   hlX : 2 * Real.sqrt (1 - a ^ 2) ≤ dist (P.v iX) (P.v (cyclicNext (by omega : 0 < m) iX))
   hlY : 2 * Real.sqrt (1 - b ^ 2) ≤ dist (P.v iY) (P.v (cyclicNext (by omega : 0 < m) iY))
 
-private def RayPair.symm {E : Finset Plane} {m : ℕ} {P : CyclicPoly E m} {D : ℝ} {p q : Plane}
+def RayPair.symm {E : Finset Plane} {m : ℕ} {P : CyclicPoly E m} {D : ℝ} {p q : Plane}
     (R : RayPair P D p q) : RayPair P D q p where
   iX := R.iY
   iY := R.iX
@@ -3000,7 +3000,7 @@ private def RayPair.symm {E : Finset Plane} {m : ℕ} {P : CyclicPoly E m} {D : 
 /-- **Stewart Opposite-Edge Inequality:** Shooting opposite rays from two unit-separated interior
 points `p, q ∈ conv E` yields two distinct edges `iX ≠ iY` of `P` whose lengths and exit distances
 `a, b ∈ [0, 1]` satisfy `1 + 2(1 + a)(1 + b) ≤ D²`, `l(iX) ≥ 2√(1 - a²)`, and `l(iY) ≥ 2√(1 - b²)`. -/
-private lemma stewart_opposite_edges {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m) {D : ℝ}
+lemma stewart_opposite_edges {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m) {D : ℝ}
     {p q : Plane}
     (hp : p ∈ convexHull ℝ (E : Set Plane))
     (hq : q ∈ convexHull ℝ (E : Set Plane))
@@ -3276,7 +3276,7 @@ private lemma not_card_extreme_six {A : Finset Plane}
 same closed side of a segment `[u, w]` (`u ≠ w`), are unit-separated from both endpoints `u, w`,
 and approach `[u, w]` within distances `a < 1` and `b < 1`, then
 `√(1 - a²) + √(1 - b²) + √(1 - max(a, b)²) ≤ dist u w`. -/
-private lemma edge_two_points_lb {u w p q : Plane} {s₁ s₂ : ℝ}
+lemma edge_two_points_lb {u w p q : Plane} {s₁ s₂ : ℝ}
     (huw : u ≠ w)
     (hs₁ : 0 ≤ s₁ ∧ s₁ ≤ 1) (hs₂ : 0 ≤ s₂ ∧ s₂ ≤ 1)
     (hp_side : 0 ≤ det2 (w - u) (p - u)) (hq_side : 0 ≤ det2 (w - u) (q - u))
