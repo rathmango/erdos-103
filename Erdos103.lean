@@ -17,3 +17,6 @@ public import Erdos103.Triplet61
 public import Erdos103.CurvedHex
 public import Erdos103.BezdekFodor8
 public import Erdos103.BatemanErdos
+public import Erdos103.UnifiedCaging
+public import Erdos103.VoronoiPacking
+public import Erdos103.Eleven

@@ -5,9 +5,11 @@
 >   - GitHub Release: `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0`
 >   - Zenodo Permanent DOI: `10.5281/zenodo.24666420` (`https://zenodo.org/records/24666420`)
 >   - Palomar Registry: `PALOMAR-2026-11-30-000030` v1 (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1`)
-> - **`v1.2.0` (Staged on `research/cycle12` — PENDING user merge/tag/Palomar v2/Zenodo v1.2 upload):**
+> - **`v1.2.0` (Published on GitHub & Zenodo, commit `86b1e4d3d7377eb5f2dea60b41db69d76f5481ac`):**
+>   - GitHub Release: `https://github.com/rathmango/erdos-103/releases/tag/v1.2.0`
+>   - Zenodo Permanent DOI (`v1.2.0`): `10.5281/zenodo.24679838` (`https://zenodo.org/records/24679838`; concept DOI `10.5281/zenodo.24666419`)
+>   - Palomar Registry (`v2`, pending final submit/build): `PALOMAR-2026-11-30-000030` v2 (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=2`, v1 live at `version=1`)
 >   - Single-file pure-Mathlib `Challenge.lean` with **25 compared flagship theorems** across **17 `sorry`-free modules** (all 4 `v1.0.0` statements preserved verbatim), including **unconditional** `∀ n ≤ 7, h n = 1`, `h 8 = ⊤`, `IsLeast {n | 2 ≤ h n} 8`, `IsLeast {n | h n = ⊤} 8`, uniform covolume-gap exclusion, quantitative lattice defects, interior degree-3 caging, and the general Lubachevsky–Graham `6k`-gon family + unconditional `k ≥ 8` refutation.
->   - *(Fill in the `v1.2.0` GitHub tag URL, Zenodo v1.2 DOI, and Palomar v2 URL once published.)*
 > - **arXiv `math.MG` Endorsement Code:** `L746GG` (`https://arxiv.org/auth/endorse?x=L746GG`, pending submission `8446263`)
 >
 > **Note:** None of the correspondence below is sent automatically without Mingyu Jeong's explicit approval. Do **not** email `kbezdek@ucalgary.ca` (the coauthor of the 1999 JCTA `n = 8` paper is **András Bezdek**, not Károly Bezdek).
@@ -30,7 +32,7 @@ I got hooked on Erdős Problem #103 after reading your 1999 JCTA paper with Andr
 3. **Exact algebraic $n = 48$ non-congruent rigid twins:** Two pairwise incongruent unit-separated 48-point sets sharing the same irreducible sextic diameter $D_{48}^2 \approx 44.981688\dots$ (with one twin matching Matt Van Horn's `mm48.gif`), certified algebraically in Lean and locally rigid (`rat = 0`) via 90-digit Krawczyk enclosures.
 4. **Lubachevsky–Graham $6k$-gon families & $k \ge 8$ refutation:** An unconditional conceptual construction of $\max(1, (k-1)!/2)$ pairwise incongruent $6k$-gon configurations at $n = 1 + 3k(k+1)$ of exact diameter $1/\sin(\pi/(6k))$ (giving $3 \le h(61)$ and $12 \le h(91)$ conditionally), together with an unconditional proof that $D(1 + 3k(k+1)) < 1/\sin(\pi/(6k))$ for every $k \ge 8$ ($n \ge 217$).
 
-Because I am writing from outside academia and used AI tools alongside numerical solvers during exploration and formalization, I made sure all 25 flagship theorems are completely formalized in Lean 4 against a self-contained pure-Mathlib `Challenge.lean` specification and checked across Lean's kernel (paranoid and default modes) plus four independent re-implementations (`lean4lean`, `nanoda`, `con-leche`, and `con-ron`). The project is registered on the Palomar Registry (`PALOMAR-2026-11-30-000030`, [INSERT v2 URL once uploaded]) and archived on Zenodo ([INSERT v1.2 DOI / `10.5281/zenodo.24666420`]) and GitHub (`https://github.com/rathmango/erdos-103`).
+Because I am writing from outside academia and used AI tools alongside numerical solvers during exploration and formalization, I made sure all 25 flagship theorems are completely formalized in Lean 4 against a self-contained pure-Mathlib `Challenge.lean` specification and checked across Lean's kernel (paranoid and default modes) plus four independent re-implementations (`lean4lean`, `nanoda`, `con-leche`, and `con-ron`). The project is registered on the Palomar Registry (`PALOMAR-2026-11-30-000030`: `https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=2`) and archived on Zenodo (`https://doi.org/10.5281/zenodo.24679838`) and GitHub (`https://github.com/rathmango/erdos-103/releases/tag/v1.2.0`).
 
 I am hoping to post the companion manuscript to `math.MG`, which requires an endorsement for first-time authors. If you ever have a few spare minutes to glance at the manuscript and feel it belongs in `math.MG`, my endorsement link is `https://arxiv.org/auth/endorse?x=L746GG` (code: `L746GG`). I completely understand if you are busy or prefer not to; either way, thank you for your 1999 paper with András Bezdek, which was a real joy to study and formalize.
 
@@ -58,7 +60,7 @@ We also completed a full Lean 4 formalization (zero `sorry`s, verified across si
 - the exact algebraic $n = 48$ twin pair,
 - the $n = 61$ 24-gon triplet (including a `sqSum`-equal non-congruent pair) and the general Lubachevsky–Graham $6k$-gon family of $\max(1, (k-1)!/2)$ pairwise incongruent realizations at $n = 1 + 3k(k+1)$ (with an unconditional proof that $6k$-gons are strictly suboptimal for all $k \ge 8$, and 90-digit certified beating configurations at $k = 6, n = 127$ [$D^2 = 130.7855$] and $k = 7, n = 169$ [$D^2 = 175.8139$], while $k = 5, n = 91$ remains undefeated across 1,143 trials).
 
-The manuscript and full Lean 4 + Python verification codebase are archived on GitHub (`https://github.com/rathmango/erdos-103`) and Zenodo ([INSERT v1.2 DOI / `10.5281/zenodo.24666420`]). If the exact $n = 48$ sextic, twin pair, or coordinate tables are of any interest for the packing archive, I would be delighted to send them over. Thank you both for maintaining such a wonderful collection!
+The manuscript and full Lean 4 + Python verification codebase are archived on GitHub (`https://github.com/rathmango/erdos-103/releases/tag/v1.2.0`) and Zenodo (`https://doi.org/10.5281/zenodo.24679838`). If the exact $n = 48$ sextic, twin pair, or coordinate tables are of any interest for the packing archive, I would be delighted to send them over. Thank you both for maintaining such a wonderful collection!
 
 Best regards,  
 Mingyu Jeong  
@@ -74,9 +76,9 @@ ORCID: 0009-0004-7781-2004
 
 I would like to share a companion manuscript and machine-checked Lean 4 (`v4.36.0` + Mathlib) formalization (`v1.2.0`, 25 compared theorems in a single-file Mathlib-only `Challenge.lean`, verified across 6 Lean kernels) proving several exact small-$n$, structural, and constructive results around Problem #103:
 
-- **Repository (`v1.2.0`):** `https://github.com/rathmango/erdos-103`
-- **Zenodo Archive (DOI):** [INSERT v1.2 DOI / `https://doi.org/10.5281/zenodo.24666420`]
-- **Palomar Registry (6-Kernel Lean 4 Verification):** `PALOMAR-2026-11-30-000030` ([INSERT v2 URL once uploaded])
+- **Repository (`v1.2.0`):** `https://github.com/rathmango/erdos-103/releases/tag/v1.2.0`
+- **Zenodo Archive (DOI):** `https://doi.org/10.5281/zenodo.24679838`
+- **Palomar Registry (6-Kernel Lean 4 Verification):** `PALOMAR-2026-11-30-000030` (`https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=2`)
 
 1. **Complete Unconditional Small-$n$ Classification & Sharp Onset Threshold ($n \le 8$, `Erdos103/SmallN.lean`, `Erdos103/BatemanErdos.lean`, `Erdos103/BezdekFodor8.lean`):**
    Unconditional Lean 4 formalization of Bateman–Erdős (1951) for $n = 5, 6, 7$ and Bezdek–Fodor (1999) for $n = 8$, establishing exact values of $D(n)$ for every $n \le 8$, $\forall n \le 7,\, h(n) = 1$, $h(8) = \infty$, and $\min\{n \in \mathbb{N} \mid h(n) \ge 2\} = \min\{n \in \mathbb{N} \mid h(n) = \infty\} = 8$ (`least_n_two_le_h`, `least_n_h_eq_top`).
