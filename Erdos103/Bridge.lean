@@ -925,7 +925,7 @@ theorem integral_supCos_sq_le {Φ : Finset Plane} (hΦ : Φ.Nonempty)
 
 /-- Support inequality on convex hull extreme points: for any `x ∈ X` and direction `u`,
 there exists an extreme point `a ∈ ext(conv X)` with `⟪x, u⟫ ≤ ⟪a, u⟫`. -/
-private lemma exists_extreme_inner_ge {X : Finset Plane} (hXne : X.Nonempty) (u : Plane) :
+lemma exists_extreme_inner_ge {X : Finset Plane} (hXne : X.Nonempty) (u : Plane) :
     ∀ x ∈ X, ∃ a ∈ (convexHull ℝ (X : Set Plane)).extremePoints ℝ,
       inner ℝ x u ≤ inner ℝ a u := by
   set P : Set Plane := convexHull ℝ (X : Set Plane)

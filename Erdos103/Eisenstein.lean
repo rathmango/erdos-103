@@ -25,9 +25,13 @@ Main results:
 2. Exact unit classification: `IsUnit z ↔ natNorm z = 1`, with exactly `6` units.
 3. Uniform representation bound (no quadratic reciprocity or mod-3 split needed):
    `∀ M > 0, (normFinset M).card ≤ 6 * M.divisors.card`.
-4. Elementary divisor power bound:
-   `∀ M > 0, M.divisors.card ^ 9 ≤ (14 ^ 9) ^ 256 * M`,
-   yielding `(normFinset M).card ^ 9 ≤ 6 ^ 9 * (14 ^ 9) ^ 256 * M`.
+4. Elementary divisor power bounds:
+   - `card_divisors_pow_nine_le` / `card_normFinset_pow_nine_le`:
+     `∀ M > 0, M.divisors.card ^ 9 ≤ (14 ^ 9) ^ 256 * M` and
+     `(normFinset M).card ^ 9 ≤ 6 ^ 9 * (14 ^ 9) ^ 256 * M`.
+   - `exists_card_divisors_pow_le` / `exists_card_normFinset_pow_le`:
+     symbolic arbitrary-exponent power bounds `∀ r : ℕ, ∃ C ≥ 1, ∀ M > 0, (normFinset M).card ^ r ≤ C * M`
+     (used with `r = 250` in `Erdos103/DefectBridge.lean`).
 -/
 
 @[expose] public section
@@ -714,6 +718,123 @@ theorem card_normFinset_pow_nine_le (M : ℕ) (hM : 0 < M) :
     _ = 6 ^ 9 * M.divisors.card ^ 9 := by rw [mul_pow]
     _ ≤ 6 ^ 9 * ((14 ^ 9) ^ 256 * M) := Nat.mul_le_mul_left _ (card_divisors_pow_nine_le M hM)
     _ = 6 ^ 9 * (14 ^ 9) ^ 256 * M := by rw [mul_assoc]
+
+/-! ### General Arbitrary-Exponent Divisor & Representation Power Bounds (`∀ r : ℕ`) -/
+
+private lemma succ_pow_le_two_mul_pow {r k : ℕ} (hk : 2 ^ r ≤ k) :
+    (k + 1) ^ r ≤ 2 * k ^ r := by
+  cases r with
+  | zero => norm_num
+  | succ r' =>
+    have hk1 : 1 ≤ k := le_trans (Nat.one_le_two_pow) hk
+    rw [add_pow, Finset.sum_range_succ]
+    simp only [Nat.cast_id, one_pow, mul_one, Nat.choose_self]
+    have hsum_le :
+        ∑ i ∈ Finset.range (r' + 1), k ^ i * Nat.choose (r' + 1) i ≤
+          k ^ r' * (∑ i ∈ Finset.range (r' + 2), Nat.choose (r' + 1) i) := by
+      have h1 : ∑ i ∈ Finset.range (r' + 1), k ^ i * Nat.choose (r' + 1) i ≤
+          ∑ i ∈ Finset.range (r' + 1), k ^ r' * Nat.choose (r' + 1) i := by
+        refine Finset.sum_le_sum fun i hi => ?_
+        have hir : i ≤ r' := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
+        exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hk1 hir)
+      have h2 : ∑ i ∈ Finset.range (r' + 1), k ^ r' * Nat.choose (r' + 1) i =
+          k ^ r' * ∑ i ∈ Finset.range (r' + 1), Nat.choose (r' + 1) i := by
+        rw [Finset.mul_sum]
+      have h3 : ∑ i ∈ Finset.range (r' + 1), Nat.choose (r' + 1) i ≤
+          ∑ i ∈ Finset.range (r' + 2), Nat.choose (r' + 1) i :=
+        Finset.sum_le_sum_of_subset (Finset.range_mono (by omega))
+      exact h1.trans (h2.le.trans (Nat.mul_le_mul_left _ h3))
+    rw [Nat.sum_range_choose] at hsum_le
+    have hkr : k ^ r' * 2 ^ (r' + 1) ≤ k ^ (r' + 1) := by
+      calc k ^ r' * 2 ^ (r' + 1) ≤ k ^ r' * k := Nat.mul_le_mul_left _ hk
+        _ = k ^ (r' + 1) := (pow_succ k r').symm
+    have hle : ∑ i ∈ Finset.range (r' + 1), k ^ i * Nat.choose (r' + 1) i ≤
+        k ^ (r' + 1) := hsum_le.trans hkr
+    linarith
+
+private lemma add_one_pow_le_const_mul_two_pow (r e : ℕ) :
+    (e + 1) ^ r ≤ (2 ^ r) ^ r * 2 ^ e := by
+  induction e with
+  | zero =>
+    have h1 : 1 ≤ (2 ^ r) ^ r := Nat.one_le_pow r (2 ^ r) (Nat.two_pow_pos r)
+    simpa using h1
+  | succ e ih =>
+    by_cases he : e + 1 < 2 ^ r
+    · have h1 : (e + 2) ^ r ≤ (2 ^ r) ^ r := Nat.pow_le_pow_left (by omega) r
+      have h2 : 1 ≤ 2 ^ (e + 1) := Nat.one_le_two_pow
+      calc (e + 2) ^ r ≤ (2 ^ r) ^ r := h1
+        _ = (2 ^ r) ^ r * 1 := (mul_one _).symm
+        _ ≤ (2 ^ r) ^ r * 2 ^ (e + 1) := Nat.mul_le_mul_left _ h2
+    · have hge : 2 ^ r ≤ e + 1 := by omega
+      calc (e + 1 + 1) ^ r ≤ 2 * (e + 1) ^ r := succ_pow_le_two_mul_pow hge
+        _ ≤ 2 * ((2 ^ r) ^ r * 2 ^ e) := Nat.mul_le_mul_left 2 ih
+        _ = (2 ^ r) ^ r * 2 ^ (e + 1) := by rw [pow_succ']; ring
+
+/-- **General Arbitrary-Exponent Divisor Power Bound:**
+For every `r : ℕ`, there exists an explicit constant `C : ℕ` (with `1 ≤ C`) such that
+`M.divisors.card ^ r ≤ C * M` for all `M > 0`. -/
+theorem exists_card_divisors_pow_le (r : ℕ) :
+    ∃ C : ℕ, 1 ≤ C ∧ ∀ M : ℕ, 0 < M → M.divisors.card ^ r ≤ C * M := by
+  set P : ℕ := 2 ^ r
+  set K : ℕ := P ^ r
+  refine ⟨K ^ P, Nat.one_le_pow P K (Nat.one_le_pow r P (Nat.two_pow_pos r)), fun M hM => ?_⟩
+  have hM0 : M ≠ 0 := ne_of_gt hM
+  rw [Nat.card_divisors hM0, ← Finset.prod_pow]
+  set S₁ := M.primeFactors.filter (· < P)
+  set S₂ := M.primeFactors.filter (fun p => ¬ p < P)
+  have hsplit : ∏ p ∈ M.primeFactors, (M.factorization p + 1) ^ r =
+      (∏ p ∈ S₁, (M.factorization p + 1) ^ r) * (∏ p ∈ S₂, (M.factorization p + 1) ^ r) :=
+    (Finset.prod_filter_mul_prod_filter_not M.primeFactors (· < P) _).symm
+  have hsplitM : ∏ p ∈ M.primeFactors, p ^ M.factorization p =
+      (∏ p ∈ S₁, p ^ M.factorization p) * (∏ p ∈ S₂, p ^ M.factorization p) :=
+    (Finset.prod_filter_mul_prod_filter_not M.primeFactors (· < P) _).symm
+  have hprodM : ∏ p ∈ M.primeFactors, p ^ M.factorization p = M := by
+    have h := Nat.prod_factorization_pow_eq_self hM0
+    simpa [Finsupp.prod, Nat.support_factorization] using h
+  have hS₁ : ∏ p ∈ S₁, (M.factorization p + 1) ^ r ≤
+      ∏ p ∈ S₁, (K * p ^ M.factorization p) := by
+    refine Finset.prod_le_prod fun p hp => ?_
+    have hp_prime : p.Prime := Nat.prime_of_mem_primeFactors (Finset.mem_filter.1 hp).1
+    calc (M.factorization p + 1) ^ r
+        ≤ K * 2 ^ M.factorization p := add_one_pow_le_const_mul_two_pow r _
+      _ ≤ K * p ^ M.factorization p :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hp_prime.two_le _)
+  have hS₂ : ∏ p ∈ S₂, (M.factorization p + 1) ^ r ≤
+      ∏ p ∈ S₂, p ^ M.factorization p := by
+    refine Finset.prod_le_prod fun p hp => ?_
+    have hp_ge : P ≤ p := not_lt.1 (Finset.mem_filter.1 hp).2
+    calc (M.factorization p + 1) ^ r
+        ≤ (2 ^ M.factorization p) ^ r := Nat.pow_le_pow_left (add_one_le_two_pow _) r
+      _ = (2 ^ r) ^ M.factorization p := by rw [← pow_mul, mul_comm, pow_mul]
+      _ = P ^ M.factorization p := rfl
+      _ ≤ p ^ M.factorization p := Nat.pow_le_pow_left hp_ge _
+  have hS₁_card : S₁.card ≤ P := by
+    have hsub : S₁ ⊆ Finset.range P := fun p hp =>
+      Finset.mem_range.2 (Finset.mem_filter.1 hp).2
+    exact (Finset.card_le_card hsub).trans (by simp)
+  have hK_pos : 0 < K := Nat.pow_pos (Nat.two_pow_pos r)
+  have hconst : K ^ S₁.card ≤ K ^ P := Nat.pow_le_pow_right hK_pos hS₁_card
+  rw [hsplit]
+  calc (∏ p ∈ S₁, (M.factorization p + 1) ^ r) * (∏ p ∈ S₂, (M.factorization p + 1) ^ r)
+      ≤ (∏ p ∈ S₁, (K * p ^ M.factorization p)) * (∏ p ∈ S₂, p ^ M.factorization p) :=
+        Nat.mul_le_mul hS₁ hS₂
+    _ = K ^ S₁.card * ((∏ p ∈ S₁, p ^ M.factorization p) * (∏ p ∈ S₂, p ^ M.factorization p)) := by
+        rw [Finset.prod_mul_distrib, Finset.prod_const, mul_assoc]
+    _ = K ^ S₁.card * M := by rw [← hsplitM, hprodM]
+    _ ≤ K ^ P * M := Nat.mul_le_mul_right M hconst
+
+/-- **General Arbitrary-Exponent `r_{A₂}(M)` Bound:**
+For every `r : ℕ`, there exists `C : ℕ` (`1 ≤ C`) such that
+`(normFinset M).card ^ r ≤ C * M` for all `M > 0`. -/
+theorem exists_card_normFinset_pow_le (r : ℕ) :
+    ∃ C : ℕ, 1 ≤ C ∧ ∀ M : ℕ, 0 < M → (normFinset M).card ^ r ≤ C * M := by
+  obtain ⟨C₀, hC₀1, hC₀⟩ := exists_card_divisors_pow_le r
+  refine ⟨6 ^ r * C₀, Nat.mul_pos (Nat.pow_pos (by decide)) hC₀1, fun M hM => ?_⟩
+  calc (normFinset M).card ^ r
+      ≤ (6 * M.divisors.card) ^ r := Nat.pow_le_pow_left (card_normFinset_le M hM) r
+    _ = 6 ^ r * M.divisors.card ^ r := by rw [mul_pow]
+    _ ≤ 6 ^ r * (C₀ * M) := Nat.mul_le_mul_left _ (hC₀ M hM)
+    _ = (6 ^ r * C₀) * M := by rw [mul_assoc]
 
 end EisensteinInt
 end Erdos103

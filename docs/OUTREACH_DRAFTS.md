@@ -1,14 +1,21 @@
 # Scholarly Outreach & Community Notification Drafts (Project 103)
 
-> **Note:** None of these messages have been sent. They are drafted for Mingyu Jeong's review and explicit approval prior to any external publication or correspondence.
+> **Release & Registration Tracking (`v1.0.0`, pinned commit `151464d8b74e12284ff6d11a2a4de154be4bcd6c`):**
+> - **GitHub Release:** `https://github.com/rathmango/erdos-103/releases/tag/v1.0.0`
+> - **Zenodo Permanent DOI:** `10.5281/zenodo.24666420` (`https://zenodo.org/records/24666420`)
+> - **Palomar Registry Submission:** `3m8vdbbu38rf` (in mechanical verification)
+> - **arXiv `math.MG` Endorsement Code:** `L746GG` (`https://arxiv.org/auth/endorse?x=L746GG`, pending submission `8446263`)
+>
+> **Note:** None of the correspondence below is sent automatically without Mingyu Jeong's explicit approval.
 
 ---
 
-## 1. Correspondence to Erich Friedman & Matt Van Horn (Benchmark Table & `n = 48` Exact Algebraic Twin Pair)
+## 1. Correspondence to Erich Friedman (and via him, Matt Van Horn) — Benchmark Table & `n = 48` Exact Algebraic Twin Pair
 
-**Subject:** Exact algebraic solution and non-congruent equal-diameter twin for $n = 48$ (Minimizing the Ratio of Maximum to Minimum Distance)
+**To:** `erichfriedman68@gmail.com` (Erich Friedman, verified on `https://erich-friedman.github.io/home/index.html`)  
+**Subject:** Exact algebraic solution and non-congruent equal-diameter twin for n = 48 (Minimizing the Ratio of Maximum to Minimum Distance)
 
-Dear Prof. Friedman and Matt Van Horn,
+Dear Prof. Friedman (and Matt Van Horn),
 
 I have been working on Erdős Problem #103 (multiplicity $h(n)$ of incongruent minimum-diameter unit-separated $n$-point sets in $\mathbb{R}^2$), using Erich's Packing Center page (*Minimizing the Ratio of Maximum to Minimum Distance*, `https://erich-friedman.github.io/packing/maxmin/`) as our primary benchmark across $n = 2 \dots 50$.
 
@@ -25,9 +32,10 @@ While cross-checking our local-optimization solutions for $n = 43 \dots 50$ agai
 
 We have formalized the exact coordinate realization, equal sextic diameter, `minDiam 48 <= D48`, and non-congruence (`¬ Congruent TwinA TwinB`, implying $h(48) \ge 2$ if $D_{48}$ is globally optimal) in Lean 4 (`v4.36.0`, zero `sorry`, verified across Lean's kernel plus `lean4lean`, `nanoda`, `con-leche`, and `con-ron`).
 
-Repository & companion manuscript: `https://github.com/rathmango/erdos-103` (commit SHA `<TO_BE_FILLED_AFTER_PUSH>`).
+- **Repository & companion manuscript:** `https://github.com/rathmango/erdos-103` (release `v1.0.0`, commit SHA `151464d8b74e12284ff6d11a2a4de154be4bcd6c`)
+- **Zenodo Archive (DOI):** `https://doi.org/10.5281/zenodo.24666420`
 
-If this exact sextic or the non-congruent twin pair is of interest for the packing archive, I would be delighted to share exact coordinate tables and high-resolution plots. Thank you both for maintaining such a valuable benchmark collection.
+If this exact sextic or the non-congruent twin pair is of interest for the packing archive, I would be delighted to share exact coordinate tables and high-resolution plots (and we are also preparing a certified extension beyond $n = 50$ for a follow-up update). Thank you both for maintaining such a valuable benchmark collection.
 
 Best regards,  
 Mingyu Jeong  
@@ -39,10 +47,13 @@ ORCID: 0009-0004-7781-2004
 
 > **Status note:** Erdős Problem #103 ($h(n) \to \infty$, and even $h(n) \ge 2$ for all sufficiently large $n$) remains **open**.
 
-I would like to share a companion preprint and machine-checked Lean 4 (`v4.36.0` + Mathlib) formalization proving several structural and constructive results around Problem #103 (`https://github.com/rathmango/erdos-103`, Palomar ID `<TO_BE_FILLED_IF_REGISTERED>`):
+I would like to share a companion manuscript and machine-checked Lean 4 (`v4.36.0` + Mathlib) formalization proving several structural and constructive results around Problem #103:
+
+- **Repository (`v1.0.0`, commit `151464d8b74e12284ff6d11a2a4de154be4bcd6c`):** `https://github.com/rathmango/erdos-103`
+- **Zenodo Archive (DOI):** `https://doi.org/10.5281/zenodo.24666420` *(Palomar Registry submission `3m8vdbbu38rf` currently in mechanical verification)*
 
 1. **Exact Algebraic Non-Congruent Equal-Diameter Pair at $n = 48$ (`Erdos103/Twins48.lean`):**
-   We construct two pairwise incongruent (modulo full $E(2)$, including reflections) unit-separated 48-point configurations sharing the exact same diameter $D_{48} \approx 6.70683891\ldots$, where $D_{48}^2$ is the largest real root of the irreducible sextic $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$. One twin matches Matt Van Horn's November 2026 record figure `mm48.gif` on Erich Friedman's packing page; the second is a distinct realization obtained by a coupled 24-vertex rhombus-buffer shear preserving the 21-vertex outer shell and central triangle (and all 93 unit struts and 12 cables, while changing the unit-triangle graph components from `[36]` to `[3, 3, 3, 30]` and $\sum d_{ij}^2$ from $32700.04$ to $32726.64$). Numerically (90-digit Krawczyk/LP certification), both twins are strict isolated rigid local minimisers with zero rattlers (`rat = 0`). Formally in Lean 4, we certify $D(48) \le D_{48}$, non-congruence, and the conditional implication $D(48) = D_{48} \implies h(48) \ge 2$.
+   We construct two pairwise incongruent (modulo full $E(2)$, including reflections) unit-separated 48-point configurations sharing the exact same diameter $D_{48} \approx 6.70683891\ldots$, where $D_{48}^2$ is the largest real root of the irreducible sextic $x^6 - 74x^5 + 1453x^4 - 6944x^3 + 13760x^2 - 12288x + 4096 = 0$. One twin matches Matt Van Horn's November 2026 record figure `mm48.gif` on Erich Friedman's packing page; the second is a distinct realization obtained by a coupled 24-vertex rhombus-buffer shear preserving the 21-vertex outer shell and central triangle (and all 93 unit struts and 12 cables, while changing the unit-triangle graph components from `[36]` to `[3, 3, 3, 30]` and $\sum_{i,j} d_{ij}^2$ from $32700.04$ to $32726.64$). Numerically (90-digit Krawczyk/LP certification), both twins are strict isolated rigid local minimisers with zero rattlers (`rat = 0`). Formally in Lean 4, we certify $D(48) \le D_{48}$, non-congruence, and the conditional implication $D(48) = D_{48} \implies h(48) \ge 2$.
 2. **Unconditional Lattice Covolume Exclusion (`Erdos103/Lattice.lean`):**
    For any planar lattice $\Lambda = \mathbb{Z}v_1 + \mathbb{Z}v_2$ with $\operatorname{covol}(\Lambda) > \sqrt{3}/2$, no $n$-point diameter minimiser is congruent to a subset of $\Lambda$ for all sufficiently large $n$.
 3. **Planar Lattice Minimiser Dichotomy (`Erdos103/Bridge.lean`, `Erdos103/Lattice.lean`):**

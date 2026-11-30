@@ -10,3 +10,5 @@ public import Erdos103.BoxBM
 public import Erdos103.Bridge
 public import Erdos103.Lattice
 public import Erdos103.Twins48
+public import Erdos103.Caging
+public import Erdos103.DefectBridge
