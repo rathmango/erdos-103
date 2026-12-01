@@ -245,8 +245,27 @@ def run_sltp(
             b_eq=b_eq,
             bounds=bounds,
             method="highs",
-            options={"primal_feasibility_tolerance": 1e-10, "dual_feasibility_tolerance": 1e-10},
+            options={
+                "primal_feasibility_tolerance": 1e-10,
+                "dual_feasibility_tolerance": 1e-10,
+                "time_limit": 10.0,
+            },
         )
+        if (not res.success or res.x is None) and res.status == 1:
+            res = linprog(
+                c_obj,
+                A_ub=A_ub,
+                b_ub=b_ub,
+                A_eq=A_eq,
+                b_eq=b_eq,
+                bounds=bounds,
+                method="highs-ipm",
+                options={
+                    "primal_feasibility_tolerance": 1e-10,
+                    "dual_feasibility_tolerance": 1e-10,
+                    "time_limit": 10.0,
+                },
+            )
 
         if not res.success or res.x is None:
             n_lp_fail += 1
