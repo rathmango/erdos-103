@@ -27,3 +27,5 @@ public import Erdos103.HullDefectScaling
 public import Erdos103.LatticeSecondOrder
 public import Erdos103.SecondOrderBounds
 public import Erdos103.Tensegrity2
+public import Erdos103.Tensegrity2Local
+public import Erdos103.SharpOler

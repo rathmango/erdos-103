@@ -20,9 +20,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_ba4317ab4882` *(follow-up of `ctx_388d5a12d742`; terminal `structworker_829bfe21-b8e8-46dc-b5cc-1d13272de7b1`)* | active (`keep-open`, idle after Cycle 17 Stage 1+2 convergence: `SecondOrderBounds` + `Tensegrity2` + `H4a`) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_23056439668f` *(follow-up of fresh `ctx_8f71441cd420`; terminal `structworker_d38766d2-7519-4844-9823-adca1dd3cbe9`)* | active (`keep-open`, Cycle 18 Stage 1+2 complete: `Tensegrity2Local` + `SharpOler` + `H5+H4`) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_4deb5d1f00ff` *(follow-up of `ctx_d2a5253b527f`; fresh `L3` session; terminal `structworker_c865aa4e-826b-442e-8868-bf48a89c2c0c`)* | active (`keep-open`, Cycle 17 Phase 2 Part A + Part B complete & PASS WITH NOTES; ready for Cycle 18) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_cfde7e8f6751` *(fresh Cycle 18 `L3` session; terminal `structworker_4d938fa3-3188-4c3d-a974-4dda12c4185b`)* | active (`keep-open`, Cycle 18 Phase 1 6-item audit in progress) |
 
 ## 3. Debate & Verification Logs
 
