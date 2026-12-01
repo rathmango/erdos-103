@@ -1,0 +1,43 @@
+{
+  "challenge_module": "ChallengePaper2",
+  "solution_module": "SolutionPaper2",
+  "theorem_names": [
+    "Erdos103.Paper2.card_le_sharp_oler",
+    "Erdos103.Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv",
+    "Erdos103.Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add",
+    "Erdos103.Paper2.zero_le_secondOrderDefect",
+    "Erdos103.Paper2.secondOrderDefect_le_eleven_tenths",
+    "Erdos103.Paper2.eventually_secondOrderDefect_ge",
+    "Erdos103.Paper2.eventually_uniform_lattice_configSecondOrderDefect_lt",
+    "Erdos103.eventually_not_isLatticeSubset_of_isMinimiser",
+    "Erdos103.eventually_not_isTriangularLatticeSubset_of_isMinimiser",
+    "Erdos103.h_eq_top_of_minDiam_eq_succ",
+    "Erdos103.minDiam_lt_succ_of_h_lt_top",
+    "Erdos103.plateau_sharp_at_two",
+    "Erdos103.card_extremePts_fourth_power_ge",
+    "Erdos103.card_diamEdges_fourth_power_ge",
+    "Erdos103.eventually_lattice_defect_gt_pow_five",
+    "Erdos103.Eleven.minDiam_eleven_le",
+    "Erdos103.Eleven.card_extremePts_mem_Icc_of_minimiser",
+    "Erdos103.three_le_active_deg_of_h_lt_top",
+    "Erdos103.frontier_eq_extremePts_of_h_lt_top",
+    "Erdos103.unitNeighbor_card_le_three_of_extremePts",
+    "Erdos103.exists_equilibrium_stress_of_isMinimiser",
+    "Erdos103.pinned_interior_maxwell_bound",
+    "Erdos103.exists_pos_pinned_interior_stress",
+    "Erdos103.collective_quadratic_release_h_eq_top",
+    "Erdos103.exists_second_order_blocking_stress_of_isMinimiser",
+    "Erdos103.isUnitSaturated_of_isMinimiser_of_h_lt_top",
+    "Erdos103.exists_supp_cable_blocking_stress_of_h_lt_top",
+    "Erdos103.no_single_vertex_unilateral_escape_of_h_lt_top",
+    "Erdos103.exists_pos_local_stress_every_vertex_of_h_lt_top",
+    "Erdos103.lift_rattlers_h_eq_top",
+    "Erdos103.not_isMinimiser_of_lift_rattlers_strict_diam_decrease"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

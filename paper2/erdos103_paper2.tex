@@ -1,0 +1,301 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\supp}{\operatorname{supp}}
+
+\title{\textbf{Sharp Second-Order Diameter Defect Bounds, Unconditional Planar Lattice Exclusion,\\
+Plateau Elimination, and Localized Second-Order Tensegrity for Erd\H{o}s Problem \#103}}
+
+\author{Mingyu Jeong\thanks{ORCID: \href{https://orcid.org/0009-0004-7781-2004}{0009-0004-7781-2004}. Repository and Lean~4 (\texttt{v4.36.0}) formalization: \url{https://github.com/rathmango/erdos-103} (frozen Paper~2 snapshot: \texttt{release/paper2-c18}).}}
+
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each integer $n \ge 0$, let $D(n)$ be the minimum Euclidean diameter of a unit-separated $n$-point set $A \subset \R^2$, let $h(n) \in \N \cup \{\infty\}$ be the number of pairwise incongruent (modulo $E(2)$, including reflections) $n$-point diameter minimisers, and let
+\[
+  c_n := \sqrt{\frac{2\sqrt{3}}{\pi}\,n} - D(n)
+\]
+denote the second-order diameter defect relative to the Thue--Fejes T\'oth leading term. Erd\H{o}s Problem~\#103 asks whether $h(n) \to \infty$ as $n \to \infty$; both $h(n) \to \infty$ and $h(n) \ge 2$ for all large $n$ remain open.
+
+Building strictly disjointly from our first companion paper~\cite{JeongPaper1} (25 theorems, \texttt{PALOMAR-2026-11-30-000030}), we present \textbf{31 new machine-checked theorems} across 12 \texttt{sorry}-free Lean~4 (\texttt{v4.36.0} + Mathlib) modules ($32{,}218$ lines, zero warnings, zero \texttt{native\_decide}, zero \texttt{set\_option maxHeartbeats}, verified against a self-contained Mathlib-only specification \texttt{ChallengePaper2.lean} using strictly \texttt{[propext, Quot.sound, Classical.choice]}), organized into four pillars, together with a pre-registered empirical jamming and rattler-lifting census across $n \in [63, 1057]$:
+\begin{enumerate}
+  \item \textbf{Two-sided sharp second-order defect bounds and unconditional planar lattice exclusion:} Via a measure-theoretic $\frac{\sqrt{3}}{4}$-parallel-body Voronoi proof requiring no triangulation of the point set, we formalize Oler's (1961) / Folkman--Graham's (1969) sharp planar packing inequality $|A| \le \frac{2}{\sqrt{3}}\operatorname{Area}(P) + \frac{1}{2}\operatorname{Perim}(P) + 1$, yielding $c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)}$ ($\forall n \ge 3$) and $\limsup_{n\to\infty} c_n \le \frac{\sqrt{3}}{2}$. On the lower side, an explicit closed-form period-4 armchair boundary modification of $A_2$ establishes the uniform asymptotic lower bound $\liminf_{n\to\infty} c_n \ge 10^{-5}$. Combined with a uniform Pick-theorem lattice collapse ($\forall \varepsilon > 0$, every large subset of any unit-separated planar lattice has defect $< \varepsilon$), this yields an \emph{unconditional} all-large-$n$ exclusion of every unit-separated planar lattice (removing the $h(n) < \infty$ hypothesis of~\cite{JeongPaper1} and including degenerate collinear bases, formally realizing Sch\"urmann~\cite{Schurmann2002,Schurmann2006} uniformly in Lean~4).
+  \item \textbf{Sharp plateau elimination, hull-defect scaling, and $n = 11$ geometry:} We prove that for every $n \ge 3$, $D(n) = D(n+1) \implies h(n) = \infty$ (equivalently $h(n) < \infty \implies D(n) < D(n+1)$), which is sharp at $n = 2$ ($D(2) = D(3) = 1$, $h(2) = 1$). We also establish unconditional $\Omega(n^{1/4})$ extreme-point growth ($n \le 36|E|^4$), conditional $\Omega(n^{1/4})$ diametral-cable growth ($n \le 576|E_{\mathrm{diam}}|^4$), sharpened off-lattice defects $|f(A)\setminus\Lambda|^m > n$ ($\forall m \ge 5$, improving $m \ge 9$ of~\cite{JeongPaper1}), and unconditional $n = 11$ bounds ($D(11) \le 1147/400$, $5 \le |E| \le 8$).
+  \item \textbf{Unified caging, first-order equilibrium stress, virial tensor identities, and pinned-interior rigidity:} Under $h(n) < \infty$ ($n \ge 4$), every vertex has active degree $\ge 3$, $\partial\conv(A) \cap A = \ext(A)$, and every nonempty interior subset $S \subseteq A \setminus \ext(A)$ satisfies Maxwell's bound $2|S| + 1 \le |E_1(S)|$ and carries a strictly positive unit-strut equilibrium stress; unconditionally ($\forall n \ge 2$), every minimiser admits a symmetric nonnegative strut-cable equilibrium self-stress satisfying $\sum c = 2$, $\sum s = 2D^2$, and the full directional virial identity.
+  \item \textbf{Second-order localized tensegrity, local jamming, and hierarchical rattler lifting:} We formalize collective quadratic-arc release ($h(n) = \infty$), unconditional global second-order blocking-stress duality (Connelly--Whiteley~\cite{ConnellyWhiteley1996}), unit saturation ($n \ge 3$), support-localized blocking stress with unconditional $\sum c = 2$ on $\supp(v)$, all-vertex unilateral non-escape and strictly positive local stress ($\forall n \ge 3$, cable-augmented local jamming~\cite{TorquatoStillinger2001,Donev2004}), and hierarchical multi-round rattler-peeling lift theorems extending core quadratic releases and strict contractions across arbitrary peeling sequences to all $n$ vertices.
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 52C15, 52C10, 52A40, 52C25. \quad \textbf{arXiv:} \texttt{math.MG}, \texttt{math.CO}, \texttt{math.OC}.
+
+\section{Introduction and Main Results}
+
+Let $\mathcal{S}_n$ denote the family of $n$-element unit-separated subsets $A \subset \R^2$ ($\|p - q\| \ge 1$ for distinct $p, q \in A$), with minimal diameter $D(n) := \inf_{A \in \mathcal{S}_n} \diam(A)$, minimiser set $\mathcal{M}_n := \{A \in \mathcal{S}_n : \diam(A) = D(n)\}$, and congruence-class multiplicity $h(n) := |\mathcal{M}_n / {\cong}| \in \N \cup \{\infty\}$ modulo the full planar isometry group $E(2)$. Erd\H{o}s~\cite{Erdos1994} asked whether $h(n) \to \infty$ as $n \to \infty$.
+
+In our first paper~\cite{JeongPaper1} (\texttt{v1.2.0}, \texttt{PALOMAR-2026-11-30-000030}), we formalized exact small-$n$ classifications through $n = 8$ ($h(n) = 1$ for $n \le 7$, $h(8) = \infty$), exact algebraic $n = 48$ non-congruent rigid twins, conditional lattice dichotomies under $h(n) < \infty$, and the Lubachevsky--Graham $6k$-gon family together with its unconditional refutation for $k \ge 8$. The present standalone paper advances the structural, asymptotic, and rigidity theory of Problem~\#103 across 12 new \texttt{sorry}-free Lean~4 modules ($32{,}218$ lines, 31 new flagship theorems disjoint from~\cite{JeongPaper1}) paired with pre-registered empirical audits across $n \in [63, 1057]$.
+
+Throughout, for any finite set $A \subset \R^2$, write $E := \ext(A)$ for its extreme points, $N_1(p) := \{q \in A \setminus \{p\} : \|p - q\| = 1\}$ for its unit-distance neighbors (struts), $N_D(p) := \{q \in A \setminus \{p\} : \|p - q\| = \diam(A)\}$ for its diametral partners (cables), and $c(A) := \sqrt{\frac{2\sqrt{3}}{\pi}|A|} - \diam(A)$ for its configuration second-order defect, so $c(A) = c_n$ for every $A \in \mathcal{M}_n$.
+
+\subsection{Pillar 1: Sharp Oler Packing, Two-Sided Second-Order Defect Bounds, and Unconditional Planar Lattice Exclusion}
+
+\begin{theorem}[Sharp Oler / Folkman--Graham packing and asymptotic defect ceiling; \texttt{SharpOler.lean}]
+\label{thm:sharp-oler}
+Let $A \subset \R^2$ be a finite unit-separated set whose extreme points form a convex $m$-gon $P$ ($m \ge 3$) of area $\operatorname{Area}(P)$ and perimeter $\operatorname{Perim}(P)$. Then unconditionally:
+\begin{equation}
+  |A| \le \frac{2}{\sqrt{3}}\,\operatorname{Area}(P) + \frac{1}{2}\,\operatorname{Perim}(P) + 1.
+  \label{eq:oler}
+\end{equation}
+Consequently, for every $n \ge 3$,
+\[
+  0 \le c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)},
+\]
+with global bound $c_n \le \frac{11}{10}$ for all $n \in \N$ and sharp asymptotic ceiling $\limsup_{n\to\infty} c_n \le \frac{\sqrt{3}}{2} \approx 0.8660254$.
+\end{theorem}
+
+\begin{remark}[Attribution]
+Inequality~\eqref{eq:oler} is the classical sharp packing theorem of Oler~\cite{Oler1961} (settling Zassenhaus's conjecture; simplified by Folkman and Graham~\cite{FolkmanGraham1969}; cf.\ Groemer~\cite{Groemer1960}). Combined with the isodiametric and Barbier inequalities, it sharpens the Borodachov--Hardin--Saff~\cite{BHS2014} bound $0 \le c_n \le 2$ (and our intermediate \texttt{VoronoiPacking.lean} bound $\limsup c_n \le 1$) to the exact classical constant $\sqrt{3}/2$. Our formal proof is self-contained and measure-theoretic via the $\frac{\sqrt{3}}{4}$-parallel body, requiring no triangulation of the point set (Section~\ref{sec:oler}).
+\end{remark}
+
+\begin{theorem}[Explicit positive asymptotic defect floor and unconditional planar lattice exclusion; \texttt{LatticeSecondOrder.lean}, \texttt{SecondOrderBounds.lean}]
+\label{thm:lower-lattice}
+\begin{enumerate}
+  \item \textbf{Uniform positive lower bound:} For all sufficiently large $n$,
+  \[
+    c_n \ge 10^{-5}.
+  \]
+  Hence the second-order defect is unconditionally bracketed in $10^{-5} \le \liminf_{n\to\infty} c_n \le \limsup_{n\to\infty} c_n \le \frac{\sqrt{3}}{2}$.
+  \item \textbf{Universal lattice second-order collapse:} For every $\varepsilon > 0$, there exists $N_0(\varepsilon)$ independent of the lattice basis $(v_1, v_2)$ such that for every unit-separated planar lattice $\Lambda(v_1, v_2)$ and every $n$-point subset $S \subset \Lambda(v_1, v_2)$ with $n \ge N_0(\varepsilon)$, $c(S) < \varepsilon$.
+  \item \textbf{Unconditional all-large-$n$ planar lattice exclusion (cf.\ Sch\"urmann~\cite{Schurmann2002,Schurmann2006}):} For all sufficiently large $n$, no $n$-point diameter minimiser $A \in \mathcal{M}_n$ is congruent to a subset of \emph{any} unit-separated planar lattice $\Lambda(v_1, v_2)$ (including degenerate collinear lattices of covolume $0$ and the triangular lattice $A_2$), with \emph{no} hypothesis on $h(n)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Relation to prior work]
+Non-lattice optimality of large-$n$ planar circle packings was proved by Sch\"urmann~\cite{Schurmann2002,Schurmann2006}, answering a question of Erd\H{o}s. To our knowledge, an explicit uniform positive asymptotic lower bound on $c_n = \sqrt{\frac{2\sqrt{3}}{\pi}n} - D(n)$ had not previously been formalized or stated with an explicit constant (cf.~\cite{BHS2014}, which gives $0 \le c_n \le 2$); part~(1) establishes $10^{-5} \le \liminf c_n$ via a completely closed-form mod-4 armchair boundary modification of $A_2$, and part~(3) removes the $h(n) < \infty$ condition from the lattice dichotomy of~\cite{JeongPaper1} uniformly over all planar lattices.
+\end{remark}
+
+\subsection{Pillar 2: Sharp Plateau Elimination, Hull/Defect Scaling, and $n = 11$ Geometry}
+
+\begin{theorem}[Sharp plateau elimination; \texttt{PlateauCollapse.lean}, \texttt{PlateauElimination.lean}]
+\label{thm:plateau}
+For every integer $n \ge 3$, if $D(n) = D(n+1)$ then $h(n) = \infty$; equivalently,
+\[
+  \forall n \ge 3,\quad h(n) < \infty \implies D(n) < D(n+1).
+\]
+This threshold is sharp: $D(2) = D(3) = 1$ while $h(2) = 1$.
+\end{theorem}
+
+\begin{theorem}[Hull scaling, sharpened off-lattice defects, and $n = 11$ bounds; \texttt{HullDefectScaling.lean}, \texttt{Eleven.lean}]
+\label{thm:scaling}
+\begin{enumerate}
+  \item For every $n \ge 3$ and every $A \in \mathcal{M}_n$, $n \le 36\,|\ext(A)|^4$ (unconditionally).
+  \item For every $n \ge 4$ with $h(n) < \infty$ and every $A \in \mathcal{M}_n$, $n \le 576\,|E_{\mathrm{diam}}(A)|^4$, where $E_{\mathrm{diam}}(A)$ is the set of unordered diametral pairs in $A$.
+  \item For every unit-separated planar lattice $\Lambda(v_1, v_2)$ and every integer $m \ge 5$, for all sufficiently large $n$ with $h(n) < \infty$, every $A \in \mathcal{M}_n$ and every $f \in E(2)$ satisfy $|f(A) \setminus \Lambda(v_1, v_2)|^m > n$ (sharpening $m \ge 9$ of~\cite{JeongPaper1}).
+  \item Unconditionally at $n = 11$: $D(11) \le \frac{1147}{400} = 2.8675$, and every $11$-point minimiser satisfies $5 \le |\ext(A)| \le 8$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Pillar 3: Unified Caging, First-Order Equilibrium Stress, Virial Identities, and Pinned-Interior Rigidity}
+
+\begin{theorem}[Unified caging and first-order tensegrity; \texttt{UnifiedCaging.lean}, \texttt{Tensegrity.lean}]
+\label{thm:tensegrity1}
+\begin{enumerate}
+  \item \textbf{Unconditional extreme degree:} For every finite unit-separated set $A \subset \R^2$ and every $v \in \ext(A)$, $|N_1(v)| \le 3$.
+  \item \textbf{Unified caging ($h(n) < \infty$, $n \ge 4$):} For every $A \in \mathcal{M}_n$, every $p \in A$ has $|N_1(p)| + |N_D(p)| \ge 3$, and $A \cap \partial\conv(A) = \ext(A)$.
+  \item \textbf{Unconditional equilibrium self-stress and virial tensor ($n \ge 2$):} Every $A \in \mathcal{M}_n$ admits symmetric nonnegative weights $s, c : \R^2 \times \R^2 \to \R_{\ge 0}$ supported on unit struts and diametral cables respectively, satisfying $\sum_{p,q \in A} c(p, q) = 2$, $\sum_{p,q \in A} s(p, q) = 2 D(n)^2$, vertex equilibrium $\sum_{q \in A} s(p, q)(p - q) = \sum_{q \in A} c(p, q)(p - q)$ for every $p \in A$, and the directional virial identity
+  \[
+    \sum_{p,q \in A} s(p, q)\langle p - q, u\rangle^2 = \sum_{p,q \in A} c(p, q)\langle p - q, u\rangle^2 \qquad (\forall u \in \R^2).
+  \]
+  \item \textbf{Pinned-interior Maxwell rigidity ($h(n) < \infty$, $n \ge 4$):} For every $A \in \mathcal{M}_n$ and every nonempty interior subset $S \subseteq A \setminus \ext(A)$, the set $E_1(A, S)$ of unordered unit edges incident to $S$ satisfies $2|S| + 1 \le |E_1(A, S)|$, and there exists a symmetric strictly positive stress $\lambda(p, q) > 0$ on all unit edges incident to $S$ in equilibrium at every $p \in S$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Pillar 4: Second-Order Tensegrity, Localized Cable Blocking, Local Jamming, and Hierarchical Rattler Lifting}
+
+\begin{theorem}[Second-order tensegrity, localized blocking, and local jamming; \texttt{Tensegrity2.lean}, \texttt{Tensegrity2Local.lean}]
+\label{thm:tensegrity2}
+\begin{enumerate}
+  \item \textbf{Collective quadratic-arc release:} If $A \in \mathcal{M}_n$ admits a non-constant pair of fields $(v, a)$ satisfying the quadratic-arc strut non-compression and cable non-expansion conditions on all active pairs, then $h(n) = \infty$.
+  \item \textbf{Unconditional global second-order blocking stress ($n \ge 2$, Connelly--Whiteley~\cite{ConnellyWhiteley1996}):} For every $A \in \mathcal{M}_n$ and every unilateral first-order flex $v$ ($\langle p - q, v(p) - v(q)\rangle \ge 0$ on unit struts, $\le 0$ on diametral cables), there exists a symmetric nonnegative $v$-tight equilibrium self-stress $(s, c)$ with $\sum c = 2$, $\sum s = 2D^2$, and
+  \[
+    \sum_{p,q \in A} s(p, q)\|v(p) - v(q)\|^2 \le \sum_{p,q \in A} c(p, q)\|v(p) - v(q)\|^2.
+  \]
+  \item \textbf{Unit saturation ($h(n) < \infty$, $n \ge 3$):} Every $A \in \mathcal{M}_n$ unit-saturates its diametral hull $\bigcap_{x \in A} \overline{B}(x, D(n))$.
+  \item \textbf{Support-localized cable-blocking stress ($h(n) < \infty$):} For every $A \in \mathcal{M}_n$ and every non-constant unilateral first-order flex $v$ with $S := \{p \in A : v(p) \neq 0\}$, there exists a symmetric nonnegative $v$-tight $S$-equilibrium blocking stress $(s, c)$ supported strictly on edges incident to $S$ with \emph{unconditional} $\sum c = 2$ and $\sum s\|v(p) - v(q)\|^2 \le \sum c\|v(p) - v(q)\|^2$.
+  \item \textbf{Cable-augmented local jamming ($h(n) < \infty$, $n \ge 3$):} For every $A \in \mathcal{M}_n$ and every vertex $p_0 \in A$: (a) no nonzero vector $v_0 \in \R^2$ satisfies $\langle p_0 - q, v_0\rangle \ge 0$ for all $q \in N_1(p_0)$ and $\langle p_0 - q, v_0\rangle \le 0$ for all $q \in N_D(p_0)$ (weak inequalities everywhere; sharp at $n = 2$); (b) $N_1(p_0) \neq \emptyset$ and there exist strictly positive local weights $s(q) > 0$ ($q \in N_1(p_0)$) and $c(q) > 0$ ($q \in N_D(p_0)$) satisfying $\sum_{q \in N_1(p_0)} s(q)(p_0 - q) = \sum_{q \in N_D(p_0)} c(q)(p_0 - q)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{definition}[Hierarchical rattler-peeling sequence]
+For $D \in \R$ and $S_1 \subseteq A$, an inductive \emph{rattler-peeling sequence} (\texttt{IsRattlerPeelingSequence}) builds $A$ from core $S_1$ by finitely many disjoint rounds $(R_r, w_r)$ such that each $p \in R_r$ satisfies strict unilateral escape $\langle p - q, w_r(p)\rangle > 0$ on all unit neighbors $q \in S_{r-1} \cup R_r$ and $\langle p - q, w_r(p)\rangle < 0$ on all $D$-partners $q \in S_{r-1} \cup R_r$ (allowing same-round mutual escapes).
+\end{definition}
+
+\begin{theorem}[Hierarchical rattler lifting; \texttt{Tensegrity2Local.lean}]
+\label{thm:rattler-lift}
+Let $A \subset \R^2$ be a finite unit-separated set built from a core $S_1$ by a valid rattler-peeling sequence at $D = \diam(A)$, and let $(v, a)$ be velocity/acceleration fields on $S_1$.
+\begin{enumerate}
+  \item \textbf{Lifted continuum release:} If $A \in \mathcal{M}_n$, $(v, a)$ satisfies the $S_1$-internal quadratic strut/cable release conditions, and either $(v, a)$ is non-constant on $S_1$ or $a \not\equiv 0$ on $S_1 \subsetneq A$, then $h(n) = \infty$.
+  \item \textbf{Lifted non-optimality certificate:} If $|A| \ge 2$ and $(v, a)$ satisfies the $S_1$-internal quadratic strut release conditions (allowing zero-velocity/zero-acceleration rigid $S_1$-internal struts) together with strict quadratic contraction on every $S_1$-internal diametral cable, then there exists $B \in \mathcal{S}_{|A|}$ with $\diam(B) < \diam(A)$; in particular $A \notin \mathcal{M}_{|A|}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Proof Architecture Highlights}
+
+\subsection{Zero-Point-Set-Triangulation Parallel-Body Proof of Sharp Oler (1961)}
+\label{sec:oler}
+
+Classical proofs of Oler~\cite{Oler1961} and Folkman--Graham~\cite{FolkmanGraham1969} proceed by triangulating the point set $A$ or inducting on convex polygons via chord cuts. To formalize~\eqref{eq:oler} cleanly in Lean~4 without planar triangulation topology, \texttt{SharpOler.lean} works directly on the $\frac{\sqrt{3}}{4}$-parallel body
+\[
+  Q := \bigl\{x \in \R^2 : \operatorname{dist}(x, \conv(A)) \le \tfrac{\sqrt{3}}{4}\bigr\}, \qquad
+  \vol(Q) \le \operatorname{Area}(P) + \frac{\sqrt{3}}{4}\operatorname{Perim}(P) + \frac{3\pi}{16},
+\]
+partitioned modulo measure-zero bisectors into closed Voronoi cells $W_{\mathrm{cl}}(p) := V_{\mathrm{cl}}(p) \cap Q$ (convex and monotone in $\conv(A)$). Set $R := 1/\sqrt{3}$ and universal depth threshold $\tau := \frac{1}{2} - \frac{\sqrt{3}}{4}$.
+\begin{itemize}
+  \item \textbf{Interior points $p \in A \setminus E$ ($\vol(W_{\mathrm{cl}}(p)) \ge \frac{\sqrt{3}}{2}$):} Using maximal-disjoint depth-$\frac{\sqrt{3}}{4}$ edge caps with a straddle dominance lemma (any edge failing to straddle by $1/\sqrt{3}$ is dominated by its neighbor), we split into three subcases: (I.1) all active edges have depth $h_j \ge \tau$ (linear cap bound inside $B(p, 1/\sqrt{3})$); (I.2) a unique shallow edge $h_1 < \tau$ (ear rectangle $R_{\mathrm{ear}}(h_1) \subseteq W_{\mathrm{cl}}(p)$ plus lower half-disc and side $30^\circ$-half-caps via $\arcsin h \le 2h$); (I.3) two shallow edges $h_1, h_2 < \tau$ (explicit 4-corner convex quadrilateral inside $W_{\mathrm{cl}}(p)$ evaluated by a two-triangle area decomposition, yielding $\ge \frac{\sqrt{3}}{2}$).
+  \item \textbf{Extreme vertices $v_i \in E$ ($\vol(W_{\mathrm{cl}}(v_i)) \ge \frac{\sqrt{3}}{2} - (\frac{\sqrt{3}}{4\pi} - \frac{3}{32})\beta_i$):} Let $\beta_i \in (0, \pi)$ be the exterior turning angle at $v_i$. In Regime~E.1 (every effective opposite edge has $h_j \ge \tau$), decomposing the vertex region into the exterior sector ($\frac{3}{32}\beta_i$), two flanking $\frac{1}{2} \times \frac{\sqrt{3}}{4}$ rectangles ($\frac{\sqrt{3}}{4}$), and an inner corner $G$-region minus linear caps hits the target $f(\beta_i)$ identically. In Regime~E.2 (an effective opposite edge has $h_j < \tau$), an explicit 4-corner convex quadrilateral $\conv\{C_1, C_2, T_R, T_L\} \subseteq W_{\mathrm{cl}}(v_i)$ achieves area $\ge \frac{\sqrt{3}}{2} \ge f(\beta_i)$.
+\end{itemize}
+Summing over $A$ cancels $\frac{3\pi}{16}$ identically and produces~\eqref{eq:oler}; combining~\eqref{eq:oler} with $\operatorname{Area}(P) \le \frac{\pi}{4}D^2$, $\operatorname{Perim}(P) \le \pi D$, and $\frac{2\sqrt{3}}{\pi} - \frac{3}{4} < \frac{3}{8}$ yields $c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)}$.
+
+\subsection{Armchair Lower Bound, Pick's Theorem, and Unconditional Lattice Exclusion}
+
+In \texttt{LatticeSecondOrder.lean}, we formalize Pick's theorem on $\Z^2$ triangles, deduce an explicit $O(D^{2/3})$ boundary error bound for every unit-separated planar lattice $\Lambda(v_1, v_2)$ (uniformly over Gauss-reduced bases), and obtain $c(S) \le 4500\,|S|^{-1/6}$ for all $|S| \ge 2$ in any unit-separated planar lattice. In \texttt{SecondOrderBounds.lean}, for every $R \ge 25{,}000$, we construct a completely closed-form period-4 (mod-4 pocket-doubling) armchair modification along the boundary of a shifted $A_2$ disk $B(0, R)$ containing at least $\frac{2\pi}{\sqrt{3}}R^2 + \frac{16}{10^5\sqrt{3}}R$ unit-separated points. This forces $c_n \ge 10^{-5}$ for all sufficiently large $n$; contrasting $10^{-5}$ with the uniform lattice collapse $c(S) < 10^{-5}$ (plus a collinear branch for $\covol(v_1, v_2) = 0$) rules out every unit-separated planar lattice unconditionally.
+
+\subsection{Sharp Plateau Elimination and Localized Second-Order Tensegrity}
+
+\begin{itemize}
+  \item \textbf{Plateau elimination (\texttt{PlateauCollapse.lean}, \texttt{PlateauElimination.lean}):} If $D(n) = D(n+1)$ ($n \ge 4$) and $h(n) < \infty$, deleting any vertex of an $(n+1)$-minimiser leaves an $n$-minimiser; combining \texttt{UnifiedCaging} and \texttt{Tensegrity} forces every extreme point to have exactly 2 diametral partners (forming an odd diametral star cycle of length $\ge 7$) and unit degree $3$, forces every interior point to have unit degree $\ge 5$ with an odd number of degree-5 interior points, and enforces a pinned-interior Maxwell contradiction upon erasing an extreme point, eliminating all plateaus for $n \ge 4$ ($n = 3$ follows directly from $D(3) = 1 < \sqrt{2} = D(4)$).
+  \item \textbf{Localized second-order duality and hierarchical lifting (\texttt{Tensegrity2.lean}, \texttt{Tensegrity2Local.lean}):} Separating the quadratic feasibility cone via Hahn--Banach on the subspace supported on $S = \supp(v)$ yields a blocking stress on $S$-incident active edges; a 3-line virial identity on $S$ eliminates the cable-free ($c \equiv 0$) branch unconditionally, forcing $\sum c = 2$. Applying this to a single vertex $p_0$ ($n \ge 3$) rules out weak unilateral single-vertex escapes, and Stiemke's theorem produces strictly positive local equilibrium stresses at every vertex. For arbitrary finite unit-separated $A$ with a peeling sequence, induction over rounds selects a hierarchical per-round velocity scale $M_r > 0$ dominating cross-edge interactions while keeping $a_{\mathrm{lift}} = 0$ on $A \setminus S_1$, lifting core quadratic releases and strict contractions to all $n$ vertices.
+\end{itemize}
+
+\section{Pre-Registered Empirical Audits Across $n \in [63, 1057]$ (Outside Lean)}
+\label{sec:empirical}
+
+Alongside the formal proofs above, we executed pre-registered sequential linear trust-region programming (SLTP) and three-stage jamming/release audits (\texttt{experiments/}, Cycles 15--18), independently re-implemented and verified by Claude Opus \texttt{xhigh} (\texttt{docs/verifications/}). We strictly distinguish exact-integer verified certificates ($[V]$) from LP-tolerance-dependent or portfolio-scoped empirical results ($[E]$) and open questions ($[U]$).
+
+\paragraph{Seal disclosure.} In the Cycle~18 audit (\texttt{cycle18-h5-h4-v2.1}), a one-line non-computational JSON-key fix (\texttt{dbd0855}, script SHA-256 \texttt{845d4f52\dots 35be}, spec SHA-256 \texttt{8bfb91fa\dots fc5b} unchanged from \texttt{f970933}) was applied after a \texttt{KeyError} occurred prior to printing or writing any result; \texttt{dbd0855} is the effective pre-execution seal. The Cycle~17 regression oracle passed (\texttt{oracle\_regression\_certified = True}: $69/71$ identical to Cycle~17, with the 2 differences at $n = 1057$ explained by logged first-solver \texttt{status == 2} retries whose newly attempted Stage~2 returned \texttt{solver\_unknown}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{llccccc}
+    \toprule
+    Archive & $n$ & Winning seed & Exact $c_n$ $[V]$ & $|S_1|$ / $|E^+|$ $[E]$ & Full-$n$ release $[V]$ & $\varepsilon_{\max}$ / monotone \\
+    \midrule
+    C15 & 127 & \texttt{r3\_ctrl\_1} & 0.397597 & $E^+ = 0$ & (not run: $E^+=0$) & --- \\
+    C15 & 129 & \texttt{a2\_disk\_1} & 0.419639 & $E^+ = 0$ & (not run: $E^+=0$) & --- \\
+    C15 & 217 & \texttt{a2\_reul3\_1} & 0.369195 & 208 / 4 & \textbf{Certified} & $10^{-3}$ / yes \\
+    C15 & 331 & \texttt{a2\_disk\_1} & 0.347062 & 321 / 2 & \textbf{Certified} & $10^{-2}$ / yes \\
+    C16 & 331 & \texttt{a2\_disk\_04} & 0.330820 & $E^+ = 0$ & (not run: $E^+=0$) & --- \\
+    C16 & 506 & \texttt{a2\_disk\_06} & 0.240725$^\dagger$ & \texttt{unknown}$^*$ & \texttt{solver\_unknown}$^*$ & (post-hoc $10^{-7}$)$^*$ \\
+    C16 & 697 & \texttt{a2\_disk\_02} & 0.289675 & 684 / 3 & \textbf{Certified} & $10^{-4}$ / yes \\
+    C16 & 902 & \texttt{a2\_disk\_06} & 0.204763 & 881 / 4 & \textbf{Certified} & $10^{-3}$ / yes \\
+    C16 & 1057 & \texttt{a2\_disk\_04} & 0.221397 & 1035 / 18 & \textbf{Certified} & $10^{-7}$ / no \\
+    \bottomrule
+  \end{tabular}
+  \caption{Tier-A per-file KKT winners from Cycles 15--16 audited under Cycle~18's pre-sealed rattler-lifting pipeline. All 5 certified winners were independently re-verified by exact-integer all-pairs brute force ($[V]$). $^*$Post-hoc verifier diagnostic (outside sealed counts): \texttt{506 a2\_disk\_06} failed witness LP due to a single spurious near-threshold $E^+$ edge (max slack $3.7\times 10^{-6}$ vs.\ $\tau_\sigma = 10^{-6}$); dropping edges with max slack $< 10^{-3}$ certifies $4/6$ uncertified $E^+ > 0$ runs including \texttt{506} at $\varepsilon = 10^{-7}$. $^\dagger$SLTP2 kick+re-polish (\texttt{kick\_2}) improved $n = 506$ to exact brute-force verified $c_{506} = 0.248470776298486$ ($+0.007746$), archived in \texttt{experiments/results/cycle18\_c16\_506\_kick2\_polished.json}.}
+  \label{tab:tierA}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Tier-A large-$n$ full-$n$ rattler-lifted release audit (71 KKT-certified runs, $n \in [127, 1057]$):} Stage~1 succeeded on $71/71$ runs ($[E]$; $3$ zero-rattler \texttt{curved\_hex\_0} controls are completely unilaterally jammed), Stage~2 succeeded on $63/71$ ($8$ HiGHS status-4 \texttt{solver\_unknown}, all at $n \ge 506$; $|E^+|$ is LP-tolerance-sensitive at $\pm 1$ edge for $n \ge 506$), and $39$ runs had $|E^+| > 0$. Exact dyadic-integer all-pairs verification certified \textbf{$32/71$ full-$n$ non-congruent equal/smaller-diameter releases} ($[V]$; $23$ contact-monotone robust), including $5/6$ $E^+ > 0$ per-file winners (Table~\ref{tab:tierA}). Run-level \texttt{n\_unknown} $= 11$ ($8$ Stage-2 $+$ $3$ witness), alongside $3$ \texttt{infeasible\_all\_solvers} (infeasible under the pre-registered $E^+$ rule, not determinate rigidity). The supplemental non-KKT run \texttt{C16 902 a2\_reul3\_09} was kept outside Tier~A ($[E]$, Stage~2 \texttt{solver\_unknown}).
+  \item \textbf{Second-order strict decrease test ($[U]$):} Under the pre-registered \texttt{thr\_kkt} $= 10^{-8}$ gate, $0/9$ winners yielded \texttt{certificate\_found} (leaving strict second-order descent at true local optima formally open). On the archived rational coordinates, exact-integer ladders exhibited sub-threshold quadratic scaling ($[E]$) matching $q(t) = \kappa^*(1 + 1/D^2)$ to 7 significant digits at $n = 697$ ($|\Delta\rho^2/\rho^2| = 1.70 \times 10^{-15}$) and at $n = 217$ ($2.54 \times 10^{-13}$).
+  \item \textbf{Medium-$n$ jamming crossover audit ($n \in [63, 136]$, 18 integers $\times$ 6 fixed seeds $= 108$ runs):} Independently re-verified by Opus \texttt{xhigh} with $108/108$ strictly unit-separated ($[V]$), $108/108$ KKT-certified ($\le 2.2\times 10^{-13}$), and $0/108$ stage mismatches. On the pre-registered 100\%-unexposed primary gate $N_{\mathrm{gate}} = \{97, 103, 115, 121\}$ (committed-archive exposure $[V]$), \textbf{0/4 winners were jammed} ($n = 97$: 8 rattlers, $c = 0.4276$; $n = 103$: 3 rattlers, $c = 0.4341$; $n = 115$: 9 rattlers, $c = 0.4601$; $n = 121$: 6 rattlers, $E^+ = 2$, nullity~1, certified full-$n$ release, $c = 0.4283$), firing \texttt{Gate H4-Death} ($[E]$: no recurring rigid jamming among best-of-6 SLTP KKT winners on $N_{\mathrm{gate}}$, without claiming global minimality). Across all 18 integers, only the known $k = 5$ Lubachevsky--Graham magic number $n = 91$ ($c_{91} = 0.450306$, $0$ rattlers, $E^+ = 0$, nullity~$0$) had a jammed winner, alongside two descriptive jammed non-winners ($n = 73$, $c = 0.3237$; $n = 97$, $c = 0.2379$).
+\end{itemize}
+
+\section{Machine Verification}
+
+All 31 theorems (Theorems~\ref{thm:sharp-oler}--\ref{thm:rattler-lift}) are checked under \texttt{leanprover/lean4:v4.36.0} with Mathlib \texttt{v4.36.0} across 12 new \texttt{sorry}-free modules under \texttt{Erdos103/} ($32{,}218$ lines, zero warnings, zero \texttt{native\_decide}, zero \texttt{set\_option maxHeartbeats}, building cleanly alongside Paper~1's 17 base modules). All 31 theorem statements are restated self-contained over canonical Mathlib in \texttt{ChallengePaper2.lean} and verified against \texttt{SolutionPaper2.lean} via \texttt{lake comparator --config comparator\_paper2.json --paranoid}, passing all six independent kernel checks (Lean's kernel in default and paranoid modes, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron}) using strictly the standard axioms \texttt{[propext, Quot.sound, Classical.choice]}.
+
+\begin{thebibliography}{10}
+
+\bibitem{BHS2014}
+S.~V.~Borodachov, D.~P.~Hardin, and E.~B.~Saff,
+\emph{Minimal $N$-point diameters and $f$-best-packing constants in $\R^d$},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), arXiv:1204.4403.
+
+\bibitem{ConnellyWhiteley1996}
+R.~Connelly and W.~Whiteley,
+\emph{Second-order rigidity and prestress stability for tensegrity frameworks},
+SIAM J.\ Discrete Math.\ \textbf{9} (1996), no.~3, 453--491.
+
+\bibitem{Donev2004}
+A.~Donev, S.~Torquato, F.~H.~Stillinger, and R.~Connelly,
+\emph{Jamming in hard sphere and disk packings},
+J.\ Appl.\ Phys.\ \textbf{95} (2004), 989--999.
+
+\bibitem{Erdos1994}
+P.~Erd\H{o}s,
+\emph{Some problems in number theory, combinatorics and combinatorial geometry},
+Mathematica Pannonica \textbf{5} (1994), no.~2, 261--269.
+
+\bibitem{FolkmanGraham1969}
+J.~H.~Folkman and R.~L.~Graham,
+\emph{A packing inequality for compact convex subsets of the plane},
+Canad.\ Math.\ Bull.\ \textbf{12} (1969), 745--752.
+
+\bibitem{Groemer1960}
+H.~Groemer,
+\emph{\"Uber die Einlagerung von Kreisen in einen konvexen Bereich},
+Math.\ Z.\ \textbf{73} (1960), 285--294.
+
+\bibitem{JeongPaper1}
+M.~Jeong,
+\emph{Sharp onset ($n \le 7$ vs.\ $n = 8$), planar lattice obstructions, and constructive multiplicity families for Erd\H{o}s Problem~\#103},
+Zenodo \texttt{10.5281/zenodo.24679838} (\texttt{v1.2.0}), Palomar Registry \texttt{PALOMAR-2026-11-30-000030} (2026).
+
+\bibitem{Oler1961}
+N.~Oler,
+\emph{An inequality in the geometry of numbers},
+Acta Math.\ \textbf{105} (1961), 19--48.
+
+\bibitem{Schurmann2002}
+A.~Sch\"urmann,
+\emph{On extremal finite packings},
+Discrete Comput.\ Geom.\ \textbf{28} (2002), 389--403.
+
+\bibitem{Schurmann2006}
+A.~Sch\"urmann,
+\emph{Parametric density of finite circle packings},
+Doc.\ Math.\ \textbf{11} (2006), 393--406.
+
+\bibitem{TorquatoStillinger2001}
+S.~Torquato and F.~H.~Stillinger,
+\emph{Multiplicity of generation, selection, and classification procedures for jammed hard-particle packings},
+J.\ Phys.\ Chem.\ B \textbf{105} (2001), 11849--11853.
+
+\end{thebibliography}
+
+\end{document}

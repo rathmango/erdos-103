@@ -1,0 +1,377 @@
+version: "v0.4"
+
+project:
+  name: "Sharp second-order diameter defect bounds, unconditional planar lattice exclusion, plateau elimination, and localized second-order tensegrity for Erdős Problem #103"
+  description: >-
+    Standalone second formalization package of Project 103 (frozen cleanly at Cycle 18,
+    zero theorem overlap with Paper 1 / PALOMAR-2026-11-30-000030): machine-checked Lean 4
+    (v4.36.0 + Mathlib) verification of 31 new flagship theorems across 12 sorry-free modules
+    (32,218 lines) around Erdős Problem #103 (whether the congruence-class multiplicity h(n)
+    of unit-separated n-point planar diameter minimisers tends to infinity). Erdős Problem #103
+    itself remains open. The 31 theorems are restated self-contained over Mathlib alone in
+    ChallengePaper2.lean and organized into four pillars:
+    (1) Sharp Oler (1961) / Folkman-Graham (1969) planar packing inequality
+    |A| <= (2/sqrt(3)) Area(P) + (1/2) Perim(P) + 1 proved via the sqrt(3)/4-parallel body
+    without point-set triangulation, yielding secondOrderDefect n <= sqrt(3)/2 + 3/(16 minDiam n)
+    and limsup <= sqrt(3)/2; paired with an explicit closed-form mod-4 armchair boundary
+    construction giving the uniform lower bound liminf secondOrderDefect n >= 10^-5, universal
+    lattice second-order collapse, and unconditional all-large-n exclusion of every unit-separated
+    planar lattice (no h(n) < infinity hypothesis, including degenerate collinear bases, formally
+    realizing Schürmann 2002/2006 uniformly in Lean 4);
+    (2) Sharp plateau elimination (for all n >= 3, h(n) < infinity implies minDiam n < minDiam(n+1),
+    sharp at n = 2), unconditional Omega(n^{1/4}) extreme-point growth, Omega(n^{1/4}) active
+    diametral-cable growth under h(n) < infinity, sharpened > n^{1/m} (all m >= 5) off-lattice
+    defects, and unconditional n = 11 bounds (minDiam 11 <= 1147/400, 5 <= |E| <= 8);
+    (3) Unified strut-cable caging (active degree >= 3, frontier = extremePts, extreme unit degree <= 3),
+    unconditional first-order equilibrium self-stress with exact virial tensor identities, and
+    pinned-interior Maxwell rigidity (2|S| + 1 <= |E_1(S)| and strictly positive interior stress);
+    (4) Second-order tensegrity and prestress stability (collective quadratic-arc release => h(n) = top,
+    unconditional Connelly-Whiteley blocking-stress duality, unit saturation under h(n) < top,
+    support-localized cable-blocking stress with unconditional sum c = 2, all-vertex unilateral
+    non-escape and strictly positive local stress for all n >= 3, and hierarchical multi-round
+    rattler-peeling lift theorems for both continuum release and strict diameter contraction).
+  authors:
+    - "Mingyu Jeong (rathmango)"
+  responsible_maintainers:
+    - "Mingyu Jeong (rathmango)"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.OC"
+  msc2020:
+    - "52C15"
+    - "52C10"
+    - "52A40"
+    - "52C25"
+
+sources:
+  - title: "Sharp second-order diameter defect bounds, unconditional planar lattice exclusion, plateau elimination, and localized second-order tensegrity for Erdős Problem #103"
+    authors:
+      - "Mingyu Jeong"
+    type: "original-proof"
+    location: "paper2/erdos103_paper2.tex"
+    relationship: "other"
+    note: >-
+      Standalone Paper 2 manuscript accompanying this Palomar registration (frozen at Cycle 18,
+      strictly disjoint in its 31 compared theorems from Paper 1 / PALOMAR-2026-11-30-000030).
+      Explicitly distinguishes formalized classical inequalities (Oler 1961 / Folkman-Graham 1969,
+      Schürmann 2002/2006 non-lattice optimality, Connelly-Whiteley 1996 second-order prestress
+      duality, Torquato-Stillinger 2001 / Donev et al. 2004 local jamming) from new explicit
+      quantitative constructions and tensegrity theorems (explicit uniform 10^-5 armchair defect
+      lower bound, sharp n >= 3 plateau elimination, support-localized sum c = 2 second-order
+      cable-blocking stress, hierarchical multi-round rattler-peeling lift, and pre-sealed
+      empirical jamming/release censuses across n in [63, 1057]).
+  - title: "An inequality in the geometry of numbers"
+    authors:
+      - "Norman Oler"
+    type: "paper"
+    location: "Acta Mathematica 105, 19-48 (1961)"
+    relationship: "background"
+    note: >-
+      Proves the sharp planar packing inequality |A| <= (2/sqrt(3)) Area(P) + (1/2) Perim(P) + 1
+      (settling Zassenhaus's conjecture); formalized unconditionally without point-set triangulation
+      via the sqrt(3)/4-parallel body in Erdos103/SharpOler.lean.
+  - title: "A packing inequality for compact convex subsets of the plane"
+    authors:
+      - "Jon H. Folkman"
+      - "Ronald L. Graham"
+    type: "paper"
+    location: "Canadian Mathematical Bulletin 12, 745-752 (1969)"
+    relationship: "background"
+    note: >-
+      Gives a simplified proof of Oler's sharp planar packing inequality; cf. Groemer (1960),
+      Math. Z. 73, 285-294.
+  - title: "On extremal finite packings"
+    authors:
+      - "Achill Schürmann"
+    type: "paper"
+    location: "Discrete & Computational Geometry 28, 389-403 (2002)"
+    relationship: "background"
+    note: >-
+      Proves non-lattice structure of minimal-diameter packings for large n (see also Schürmann,
+      Doc. Math. 11 (2006), 393-406). Formalized uniformly across all unit-separated planar
+      lattices in Erdos103/SecondOrderBounds.lean via our explicit armchair defect floor and
+      LatticeSecondOrder.lean.
+  - title: "Minimal N-point diameters and f-best-packing constants in R^d"
+    authors:
+      - "Sergiy V. Borodachov"
+      - "Douglas P. Hardin"
+      - "Edward B. Saff"
+    type: "paper"
+    location: "Proceedings of the American Mathematical Society 142 (2014), arXiv:1204.4403"
+    relationship: "background"
+    note: >-
+      Establishes 0 <= secondOrderDefect n <= 2; sharpened here in Lean 4 to
+      10^-5 <= liminf secondOrderDefect n <= limsup secondOrderDefect n <= sqrt(3)/2.
+  - title: "Second-order rigidity and prestress stability for tensegrity frameworks"
+    authors:
+      - "Robert Connelly"
+      - "Walter Whiteley"
+    type: "paper"
+    location: "SIAM Journal on Discrete Mathematics 9(3), 453-491 (1996)"
+    relationship: "background"
+    note: >-
+      Foundational theory of first- and second-order tensegrity duality and prestress stability
+      motivating Erdos103/Tensegrity.lean, Tensegrity2.lean, and Tensegrity2Local.lean.
+  - title: "Jamming in hard sphere and disk packings"
+    authors:
+      - "Aleksandar Donev"
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+      - "Robert Connelly"
+    type: "paper"
+    location: "Journal of Applied Physics 95, 989-999 (2004)"
+    relationship: "background"
+    note: >-
+      Local/collective/strict jamming hierarchy (cf. Torquato-Stillinger 2001, J. Phys. Chem. B
+      105, 11849-11853); cable-augmented local jamming is formalized in Tensegrity2Local.lean.
+  - title: "Some problems in number theory, combinatorics and combinatorial geometry"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Mathematica Pannonica 5(2), 261-269 (1994)"
+    relationship: "background"
+    note: "Poses Erdős Problem #103 (and related #99)."
+
+related_formalizations:
+  - id: "PALOMAR-2026-11-30-000030"
+    relationship: "independent"
+    note: >-
+      Paper 1 of Project 103 (v1.2.0, Zenodo DOI 10.5281/zenodo.24679838), which formalizes 25
+      distinct theorems (n <= 8 exact classification, n = 48 algebraic twins, v1.0.0 lattice
+      dichotomy, and CurvedHex 6k-gon family + k >= 8 refutation). This registration covers 31
+      strictly disjoint new theorems from Cycles 13-18 (12 new modules, 32,218 lines) while
+      preserving Paper 1's core Mathlib-only definitions verbatim.
+  - id: "google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      Core definitions match FormalConjectures/ErdosProblems/103.lean up to the Plane/R^2
+      abbreviation and Erdos103.IsSeparated' namespace, restated self-contained over Mathlib
+      alone in ChallengePaper2.lean.
+
+status:
+  scope: >-
+    All 31 compared theorems compile sorry-free with zero errors and zero warnings across the
+    12 new Cycles 13-18 modules (and their Cycle 1-12 base dependencies) under Lean 4 v4.36.0
+    and Mathlib v4.36.0, depending strictly on [propext, Quot.sound, Classical.choice].
+    ChallengePaper2.lean intentionally contains 31 sorrys for the compared theorem statements
+    and imports Mathlib alone. Seven declarations in namespace Erdos103.Paper2 (defined in
+    SolutionPaper2.lean) are 1-line definitional wrappers delegating directly to the
+    corresponding sorry-free theorems in Erdos103/SharpOler.lean, HullDefectScaling.lean,
+    SecondOrderBounds.lean, and LatticeSecondOrder.lean (avoiding Lean auxiliary _proof_k
+    naming collisions inside the single-file Mathlib-only ChallengePaper2.lean while leaving
+    all prior Erdos103/*.lean modules strictly untouched). Erdős Problem #103 itself
+    (h(n) -> infinity) remains open.
+    Theorems carrying the hypothesis h n < top are unconditionally non-vacuous at n in {3..7}
+    (by Paper 1's h n = 1 for n <= 7) and characterize structural obstructions in the open
+    finite-multiplicity regime for larger n. Pre-sealed empirical audits (Cycles 15-18) live
+    in experiments/ and are documented separately from the Lean kernel certificates.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "Erdos103.Paper2.card_le_sharp_oler"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.zero_le_secondOrderDefect"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.secondOrderDefect_le_eleven_tenths"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_secondOrderDefect_ge"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_uniform_lattice_configSecondOrderDefect_lt"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.eventually_not_isLatticeSubset_of_isMinimiser"
+      file: "Erdos103/SecondOrderBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.eventually_not_isTriangularLatticeSubset_of_isMinimiser"
+      file: "Erdos103/SecondOrderBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.h_eq_top_of_minDiam_eq_succ"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.minDiam_lt_succ_of_h_lt_top"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.plateau_sharp_at_two"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_extremePts_fourth_power_ge"
+      file: "Erdos103/HullDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_diamEdges_fourth_power_ge"
+      file: "Erdos103/HullDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.eventually_lattice_defect_gt_pow_five"
+      file: "Erdos103/HullDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Eleven.minDiam_eleven_le"
+      file: "Erdos103/Eleven.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Eleven.card_extremePts_mem_Icc_of_minimiser"
+      file: "Erdos103/Eleven.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.three_le_active_deg_of_h_lt_top"
+      file: "Erdos103/UnifiedCaging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.frontier_eq_extremePts_of_h_lt_top"
+      file: "Erdos103/UnifiedCaging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.unitNeighbor_card_le_three_of_extremePts"
+      file: "Erdos103/UnifiedCaging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_equilibrium_stress_of_isMinimiser"
+      file: "Erdos103/Tensegrity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.pinned_interior_maxwell_bound"
+      file: "Erdos103/Tensegrity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_pos_pinned_interior_stress"
+      file: "Erdos103/Tensegrity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.collective_quadratic_release_h_eq_top"
+      file: "Erdos103/Tensegrity2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_second_order_blocking_stress_of_isMinimiser"
+      file: "Erdos103/Tensegrity2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.isUnitSaturated_of_isMinimiser_of_h_lt_top"
+      file: "Erdos103/Tensegrity2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_supp_cable_blocking_stress_of_h_lt_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.no_single_vertex_unilateral_escape_of_h_lt_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_pos_local_stress_every_vertex_of_h_lt_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.lift_rattlers_h_eq_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.not_isMinimiser_of_lift_rattlers_strict_diam_decrease"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+        - "gemini-4-carbon-high"
+        - "claude-opus"
+      framework: >-
+        Human-directed multi-agent research protocol (AGENTS.md and docs/RESEARCH_PROTOCOL.md):
+        Lead Researcher paired with strict two-stage zero-anchoring abduction debates
+        (Gemini 4 Carbon High, archived in docs/debates/cycle13..18) and independent pre-seal,
+        numerical, symbolic, and Lean 4 formalization audits (Claude Opus xhigh, archived in
+        docs/verifications/cycle13..18).
+      tool_setup: >-
+        Lean 4 v4.36.0 with Mathlib v4.36.0, Lake, built-in lake comparator (--paranoid across
+        six kernel checks: Lean's kernel in paranoid and default modes plus lean4lean, nanoda,
+        con-leche, and con-ron), and Python (NumPy, SciPy/HiGHS, exact integer/Fraction oracles)
+        for pre-registered empirical audits outside Lean.
+
+fidelity:
+  divergences: >-
+    Core definitions match FormalConjectures/ErdosProblems/103.lean and Paper 1
+    (PALOMAR-2026-11-30-000030) verbatim while remaining self-contained over Mathlib in
+    ChallengePaper2.lean. Zero set_option maxHeartbeats, zero native_decide, zero sorry, and
+    zero non-standard axioms appear anywhere in the 12 new Solution modules. Pillar 1 (all 9
+    theorems, including Oler 1961, limsup <= sqrt(3)/2, liminf >= 10^-5, universal lattice
+    collapse, and unconditional planar lattice exclusion), Pillar 2's plateau sharpness,
+    Omega(n^{1/4}) extreme-point growth, and n = 11 bounds, Pillar 3's extreme-vertex degree
+    bound and first-order equilibrium self-stress, and Pillar 4's second-order blocking-stress
+    duality and rattler-lifted non-optimality theorem are 100% unconditional. Theorems carrying
+    the hypothesis h n < top are unconditionally non-vacuous at n in {3..7} (by Paper 1's
+    h_eq_one_of_le_seven) and express structural obstructions in the open finite-multiplicity
+    regime for larger n. The empirical jamming/release census (Cycles 15-18) is clearly
+    separated from formal Lean theorems in paper2/erdos103_paper2.tex.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus xhigh (independent Phase 1 & Phase 2 Lean and empirical audits in docs/verifications/cycle13..18)"
+  notes: >-
+    Every module from Cycles 13-18 underwent independent environment-level axiom verification,
+    statement-faithfulness audit, and frozen-file diff inspection by Claude Opus xhigh
+    (archived in docs/verifications/). No external human peer review has been conducted yet.
