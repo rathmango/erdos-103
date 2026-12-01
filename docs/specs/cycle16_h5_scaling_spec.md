@@ -58,3 +58,11 @@ Let $c_n^{\text{best}}$ be the maximum `c_n_ratio_exact` among runs at size $n$ 
    - **`bounded_away_kills_092_decay`:** Validity gate passes AND $c_{902}^{\text{best}} \ge +0.320$ AND $c_{1057}^{\text{best}} \ge +0.320$ (exceeding $0.92\, n^{-1/6} \in \{0.2960, 0.2882\}$ by $> 0.024$ and beating pure-$A_2$ by $> +0.215$).
    - **`decay_consistent_lower_bound_limited`:** Validity gate passes AND effort-sensitivity gate passes ($\Delta_{16\text{ vs }8} \le 0.010$) AND $c_{902}^{\text{best}} \le +0.295$ AND $c_{1057}^{\text{best}} \le +0.285$ AND $c_{1057}^{\text{best}} \le c_{331}^{\text{best}} - 0.040$ AND OLS log-log slope $\hat{\beta} \le -0.10$.
    - **`inconclusive` (`[U]`):** Otherwise (reporting all 5 exact certified lower-bound witnesses `c_n ≥ c_n^{best}` `[V]`, cliff gains `c_n^{best} - c_n(A_2)`, top-1 vs top-2 gaps, and OLS log-slope $\hat{\beta}$).
+
+---
+
+## 5. Post-Seal Engineering Deviation Log
+
+- **2026-12-01 (post-seal commit `5c500a4`):** During the first execution of `experiments/probe_c16_h5_scaling.py`, 52/54 runs completed in ~6.5 minutes, while the final two `n = 1057` workers (`a2_disk_06`, `a2_reul3_07`) spun at ~99% CPU for >34 minutes. Stack sampling (`sample 28495 1`) confirmed HiGHS primal-simplex cycling (`HEkkPrimal::solvePhase2`) inside the post-hoc diagnostic max-support stress LP `res3` (`options={"presolve": False}`, unbounded wall time).
+  - **Surgical fix:** Added `"time_limit": 20.0` to `res3` plus a `method="highs-ipm"` (`time_limit=20.0`) fallback if primal simplex fails/times out.
+  - **Zero scientific impact:** `res3` runs strictly post-hoc after `run_sltp`, `exact_fraction_oracle`, `res1` (equilibrium stress), and `res2` (Motzkin dual). No target sizes, seeds, master RNG (`2026120116`), SLTP algorithm/iterations, exact oracle, KKT criteria, or pre-registered verdict thresholds were altered.

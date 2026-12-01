@@ -456,8 +456,19 @@ def certify_kkt_and_rattlers(P: np.ndarray, max_d2_exact_frac: Fraction, tol: fl
             b_eq=np.array([1.0], dtype=np.float64),
             bounds=[(0.0, 1e4)] * m_e + [(0.0, 1.0)] * m_e,
             method="highs",
-            options={"presolve": False},
+            options={"presolve": False, "time_limit": 20.0},
         )
+        if not res3.success or res3.x is None:
+            res3 = linprog(
+                c3,
+                A_ub=A3,
+                b_ub=b3,
+                A_eq=A3_eq,
+                b_eq=np.array([1.0], dtype=np.float64),
+                bounds=[(0.0, 1e4)] * m_e + [(0.0, 1.0)] * m_e,
+                method="highs-ipm",
+                options={"time_limit": 20.0},
+            )
         if res3.success and res3.x is not None:
             w_opt = res3.x[:m_e]
             s_act = w_opt[:ns] > 1e-9
