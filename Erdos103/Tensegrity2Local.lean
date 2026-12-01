@@ -48,8 +48,8 @@ Self-contained `sorry`-free formalization extending `Erdos103.Tensegrity2` and
      escaping against `S_below ∪ R`, including same-round rattlers).
    - `lift_rattlers_quadratic_release` & `lift_rattlers_h_eq_top`: Hierarchically lifts any
      core quadratic-arc release `(v, a)` on `S₁` to all of `A` (with per-round scaling `M_r`
-     and `a_lift = 0` on `A \ S₁`), yielding a continuum of pairwise-incongruent equal-diameter
-     unit-separated configurations (and `h n = ⊤` when `A` is a minimiser).
+     and `a_lift = 0` on `A \ S₁`), so that for all `t ∈ (0, δ)`, `A.image (γ t)` is
+     unit-separated with `diam ≤ diam A`; on minimisers this yields `h n = ⊤` (`lift_rattlers_h_eq_top`).
    - `lift_rattlers_strict_diam_decrease` & `not_isMinimiser_of_lift_rattlers_strict_diam_decrease`:
      Hierarchically lifts any core strict quadratic-arc diameter contraction on `S₁` (allowing
      zero-velocity / zero-acceleration rigid `S₁`-internal struts) to a genuine strictly smaller
@@ -1564,10 +1564,9 @@ Given ANY finite unit-separated point set `A` (`IsSeparated' 1 (A : Set Plane)` 
 hypothesis), a valid `IsRattlerPeelingSequence (Metric.diam A) S₁ rounds A`, and core `(v, a)` on
 `S₁` satisfying the `S₁`-internal quadratic strut & cable release conditions, there exist lifted
 fields `(v_lift, a_lift)` extending `(v, a)` on `S₁` with `a_lift = 0` on `A \ S₁` such that ALL
-full-`A` quadratic strut & cable release conditions hold simultaneously. Moreover, whenever
-`(v_lift, a_lift)` is non-constant on `A`, the lifted quadratic family `F(t) = A.image (γ t)`
-produces a continuum of unit-separated `A.card`-point sets with `diam (F t) ≤ diam A` on `(0, δ)`
-(and `h n = ⊤` when `A` is an `n`-minimiser, see `lift_rattlers_h_eq_top`). -/
+full-`A` quadratic strut & cable release conditions hold simultaneously. Moreover, whenever `(v_lift, a_lift)` is non-constant on `A`, there exists `δ > 0` such that
+for all `t ∈ (0, δ)`, `A.image (γ t)` is unit-separated with `A.card` points and
+`diam (A.image (γ t)) ≤ diam A`; on minimisers this yields `h n = ⊤` (see `lift_rattlers_h_eq_top`). -/
 theorem lift_rattlers_quadratic_release {S₁ A : Finset Plane}
     (hsep : IsSeparated' 1 (A : Set Plane))
     {rounds : List (Finset Plane × (Plane → Plane))}

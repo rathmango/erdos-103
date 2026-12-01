@@ -19,8 +19,10 @@ import Mathlib.Tactic
 /-!
 # Erdős Problem 103 — Sharp Oler (1961) / Folkman–Graham (1969) Packing Inequality & Sharp Asymptotic Defect Bound (`limsup ≤ √3 / 2`)
 
-Self-contained `sorry`-free, zero-triangulation measure-theoretic proof of Oler's (1961) sharp planar
-packing inequality (settling a conjecture of Zassenhaus; cf. Folkman–Graham 1969, Groemer 1960):
+Self-contained `sorry`-free measure-theoretic proof — requiring no triangulation of the point
+set (Subcase I.3 and Regime E.2 use two-triangle area decompositions of an explicit convex
+quadrilateral) — of Oler's (1961) sharp planar packing inequality (settling a conjecture of
+Zassenhaus; cf. Folkman–Graham 1969, Groemer 1960):
 for every finite unit-separated planar set `A ⊂ ℝ²` (`IsSeparated' 1 (A : Set Plane)`) whose extreme
 points form a convex `m`-gon `P : CyclicPoly (extremePts A) m` (`3 ≤ m`),
 ```
@@ -33,7 +35,7 @@ Erdős #103 diameter defect:
 - `eventually_secondOrderDefect_lt_sqrt3_div_two_add`: `∀ ε > 0, ∀ᶠ n, secondOrderDefect n < √3 / 2 + ε`
   (i.e. `limsup_{n → ∞} secondOrderDefect n ≤ √3 / 2`).
 
-## Proof Architecture (`Q_{√3/4}(K)` Parallel Body, Zero Triangulation)
+## Proof Architecture (`Q_{√3/4}(K)` Parallel Body, No Point-Set Triangulation)
 Let `K := convexHull ℝ (A : Set Plane)`, `Q := {x | ∃ y ∈ K, dist x y ≤ √3 / 4}`, `R := 1 / √3`,
 and `thr := 1 / 2 - √3 / 4`.
 1. **Parallel-body upper bound:** `volume Q ≤ ENNReal.ofReal (polyArea P + (√3 / 4) * polyPerim P + 3 * π / 16)`.

@@ -20,14 +20,15 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_23056439668f` *(follow-up of fresh `ctx_8f71441cd420`; terminal `structworker_d38766d2-7519-4844-9823-adca1dd3cbe9`)* | active (`keep-open`, Cycle 18 Stage 1+2 complete: `Tensegrity2Local` + `SharpOler` + `H5+H4`) |
-| Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_cfde7e8f6751` *(fresh Cycle 18 `L3` session; terminal `structworker_4d938fa3-3188-4c3d-a974-4dda12c4185b`)* | active (`keep-open`, Cycle 18 Phase 1 6-item audit in progress) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_23056439668f` *(Cycle 18 complete; spawn fresh uncontaminated session per cycle)* | Cycle 18 complete |
+| Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_74e71efa343e` *(Cycle 18 Phase 1 + Phase 2 Part A & B complete)* | active (`keep-open`, reuse for Cycle 19+) |
 
-## 3. Debate & Verification Logs
+## 3. Debate, Verification Logs & Formal Cross-References
 
 - Debate transcripts & decisions: `docs/debates/`
 - Verification audits: `docs/verifications/`
+- **Frozen-file superseding cross-reference (`SharpOler` → `SecondOrderBounds`, Cycle 18 Phase 2 Part A note `n5.1`):** The frozen Cycle 17 module `Erdos103/SecondOrderBounds.lean` (lines 60 and 2040) remarks that formalizing the sharp classical constant `√3 / 2` is deferred. That remark is **superseded** by `Erdos103/SharpOler.lean`, which proves `card_le_sharp_oler` (Oler 1961 / Folkman–Graham 1969; cf. Groemer 1960), `secondOrderDefect_le_sqrt3_div_two_add_inv` (`≤ √3/2 + 3/(16 * minDiam n)`), and `eventually_secondOrderDefect_lt_sqrt3_div_two_add` (`limsup secondOrderDefect n ≤ √3/2`), `sorry`-free with standard axioms only.
 
 ## 4. External Release & Submission Tracker (`v1.2.0`, SHA `86b1e4d3d7377eb5f2dea60b41db69d76f5481ac`; `v1.0.0` baseline `151464d8`)
 
