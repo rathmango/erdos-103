@@ -25,3 +25,5 @@ public import Erdos103.PlateauCollapse
 public import Erdos103.PlateauElimination
 public import Erdos103.HullDefectScaling
 public import Erdos103.LatticeSecondOrder
+public import Erdos103.SecondOrderBounds
+public import Erdos103.Tensegrity2
