@@ -22,7 +22,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_6aa4917decc0` *(follow-up of `ctx_bcfbbc9f27f2` / `ctx_5d1b2af090ed`; terminal `structworker_2f21124d-34f3-4971-93c1-9bade8e83b46`)* | active (`keep-open`, idle after Cycle 16 Stage 1+2 convergence: tiered H1 + H2 + sealed H5) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_caedc5e135a5` *(follow-up of `ctx_fb950d273836`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 16 Phase 1 audit: H1 **PASS WITH NOTES**, H2 **PASS WITH NOTES**, H5 v1 **FAIL** → revised to v2 cliffs `{331, 506, 697, 902, 1057}`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_5936bd9dc6b6` *(follow-up of `ctx_caedc5e135a5` / `ctx_fb950d273836`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 16 Phase 2 audit: Part A Lean **PASS WITH NOTES** [60/60 standard axioms, 0 errors/warnings], Part B Sealed H5 **PASS WITH NOTES** [54/54 bit-exact, `decay_consistent_lower_bound_limited`]) |
 
 ## 3. Debate & Verification Logs
 

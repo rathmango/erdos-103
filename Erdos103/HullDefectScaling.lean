@@ -24,15 +24,16 @@ Self-contained `sorry`-free formalization (zero `BoxBM`, zero 2D `volume` bridge
 1. **Unconditional Nonnegative Second-Order Defect (`zero_le_secondOrderDefect`):**
    Direct corollary of `Bridge.pi_div_four_mul_minDiam_sq_le` (classical lattice averaging):
    `minDiam n ≤ √((2√3 / π) * n)` for every `n : ℕ`.
-2. **Exact 1D Support-Function & Width Decomposition (`cyclicPoly_width_decomp`):**
+2. **Exact 1D Support-Function & Width Decomposition (`WidthPartition` / `exists_widthPartition`):**
    Using the classical support-function / Wirtinger method (Hurwitz 1902; Bonnesen–Fenchel)
    on the folded `π`-periodic edge-angle partition of any `P : CyclicPoly E m` (`m ≥ 3`,
    diameter `≤ D`), we prove:
    - `polyPerim_le_pi_mul_diam`: `polyPerim P ≤ π * D` (5-line corollary of `CyclicPoly.perim_le`).
-   - `polyArea_le_reinhardt_even`: `polyArea P ≤ (m / 4) * sin (π / m) * D^2`
-     (an elementary all-`m` relative of Reinhardt's sharp odd-`m` isodiametric bound, to our
-     knowledge not stated in this support-partition form), implying
-     `polyArea P ≤ (π / 4 - π^3 / (32 * m^2)) * D^2`.
+   - `polyArea_le_reinhardt_even`: `polyArea P ≤ (m / 4) * sin (π / m) * D^2` — holds unconditionally
+     for **all** `m ≥ 3` (odd and even alike; the identifier reflects comparison with the
+     regular `2m`-gon / even-case constant, an elementary all-`m` relative of Reinhardt's sharp
+     odd-`m` isodiametric bound, to our knowledge not stated in this support-partition form),
+     implying `polyArea P ≤ (π / 4 - π^3 / (32 * m^2)) * D^2`.
    - Exported `WidthPartition` infrastructure reused directly by `Erdos103/LatticeSecondOrder.lean`.
 3. **Unconditional Hull-Vertex & Conditional Cable Scaling:**
    - `diam_le_three_mul_card_extremePts_sq`: for every `n ≥ 3` and every `n`-minimiser `A`,
@@ -2266,8 +2267,9 @@ private lemma sin_le_sub_cube_div_eight {x : ℝ} (hx0 : 0 ≤ x) (hx3 : x ≤ R
 
 /-- **All-`m` Polygonal Isodiametric Area Bound** *(elementary all-`m` relative of Reinhardt's sharp
 odd-`m` bound, proved via folded 1D width-partition Sturm/Wirtinger without `BoxBM` or 2D `volume`):*
-For every convex `m`-gon `P : CyclicPoly E m` (`m ≥ 3`) of diameter `≤ D`,
-`polyArea P ≤ (m / 4) * sin (π / m) * D^2`. -/
+For every convex `m`-gon `P : CyclicPoly E m` (**all** `m ≥ 3`, odd and even alike; the name
+`reinhardt_even` reflects only the `(m / 4) * sin (π / m) * D^2` constant shared with a regular
+`2m`-gon) of diameter `≤ D`, `polyArea P ≤ (m / 4) * sin (π / m) * D^2`. -/
 theorem polyArea_le_reinhardt_even {E : Finset Plane} {m : ℕ} (P : CyclicPoly E m)
     {D : ℝ} (_hD : 0 ≤ D) (hdiam : ∀ x ∈ E, ∀ y ∈ E, dist x y ≤ D) :
     polyArea P ≤ ((m : ℝ) / 4) * Real.sin (Real.pi / (m : ℝ)) * D ^ 2 := by

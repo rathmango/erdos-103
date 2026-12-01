@@ -2881,7 +2881,11 @@ theorem eventually_uniform_lattice_configSecondOrderDefect_lt {ε : ℝ} (hε : 
 /-- **Unconditional Lattice-Minimiser Exclusion from a Positive Second-Order Defect Floor:**
 If `secondOrderDefect n ≥ δ > 0` for `n > max 1 ⌈(4500 / δ)⁶⌉`, then NO `n`-point diameter minimiser
 is congruent to a subset of ANY unit-separated planar lattice `Λ` (including `A₂`) — with **no**
-`h n < ⊤` hypothesis required! -/
+`h n < ⊤` hypothesis required.
+
+*Scale caveat:* This is an asymptotic bridge theorem. Because `(4500 / δ)⁶ ≈ 1.3 × 10²⁶` at
+`δ = 0.2`, finite-`n` numerical witnesses (such as `n ≤ 1057`) **cannot** be combined with this
+theorem to exclude lattice minimisers at accessible sizes. -/
 theorem not_lattice_minimiser_of_secondOrderDefect_ge {n : ℕ} {δ : ℝ} (hδ : 0 < δ)
     (hn : max 2 (Nat.ceil ((4500 / δ) ^ 6) + 1) ≤ n)
     (hdef : δ ≤ secondOrderDefect n)
