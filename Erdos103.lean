@@ -22,3 +22,4 @@ public import Erdos103.VoronoiPacking
 public import Erdos103.Eleven
 public import Erdos103.Tensegrity
 public import Erdos103.PlateauCollapse
+public import Erdos103.PlateauElimination

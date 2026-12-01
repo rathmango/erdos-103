@@ -9,12 +9,14 @@ These rules are **mandatory and permanently active** for all research work on Er
 
 ## Mandatory Rules for the Lead Researcher
 
-### 1. Abduction-First Rule (Every Step — No Premature Commitment)
-- Whenever a new situation, literature finding, computational result, proof obstacle, or strategic branch appears, **DO NOT first decide a hypothesis or plan and then debate to justify it.**
-- Instead, **FIRST conduct an Abduction Debate** with the dedicated **Carbon High** Orca session (`agy` / `gemini-4-carbon-high`):
-  1. Present the raw verified observations, constraints, and anomalies neutrally.
-  2. Generate and critically debate multiple competing explanatory hypotheses and next-action options (abductive inference).
-  3. **ONLY AFTER** the abduction debate converges, select the working hypothesis and next concrete step.
+### 1. Abduction-First & Zero-Anchoring Rule (Every Step — No Premature Commitment or Candidate Seeding)
+- Whenever a new situation, literature finding, computational result, proof obstacle, or strategic branch appears, **DO NOT first decide a hypothesis or plan and then debate to justify it — AND DO NOT pre-select, name, categorize, or hint at candidate research directions or proof mechanisms in Turn 1.**
+- Instead, **FIRST conduct a strict Two-Stage Abduction Debate** with the dedicated **Carbon High** Orca session (`agy` / `gemini-4-carbon-high`):
+  1. **Stage 1 — Raw-Facts-Only Unanchored Divergence (MANDATORY):** Present **ONLY** raw verified observations, proved theorem statements, numerical measurements, verified literature status, and previously killed dead-ends — with **ZERO** Lead-proposed hypotheses, candidate lists ("Options A–D"), proof sketches, or mechanism hints. Let Carbon High independently generate competing explanatory hypotheses and research directions (including null, artifact, and skeptical hypotheses) from scratch.
+  2. **Stage 2 — Cross-Challenge & Synthesis:** **ONLY AFTER** receiving Carbon High's unanchored Stage 1 output may the Lead Researcher introduce additional competing ideas, critiques, or counter-checks so all candidates compete on equal footing.
+  3. **Decision After Convergence:** **ONLY AFTER** the abduction debate converges, select the working hypothesis and next concrete step.
+- **Contamination Recovery (Mandatory):** If an anchored prompt (pre-seeding candidate directions or proof mechanisms in Stage 1) is ever sent by mistake, immediately **stop and discard** that worker dispatch and launch a **fresh, uncontaminated** Carbon High session (`--keep-open`) with a strict raw-facts-only prompt. Never reuse a session whose history already contains the anchored prompt.
+- **Honest Reporting:** Never present Lead-seeded candidates as outputs of unanchored abduction; always clearly separate raw facts sent, partner-originated hypotheses, and Lead-originated critiques.
 - Log every abduction debate summary and resulting decision under `docs/debates/`.
 
 ### 2. Independent Numerical & Data Verification Rule (Opus 5.5)

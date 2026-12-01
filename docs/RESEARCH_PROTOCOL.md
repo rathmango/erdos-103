@@ -6,7 +6,10 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 1. **Observe / Gather Raw Evidence:** Collect primary-source literature, optimization outputs, or candidate diameter-minimizing point configurations without prematurely locking in a conclusion.
 2. **Independent Numerical & Data Audit (Opus 5.5 — English):** Send raw numbers, coordinates, pairwise distances ($\ge 1$), exact diameters, congruence-class invariants, or literature constants to the persistent Opus 5.5 Orca worker for independent double-checking.
-3. **Abduction Debate (Carbon High — English):** Present the audited facts neutrally to the persistent Carbon High Orca worker. Co-generate competing abductive hypotheses, stress-test assumptions, and debate trade-offs BEFORE deciding what hypothesis or action to pursue next.
+3. **Two-Stage Zero-Anchoring Abduction Debate (Carbon High — English):**
+   - **Stage 1 (Raw-Facts-Only):** Send ONLY raw verified observations, theorem statements, audited numbers, and killed dead-ends to Carbon High — **NEVER** list candidate directions ("Options A–D") or inject Lead Researcher proof mechanisms/ideas in Turn 1. Let Carbon High independently generate the candidate space (including null/artifact/skeptical hypotheses).
+   - **Stage 2 (Cross-Challenge):** Only AFTER receiving Carbon High's unanchored Stage 1 response may the Lead Researcher add independent hypotheses or critiques and debate all options on equal footing BEFORE deciding.
+   - If an anchored prompt is ever sent accidentally, stop/discard that session immediately and start a fresh uncontaminated Carbon High session.
 4. **Decide & Execute:** Only after the abduction debate converges, record the decision in `docs/debates/` and execute the next concrete research/code/Lean step.
 5. **Report to User (Korean):** Present verified facts, debate summary, Opus verification verdict, and decided next action in Korean.
 
@@ -17,9 +20,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_068cfafcb5fe` *(follow-up of `ctx_85cef2d49667`)* | active (`keep-open`, idle after Cycle 14 blank-slate debate) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_5d1b2af090ed` *(follow-up of fresh uncontaminated `ctx_65cf818b3244`; terminal `structworker_2f21124d-34f3-4971-93c1-9bade8e83b46`)* | active (`keep-open`, idle after Cycle 15 Stage 1+2 convergence: H1 zero-trig `∀ n ≥ 3` plateau elimination + H5/H3 SLTP pilot) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_cea39d53a026` *(follow-up of `ctx_c6417061854e`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 14 Phase 2 audit: Lean `Tensegrity` + `PlateauCollapse` 34/34 **PASS** `[propext, Classical.choice, Quot.sound]`, Gate 1A **PASS WITH NOTES**) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_00f3634027ef` *(follow-up of `ctx_cea39d53a026`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 15 Phase 1 audit: H1 zero-trig `∀ n ≥ 3` **PASS**, novelty **PASS**, SLTP spec **PASS WITH NOTES**) |
 
 ## 3. Debate & Verification Logs
 
@@ -34,7 +37,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | :--- | :--- | :--- | :--- |
 | GitHub Release `v1.2.0` | `https://github.com/rathmango/erdos-103/releases/tag/v1.2.0` | **DONE** (`main` frozen at `86b1e4d3...`, `v1.0.0` preserved at `151464d8`) | Keep `main` frozen until Palomar v2 verification completes |
 | Zenodo Archive | `v1.2.0` DOI **`10.5281/zenodo.24679838`** (`https://zenodo.org/records/24679838`); concept DOI `10.5281/zenodo.24666419` | **DONE** (auto-published from GitHub `v1.2.0`) | Cite `10.5281/zenodo.24679838` in arXiv & outreach drafts |
-| Palomar Registry | **`PALOMAR-2026-11-30-000030` (v2)** — verification run `https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/46397246603` (v1 live at `version=1`) | **SUBMITTED & VERIFYING** (`Mechanically verifying your submission`) | Wait for GitHub Actions run `46397246603` to publish `version=2`, then create fresh Gmail drafts |
+| Palomar Registry | **`PALOMAR-2026-11-30-000030` (v2)** — submission `p30u1mbtbkgd`, verification run `https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/46397246603` (v1 live at `version=1`) | **BLOCKED ON PALOMAR API CREDITS** *(mechanical verification passed `2026-11-30T10:20:56Z`, Challenge renderability passed `2026-11-30T13:32:24Z`; automated review failed 3x due to Palomar out-of-API-credits; reported together with `erdos-1066` `ozmbbhug2i7d` on Lean Zulip `#Palomar > API credits` msg `644913452`)* | Wait for Palomar API credits restoration & automated review resumption to publish `version=2`, then create fresh Gmail drafts |
 | arXiv (`math.MG`) | Submission `8446263`, Endorsement Code **`L746GG`** (`https://arxiv.org/auth/endorse?x=L746GG`) | **HOLD UNTIL Palomar v2 LIVE** | Old `kbezdek@ucalgary.ca` draft deleted; once Palomar v2 is live, create fresh draft to `fodorf@math.u-szeged.hu` (Prof. Ferenc Fodor) |
 | `erdosproblems.com/103` | `https://www.erdosproblems.com/forum/thread/103` | **SITE-WIDE SUSPENDED** (`"The ability to post new comments has been suspended."` since Oct 2026) | Forum posting unavailable site-wide; verified Lean results are tracked via `PALOMAR-2026-11-30-000030` + Zenodo DOI |
 | Erich Friedman & Matt Van Horn | `erichfriedman68@gmail.com` | **HOLD UNTIL Palomar v2 LIVE** | Old draft deleted; once Palomar v2 is live, create fresh `v1.2.0` draft from `docs/OUTREACH_DRAFTS.md` §2 |
