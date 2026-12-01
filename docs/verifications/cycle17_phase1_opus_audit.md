@@ -291,7 +291,9 @@ Order-invariance verdict:
 
 ---
 
-## Addendum — Focused Re-Audit of `cycle17-h4a-jamming-v2` & Final Pre-Seal `v3` Resolution (Opus, `xhigh`)
+## Addendum (Lead Researcher Summary) — Resolution of Opus `v2` Re-Audit into `cycle17-h4a-jamming-v3`
+
+*(Authorship note per `assay` `I7.b`: lines 1–289 above are Opus's verbatim Phase 1 report; Opus's verbatim `v2` re-audit is archived separately at `docs/verifications/cycle17_phase1_opus_v2_reaudit.md`. This addendum is a Lead Researcher resolution map summarizing the edits applied from `v2` to `v3`, subsequently verified in Opus's Phase 2 Part A report `docs/verifications/cycle17_phase2_partA_opus_audit.md`.)*
 
 Following the Phase 1 FAIL on Audit-6 (`F6.1`–`F6.10`), the Lead Researcher revised `docs/specs/cycle17_h4a_jamming_spec.md` to `v2` and submitted it to the same Opus `xhigh` L3 session for a focused re-audit prior to sealing.
 

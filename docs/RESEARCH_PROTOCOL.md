@@ -22,7 +22,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_ba4317ab4882` *(follow-up of `ctx_388d5a12d742`; terminal `structworker_829bfe21-b8e8-46dc-b5cc-1d13272de7b1`)* | active (`keep-open`, idle after Cycle 17 Stage 1+2 convergence: `SecondOrderBounds` + `Tensegrity2` + `H4a`) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_1fd449e57329` *(follow-up of `ctx_da40eef9ef14`; fresh `L3` session; terminal `structworker_c865aa4e-826b-442e-8868-bf48a89c2c0c`)* | active (`keep-open`, Cycle 17 Phase 1 + H4a v2 re-audit complete; ready for Phase 2 Lean + H4a audit) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_d2a5253b527f` *(follow-up of `ctx_1fd449e57329`; fresh `L3` session; terminal `structworker_c865aa4e-826b-442e-8868-bf48a89c2c0c`)* | active (`keep-open`, Cycle 17 Phase 2 Part A Lean audit PASS; ready for Part B H4a audit) |
 
 ## 3. Debate & Verification Logs
 

@@ -33,11 +33,11 @@ Connelly–Whiteley (1996) second-order non-improvability duality:
    the *tight* active edges (`⟪p - q, v p - v q⟫ = 0`) with `∑ c = 2`, scalar virial
    `∑ s = 2 * D²`, and the `v`-dependent second-order blocking inequality
    `∑_{A×A} s p q * ‖v p - v q‖² ≤ ∑_{A×A} c p q * ‖v p - v q‖²`.
-   *(Mathematically, this formalizes the `v`-dependent second-order duality theorem of
-   Connelly & Whiteley (1996, SIAM J. Discrete Math.) directly for Erdős #103 diameter
-   minimisers via homogenized compact-hull Hahn–Banach in `(A → Plane) × ℝ`; note that the
-   stress `(s, c)` depends on `v` — this is second-order duality, NOT universal prestress
-   stability.)*
+   *(Mathematically, this formalizes a `v`-dependent analogue of the second-order duality theorem
+   of Connelly & Whiteley (1996, "Second-order rigidity and prestress stability for tensegrity
+   frameworks", SIAM J. Discrete Math. 9) directly for Erdős #103 diameter minimisers via
+   homogenized compact-hull Hahn–Banach in `(A → Plane) × ℝ`; note that the stress `(s, c)`
+   depends on `v` — this is second-order duality, NOT universal prestress stability.)*
 3. **Unit-Saturation Corollary (`isUnitSaturated_of_isMinimiser_of_h_lt_top`, `∀ n ≥ 3`):**
    Immediate 2-line corollary combining `Plateau.minDiam_lt_succ_iff` and
    `PlateauElimination.minDiam_lt_succ_of_h_lt_top`: whenever `n ≥ 3` and `h n < ⊤`, every
@@ -1001,8 +1001,9 @@ equilibrium self-stress `(s, c)` supported strictly on the tight active edges
 `∑ s = 2 * D²`, and the `v`-dependent second-order blocking inequality
 `∑_{A×A} s p q * ‖v p - v q‖² ≤ ∑_{A×A} c p q * ‖v p - v q‖²`.
 
-*(Formalizes the `v`-dependent second-order duality of Connelly & Whiteley (1996, SIAM J. Discrete
-Math.) directly for Erdős #103 diameter minimisers. Because `(s, c)` depends on `v`, this is
+*(Formalizes a `v`-dependent analogue of Connelly & Whiteley (1996, "Second-order rigidity and
+prestress stability for tensegrity frameworks", SIAM J. Discrete Math. 9) second-order duality
+directly for Erdős #103 diameter minimisers. Because `(s, c)` depends on `v`, this is
 second-order duality rather than universal prestress stability.)* -/
 theorem exists_second_order_blocking_stress_of_isMinimiser {n : ℕ} (hn : 2 ≤ n)
     {A : Finset Plane} (hA : IsMinimiser n A) (v : Plane → Plane)

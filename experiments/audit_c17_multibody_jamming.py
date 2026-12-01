@@ -33,11 +33,17 @@ import datetime as dt
 import hashlib
 import json
 import math
+import os
 import pathlib
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from fractions import Fraction
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
 
 import numpy as np
 from scipy import sparse
@@ -48,9 +54,10 @@ RESULTS_DIR = ROOT / "experiments" / "results"
 SPEC_PATH = ROOT / "docs" / "specs" / "cycle17_h4a_jamming_spec.md"
 OUT_PATH = RESULTS_DIR / "cycle17_h4a_jamming_census.json"
 
-SPEC_ID = "cycle17-h4a-jamming-v3"
+SPEC_ID = "cycle17-h4a-jamming-v3.1"
 STAGE3_SEED = 20261201
 STAGE3_N_SAMPLES = 1000
+MAX_WORKERS = min(14, os.cpu_count() or 1)
 EXACT_EPS_EXPONENTS = [2, 3, 4, 5, 6, 7, 8]
 WINNER_TOL_LADDER = [1e-11, 1e-10, 1e-9, 1e-8, 1e-7]
 WINNER_BOX_GRID = [1.0, 10.0]
@@ -75,12 +82,15 @@ def solve_lp_fallback(
     b_eq=None,
     bounds=None,
     time_limit: float = 10.0,
+    extra_opts: Optional[Dict[str, Any]] = None,
+    allow_status2_fallback: bool = False,
 ) -> Tuple[Any, str, bool]:
-    """3-step deterministic HiGHS fallback chain with default feasibility tolerances."""
+    """3-step deterministic HiGHS fallback chain (default tolerances unless extra_opts given)."""
+    base_extra = dict(extra_opts) if extra_opts else {}
     attempts = [
-        ("highs-ds", {"time_limit": time_limit}),
-        ("highs-ipm", {"time_limit": time_limit}),
-        ("highs-ds-nopresolve", {"presolve": False, "time_limit": time_limit}),
+        ("highs-ds", {**base_extra, "time_limit": time_limit}),
+        ("highs-ipm", {**base_extra, "time_limit": time_limit}),
+        ("highs-ds-nopresolve", {**base_extra, "presolve": False, "time_limit": time_limit}),
     ]
     last_res = None
     for idx, (label, opts) in enumerate(attempts):
@@ -99,10 +109,7 @@ def solve_lp_fallback(
             last_res = res
             if res.success:
                 return res, label, (idx > 0)
-            # Infeasible (status 2) or unbounded (status 3): accept cleanly on ds,
-            # still try fallback if numerical/unknown (status 1 or 4).
-            if res.status in (2, 3) and idx == 0:
-                # Double-check with next method only if status==4; status 2/3 is definitive.
+            if (not allow_status2_fallback) and res.status in (2, 3) and idx == 0:
                 return res, label, False
         except Exception:
             last_res = None
@@ -833,7 +840,13 @@ def run_stage3(
     )
     b_eq_base = np.array([2.0], dtype=float)
 
-    # Step (i): Find minimum equilibrium residual eta_min
+    # Stage-3 tolerance options (v3.1 bugfix: HiGHS default 1e-7 collapses 1e-9 slab)
+    s3_tol_opts = {
+        "primal_feasibility_tolerance": 1e-10,
+        "dual_feasibility_tolerance": 1e-10,
+    }
+
+    # Step (i): Find minimum equilibrium residual eta_min and verify actual max|F x|
     ones_col = sparse.csc_matrix(np.ones((2 * k, 1), dtype=float))
     A_ub_eq = sparse.vstack(
         [
@@ -849,7 +862,14 @@ def run_stage3(
     bounds_1 = [(0.0, None)] * (n_var + 1)
 
     res1, method1, fb1 = solve_lp_fallback(
-        c_1, A_ub=A_ub_eq, b_ub=b_ub_eq, A_eq=A_eq_1, b_eq=b_eq_base, bounds=bounds_1
+        c_1,
+        A_ub=A_ub_eq,
+        b_ub=b_ub_eq,
+        A_eq=A_eq_1,
+        b_eq=b_eq_base,
+        bounds=bounds_1,
+        extra_opts=s3_tol_opts,
+        allow_status2_fallback=True,
     )
     if method1 == "solver_unknown" or res1 is None or not res1.success:
         base_out["status"] = "solver_unknown"
@@ -857,7 +877,8 @@ def run_stage3(
         base_out["fallback_used"] = fb1
         return base_out
 
-    eq_res_min = float(res1.x[-1])
+    actual_eq_res = float(np.max(np.abs(F @ res1.x[:n_var])))
+    eq_res_min = max(float(res1.x[-1]), actual_eq_res)
     if eq_res_min > 1e-9:
         base_out["status"] = "eq_infeasible_gt_1e9"
         base_out["d_flex_effective"] = d_eff
@@ -867,10 +888,28 @@ def run_stage3(
         return base_out
 
     # Step (ii): Maximize blocking margin mu*(w) = sum c ||dw||^2 - sum s ||dw||^2
-    # s.t. -1e-9 <= F x <= 1e-9, sum c = 2, x >= 0
-    A_ub_2 = sparse.vstack([F, -F], format="csc")
-    b_ub_2 = np.full(4 * k, 1e-9, dtype=float)
-    bounds_2 = [(0.0, None)] * n_var
+    # Bounded-slack equality form: F x - r = 0, r in [-1e-9, 1e-9], sum c = 2, x >= 0
+    I_2k = sparse.eye(2 * k, format="csc")
+    A_eq_2 = sparse.vstack(
+        [
+            sparse.hstack([F, -I_2k], format="csc"),
+            sparse.hstack([A_eq_base, sparse.csc_matrix((1, 2 * k), dtype=float)], format="csc"),
+        ],
+        format="csc",
+    )
+    b_eq_2 = np.zeros(2 * k + 1, dtype=float)
+    b_eq_2[-1] = 2.0
+    bounds_2 = [(0.0, None)] * n_var + [(-1e-9, 1e-9)] * (2 * k)
+
+    # Precompute E+ unilateral matrix G_ep for Opus N6.1 admissibility split
+    eplus_edges = [edges[e_idx] for e_idx in E_plus]
+    G_ep = -build_neg_G_sparse(k, eplus_edges) if eplus_edges else None
+
+    def is_unilaterally_admissible(w_vec: np.ndarray) -> bool:
+        if G_ep is None:
+            return True
+        gw = G_ep @ w_vec
+        return (float(np.min(gw)) >= -1e-9) or (float(np.max(gw)) <= 1e-9)
 
     # Precompute edge endpoint index arrays for vectorized objective evaluation
     st_li = np.array([e["loc_i"] for e in tight_struts], dtype=np.int32)
@@ -880,14 +919,19 @@ def run_stage3(
 
     def eval_mu(w_vec: np.ndarray) -> Tuple[Optional[float], bool, bool]:
         W2 = w_vec.reshape((k, 2))
-        c_obj = np.empty(n_var, dtype=float)
+        c_obj = np.zeros(n_var + 2 * k, dtype=float)
         if n_st > 0:
             dw_s = W2[st_li] - W2[st_lj]
             c_obj[:n_st] = np.sum(dw_s * dw_s, axis=1)  # minimize +sum s ||dw||^2 - sum c ||dw||^2
         dw_c = W2[ct_li] - W2[ct_lj]
-        c_obj[n_st:] = -np.sum(dw_c * dw_c, axis=1)
+        c_obj[n_st:n_var] = -np.sum(dw_c * dw_c, axis=1)
         res, meth, fb = solve_lp_fallback(
-            c_obj, A_ub=A_ub_2, b_ub=b_ub_2, A_eq=A_eq_base, b_eq=b_eq_base, bounds=bounds_2
+            c_obj,
+            A_eq=A_eq_2,
+            b_eq=b_eq_2,
+            bounds=bounds_2,
+            extra_opts=s3_tol_opts,
+            allow_status2_fallback=True,
         )
         if meth == "solver_unknown" or res is None or not res.success:
             return None, fb, True
@@ -896,7 +940,18 @@ def run_stage3(
     any_fb = fb1
     n_unknown_dirs = 0
     basis_mus: List[float] = []
+    sample_mus: List[float] = []
+    adm_mus: List[float] = []
+    inadm_mus: List[float] = []
+    n_adm_total = 0
+    n_inadm_total = 0
+
     for w in W_basis:
+        adm = is_unilaterally_admissible(w)
+        if adm:
+            n_adm_total += 1
+        else:
+            n_inadm_total += 1
         mu, fb, unk = eval_mu(w)
         if fb:
             any_fb = True
@@ -904,9 +959,14 @@ def run_stage3(
             n_unknown_dirs += 1
         else:
             basis_mus.append(mu)
+            (adm_mus if adm else inadm_mus).append(mu)
 
-    sample_mus: List[float] = []
     for w in W_sample:
+        adm = is_unilaterally_admissible(w)
+        if adm:
+            n_adm_total += 1
+        else:
+            n_inadm_total += 1
         mu, fb, unk = eval_mu(w)
         if fb:
             any_fb = True
@@ -914,9 +974,12 @@ def run_stage3(
             n_unknown_dirs += 1
         else:
             sample_mus.append(mu)
+            (adm_mus if adm else inadm_mus).append(mu)
 
     all_mus = basis_mus + sample_mus
     n_neg = sum(1 for mu in all_mus if mu < -1e-9)
+    n_neg_adm = sum(1 for mu in adm_mus if mu < -1e-9)
+    n_neg_inadm = sum(1 for mu in inadm_mus if mu < -1e-9)
 
     base_out.update({
         "status": "audited_partial_unknown" if n_unknown_dirs > 0 else "audited_ok",
@@ -927,12 +990,20 @@ def run_stage3(
         "n_tight_cables": n_ct,
         "n_basis_dirs": len(W_basis),
         "n_sample_dirs": len(W_sample),
+        "n_dirs_admissible_unilateral": n_adm_total,
+        "n_dirs_inadmissible_unilateral": n_inadm_total,
         "n_dirs_solver_unknown": n_unknown_dirs,
         "n_dirs_negative_mu": n_neg,
+        "n_dirs_negative_mu_admissible": n_neg_adm,
+        "n_dirs_negative_mu_inadmissible": n_neg_inadm,
         "mu_basis_min": min(basis_mus) if basis_mus else None,
         "mu_basis_max": max(basis_mus) if basis_mus else None,
         "mu_sample_min": min(sample_mus) if sample_mus else None,
         "mu_sample_max": max(sample_mus) if sample_mus else None,
+        "mu_admissible_min": min(adm_mus) if adm_mus else None,
+        "mu_admissible_max": max(adm_mus) if adm_mus else None,
+        "mu_inadmissible_min": min(inadm_mus) if inadm_mus else None,
+        "mu_inadmissible_max": max(inadm_mus) if inadm_mus else None,
         "fallback_used": any_fb,
     })
     return base_out
@@ -1020,6 +1091,63 @@ def audit_packing(
 
 
 # ---------------------------------------------------------------------------
+# Deterministic parallel worker entry points
+# ---------------------------------------------------------------------------
+
+def _worker_audit(args: Tuple[np.ndarray, float]) -> Dict[str, Any]:
+    pts, tol = args
+    return audit_packing(pts, tol=tol, run_exact_cert=True, run_s3=True)
+
+
+def _worker_winner_sensitivity(args: Tuple[str, int, str, np.ndarray]) -> Dict[str, Any]:
+    src, n_val, seed_label, pts = args
+    tol_rows = []
+    for tol_v in WINNER_TOL_LADDER:
+        ares = audit_packing(pts, tol=tol_v, run_exact_cert=True, run_s3=True)
+        tol_rows.append({
+            "tol": tol_v,
+            "n_active_struts": ares["n_active_struts"],
+            "n_active_cables": ares["n_active_cables"],
+            "n_stage1_rattlers": ares["stage1"]["n_stage1_rattlers"],
+            "n_S1": ares["stage1"]["n_S1"],
+            "n_E_plus": ares.get("stage2", {}).get("n_E_plus"),
+            "n_V_E_plus": ares.get("stage2", {}).get("n_V_E_plus"),
+            "n_M_canon": ares.get("stage2", {}).get("n_M_canon"),
+            "certified_collective_release": ares.get("stage2", {}).get("exact_cert", {}).get("certified_collective_release"),
+            "eps_cert_max_str": ares.get("stage2", {}).get("exact_cert", {}).get("eps_cert_max_str"),
+            "nullity_bilateral": ares.get("stage3", {}).get("nullity_bilateral"),
+            "overall_solver_unknown": ares["overall_solver_unknown"],
+        })
+
+    g9 = build_active_graph(pts, tol=1e-9)
+    s1_9 = run_stage1(g9)
+    subfw9 = extract_subframework(g9, s1_9["S1"])
+    grid_rows = []
+    for B_val in WINNER_BOX_GRID:
+        for tau_val in WINNER_TAU_GRID:
+            ep_res = run_stage2_eplus(subfw9, box_B=B_val, tau_sigma=tau_val)
+            grid_rows.append({
+                "box_B": B_val,
+                "tau_sigma": tau_val,
+                "status": ep_res["status"],
+                "n_E_plus": ep_res["n_E_plus"],
+                "n_V_E_plus": ep_res["n_V_E_plus"],
+                "n_completion_rounds": ep_res["n_completion_rounds"],
+                "n_fractional_sigma": ep_res["n_fractional_sigma"],
+                "fallback_used": ep_res["fallback_used"],
+            })
+
+    return {
+        "source_file": src,
+        "n": n_val,
+        "seed_label": seed_label,
+        "epistemic_label": "[E] sensitivity_ladder",
+        "tol_ladder": tol_rows,
+        "stage2_B_tau_grid": grid_rows,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Main census driver
 # ---------------------------------------------------------------------------
 
@@ -1104,13 +1232,15 @@ def main() -> None:
     n331_candidates = [e for e in tier_a_entries if e["n"] == 331]
     n331_overall_winner = max(n331_candidates, key=lambda e: e["c_n_ratio_exact"])
 
-    # Audit all 71 Tier-A runs
-    print(f"[H4a] Auditing {len(tier_a_entries)} Tier-A runs (tol=1e-9)...", flush=True)
+    # Audit all 71 Tier-A runs in deterministic parallel
+    print(f"[H4a] Auditing {len(tier_a_entries)} Tier-A runs (tol=1e-9, workers={MAX_WORKERS})...", flush=True)
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        tier_a_audits = list(pool.map(_worker_audit, [(e["pts"], 1e-9) for e in tier_a_entries]))
+
     tier_a_results: List[Dict[str, Any]] = []
-    for i, entry in enumerate(tier_a_entries):
+    for i, (entry, res) in enumerate(zip(tier_a_entries, tier_a_audits)):
         is_pf_winner = (per_file_winners[(entry["source_file"], entry["n"])] is entry)
         is_331_overall = (n331_overall_winner is entry)
-        res = audit_packing(entry["pts"], tol=1e-9, run_exact_cert=True, run_s3=True)
         row = {
             "source_file": entry["source_file"],
             "run_idx": entry["run_idx"],
@@ -1136,64 +1266,22 @@ def main() -> None:
                 flush=True,
             )
 
-    # Audit supplemental non-KKT reference witness (C16 n=902 a2_reul3_09)
-    print("[H4a] Auditing supplemental non-KKT row C16 n=902 a2_reul3_09...", flush=True)
-    supp_audit = audit_packing(supplemental_902_run["pts"], tol=1e-9, run_exact_cert=True, run_s3=True)
+    # Audit supplemental non-KKT row + 9 winners' sensitivity ladders in parallel
+    print("[H4a] Auditing supplemental non-KKT row & 9 winner sensitivity ladders in parallel...", flush=True)
+    winner_keys = sorted(per_file_winners.keys())
+    winner_jobs = [
+        (src, n_val, per_file_winners[(src, n_val)]["seed_label"], per_file_winners[(src, n_val)]["pts"])
+        for (src, n_val) in winner_keys
+    ]
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        supp_fut = pool.submit(_worker_audit, (supplemental_902_run["pts"], 1e-9))
+        winner_sensitivity = list(pool.map(_worker_winner_sensitivity, winner_jobs))
+        supp_audit = supp_fut.result()
+
     supplemental_out = {k: v for k, v in supplemental_902_run.items() if k != "pts"}
     supplemental_out["audit"] = supp_audit
 
-    # Sensitivity ladders on all 9 per-file Tier-A winners
-    print("[H4a] Running sensitivity ladders on 9 per-file Tier-A winners...", flush=True)
-    winner_sensitivity: List[Dict[str, Any]] = []
-    for (src, n_val) in sorted(per_file_winners.keys()):
-        entry = per_file_winners[(src, n_val)]
-        tol_rows = []
-        for tol_v in WINNER_TOL_LADDER:
-            ares = audit_packing(entry["pts"], tol=tol_v, run_exact_cert=True, run_s3=True)
-            tol_rows.append({
-                "tol": tol_v,
-                "n_active_struts": ares["n_active_struts"],
-                "n_active_cables": ares["n_active_cables"],
-                "n_stage1_rattlers": ares["stage1"]["n_stage1_rattlers"],
-                "n_S1": ares["stage1"]["n_S1"],
-                "n_E_plus": ares.get("stage2", {}).get("n_E_plus"),
-                "n_V_E_plus": ares.get("stage2", {}).get("n_V_E_plus"),
-                "n_M_canon": ares.get("stage2", {}).get("n_M_canon"),
-                "certified_collective_release": ares.get("stage2", {}).get("exact_cert", {}).get("certified_collective_release"),
-                "eps_cert_max_str": ares.get("stage2", {}).get("exact_cert", {}).get("eps_cert_max_str"),
-                "nullity_bilateral": ares.get("stage3", {}).get("nullity_bilateral"),
-                "overall_solver_unknown": ares["overall_solver_unknown"],
-            })
-
-        # Stage-2 (B, tau_sigma) grid at tol = 1e-9
-        g9 = build_active_graph(entry["pts"], tol=1e-9)
-        s1_9 = run_stage1(g9)
-        subfw9 = extract_subframework(g9, s1_9["S1"])
-        grid_rows = []
-        for B_val in WINNER_BOX_GRID:
-            for tau_val in WINNER_TAU_GRID:
-                ep_res = run_stage2_eplus(subfw9, box_B=B_val, tau_sigma=tau_val)
-                grid_rows.append({
-                    "box_B": B_val,
-                    "tau_sigma": tau_val,
-                    "status": ep_res["status"],
-                    "n_E_plus": ep_res["n_E_plus"],
-                    "n_V_E_plus": ep_res["n_V_E_plus"],
-                    "n_completion_rounds": ep_res["n_completion_rounds"],
-                    "n_fractional_sigma": ep_res["n_fractional_sigma"],
-                    "fallback_used": ep_res["fallback_used"],
-                })
-
-        winner_sensitivity.append({
-            "source_file": src,
-            "n": n_val,
-            "seed_label": entry["seed_label"],
-            "epistemic_label": "[E] sensitivity_ladder",
-            "tol_ladder": tol_rows,
-            "stage2_B_tau_grid": grid_rows,
-        })
-
-    # 2. Load & audit Tier B (Secondary, exploratory_slsqp_tol, tol=1e-7)
+    # 2. Load & audit Tier B (Secondary, exploratory_slsqp_tol, tol=1e-7) in deterministic parallel
     print("[H4a] Auditing Tier-B secondary exploratory archives (tol=1e-7)...", flush=True)
     tier_b_specs = [
         ("cycle02_refined_n9_20.json", "results", "best_coords"),
@@ -1201,7 +1289,8 @@ def main() -> None:
         ("cycle06_probe_n43_50.json", "results", "best_coords"),
         ("cycle08_probe_n51_62.json", "results", "best_coords"),
     ]
-    tier_b_results: List[Dict[str, Any]] = []
+    tier_b_meta: List[Dict[str, Any]] = []
+    tier_b_pts: List[np.ndarray] = []
     c05_present_n: List[int] = []
 
     for fname, container, coord_key in tier_b_specs:
@@ -1211,14 +1300,12 @@ def main() -> None:
             rec = raw[k_str]
             if fname == "cycle05_probe_n21_40.json":
                 c05_present_n.append(n_val)
-            pts = np.array(rec[coord_key], dtype=float)
-            ares = audit_packing(pts, tol=1e-7, run_exact_cert=True, run_s3=True)
-            tier_b_results.append({
+            tier_b_pts.append(np.array(rec[coord_key], dtype=float))
+            tier_b_meta.append({
                 "source_file": fname,
                 "n": n_val,
                 "best_seed": rec.get("best_seed"),
                 "epistemic_label": "[E] exploratory_slsqp_tol",
-                "audit": ares,
             })
 
     c05_absent_n = [n_v for n_v in range(21, 41) if n_v not in c05_present_n]
@@ -1226,17 +1313,24 @@ def main() -> None:
     c14 = load_json("cycle14_gate1a_postcrossover.json")["census_125_134"]
     for rec in c14:
         n_val = int(rec["n"])
-        pts = np.array(rec["pts"], dtype=float)
-        ares = audit_packing(pts, tol=1e-7, run_exact_cert=True, run_s3=True)
-        tier_b_results.append({
+        tier_b_pts.append(np.array(rec["pts"], dtype=float))
+        tier_b_meta.append({
             "source_file": "cycle14_gate1a_postcrossover.json",
             "n": n_val,
             "best_seed": rec.get("best_seed"),
             "slsqp_ok": bool(rec.get("slsqp_ok", False)),
             "overlaps_tier_a_n": n_val in (127, 129),
             "epistemic_label": "[E] exploratory_slsqp_tol",
-            "audit": ares,
         })
+
+    with ProcessPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        tier_b_audits = list(pool.map(_worker_audit, [(p, 1e-7) for p in tier_b_pts]))
+
+    tier_b_results: List[Dict[str, Any]] = []
+    for meta_row, ares in zip(tier_b_meta, tier_b_audits):
+        row = dict(meta_row)
+        row["audit"] = ares
+        tier_b_results.append(row)
 
     # 3. Aggregate summary statistics (strictly separating Tier A vs Tier B)
     def summarize_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -1260,6 +1354,12 @@ def main() -> None:
         n_s3_neg_mu = sum(
             1 for r in rows if r["audit"].get("stage3", {}).get("n_dirs_negative_mu", 0) > 0
         )
+        n_s3_neg_mu_adm = sum(
+            1 for r in rows if r["audit"].get("stage3", {}).get("n_dirs_negative_mu_admissible", 0) > 0
+        )
+        n_s3_neg_mu_inadm = sum(
+            1 for r in rows if r["audit"].get("stage3", {}).get("n_dirs_negative_mu_inadmissible", 0) > 0
+        )
         n_fb = sum(
             1 for r in rows
             if r["audit"]["stage1"].get("fallback_used")
@@ -1278,6 +1378,8 @@ def main() -> None:
             "n_completely_unilaterally_jammed": n_jammed,
             "n_stage3_nullity_positive": n_s3_null_pos,
             "n_stage3_any_negative_mu_dir": n_s3_neg_mu,
+            "n_stage3_any_negative_mu_admissible_dir": n_s3_neg_mu_adm,
+            "n_stage3_any_negative_mu_inadmissible_dir": n_s3_neg_mu_inadm,
             "n_runs_any_solver_fallback": n_fb,
         }
 
@@ -1295,6 +1397,8 @@ def main() -> None:
             "python_version": sys.version.split()[0],
             "stage3_rng_seed": STAGE3_SEED,
             "stage3_n_samples": STAGE3_N_SAMPLES,
+            "stage3_cable_norm_note": "unordered sum c_e = 2 (2x Tensegrity2 ordered-pair sum c = 2; sign invariant, Opus N6.2)",
+            "max_workers": MAX_WORKERS,
             "tier_a_counts": {
                 "c15_total": len(c15["runs"]),
                 "c15_eligible": sum(1 for r in tier_a_results if r["source_file"] == "cycle15_sltp_pilot.json"),

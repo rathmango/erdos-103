@@ -132,3 +132,15 @@ For every packing `P = {p_0, ..., p_{n-1}}`:
 - Strictly separate:
   - **`[V]`** exact-`Fraction` certified collective release witnesses (recording `|E⁺|`, `|V(E⁺)|`, `|M_canon|`, `eps_cert_max`, `strict_diameter_decrease`, and scale-free `sqSum` non-congruence at the same `ε`), from
   - **`[E]`** LP/SVD diagnostics, `(tol, B, τ_σ)` sensitivity ladders across the `9` per-file Tier-A winners, and incomplete directional Stage-3 `μ*(w)` audits.
+
+
+---
+
+## 5. Pre-Execution Implementation Addendum (`cycle17-h4a-jamming-v3.1`, Disclosed Before Generating Results)
+
+During the initial run of `cf11a38` (canceled prior to generating any census JSON), two purely implementation-level defects in Stage 3 were discovered and fixed before re-sealing and executing, together with two interpretive reporting refinements flagged by Opus in Phase 2 Part A (`N6.1`, `N6.2`):
+
+1. **Stage-3 HiGHS Tolerance & Formulation Bugfix:** HiGHS's default `primal_feasibility_tolerance = 1e-7` is `100×` looser than Stage 3's specified `1e-9` equilibrium band, causing HiGHS presolve to collapse `[-1e-9, +1e-9]` to `[0, 0]` and falsely return `status = 2` (infeasible) on packings whose actual equilibrium residual is `~1e-13` (and causing Step (i) `min η` to report `η = 0` via default tolerance). Stage 3's equilibrium LP (Steps (i) and (ii) ONLY; Stages 1 and 2 remain strictly at HiGHS default tolerances per `B1`) therefore uses the algebraically equivalent bounded-slack equality form `F x - r = 0, r ∈ [-1e-9, +1e-9]^{2|S_1|}, ∑ c_e = 2, x ≥ 0` with `primal_feasibility_tolerance = 1e-10, dual_feasibility_tolerance = 1e-10` (and verifies actual `max |F x|` in Step (i)), with the same 3-step fallback chain `highs-ds → highs-ipm → highs-ds (presolve=False)` applied on any non-optimal status.
+2. **Stage-3 Admissibility Split (`Opus N6.1`):** Because `W_test` is drawn from `ker(R_norm(G_tight)) ∩ 𝔰𝔢(2)⊥` on all of `S_1`, when `|E⁺| > 0` a direction `w ∈ W_test` may violate `(G w)_e ≥ 0` on some `e ∈ E⁺` (for both `+w` and `-w`) and hence fail to be an admissible unilateral flex under `Tensegrity2`. Every Stage-3 direction `w` is therefore classified as `admissible_unilateral := (min_{e ∈ E⁺} (G w)_e ≥ -1e-9) ∨ (min_{e ∈ E⁺} (G (-w))_e ≥ -1e-9)` (using `μ*(w) = μ*(-w)`), and `n_dirs_negative_mu` plus `mu_min` are reported separately for admissible vs. inadmissible directions.
+3. **Normalization Note (`Opus N6.2`):** Stage 3 enforces `∑_{e ∈ E_c^tight} c_e = 2` over *unordered* tight cables, whereas `Tensegrity2` uses `∑_{p, q ∈ A} c p q = 2` over *ordered* pairs (`∑_{unordered} c_e = 1`). This scales `μ*(w)` by a positive constant `2` without changing its sign; recorded explicitly in output metadata.
+4. **Deterministic Parallel Execution:** Independent packings and sensitivity runs are evaluated across a worker pool (`OPENBLAS_NUM_THREADS=1` per worker) with each packing instantiating its own local `default_rng(20261201)`, preserving 100% bit-exact determinism.

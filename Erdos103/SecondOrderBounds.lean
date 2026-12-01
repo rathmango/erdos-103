@@ -27,8 +27,8 @@ for all sufficiently large $n$-point diameter minimisers.
 ## Main Results & Scholarly Attribution
 1. **Explicit Closed-Form Armchair Pocket-Doubling Lower Bound (`exists_armchair_pack_gt_thue`,
    `eventually_secondOrderDefect_ge`, `exists_pos_eventually_secondOrderDefect_ge`):**
-   For every radius $R \ge 25000$, a completely closed-form `(4 × 1)` armchair boundary modification
-   of a shifted `A₂` disk produces a unit-separated finite set $S \subset B(0, R)$ with
+   For every radius $R \ge 25000$, a completely closed-form period-4 (mod-4 doubling) armchair
+   boundary modification of a shifted `A₂` disk produces a unit-separated finite set $S \subset B(0, R)$ with
    $$|S| \ge \frac{2\pi}{\sqrt{3}} R^2 + \frac{16}{100000\sqrt{3}} R,$$
    yielding
    $$\forall^{\infty} n,\quad \frac{1}{100000} \le \mathrm{secondOrderDefect}(n).$$
@@ -54,9 +54,10 @@ for all sufficiently large $n$-point diameter minimisers.
    Combining `VoronoiPacking.card_le_voronoi_packing` with `HullDefectScaling`'s isodiametric area
    and perimeter bounds proves `secondOrderDefect n ≤ 1 + 1 / (16 * minDiam n)` for all `n ≥ 3`,
    `secondOrderDefect n ≤ 11 / 10` for all `n : ℕ`, and `∀ ε > 0, ∀ᶠ n, secondOrderDefect n < 1 + ε`.
-   *Attribution:* This is a formal, weaker-constant (`limsup ≤ 1`) instance of the classical
-   Oler (1961) / Groemer (1960) / Folkman–Graham (1969) area–perimeter bound (`limsup ≤ √3 / 2`);
-   formalizing the sharp classical constant `√3 / 2` is deferred.
+   *Attribution:* This is a formal, weaker-constant (`limsup ≤ 1`) instance (cf. Borodachov–Hardin–Saff
+   2014: `secondOrderDefect n ≤ 2`) of the classical Oler (1961) / Groemer (1960) / Folkman–Graham (1969)
+   area–perimeter packing inequality, which together with the isodiametric and Barbier inequalities
+   yields `limsup ≤ √3 / 2`; formalizing the sharp classical constant `√3 / 2` is deferred.
 -/
 
 open scoped BigOperators ENNReal Classical
@@ -2033,8 +2034,10 @@ theorem eventually_not_isTriangularLatticeSubset_of_isMinimiser :
 /-- **Quantitative Upper Bound on `secondOrderDefect n` (`n ≥ 3`):**
 Combining `VoronoiPacking.card_le_voronoi_packing` with `HullDefectScaling`'s isodiametric area and
 perimeter bounds yields `secondOrderDefect n ≤ 1 + 1 / (16 * minDiam n)` for all `n ≥ 3`.
-*(This is a formal, weaker-constant `limsup ≤ 1` instance of the classical Oler 1961 / Groemer 1960 /
-Folkman–Graham 1969 bound `limsup ≤ √3/2`; formalizing the sharp constant `√3/2` is deferred.)* -/
+*(This is a formal, weaker-constant `limsup ≤ 1` instance (cf. Borodachov–Hardin–Saff 2014:
+`secondOrderDefect n ≤ 2`) of the classical Oler 1961 / Groemer 1960 / Folkman–Graham 1969
+area–perimeter packing inequality, which together with the isodiametric and Barbier inequalities
+yields `limsup ≤ √3 / 2`; formalizing the sharp constant `√3 / 2` is deferred.)* -/
 theorem secondOrderDefect_le_one_add_inv {n : ℕ} (hn : 3 ≤ n) :
     secondOrderDefect n ≤ 1 + 1 / (16 * minDiam n) := by
   obtain ⟨A, hA⟩ := exists_isMinimiser n
