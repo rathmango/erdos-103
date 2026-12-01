@@ -2418,7 +2418,7 @@ def main() -> None:
 
     # Pre-registered I5.d regression oracle vs Cycle 17 v3.1 (Spec §1.1, M7.g, C3)
     c17_by_key = {
-        (row["source_file"], row["run_idx"]): row for row in c17["tier_a"]["runs"]
+        (row["source_file"], row["run_idx"]): row for row in c17["tier_a_runs"]
     }
     explained_discrepancies: List[Dict[str, Any]] = []
     unexplained_discrepancies: List[Dict[str, Any]] = []
