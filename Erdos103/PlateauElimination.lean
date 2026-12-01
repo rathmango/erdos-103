@@ -20,9 +20,10 @@ Self-contained `sorry`-free, **100% trigonometry-free** formalization proving (t
 - **`minDiam_lt_succ_of_h_lt_top` (`∀ n ≥ 3`):**
   $$\mathrm{Erdos103.h}\; n < \top \implies \mathrm{minDiam}\; n < \mathrm{minDiam}\; (n + 1).$$
 
-This result is **sharp at `n = 2`**, where `minDiam 2 = minDiam 3 = 1` and `Erdos103.h 2 = 1`,
-and it completely refutes the realizability of the Cycle 14 `PlateauCollapse` constraints by any
-planar unit-separated set (symmetric or asymmetric).
+This result is **sharp at `n = 2`**, where `minDiam 2 = minDiam 3 = 1` and `Erdos103.h 2 = 1`
+(`plateau_sharp_at_two`), and it rules out every plateau `(n + 1)`-minimiser with `h n < ⊤`
+(hence the Cycle 14 `PlateauCollapse` constraint system is never realised by a minimiser,
+symmetric or asymmetric).
 
 ## Proof Architecture (Zero Trigonometry, Zero Topology, Pure Polynomial Algebra)
 
@@ -1260,5 +1261,11 @@ theorem minDiam_lt_succ_of_h_lt_top {n : ℕ} (hn : 3 ≤ n)
     (hh : Erdos103.h n < ⊤) : minDiam n < minDiam (n + 1) := by
   refine lt_of_le_of_ne (minDiam_mono (Nat.le_succ n)) fun hplat => ?_
   exact absurd (h_eq_top_of_minDiam_eq_succ hn hplat) (ne_of_lt hh)
+
+/-- **Sharpness at `n = 2`:** `minDiam 2 = minDiam 3` while `Erdos103.h 2 = 1 < ⊤`,
+showing the `3 ≤ n` hypothesis in `h_eq_top_of_minDiam_eq_succ` and `minDiam_lt_succ_of_h_lt_top`
+cannot be lowered to `2 ≤ n`. -/
+theorem plateau_sharp_at_two : minDiam 2 = minDiam 3 ∧ Erdos103.h 2 = 1 :=
+  ⟨by rw [minDiam_two, minDiam_three], h_two⟩
 
 end Erdos103

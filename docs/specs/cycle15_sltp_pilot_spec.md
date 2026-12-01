@@ -57,3 +57,14 @@ A configuration is tagged `kkt_certified = True` ONLY IF ALL FOUR hold at `tol =
   - *Bounded-away signal:* KKT-certified best of the 6 `n = 331` seeds achieves `c_331_ratio_exact ≥ 0.30` with plateau (`< 0.005` gain over last 25% of seeds).
   - *Decay signal:* KKT-certified best achieves `c_331_ratio_exact < 0.20` after plateau.
   - Otherwise *inconclusive (`[U]`)*.
+
+---
+
+## 5. Post-Execution Deviation & Opus Phase 2 Audit Note (2026-12-01)
+
+Recorded transparently per `assay` `I4.a`/`I4.e` and Opus Phase 2 independent audit (`docs/verifications/cycle15_phase2_opus_audit.md`):
+
+1. **Implementation Sealing Gap & Post-Seal `res3` Diagnostic Fix:** Only this spec (`cycle15-sltp-pilot-v1`) was sealed at commit `ec2796c`; `experiments/probe_c15_sltp_pilot.py` (RNG seed `2026120115`, seed order, gate code) was committed after execution. After the initial run, an LP scaling bug in the post-hoc max-support stress diagnostic `res3` was fixed (`bounds=[(0.0, 1e4)]`, `options={"presolve": False}`). Opus verified via a sandboxed bit-exact re-run that all 28 `pts`, exact-oracle values, `res1`, `res2`, and single-vertex rattler counts are bit-for-bit identical; the `res3` fix also re-enabled the `jammed_singleton_alert` branch (still 0 alerts, since all rattler-free `curved_hex_0` runs fail the floor).
+2. **`H3` Plateau Rule Order-Dependency:** For the 6 heterogeneous seed families at `n = 331`, the "last 25% of seeds" plateau rule holds in **480/720 (2/3)** of seed permutations (failing in 1/3). Consequently, `n = 331 a2_disk_1` is reported as a **rigorously certified lower-bound witness `c_331 ≥ 0.34706`** (beating Cycle 14's `0.15367`, $A_2$'s `0.10444`, and the `2n^{-1/3} = 0.286` heuristic), NOT as a convergence-backed asymptotic proof. Future pilots should seal the seed order (or use exchangeable random seeds) and scale seed count with `n`.
+3. **`H5` Scope & Tolerance-Sensitive Rattlers:** The 4 `H5` hits confirm pervasive genuinely mobile rattlers in `r3`-independent first-order KKT optima (with `n = 129 a2_disk_1`, `D = 11.5069216027`, `c_129 = +0.41964`, 8 finite-move-verified rattlers beating both `D_A2` and `r3_ctrl_1` as the headline witness), while noting that Arm F did not reach `r3`'s `11.436149` floor at `n = 127` (best `11.467371`), all KKT checks are first-order local minima (not global minimisers), and two vertices (`127 a2_reul3_1` v106; `129 r3_ctrl_1` v45) are tolerance-sensitive at `1e-8` (whereas `127 a2_disk_1` 8/8, `129 a2_disk_1` 8/8, `129 a2_reul3_1` 6/6, `217 a2_reul3_1` 8/8, and `331 a2_disk_1` 10/10 all survive finite exact-arithmetic moves `ε = 1e-6..1e-2`).
+4. **Core Rank Scope:** `core_rank` in JSON includes all active contacts among stressed vertices; restricting to strictly stressed edges yields small rank deficits of 1–3 on some runs (noted in Opus audit §B2g).

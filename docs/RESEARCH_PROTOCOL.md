@@ -22,7 +22,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_5d1b2af090ed` *(follow-up of fresh uncontaminated `ctx_65cf818b3244`; terminal `structworker_2f21124d-34f3-4971-93c1-9bade8e83b46`)* | active (`keep-open`, idle after Cycle 15 Stage 1+2 convergence: H1 zero-trig `∀ n ≥ 3` plateau elimination + H5/H3 SLTP pilot) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` *(follow-up of `ctx_ac2a3738ec94`)* | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_00f3634027ef` *(follow-up of `ctx_cea39d53a026`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 15 Phase 1 audit: H1 zero-trig `∀ n ≥ 3` **PASS**, novelty **PASS**, SLTP spec **PASS WITH NOTES**) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_fb950d273836` *(follow-up of `ctx_00f3634027ef` / `ctx_cea39d53a026`, terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`)* | active (`keep-open`, idle after Cycle 15 Phase 2 audit: Lean Part A **PASS WITH NOTES** + SLTP Part B **PASS WITH NOTES**, all 5 remediations applied) |
 
 ## 3. Debate & Verification Logs
 
