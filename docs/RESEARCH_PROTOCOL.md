@@ -20,9 +20,9 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_23056439668f` *(Cycle 18 complete; spawn fresh uncontaminated session per cycle)* | Cycle 18 complete |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_a9a62bbd216c` *(Cycle 19 complete; spawn fresh uncontaminated session for Cycle 20)* | Cycle 19 complete |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_74e71efa343e` *(Cycle 18 Phase 1 + Phase 2 Part A & B complete)* | active (`keep-open`, reuse for Cycle 19+) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_031d43a647d8` *(Cycle 19 Phase 1 + Phase 2A & 2B complete)* | active (`keep-open`, reuse for Cycle 20+) |
 
 ## 3. Debate, Verification Logs & Formal Cross-References
 
