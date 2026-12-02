@@ -18,9 +18,9 @@
      1. `experiments/results/cycle20_u8_highprec_coords.json.gz`: allowed top-level keys `{"C15_n217_a2_reul3_1", "C16_n697_a2_disk_02"}`.
      2. `experiments/results/cycle22_vacancy_d6_cliff_coords.json.gz`: allowed nested key paths `certificates["armB2_calib_n506_winner"]` and `certificates["armB2_calib_n697_winner"]`.
      3. `experiments/results/cycle22_vacancy_d6_cliff.json`: read-only reference for `c_grid228` reproduction assertions and `n = 506` `seed_idx = 1` reproduction verification (`arm_b1.target_summaries`, `arm_b2.calibration_summaries`, `arm_b2.calibration_runs`, `arm_b2.cliff_summaries`).
-   - **`n = 506` `seed_idx = 1` Regeneration & Match Rule (`B-B1`):** Because `cycle22_vacancy_d6_cliff_coords.json.gz` persists only per-target winners, Arm 2A run `arm2a_n506_s1` regenerates Cycle 22's `n = 506, seed_idx = 1` configuration deterministically from scratch using verbatim Cycle 22 `grid228_best(506) + rng.normal(0.0, 0.02, (506, 2))` with `rng = np.random.default_rng(22701)`, followed by verbatim Cycle 22 `35` damped SLTP + `60`-eval L-BFGS-B.
-     - **Reproduction check:** Assert/record `s1_repro_match := (abs(c_repro - 0.315362564253094753117083493542) <= 1e-9 and n_rat_1e7_repro == 10)`.
-     - **Defined mismatch handling:** If `s1_repro_match == False` (e.g., degenerate LP pivot drift across builds), do NOT abort; continue Arm 2A optimization from the reproduced point using `c_seed = c_repro`, log `s1_repro_match = False` with exact `c_repro` and `n_rat_1e7_repro`, and tag `arm2a_n506_s1` as `"C22-seed-1-like [E]"` instead of `"exact C22 seed-1 reproduction"`.
+   - **`n = 506` `seed_idx = 1` Regeneration & Match Rule (`B-B1`, `N-a`):** Because `cycle22_vacancy_d6_cliff_coords.json.gz` persists only per-target winners, Arm 2A run `arm2a_n506_s1` regenerates Cycle 22's `n = 506, seed_idx = 1` configuration deterministically from scratch using verbatim Cycle 22 `grid228_best(506) + rng.normal(0.0, 0.02, (506, 2))` with `rng = np.random.default_rng(22701)`, followed by verbatim Cycle 22 `run_sltp_unconstrained` (`r0 = 0.08`, `band = 0.08`, `35` iterations) + `60`-eval L-BFGS-B.
+     - **Reproduction check:** Compute `n_rat_1e7_repro_c22` using Cycle 22's verbatim `run_stage1_v4` (and log the Cycle 23 exact integer count alongside); assert/record `s1_repro_match := (abs(c_repro - 0.315362564253094753117083493542) <= 1e-9 and n_rat_1e7_repro_c22 == 10)`.
+     - **Defined mismatch handling:** If `s1_repro_match == False` (e.g., degenerate LP pivot drift across builds), do NOT abort; continue Arm 2A optimization from the reproduced point using `c_seed = c_repro`, log `s1_repro_match = False` with exact `c_repro` and `n_rat_1e7_repro_c22`, and tag `arm2a_n506_s1` as `"C22-seed-1-like [E]"` instead of `"exact C22 seed-1 reproduction"`.
    - **Smoke-test allowlist:** `{"cycle15_sltp_pilot.json"}` (key `127:a2_disk_0` only).
    - **Holdout ban:** `N_CONFIRM = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}` is asserted forbidden at every target/key entry point; `confirm_peeks = 1` is preserved and logged in `meta`.
 3. **Determinism:** Pin `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `VECLIB_MAXIMUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1` before importing `numpy`/`scipy`; pin HiGHS `threads = 1`, `simplex_iteration_limit = 50000`, `ipm_iteration_limit = 500` (zero wall-clock `time_limit` truncation on gate-feeding LPs).
@@ -59,25 +59,25 @@
 ### 2.3 Exact Integer Half-Plane Stage-1 Peeling (`B-P2`, `Caveat C5` Closure)
 - Replaces both float LP peeling and `atan2` tie-breaks with **pure exact integer half-plane geometry** on `P_int` (`Q = 2^40`, and `Q = 10^85` when converged):
   - At tolerance `tol`, active struts (`d_norm ≤ 1 + tol`) emit integer blocking rays `b = P_int[p] - P_int[q] ∈ ℤ² \ {(0,0)}` and active cables (`d_norm ≥ D_ratio - tol`) emit integer blocking rays `b = P_int[q] - P_int[p] ∈ ℤ² \ {(0,0)}`.
-  - **Closed-half-plane peel criterion (`gap ≥ π`):** Vertex `p` is **peeled** iff:
-    1. It has `0` or `1` blocking rays, OR
-    2. After sorting its nonzero integer blocking rays cyclically using exact integer half-plane partitioning (`(y > 0) ∨ (y == 0 ∧ x > 0)` first, then exact integer cross-product comparator `det2(b_i, b_j) = b_i.x * b_j.y - b_i.y * b_j.x > 0`) and deduplicating positive-collinear rays (`det2 == 0 ∧ dot > 0`), at least one consecutive cyclic pair `(b_j, b_{j+1})` satisfies **`det2(b_j, b_{j+1}) < 0 ∨ (det2(b_j, b_{j+1}) == 0 ∧ dot(b_j, b_{j+1}) < 0)`** (exact `gap ≥ π`, correctly treating exact antipodal `k = 2` struts/cables as second-order rattlers!).
+  - **Closed-half-plane peel criterion (`gap ≥ π`, `N-d`):** First sort vertex `p`'s nonzero integer blocking rays cyclically using exact integer half-plane partitioning (`(y > 0) ∨ (y == 0 ∧ x > 0)` first, then exact integer cross-product comparator `det2(b_i, b_j) = b_i.x * b_j.y - b_i.y * b_j.x > 0`) and deduplicate positive-collinear rays (`det2 == 0 ∧ dot > 0`). Vertex `p` is **peeled** iff:
+    1. After deduplication, it has `0` or `1` blocking rays, OR
+    2. At least one consecutive cyclic pair `(b_j, b_{j+1})` among the deduplicated rays satisfies **`det2(b_j, b_{j+1}) < 0 ∨ (det2(b_j, b_{j+1}) == 0 ∧ dot(b_j, b_{j+1}) < 0)`** (exact `gap ≥ π`, correctly treating exact antipodal `k = 2` struts/cables as second-order rattlers!).
   - **Iterative cascade to fixpoint:** Peeling iterates in rounds removing all peeled vertices and recomputing blocking rays against the remaining active core `S` until no vertex in `S` peels (`S_1` fixpoint).
-  - **Conservative `near_pi_ambiguous` accounting (`B-P2`):** On the fixpoint core `S_1`, compute float64 `max_gap` for every surviving vertex; flag any vertex with `|max_gap - π| < 1e-6` as `near_pi_ambiguous` (count `n_near_pi_ambig`, and similarly flag any peeled vertex whose peeling-round gap had `|max_gap - π| < 1e-6` as `n_peeled_near_pi`).
+  - **Conservative `near_pi_ambiguous` accounting (`B-P2`, `R3`):** On the fixpoint core `S_1`, compute float64 `max_gap` for every surviving vertex; flag any vertex with `|max_gap - π| < 1e-6` as `near_pi_ambiguous` (count `n_near_pi_ambig`).
     - In **every zero-rattler claim** (`zero_rattler_robust`, `SUPPORT_H5`, `FALSIFY_H1`, `SUPPORT_D6`), `near_pi_ambiguous` vertices are counted **conservatively as rattlers**:
       `n_rat_upper(tol) := n_peeled(tol) + n_near_pi_ambig(tol)`, and `zero_rattler_robust := (n_rat_upper(1e-8) == 0 and n_rat_upper(1e-7) == 0 and n_rat_upper(1e-6) == 0)`.
-    - In **rattler-presence claims** (`n_rat_strict_1e7 >= 5` in `SUPPORT_H1`), `n_peeled_near_pi` vertices are counted **conservatively as non-rattlers**:
-      `n_rat_strict(tol) := n_peeled(tol) - n_peeled_near_pi(tol)`.
+    - In **rattler-presence claims** (`n_rat_strict_1e7 >= 5` in `SUPPORT_H1`, `R3`), compute `n_rat_strict(tol)` via a **second strict cascade** that NEVER peels a near-`π` vertex: it peels a vertex iff it has `0` or `1` deduplicated blocking rays OR satisfies exact `gap ≥ π` with float64 `|max_gap - π| ≥ 1e-6`. This prevents downstream vertices peeled solely because a near-`π` vertex was removed from inflating `n_rat_strict`.
   - Evaluated at all three tolerances `MULTI_TOLS = (1e-8, 1e-7, 1e-6)` on every `Q = 2^40` run (and also at `1e-50` on `Q = 10^85` converged Arm 2A runs).
 
 ### 2.4 Exact Continuous-Segment Rattler Pocket Certificate `rho_indiv` & Porous-Arch Anatomy (`B-B2`)
 - **Bare Core Defect:** `c_bare_core := sqrt((2*sqrt(3)/pi) * |S_1|) - D_ratio` (60-digit `mpmath`), and `rattler_defect_share := (c_exact - c_bare_core) / c_exact` (note: when `|R|` is large, `c_bare_core` can be negative so `rattler_defect_share > 1.0`, meaning the bare core alone has smaller Thue bound than `D_ratio`).
 - **Exact Continuous-Segment Individual Pocket Certificate `rho_indiv(p)` (`[V]`, `B-B2`):**
   For each peeled Stage-1 rattler `p ∈ R = A \ S_1` on `P_int` (`Q = 2^40`), using its blocking rays against `A \ {p}` at `1e-7`:
-  1. **Exact integer escape direction `W ∈ ℤ² \ {(0, 0)}`:**
-     - If `0` blocking rays: `W = (1, 0)`.
-     - If `1` blocking ray `b`: `W = b`.
-     - If `≥ 2` blocking rays with largest cyclic gap `(θ_a, θ_b)` (`θ_b - θ_a ≥ π`, modulo `2π`): the escape direction pointing into the open half-plane `{w : ⟨w, b⟩ > 0 ∀ b}` is the **negated gap bisector** `θ_esc = (θ_a + θ_b)/2 + π` (midpoint of the complementary arc of width `≤ π` containing all blocking rays). Quantize `W = (round(10^6 * cos(θ_esc)), round(10^6 * sin(θ_esc)))` (if `W == (0, 0)`, set `W = (1, 0)`).
+  1. **Exact integer escape direction `W ∈ ℤ² \ {(0, 0)}` (`R1`, `N-d`):**
+     Deduplicate positive-collinear blocking rays first:
+     - If `0` deduplicated blocking rays: `W = (1, 0)`.
+     - If `1` deduplicated blocking ray `b`: `W = b`.
+     - If `≥ 2` deduplicated blocking rays: compute the sorted ray angles `θ_0 < ... < θ_{m-1}` in `(-π, π]` and their unwrapped cyclic gaps `gap_j = θ_{j+1} - θ_j` (with `gap_{m-1} = (θ_0 + 2π) - θ_{m-1}`). Let `j* = argmax_j gap_j`, `θ_a = θ_{j*}`, and unwrapped `θ_b := θ_a + gap_{j*}`. Set **`θ_esc = θ_a + gap_{j*} / 2 + π`** (midpoint of the complementary arc of width `2π - gap_{j*}` containing all rays; note that for a cascade rattler whose rays against `A \ {p}` have `gap_{j*} < π`, this safely produces `T_cert = 0`, `rho_indiv = 0.0`). Quantize `W = (round(10^6 * cos(θ_esc)), round(10^6 * sin(θ_esc)))` (fallback `(1, 0)` if `W == (0, 0)`). When `gap_{j*} ≥ π`, assert the exact integer condition `min_b ⟨W, b⟩ ≥ 0` (if violated due to rounding near `gap = π`, log the violation and fall back to `W = (1, 0)`).
   2. **Closed-form maximum continuous segment `T_raw` along `p(t) = P_int[p] + t * W` (`t ≥ 0`):**
      For every `q ≠ p`, let `u = P_int[p] - P_int[q]`, `A_W = W·W > 0`, `B_q = u·W`, `C_q = u·u`:
      - Strut bound `A_W t^2 + 2 B_q t + (C_q - min_d2_int) ≥ 0`: if `B_q ≥ 0` or `Δ_q = B_q^2 - A_W (C_q - min_d2_int) ≤ 0`, then `t_strut(q) = +∞`; else `t_strut(q) = (-B_q - √Δ_q) / A_W ≥ 0`.
@@ -87,7 +87,7 @@
      If `T_cert > 0`, verify in exact Python `Fraction` arithmetic for **every** `q ≠ p`:
      - Cable endpoints: `C_q ≤ max_d2_int` AND `A_W * T_cert^2 + 2 * B_q * T_cert + C_q ≤ max_d2_int` (by convexity, certifies `∀ t ∈ [0, T_cert]`);
      - Strut segment minimum: `t* = min(max(Fraction(0), Fraction(-B_q, A_W)), T_cert)` satisfies `A_W * t*^2 + 2 * B_q * t* + C_q ≥ min_d2_int` (certifies `∀ t ∈ [0, T_cert]`).
-     Only when all `n - 1` pairs pass exact `Fraction` certification is `segment_certified = True` and `rho_indiv(p) = float(T_cert) * math.hypot(W[0], W[1]) / Q` reported as `[V]` (else `0.0`).
+     Only when all `n - 1` pairs pass exact `Fraction` certification is `segment_certified = True` and `rho_indiv(p) = float(T_cert) * math.hypot(W[0], W[1]) / Q` reported as `[V]` (if the first check fails due to rounding at `T_raw`, retry `T_cert /= 2` up to `8` times before reporting `0.0`, `N-d`).
 - **Exact Integer Hull Partition & Micro-Gap-Immune `|A \ A_{6, η}|`:**
   - Exact Python big-int Andrew monotone chain partitioning rattlers into `(strict_extreme, frontier_non_extreme, strict_interior)`.
   - $K_3$-domain decomposition (edge-sharing components of unit triangles at `1e-7`) + micro-gap-immune `|A \ nearDegSix(A, η)|` at `η = 1e-5` (linking directly to Cycle 23 Lean Track 1C).
@@ -101,11 +101,17 @@
   - **Strut candidate superset:** `scipy.spatial.cKDTree(P).query_pairs(1.0 + max(0.08, 4.0 * r))` — exact superset of all pairs within `1 + max(0.08, 4r)`.
   - **Provably safe cable candidate superset (`B-P1`):** filter outer indices `{i : ‖P_i - μ‖ ≥ D - R_max - max(0.25, 4.0 * r)}` (one `O(n)` pass; by the triangle inequality `‖P_i - P_j‖ ≤ ‖P_i - μ‖ + R_max`, EVERY pair with `‖P_i - P_j‖ ≥ D - max(0.25, 4r)` has BOTH endpoints in this set — exact superset with zero misses even for non-centered Reuleaux shapes!).
   - Exact all-pairs `D_ratio` evaluated via chunked vectorized computation on every step acceptance.
-- Damped trust-region SLTP: initial `r0 = 0.06`, `r_min = 1e-11`, `pred_tol = 1e-14`, `r_conv_tol = 1e-10`; HiGHS deterministic `threads = 1`, `simplex_iteration_limit = 50000`, `ipm_iteration_limit = 500`.
+- Damped trust-region SLTP (`R2`): initial `r0 = 0.06`, `r_min = 1e-11`, `pred_tol = 1e-14`, `r_conv_tol = 1e-10`; HiGHS deterministic `threads = 1`, `simplex_iteration_limit = 50000`, `ipm_iteration_limit = 500`.
+  - **Pinned `stop_reason` vocabulary (`R2`):**
+    * `"r_conv_tol"` iff `r < 1e-10` at the loop head AND the last radius reduction came from a rejected or unproductive step (NOT an LP failure);
+    * `"pred_tol"` iff the LP predicted decrease is `≤ 1e-14` at `r ≤ 1e-9`;
+    * `"lp_fail_collapse"` iff `r < 1e-10` was reached via LP failure (`r *= 0.5` after HiGHS failure) — explicitly **NOT** a converged state;
+    * `"max_iter"` otherwise.
+    * Verbatim Cycle 22 strings (`"r_below_r_min"`, `"pred_zero_converged"`) appear strictly inside the Cycle 22 `seed_idx = 1` reproduction helper and never in the Cycle 23 engine.
 
 ### 3.2 Exact Seed Generators & Reproduction Assertions (`B-P6`)
 - **`armchair_shifted_a2(n, rng)`:** Verbatim copy of Cycle 22 `make_shifted_a2_control(n, 0, rng)` (`A_2` sites `a + 0.5*b - 0.5`, `(√3/2)*b`, `r_lim = int(R_n + 6)`, `np.lexsort((y, x, r2))[:n]`, additive `rng.normal(0.0, 1e-3, (n, 2))`, followed by `normalize_unit_sep`), using the Cycle 23 RNG seed specified per arm (replacing Cycle 22's RNG).
-- **`grid228_best(n)`:** Verbatim copy of Cycle 22 `grid228_best` (`grid228_centers_uv()` 228-point rational shift grid with exact tie-breaking). Before any sealed run executes, assert exact reproduction (`|c - c_c22| <= 1e-12`) against persisted Cycle 22 `c_grid228` values:
+- **`grid228_best(n)` (`N-b`):** Verbatim copy of Cycle 22 `grid228_best` (`grid228_centers_uv()` 228-point rational shift grid with exact tie-breaking). Before any sealed run executes, assert exact reproduction (`|c - c_c22| <= 1e-12`, using the identical Cycle 22 float `D_ratio` computation path that produced the persisted JSON values) against persisted Cycle 22 `c_grid228` values:
   - `506: 0.10490405193672434`, `697: 0.10032445153529242`, `1165: 0.16214014117636258`, `1261: 0.24823965945925047`, `1395: 0.09199494045904472`, `1483: 0.28839963995022416`, `1573: 0.06585142514387014`.
 - **`radial_bow(P_base, coeff, sigma, rng)`:** Given `P_base`, compute centroid `μ = P_base.mean(axis=0)` and `r_max = max_i ‖P_base[i] - μ‖`; apply quadratic bowing `P_i <- μ + (P_base[i] - μ) * (1.0 - coeff * (‖P_base[i] - μ‖ / max(r_max, 1e-9))^2)`, call `normalize_unit_sep`, and if `sigma > 0`, add `rng.normal(0.0, sigma, P.shape)` and call `normalize_unit_sep`.
 - **`d6_radial_bow(n, coeff)`:** Exact `$D_6$` origin shell `build_d6_lift_parameterization(orbits)` (verbatim from Cycle 22), applying quadratic bowing `scale = 1.0 - coeff * (rad / max(r_max, 1e-9))^2` to every `axis0`, `axis30`, and `(gen_x, gen_y)` orbit parameter (`coeff = 0.005` for `d6_rad_0995`, `coeff = 0.008` for `d6_rad_0992`). The matched unconstrained Arm 2C-B1 seeds start from the EXACT lifted coordinates `L @ theta` of `d6_rad_0995` and `d6_rad_0992` plus `rng.normal(0.0, sigma, (n, 2))` followed by `normalize_unit_sep`!
@@ -123,7 +129,7 @@
   - `s2_radial_bow`: `radial_bow(grid228_best(n), coeff=0.005, sigma=1e-5, rng)` with RNG `23400 + n`.
 - **5 Deterministic Jam-Preserving `cage_collapse_clamp` Runs (`B-B3`):**
   Applied to the 3 Arm 2B fresh winners of `{217, 506, 697}` PLUS archived `C15_n217_a2_reul3_1` (`217 c0`) and `C16_n697_a2_disk_02` (`697 c2`):
-  - Identify Stage-1 rattlers `R_0` at `1e-7`. If `n_rat_upper(1e-7) == 0`, return unchanged with `clamp_effective = True`.
+  - Identify Stage-1 rattlers `R_0` at `1e-7`, including any `near_pi_ambiguous` survivors (`N-e`) so the clamp acts on them rather than leaving them ambiguous. If `n_rat_upper(1e-7) == 0`, return unchanged with `clamp_effective = True`.
   - **Phase 1 (`100` jam-pulling trust-region LP steps, initial `r_clamp = 0.03`, `r_min = 1e-9`):**
     Partition `R_0` on the exact integer hull of `P_0`:
     * `strict_extreme` rattler `p`: `N_pull(p)` = 2 nearest vertices in `S_1` (tie-break by vertex index), `N_anti(p)` = `{argmax_{q ∈ S_1} dist(p, q)}` (tie-break by vertex index).
@@ -136,8 +142,8 @@
       `J(P) = D_ratio(P)^2 + λ_clamp * ∑_{p ∈ R_0} ( ∑_{q ∈ N_pull(p)} max(0, d(p,q)^2 - 1) + ∑_{q ∈ N_anti(p)} max(0, D_ratio(P)^2 - d(p,q)^2) )`
       strictly decreases (`J(P_try) < J(P) - 1e-12`); grow `r_clamp = min(0.06, 1.2 * r_clamp)` on accept, shrink `r_clamp *= 0.5` on reject.
     * Certify Phase-1 output `P_p1` through the exact `Q = 2^40` oracle + exact integer Stage-1 peeling; log `n_rat_1e7_phase1`, `zero_rattler_robust_phase1`, `c_phase1`, and `clamp_effective := zero_rattler_robust_phase1`.
-  - **Phase 2 (`150` jam-preserving damped SLTP + `150`-eval jam-preserving L-BFGS-B polish):**
-    Lock every active strut/cable incident to `R_0` at `tol = 1e-6` in `P_p1` (`E_lock_struts`, `E_lock_cables`) as equality-pinned linearized constraints (`d_lin^2 == 1` / `d_lin^2 == D^2 + ΔD2`, relaxed to `±1e-9` slack for LP feasibility) during Phase 2 SLTP, and add quadratic preservation penalty `1e4 * ∑_{lock} res^2` during L-BFGS-B. Certify `P_p2` via the exact `Q = 2^40` oracle + exact integer Stage-1 peeling.
+  - **Phase 2 (`150` jam-preserving damped SLTP + `150`-eval jam-preserving L-BFGS-B polish, `N-c`):**
+    Lock every active strut/cable incident to `R_0` at `tol = 1e-6` in `P_p1` (`E_lock_struts`, `E_lock_cables`) as equality-pinned linearized constraints (`d_lin^2 == 1` / `d_lin^2 == D^2 + ΔD2`, relaxed to `±1e-9` slack for LP feasibility) during Phase 2 SLTP (an infeasible locked LP counts as an LP-failure rejection `r <- r / 2`, terminating as `"lp_fail_collapse"` per `R2` so final selection cleanly retains `P_p1`), and add quadratic preservation penalty `1e4 * ∑_{lock} res^2` during L-BFGS-B. Certify `P_p2` via the exact `Q = 2^40` oracle + exact integer Stage-1 peeling.
   - **Final clamped selection (never undo a jam):** If `zero_rattler_robust(P_p2)` and `zero_rattler_robust(P_p1)`, select the higher `c_exact`; if only one has `zero_rattler_robust == True`, select it; if neither has `zero_rattler_robust == True`, select the one with smaller `n_rat_upper(1e-7)` (tie-break higher `c_exact`). Log both Phase-1 and Phase-2 diagnostics transparently.
 
 ### 3.5 Arm 2C (`22` Runs: Matched-Seed Converged Resolution of Caveats `C2` & `C3`, `B-P6`)
@@ -175,7 +181,7 @@ For each `n ∈ {217, 506, 697}`, define `c_best_all(n)` as the maximum exact `Q
 ### Gate 2C (`Caveats C2 & C3` Closure — Arm 2C, `22` runs, `B-P7`, `B-P8`, `B-N3`)
 - **Sub-Gate 2C-B1 (`1261, 1483` peaks; `1165` cliff logged descriptively + compared to C22 unconstrained `0.262340171790641863`):**
   Scope `c_best_d6(n)` and `c_best_uncon(n)` strictly to Cycle 23 Arm 2C-B1 runs at `n`. First match wins:
-  1. **`SUPPORT_D6_SuperiorAndJammed [E]`:** On BOTH peaks `1261, 1483`, `c_best_d6(n) - c_best_uncon(n) >= 1e-4` AND the `$D_6$` winner satisfies `zero_rattler_robust == True`.
+  1. **`SUPPORT_D6_SuperiorAndJammed [E]`:** On BOTH peaks `1261, 1483`, `c_best_d6(n) - c_best_uncon(n) >= 1e-4` AND the `$D_6$` winner at each peak satisfies `zero_rattler_robust == True`.
   2. **`FALSIFY_D6_Advantage_SeedArtifact [E]`:** (1) fails, AND on BOTH peaks `1261, 1483`, `c_best_uncon(n) >= c_best_d6(n) - 1e-4`.
   3. **`INCONCLUSIVE_D6_PorousTieOrSplit [E]`:** Exact complement of (1) and (2) (e.g., `$D_6$` leads by `>= 1e-4` on a peak while still carrying rattlers, or peaks split).
 - **Sub-Gate 2C-B2 (`1395, 1573` deep cliffs):**

@@ -40,3 +40,6 @@ public import Erdos103.WeylEquidistributionAndCavities
 public import Erdos103.K3DomainsAndCrystallinity
 public import Erdos103.UnitGraphConnectivityAndRotation
 public import Erdos103.InfinitesimalRigidityAndSharpMaxwell
+public import Erdos103.CutVerticesAndBridges
+public import Erdos103.InteriorSparsityAndDegreeLaws
+public import Erdos103.ApproximateHexagonStability
