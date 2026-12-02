@@ -31,3 +31,6 @@ public import Erdos103.Tensegrity2Local
 public import Erdos103.SharpOler
 public import Erdos103.SharpOffLatticeAndStability
 public import Erdos103.SixSectorBounds
+public import Erdos103.CircularityAndWidthStability
+public import Erdos103.GlobalRigidityAndHullSharp
+public import Erdos103.CurvedHexComplete
