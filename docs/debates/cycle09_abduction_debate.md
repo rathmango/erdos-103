@@ -2,8 +2,8 @@
 
 - **Date:** 2026-11-30
 - **Branch:** `research/cycle9` (branched from Cycle 8 verified commit `68d3a18`; `main` remains frozen at Palomar-verified SHA `151464d8b74e12284ff6d11a2a4de154be4bcd6c`)
-- **Abduction Debate Partner:** `Gemini 4 Carbon (High)` (`dispatchId=ctx_d9bdebe12acd`)
-- **Lead Researcher:** Coordinator (`run_a10bc22bedba`)
+- **Abduction Debate Partner:** `Gemini 4 Carbon (High)` (`dispatchId=[redacted-id]`)
+- **Lead Researcher:** Coordinator (`[redacted-id]`)
 
 ---
 
@@ -40,4 +40,4 @@ All four audited observations across `n = 51..62` emerge from a **three-regime c
   3. **Crucial Experiment at `n = 91` ($k = 5$ Crossover & Polytype Explosion Test) + `n = 51..62` 1,000-Trial Lock-In:**
      - Construct the $k = 5$ (`n = 91`, 30-gon) cyclotomic configurations, enumerate equal-$D$ polytypes at $D = \csc(\pi/30)$, and run curved 28/29-gon + $A_2$-seeded optimization to test whether `n = 91` breaks the $6k$-gon optimality law right at $k = 5$.
      - Run a deeper `n ± 1` cross-seeded hardening sweep on `n = 51..62` (especially verifying `n = 51..62` post-E2 stability).
-  4. **Independent Verification Audit by Claude Code Opus `xhigh` (`ctx_63474c58166d`).**
+  4. **Independent Verification Audit by Claude Code Opus `xhigh` (`[redacted-id]`).**

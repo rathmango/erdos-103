@@ -1,9 +1,9 @@
 # Cycle 6 Abduction Debate & Decision — Erdős #103
 
 - **Date:** 2026-11-30
-- **Debate Partner:** Gemini 4 Carbon (`high`), Dispatch `ctx_3d354da39188` (follow-up of `ctx_de8a3da2d5af`, Run `run_a10bc22bedba`)
+- **Debate Partner:** Gemini 4 Carbon (`high`), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`, Run `[redacted-id]`)
 - **Audited Inputs:**
-  - [cycle06_opus_audit.md](../verifications/cycle06_opus_audit.md) (Claude Code Opus `xhigh`, Dispatch `ctx_f4adbb833e4d`)
+  - [cycle06_opus_audit.md](../verifications/cycle06_opus_audit.md) (Claude Code Opus `xhigh`, Dispatch `[redacted-id]`)
   - Full 9-module Lean 4 formalization (`Erdos103/`, 7,014 lines, 177/177 public declarations strictly `[propext, Classical.choice, Quot.sound]`, `lake build` = 3,414 jobs, 0 errors, 0 warnings)
   - Complete contiguous 49-integer Krawczyk-certified census (`n = 2..50`) + Chebyshev pocket inradii (`n = 8..50`)
   - **Major Discovery:** `n = 48` non-congruent $C_3$ rigid twins (`Ours` vs. Matt Van Horn `mm48.gif`) sharing identical irreducible sextic $D^2$ to $\ge 85$ digits with different `sqSum` (`16363.32` vs. `16350.02`) and non-isomorphic contact graphs

@@ -1,7 +1,7 @@
 # Cycle 3 Independent Numerical, Algebraic & Formal-Proof Audit — Erdős #103
 
 - **Date:** 2026-11-30
-- **Verifier:** Claude Opus 5.5 (High), Dispatch `ctx_d708be1f8343` (follow-up of `ctx_ac2a3738ec94`, Run `run_a10bc22bedba`)
+- **Verifier:** Claude Opus 5.5 (High), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`, Run `[redacted-id]`)
 - **Inputs Audited:** [cycle03_probe_n24_42.json](../../experiments/results/cycle03_probe_n24_42.json), [Release.lean](../../Erdos103/Release.lean), [cycle02_abduction_debate.md](../debates/cycle02_abduction_debate.md)
 - **Completion Note:** Verifier completed Sections 0–4 verbatim in `CYCLE3_AUDIT_REPORT.md` AND completed all three independent search JSONs (`c3_search_31.json`, `c3_search_42.json`, `c3_search_32.json` / `c3_n32_opus_best.json`) before hitting its third-party quota cap (`Resets in 3h7m53s`) right before sending `worker_done`. Section 5 below records those exact verifier-generated JSON numbers transparently.
 

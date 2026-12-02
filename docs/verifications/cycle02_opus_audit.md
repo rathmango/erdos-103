@@ -1,7 +1,7 @@
 # Cycle 2 Independent Numerical & Data Audit — Erdős #103
 
 - **Date:** 2026-11-30
-- **Verifier:** Claude Opus 5.5 (High), Dispatch `ctx_ac2a3738ec94` (follow-up of `ctx_7f441a0c2075`, Run `run_a10bc22bedba`)
+- **Verifier:** Claude Opus 5.5 (High), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`, Run `[redacted-id]`)
 - **Input Audited:** [cycle02_refined_n9_20.json](../../experiments/results/cycle02_refined_n9_20.json)
 - **Primary External Benchmark Fetched by Verifier:** `https://erich-friedman.github.io/packing/maxmin/`
 
@@ -9,7 +9,7 @@
 
 ## Verifier Audit Report (Verbatim)
 
-Scripts (scratch dir `/Users/mingyu/.gemini/antigravity-cli/brain/4fbeb02f-81b0-491b-8c6d-7c55423b3487/scratch/`):
+Scripts (local audit dir `<local-audit-dir>/`):
 `c2_audit.py` (float64 + 50-digit mpmath + exact-rational audit, active sets, gaps, rigidity, stress LP, rattlers, symmetry, 45-digit Gauss–Newton), `c2_exact.py` (SymPy Fodor 1+6+12, exact n=12, exact symmetric stress, E(2) congruence, 110-digit PSLQ), `c2_search.py` (independent anti-local-minimum search).
 
 ### Overall verdict

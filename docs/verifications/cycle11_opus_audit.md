@@ -1,12 +1,12 @@
 # Cycle 11 Independent Verification Audit — Claude Code Opus 5.5 (fallback verifier)
 
-**Task:** `task_803aed836021` (dispatch `ctx_3d5390cb0509`). **Date:** 2026-11-30.
+**Task:** `[redacted-id]` (dispatch `[redacted-id]`). **Date:** 2026-11-30.
 
 **Scope:** branch `research/cycle11`, uncommitted working tree on top of `cc56471`. `main` stays frozen at `151464d8`.
 
 **Repository changes:** this report is the only file I wrote. The scratch comparator project was built outside the repo. After its results were recorded, the 115 MB copy was deleted; only its challenge sources, config and logs are kept.
 
-**Evidence:** `/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c11_claude_audit/`
+**Evidence:** `<local-audit-dir>/c11_claude_audit/`
 
 | Path | Contents |
 |---|---|

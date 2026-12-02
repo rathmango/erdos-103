@@ -1,0 +1,545 @@
+version: "v0.4"
+
+project:
+  name: "Second-order packing bounds, macroscopic Steiner circularity, complete curved-hexagonal classification (k >= 6), and microscopic tensegrity rigidity for Erdős Problem #103"
+  description: >-
+    Standalone second formalization package of Project 103 (anchored at audited Cycle 20 commit
+    71e6677e0ecb749b61ad8199fa227bb5e0e873b8, zero theorem overlap with Paper 1 /
+    PALOMAR-2026-11-30-000030): machine-checked Lean 4 (v4.36.0 + Mathlib) verification of 54
+    new flagship theorems across 17 sorry-free modules (39,317 lines added since Paper 1) around
+    Erdős Problem #103 (whether the congruence-class multiplicity h(n) of unit-separated n-point
+    planar diameter minimisers tends to infinity). Erdős Problem #103 itself (h(n) -> infinity,
+    limsup h(n) >= 2, and exact D(n) for n >= 9) remains unconditionally open. The 54 theorems
+    are restated self-contained over Mathlib alone in ChallengePaper2.lean and organized around
+    a unified macroscopic-to-microscopic dichotomy across four sections:
+    (1) Sharp Oler (1961) / Folkman-Graham (1969) planar packing inequality
+    |A| <= (2/sqrt(3)) hullArea P + (1/2) hullPerim P + 1 (together with machine-checked
+    existence of HullPoly for every non-collinear finite set and every n-minimiser for n >= 3),
+    giving secondOrderDefect n <= sqrt(3)/2 + 3/(16 minDiam n) and limsup <= sqrt(3)/2; paired
+    with an explicit constructive 6-sector 5-band uphill-shifted armchair strip packing exceeding
+    (2 pi / sqrt(3)) R^2 by (146/10000) R (R >= 200,000), yielding liminf secondOrderDefect n >= 1/250,
+    universal lattice second-order collapse, unconditional all-large-n exclusion of every
+    unit-separated planar lattice (including covolume = 0), and an unconditional uniform
+    (3/500) sqrt(n) off-lattice defect lower bound across all planar lattices;
+    (2) Unconditional macroscopic convex-hull stability for all n >= 3 (zero h(n) < infinity
+    hypothesis): linear O(D) isodiametric area deficit, cubic hull-edge sum and 5 D^{2/3} max-edge
+    bounds, Omega(n^{1/4}) extreme-point growth, exact 4 Area <= D Perim inequality, O(1) Barbier
+    perimeter deficit pi D - L <= 2 pi (sqrt(3)/2 - c_n) + 2 sqrt(3)/D, O(D^{1/2}) directional
+    width stability, and simultaneous outer and inner O(D^{1/2}) annular circularity around the
+    explicit intrinsic Steiner centroid z_0 with constants 3 pi / 8 and C_in = 3;
+    (3) Complete unconditional refutation of global diameter optimality for every
+    Lubachevsky-Graham 6k-gon polytype at k >= 6 (closing the final gap values k = 6, n = 127 and
+    k = 7, n = 169 via zero-native_decide Cramer fan-triangle kernel certificates alongside k >= 8),
+    sharp n >= 3 plateau elimination (sharp at n = 2), and unconditional n = 11 bounds;
+    (4) Microscopic contact and rigidity obstructions: unconditional Hopf-Pannwitz diametral cable
+    bounds (|E_diam| <= min(|ext|, pi D)) and finite-multiplicity sandwich |ext| <= 2 |E_diam| <= 2 |ext|,
+    sharp 2 sqrt(2 D - 1) circle-sagitta hull-edge bound under h(n) < infinity, global bilateral
+    flex nullity <= |E_diam| + 2 and Maxwell unit-strut lower bound |E_unit| >= 2n - 2 pi D - 2,
+    unified caging, first-order equilibrium self-stress and virial identities, pinned-interior
+    Maxwell rigidity, Connelly-Whiteley second-order blocking-stress duality, unit saturation,
+    support-localized sum c = 2 cable-blocking stress, cable-augmented local jamming, and
+    hierarchical multi-round rattler-peeling lift theorems.
+  authors:
+    - "Mingyu Jeong (rathmango)"
+  responsible_maintainers:
+    - "Mingyu Jeong (rathmango)"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.OC"
+  msc2020:
+    - "52C15"
+    - "52C10"
+    - "52A40"
+    - "52C25"
+
+sources:
+  - title: "Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erdős Problem #103"
+    authors:
+      - "Mingyu Jeong"
+    type: "original-proof"
+    location: "paper2/erdos103_paper2.tex"
+    relationship: "other"
+    note: >-
+      Standalone Paper 2 manuscript accompanying this Palomar registration (anchored at audited
+      Cycle 20 commit 71e6677, strictly disjoint in all 54 compared theorems from Paper 1 /
+      PALOMAR-2026-11-30-000030). Explicitly separates formalized classical theorems (Oler 1961 /
+      Folkman-Graham 1969 / Groemer 1960 sharp packing constant sqrt(3)/2; Cauchy-Barbier width
+      and perimeter identities; Hopf-Pannwitz 1934 diametral chord bound; Schürmann 2002
+      non-lattice optimality; Connelly-Whiteley 1996 second-order prestress duality;
+      Torquato-Stillinger 2001 / Donev et al. 2004 local jamming) from new quantitative theorems
+      and formal refutations (6-sector constructive c_n >= 1/250; unconditional uniform
+      (3/500) sqrt(n) off-lattice defect; linear area + O(1) Barbier + O(D^{1/2}) Steiner annular
+      circularity with shared center and constants 3 pi / 8, C_in = 3; complete k >= 6 refutation
+      of Lubachevsky-Graham optimality; conditional 2 sqrt(2D - 1) sagitta + dim V_flex <= |E_diam| + 2
+      + 2n - 2 pi D - 2 <= |E_unit|; sharp n >= 3 plateau elimination; localized sum c = 2
+      cable-blocking stress and hierarchical rattler lifting) and quarantined empirical audits
+      ([E], [E-hp], [U]).
+  - title: "An inequality in the geometry of numbers"
+    authors:
+      - "Norman Oler"
+    type: "paper"
+    location: "Acta Mathematica 105, 19-48 (1961)"
+    relationship: "background"
+    note: >-
+      Proves the sharp planar packing inequality |A| <= (2/sqrt(3)) Area(P) + (1/2) Perim(P) + 1
+      (settling Zassenhaus's conjecture); formalized without point-set triangulation via the
+      sqrt(3)/4-parallel body in Erdos103/SharpOler.lean.
+  - title: "A packing inequality for compact convex subsets of the plane"
+    authors:
+      - "Jon H. Folkman"
+      - "Ronald L. Graham"
+    type: "paper"
+    location: "Canadian Mathematical Bulletin 12, 745-752 (1969)"
+    relationship: "background"
+    note: >-
+      Simplified proof of Oler's sharp planar packing inequality; cf. Helmut Groemer, Über die
+      Einlagerung von Kreisen in einen konvexen Bereich, Math. Z. 73, 285-294 (1960).
+  - title: "Aufgabe 167 (and solution)"
+    authors:
+      - "Heinz Hopf"
+      - "Erika Pannwitz"
+    type: "paper"
+    location: "Jahresbericht der Deutschen Mathematiker-Vereinigung 43, 114 (1934); 45, 33-35 (1935)"
+    relationship: "background"
+    note: >-
+      Classical bound that a planar n-point set has at most n diametral pairs; strengthened and
+      formalized unconditionally for diameter minimisers as |E_diam(A)| <= min(|ext(A)|, pi D(n))
+      (via the intermediate bound |ext(A)| <= Perim(P) <= pi D(n)) in
+      Erdos103/GlobalRigidityAndHullSharp.lean.
+  - title: "Curved hexagonal packings of equal disks in a circle"
+    authors:
+      - "Boris D. Lubachevsky"
+      - "Ronald L. Graham"
+    type: "paper"
+    location: "Discrete & Computational Geometry 18, 179-194 (1997)"
+    relationship: "background"
+    note: >-
+      Introduces the curved-hexagonal 6k-gon family at n_k = 1 + 3k(k+1); global optimality is
+      refuted unconditionally for all k >= 6 in Erdos103/CurvedHexComplete.lean (closing k = 6, 7
+      alongside Paper 1's k >= 8).
+  - title: "On extremal finite packings"
+    authors:
+      - "Achill Schürmann"
+    type: "paper"
+    location: "Discrete & Computational Geometry 28, 389-403 (2002)"
+    relationship: "background"
+    note: >-
+      Proves non-lattice structure of minimal-diameter packings for large n (see also Schürmann,
+      On packing spheres into containers (about Kepler's finite sphere packing problem),
+      Doc. Math. 11 (2006), 393-406, arXiv:math/0506200). Formalized uniformly across all
+      unit-separated planar lattices in Erdos103/SecondOrderBounds.lean and quantitatively
+      upgraded to (3/500) sqrt(n) off-lattice defects in SharpOffLatticeAndStability.lean and
+      SixSectorBounds.lean.
+  - title: "Minimal N-point diameters and f-best-packing constants in R^d"
+    authors:
+      - "Andriy V. Bondarenko"
+      - "Douglas P. Hardin"
+      - "Edward B. Saff"
+    type: "paper"
+    location: "Proceedings of the American Mathematical Society 142(3), 981-988 (2014), arXiv:1204.4403"
+    relationship: "background"
+    note: >-
+      Bounds minimal N-point diameters D_d(N) in R^d (cf. 0 <= c_n <= 2 for d = 2); sharpened
+      here in Lean 4 to 1/250 <= liminf c_n <= limsup c_n <= sqrt(3)/2. (Erratum note: docstrings
+      in frozen Erdos103/SecondOrderBounds.lean misspell the first author as Borodachov; the
+      primary-source AMS/arXiv first author is Andriy V. Bondarenko.)
+  - title: "Second-order rigidity and prestress stability for tensegrity frameworks"
+    authors:
+      - "Robert Connelly"
+      - "Walter Whiteley"
+    type: "paper"
+    location: "SIAM Journal on Discrete Mathematics 9(3), 453-491 (1996)"
+    relationship: "background"
+    note: >-
+      Foundational theory of first- and second-order tensegrity duality and prestress stability
+      motivating Erdos103/Tensegrity.lean, Tensegrity2.lean, Tensegrity2Local.lean, and
+      GlobalRigidityAndHullSharp.lean.
+  - title: "Jamming in hard sphere and disk packings"
+    authors:
+      - "Aleksandar Donev"
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+      - "Robert Connelly"
+    type: "paper"
+    location: "Journal of Applied Physics 95, 989-999 (2004)"
+    relationship: "background"
+    note: >-
+      Local/collective/strict jamming hierarchy (cf. Torquato-Stillinger 2001, J. Phys. Chem. B
+      105, 11849-11853); cable-augmented local jamming is formalized in Tensegrity2Local.lean.
+  - title: "Some problems in number theory, combinatorics and combinatorial geometry"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Mathematica Pannonica 5(2), 261-269 (1994)"
+    relationship: "background"
+    note: "Poses Erdős Problem #103 (and related #99)."
+
+related_formalizations:
+  - id: "PALOMAR-2026-11-30-000030"
+    relationship: "independent"
+    note: >-
+      Paper 1 of Project 103 (v1.2.0, Zenodo DOI 10.5281/zenodo.24679838), which formalizes 25
+      distinct theorems (n <= 8 exact classification, n = 48 algebraic twins, v1.0.0 lattice
+      dichotomy, and CurvedHex 6k-gon family + k >= 8 refutation). This registration covers 54
+      strictly disjoint new theorems from Cycles 13-20 (17 new modules, 39,317 lines) while
+      preserving Paper 1's core Mathlib-only definitions verbatim.
+  - id: "google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      Core definitions match FormalConjectures/ErdosProblems/103.lean up to the Plane/R^2
+      abbreviation and Erdos103.IsSeparated' namespace, restated self-contained over Mathlib
+      alone in ChallengePaper2.lean.
+
+status:
+  scope: >-
+    All 54 compared theorems compile sorry-free with zero errors and zero warnings across the
+    17 new Cycles 13-20 modules (and their Cycle 1-12 base dependencies) under Lean 4 v4.36.0
+    and Mathlib v4.36.0, depending strictly on [propext, Quot.sound, Classical.choice].
+    ChallengePaper2.lean intentionally contains 54 sorrys for the compared theorem statements
+    and imports Mathlib alone. Declarations in namespace Erdos103.Paper2 (defined in
+    SolutionPaper2.lean) are thin definitional wrappers delegating directly to the corresponding
+    sorry-free theorems in Erdos103/ (avoiding Lean tactic _proof_k naming collisions inside the
+    single-file Mathlib-only ChallengePaper2.lean while leaving all Erdos103/*.lean modules
+    strictly untouched at audited commit 71e6677). The structure Paper2.HullPoly carries the
+    Reinhardt perimeter field perim_le inherited from BezdekFodor8.CyclicPoly, and the compared
+    theorems Paper2.exists_hullPoly_of_not_collinear and Paper2.exists_hullPoly_of_isMinimiser
+    certify inside ChallengePaper2.lean itself that HullPoly A (extremePts A).card exists
+    unconditionally for every non-collinear finite set A and every n-minimiser (n >= 3).
+    Fixed-n theorems carrying the hypothesis h n < top are unconditionally non-vacuous at
+    n in {3..7} (or {1..7} / {4..7} according to their n-threshold, by Paper 1's
+    h_eq_one_of_le_seven) and characterize structural obstructions in the open finite-multiplicity
+    regime for larger n. Erdős Problem #103 itself (h(n) -> infinity) remains open.
+    Pre-sealed empirical audits (Cycles 15-20) live in experiments/ and are quarantined with
+    explicit epistemic tags ([E], [E-hp], [U]) in paper2/erdos103_paper2.tex.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "Erdos103.Paper2.exists_hullPoly_of_not_collinear"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.exists_hullPoly_of_isMinimiser"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.card_le_sharp_oler"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.zero_le_secondOrderDefect"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.secondOrderDefect_le_eleven_tenths"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_sixSector_pack_gt_thue"
+      file: "Erdos103/SixSectorBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_secondOrderDefect_ge_inv_250"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_uniform_lattice_configSecondOrderDefect_lt"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.eventually_not_isLatticeSubset_of_isMinimiser"
+      file: "Erdos103/SecondOrderBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.eventually_not_isTriangularLatticeSubset_of_isMinimiser"
+      file: "Erdos103/SecondOrderBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.eventually_uniform_offLattice_ge_sqrt_of_defect_ge"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.eventually_uniform_offLattice_ge_three_div_500_sqrt"
+      file: "Erdos103/SixSectorBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.sharpOler_master_deficit_le"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.linear_isodiametric_area_stability"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.hull_cubic_edge_sum_le"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.hull_max_edge_le_five_mul_diam_rpow"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_extremePts_fourth_power_ge"
+      file: "Erdos103/HullDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.four_mul_hullArea_le_diam_mul_hullPerim"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.barbier_perim_deficit_le_const"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.directional_width_ge_of_isMinimiser"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.steiner_annular_circularity_of_isMinimiser"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.minDiam_127_lt_curvedHex_six"
+      file: "Erdos103/CurvedHexComplete.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.minDiam_169_lt_curvedHex_seven"
+      file: "Erdos103/CurvedHexComplete.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.minDiam_curvedHex_lt_of_six_le"
+      file: "Erdos103/CurvedHexComplete.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.not_isMinimiser_curvedHex_of_six_le"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.h_eq_top_of_minDiam_eq_succ"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.minDiam_lt_succ_of_h_lt_top"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.plateau_sharp_at_two"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Eleven.minDiam_eleven_le"
+      file: "Erdos103/Eleven.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Eleven.card_extremePts_mem_Icc_of_minimiser"
+      file: "Erdos103/Eleven.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_diamEdges_le_card_extremePts"
+      file: "Erdos103/GlobalRigidityAndHullSharp.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_diamEdges_le_pi_mul_minDiam"
+      file: "Erdos103/GlobalRigidityAndHullSharp.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_diamEdges_sandwich_of_h_lt_top"
+      file: "Erdos103/GlobalRigidityAndHullSharp.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.card_diamEdges_fourth_power_ge"
+      file: "Erdos103/HullDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.hull_max_edge_lt_two_mul_sqrt_two_diam_sub_one_of_h_lt_top"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.Paper2.finrank_bilateralFlex_le_card_diamEdges_add_two_of_h_lt_top"
+      file: "SolutionPaper2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.two_mul_card_le_unitEdges_add_two_mul_diamEdges_add_two_of_h_lt_top"
+      file: "Erdos103/GlobalRigidityAndHullSharp.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.two_mul_card_sub_two_pi_diam_le_unitEdges_of_h_lt_top"
+      file: "Erdos103/GlobalRigidityAndHullSharp.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.three_le_active_deg_of_h_lt_top"
+      file: "Erdos103/UnifiedCaging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.frontier_eq_extremePts_of_h_lt_top"
+      file: "Erdos103/UnifiedCaging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.unitNeighbor_card_le_three_of_extremePts"
+      file: "Erdos103/UnifiedCaging.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_equilibrium_stress_of_isMinimiser"
+      file: "Erdos103/Tensegrity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.pinned_interior_maxwell_bound"
+      file: "Erdos103/Tensegrity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_pos_pinned_interior_stress"
+      file: "Erdos103/Tensegrity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.collective_quadratic_release_h_eq_top"
+      file: "Erdos103/Tensegrity2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_second_order_blocking_stress_of_isMinimiser"
+      file: "Erdos103/Tensegrity2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.isUnitSaturated_of_isMinimiser_of_h_lt_top"
+      file: "Erdos103/Tensegrity2.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_supp_cable_blocking_stress_of_h_lt_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.no_single_vertex_unilateral_escape_of_h_lt_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.exists_pos_local_stress_every_vertex_of_h_lt_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.lift_rattlers_h_eq_top"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+    - declaration: "Erdos103.not_isMinimiser_of_lift_rattlers_strict_diam_decrease"
+      file: "Erdos103/Tensegrity2Local.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper2.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+        - "gemini-4-carbon-high"
+        - "claude-opus"
+      framework: >-
+        Human-directed multi-agent research protocol (AGENTS.md and docs/RESEARCH_PROTOCOL.md):
+        Lead Researcher paired with strict two-stage zero-anchoring abduction debates
+        (Gemini 4 Carbon High, archived in docs/debates/cycle13..20) and independent pre-seal,
+        numerical, symbolic, and Lean 4 formalization audits (Claude Opus xhigh, archived in
+        docs/verifications/cycle13..20).
+      tool_setup: >-
+        Lean 4 v4.36.0 with Mathlib v4.36.0, Lake, built-in lake comparator (--paranoid across
+        six kernel checks: Lean's kernel in paranoid and default modes plus lean4lean, nanoda,
+        con-leche, and con-ron), and Python (NumPy, SciPy/HiGHS, mpmath at 100 digits, exact
+        integer/Fraction oracles) for pre-registered empirical audits outside Lean.
+
+fidelity:
+  divergences: >-
+    Core definitions match FormalConjectures/ErdosProblems/103.lean and Paper 1
+    (PALOMAR-2026-11-30-000030) verbatim while remaining self-contained over Mathlib in
+    ChallengePaper2.lean. Zero set_option maxHeartbeats, zero native_decide, zero sorry, and
+    zero non-standard axioms appear anywhere in the 17 new Solution modules (anchored at commit
+    71e6677). Section I's two-sided second-order bounds, 6-sector strip packing, lattice
+    collapse, all-lattice exclusion, and (3/500) sqrt(n) off-lattice defect bounds, Section II's
+    macroscopic linear area, O(1) Barbier, directional width, and O(D^{1/2}) Steiner annular
+    circularity bounds, and Section III's complete k >= 6 curved-hexagonal refutation, plateau
+    sharpness at n = 2, and n = 11 brackets are 100% unconditional. Paper2.HullPoly carries the
+    Reinhardt perimeter field perim_le inherited from BezdekFodor8.CyclicPoly, and the compared
+    theorems Paper2.exists_hullPoly_of_not_collinear and Paper2.exists_hullPoly_of_isMinimiser
+    certify inside ChallengePaper2.lean itself that HullPoly A (extremePts A).card exists
+    unconditionally for every non-collinear finite set and every n-minimiser (n >= 3); the
+    absolute inner disk radius D/2 - 3 sqrt(D) in steiner_annular_circularity_of_isMinimiser is
+    non-vacuous for D > 36 (n >~ 1200) and vacuously true via empty closedBall below that scale.
+    Fixed-n theorems carrying the hypothesis h n < top are unconditionally non-vacuous at
+    n in {3..7} (or {1..7} / {4..7} according to their n-threshold, by Paper 1's
+    h_eq_one_of_le_seven) and characterize structural obstructions in the open
+    finite-multiplicity regime for larger n. Pre-registered empirical findings (Cycles 15-20)
+    are quarantined with explicit epistemic tags ([E], [E-hp], [U]) in paper2/erdos103_paper2.tex.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus xhigh (independent Phase 1 & Phase 2 Lean and empirical audits in docs/verifications/cycle13..20)"
+  notes: >-
+    Every module from Cycles 13-20 underwent independent environment-level axiom verification,
+    statement-faithfulness audit, and frozen-file diff inspection by Claude Opus xhigh
+    (archived in docs/verifications/). No external human peer review has been conducted yet.

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -90,7 +91,7 @@ def load_known_optima() -> dict[int, np.ndarray]:
             if "best_coords" in v:
                 known[int(k)] = np.array(v["best_coords"], dtype=np.float64)
     # Override n=32 with the 80-digit Krawczyk-certified Friedman-matching optimum
-    n32_cert = Path("/Users/mingyu/.gemini/antigravity-cli/brain/4fbeb02f-81b0-491b-8c6d-7c55423b3487/scratch/c3_n32_opus_best.json")
+    n32_cert = Path(os.environ.get("ERDOS103_AUDIT_DIR", ".")) / "c3_n32_opus_best.json"
     if n32_cert.exists():
         d32 = json.loads(n32_cert.read_text())
         if "coords" in d32:

@@ -1,8 +1,8 @@
 # Cycle 7 Abduction Debate — `Challenge.lean` Curation (`Option P2`), Adversarial Editorial Remediation (`E1–E12`), and Commit-Safe Registration Roadmap
 
 - **Date:** 2026-11-30
-- **Participants:** Lead Researcher (Gemini 4 Neon XHigh) & Abduction Debate Partner (Gemini 4 Carbon High, `ctx_b5552469e8d9`, follow-up of `ctx_3d354da39188`)
-- **Input Audited Evidence:** [Cycle 7 Independent Verification Audit](../verifications/cycle07_opus_audit.md) (Claude Code Opus `xhigh`, `ctx_bf5b9145e6cf`):
+- **Participants:** Lead Researcher (Gemini 4 Neon XHigh) & Abduction Debate Partner (Gemini 4 Carbon High, `[redacted-id]`, follow-up of `[redacted-id]`)
+- **Input Audited Evidence:** [Cycle 7 Independent Verification Audit](../verifications/cycle07_opus_audit.md) (Claude Code Opus `xhigh`, `[redacted-id]`):
   - `tableA`/`tableB` in `Erdos103/Twins48.lean` independently evaluated at 110 digits match Cycle 6 Twin A & Twin B to `6.4e-80` and `6.1e-80` (`93` struts, `12` cables, `1,023` inactive pairs, irreducible sextic uniquely isolated in `(44.97, 44.99)`, `sqSum = 32726.64 / 32700.04`).
   - Complete Lean `v4.36.0` `module`-system suite builds with 0 errors / 0 warnings (outside Challenge's deliberate `sorry`s); 217/217 public declarations use strictly `[propext, Quot.sound, Classical.choice]`; all **6 independent kernels** (`Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, `Lean default`) accept the Comparator export (`48,354` declarations, `Your solution is okay!`).
   - Palomar's pinned `PalomarSubmission@351a8fde` mechanical validators all pass locally; **1 mechanical blocker** (`rathmango/erdos-103` is currently `private: true`) and **4 high + 8 medium/low editorial findings (`E1–E12`)** plus **1 minor pocket-inradius formula omission (`A3`)** identified.

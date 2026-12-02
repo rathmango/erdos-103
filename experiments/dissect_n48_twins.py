@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import mpmath as mp
@@ -29,7 +30,7 @@ def load_n48_twins() -> tuple[np.ndarray, np.ndarray, float]:
     P1 = np.array(c6["results"]["48"]["best_coords"], dtype=np.float64)
     d2 = json.loads(
         Path(
-            "/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c6_claude_audit/n48_imgstart_out.json"
+            os.path.join(os.environ.get("ERDOS103_AUDIT_DIR", "."), "c6_claude_audit", "n48_imgstart_out.json")
         ).read_text()
     )["48"]
     P2 = np.array(d2["coords"], dtype=np.float64)

@@ -1,10 +1,10 @@
 # Cycle 6 Independent Verification Audit — Claude Code Opus 5.5 (fallback verifier)
 
-**Task:** `task_32d7db54ac5e`. **Date:** 2026-11-30.
+**Task:** `[redacted-id]`. **Date:** 2026-11-30.
 
 **Repository changes:** this report is the only file written. No Lean file was modified, and `Erdos103/Defs.lean` has the same sha256 as `HEAD` (`a80e29dd…`).
 
-**Scripts and evidence:** `/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c6_claude_audit/`
+**Scripts and evidence:** `<local-audit-dir>/c6_claude_audit/`
 
 | File | Contents |
 |---|---|
@@ -101,7 +101,7 @@ Input sha256 values:
 4. `eventually_not_isMinimiser_of_covolume_gt`: the docstring says "full-rank planar lattice"; the hypothesis `√3/2 < covolume` already implies full rank, and no separation hypothesis is needed. Worth stating, since it is a strength.
 
 ### A3. Palomar Registry readiness (Cycle 7)
-Source: the public `https://submit.palomar-registry.org/llms.txt` (fetched; copy saved in the scratch directory). The binding policy is `PalomarRegistry/PalomarPolicy` CONTRIBUTING.md and specification.md, which I did not fetch.
+Source: the public `https://submit.palomar-registry.org/llms.txt` (fetched; copy saved in the local audit directory). The binding policy is `PalomarRegistry/PalomarPolicy` CONTRIBUTING.md and specification.md, which I did not fetch.
 
 **Required changes:**
 1. **Lean module system.** Every committed `.lean` file must begin with `module`, with doc comments after it, `public import`s, and `@[expose] public section` or exposed definition bodies wherever statements depend on them (`Plane`, `IsSeparated'`, `IsMinimiser`, `Congruent`, `h`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`, `covolume`, `IsLatticeSubset`). Then rebuild and rerun Comparator. None of our 9 files currently uses `module`.

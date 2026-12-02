@@ -1,7 +1,7 @@
 # Cycle 11 Abduction Debate — Oler–Blaschke Asymptotics of `c_n` & `2R_enc - D`, Stress-Test of Tracks 11A–11D, and Unconditional `Erdos103.h 8 = ⊤` Blueprint
 
 - **Date:** 2026-11-30
-- **Debate Partner:** Gemini 4 Carbon (High) (`dispatch:ctx_218eafec2e53`, `task_27faeb6b4114`)
+- **Debate Partner:** Gemini 4 Carbon (High) (`dispatch:[redacted-id]`, `[redacted-id]`)
 - **Mode:** Strictly Neutral Abductive Inference & Pre-Formalization Stress-Test (`PALOMAR-2026-11-30-000030` v1 published; branch `research/cycle11` from `cc56471`)
 
 ---
@@ -23,7 +23,7 @@
 
 ## 2. Critical Attribution Catch & Track Stress-Test (`11A`, `11B`, `11C`, `11D`)
 
-- **CRITICAL ATTRIBUTION CATCH:** The 1999 *J. Combin. Theory Ser. A* (85:105–111) paper *"Minimal diameter of certain sets in the plane"* is by **András Bezdek** and **Ferenc Fodor** — NOT Károly Bezdek (András's brother). Must fix the outreach draft to `kbezdek@ucalgary.ca` immediately before sending (or direct it to Ferenc Fodor / András Bezdek / fix the attribution accurately)!
+- **CRITICAL ATTRIBUTION CATCH:** The 1999 *J. Combin. Theory Ser. A* (85:105–111) paper *"Minimal diameter of certain sets in the plane"* is by **András Bezdek** and **Ferenc Fodor** — NOT Károly Bezdek (András's brother). Must fix the outreach draft to `[redacted-email]` immediately before sending (or direct it to Ferenc Fodor / András Bezdek / fix the attribution accurately)!
 - **Track 11A (SELECTED PRIMARY FLAGSHIP — Unconditional `minDiam 8 = 1/(2 sin(π/14))` & `Erdos103.h 8 = ⊤` in `Erdos103/BezdekFodor8.lean`):**
   - `SmallN.lean` ALREADY proves `minDiam_eight_le` and `h_eight_eq_top_of_minDiam_eq`. Proving the single lower bound `1 / (2 sin(π/14)) ≤ minDiam 8` immediately yields the repository's **first unconditional `h(n) = ⊤` theorem**!
   - Architecture: Define extreme subset `E := {p ∈ A | p ∉ convexHull ℝ (A.erase p)}` (`conv A = conv E`).
@@ -48,7 +48,7 @@
 
 ---
 
-## Tactical Proof-Design Debate (`ctx_d10f6ec8cf3d`, `task_d214b1533d3f`) — `Erdos103/BezdekFodor8.lean`
+## Tactical Proof-Design Debate (`[redacted-id]`, `[redacted-id]`) — `Erdos103/BezdekFodor8.lean`
 
 ### Observations Audited & Traps Eliminated
 1. **Zero-Integral `2m`-Arc Reinhardt Proof (`Perim(E) ≤ 2m D sin(π/(2m))`):** Verified 100% sound across asymmetric and parallel-edge polygons (duplicates $\beta_r = \beta_{r+1}$ handled automatically since $t(\beta_r) - t(\beta_{r+1}) = 0$). Five Lean 4 guards adopted: exact $\Delta\phi_i = \pi$ collinearity guard, direct $\alpha_m := \alpha_0 + 2\pi$ wraparound, `2m + 1` grid endpoints, cyclic shift at $\beta_{r_\pi} = \alpha_0 + \pi$ to reuse $S_+$ telescoping for $-S_-$, and 8-line monotonicity of $2m\sin(\pi/(2m))$.

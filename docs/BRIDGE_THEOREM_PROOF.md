@@ -1,7 +1,7 @@
 # Triangular-Lattice Minimiser Bridge Theorem — Complete Self-Contained Proof (Pre-Lean Audit Draft)
 
 - **Date:** 2026-11-30
-- **Status:** Audited gap-free by Claude Code Opus (`xhigh`, Dispatch `ctx_b2d478079ea0`, see `docs/verifications/cycle05_opus_audit.md`); all constant/wording flags corrected below and Lean 4 polygon-free **Route Ω** architecture formalized in `Erdos103/Bridge.lean` and `Erdos103/Lattice.lean`.
+- **Status:** Audited gap-free by Claude Code Opus (`xhigh`, Dispatch `[redacted-id]`, see `docs/verifications/cycle05_opus_audit.md`); all constant/wording flags corrected below and Lean 4 polygon-free **Route Ω** architecture formalized in `Erdos103/Bridge.lean` and `Erdos103/Lattice.lean`.
 - **Attribution Note:** Motivated by Erdős's `[Er94b]` discussion (recorded at `erdosproblems.com/99`, cf. `/103`) of the relationship between diameter minimisers and the triangular lattice; the implication itself (`IsTriangularLatticeSubset` $\implies h(n) = \top$ for large $n$) was formulated and proved in this project (Cycle 4–6).
 - **Target Theorem:** Unconditional theorem directly on `Erdos103.IsMinimiser` and `Erdos103.h` (zero plateau assumption, zero unproved conjectures).
 

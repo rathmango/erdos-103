@@ -2,8 +2,8 @@
 
 - **Date:** 2026-11-30
 - **Branch:** `research/cycle10` (branched from Cycle 9 verified commit `1724388`; `main` remains frozen at Palomar-verified SHA `151464d8b74e12284ff6d11a2a4de154be4bcd6c`)
-- **Abduction Debate Partner:** `Gemini 4 Carbon (High)` (`dispatchId=ctx_569a03b22aac`)
-- **Lead Researcher:** Coordinator (`run_a10bc22bedba`)
+- **Abduction Debate Partner:** `Gemini 4 Carbon (High)` (`dispatchId=[redacted-id]`)
+- **Lead Researcher:** Coordinator (`[redacted-id]`)
 
 ---
 
@@ -42,4 +42,4 @@
    - Prove `eventually_uniform_not_isMinimiser_of_covolume_ge` directly addressing Palomar's automated review note.
 3. **Surgical `n = 127` ($k = 6$ Crossover) Probe (`Track 10D`):**
    - Test whether the broken-shell `n = 127` record ($D^2 < \csc^2(\pi/36) \approx 131.646$) reintroduces free rattlers/passengers (`h_cand(127) = ⊤`) with 90-digit Krawczyk + LP + pocket certification.
-4. **Independent Verification Audit by Claude Code Opus `xhigh` (`ctx_a9be145dd419`), including 6-kernel extended comparator check.**
+4. **Independent Verification Audit by Claude Code Opus `xhigh` (`[redacted-id]`), including 6-kernel extended comparator check.**

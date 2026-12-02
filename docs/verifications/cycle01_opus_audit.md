@@ -1,7 +1,7 @@
 # Cycle 1 Independent Numerical & Data Audit — Erdős #103
 
 - **Date:** 2026-11-30
-- **Verifier:** Claude Opus 5.5 (High), Dispatch `ctx_7f441a0c2075` (follow-up of `ctx_250c38ad346e`, Run `run_a10bc22bedba`)
+- **Verifier:** Claude Opus 5.5 (High), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`, Run `[redacted-id]`)
 - **Coordinator Note on Flag #4 (Primary Verification):** The coordinator directly queried the official Palomar Registry JSON API (`https://data.palomar-registry.org/entries/PALOMAR-2026-10-16-000010-v1.json`) and fetched `Challenge.lean` and `Erdos99Proof/Core01.lean` at pinned commit `d2bab08b0fbd5537310ec2e859107bbc042dd64d` from `Naveen18888/Erdos-99-Partial`. This directly confirmed (a) `numOptimalClasses` uses `Set.encard`, matching Opus's proviso in Section 3, and (b) `minDiam_sq_le` proves `minDiam n ^ 2 ≤ 4 * aStar * n / π = 2 * √3 * n / π` for all `n ≥ 1` via lattice-translation averaging.
 
 ---
@@ -9,8 +9,8 @@
 ## Verifier Audit Report (Verbatim)
 
 Scripts (read-only, run via `cd experiments && uv run python ...`):
-- `scratch/c1_exact.py` (SymPy exact checks, n=8 family, bounds table, D vs 2R)
-- `scratch/c1_rigidity_search.py` (first-order/stress rigidity LP, 3000-start SLSQP global search per n=4..8, p8 grid scan)
+- `<local-audit-dir>/c1_exact.py` (SymPy exact checks, n=8 family, bounds table, D vs 2R)
+- `<local-audit-dir>/c1_rigidity_search.py` (first-order/stress rigidity LP, 3000-start SLSQP global search per n=4..8, p8 grid scan)
 
 ### 1. Small n (exact)
 All pairwise squared distances checked exactly (SymPy, 60-digit zero tests on algebraic numbers).

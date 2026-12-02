@@ -1,10 +1,10 @@
 # Cycle 7 Independent Verification Audit — Claude Code Opus 5.5 (fallback verifier)
 
-**Task:** `task_37acb5cd2aef`. **Date:** 2026-11-30.
+**Task:** `[redacted-id]`. **Date:** 2026-11-30.
 
 **Repository changes:** this report is the only file I wrote. No Lean, Python, metadata or workflow file was modified.
 
-**Evidence and scripts:** `/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c7_claude_audit/`
+**Evidence and scripts:** `<local-audit-dir>/c7_claude_audit/`
 
 | File | Contents |
 |---|---|
@@ -12,7 +12,7 @@
 | `t2_struct.py` | triangles, rhombi, components |
 | `palomar/` | Palomar policy and specification, the pinned `PalomarSubmission@351a8fd` source, schemas and taxonomies |
 
-Logs are in `/private/tmp/claude-501/-Users-mingyu-erdos-103/c1c33436-4edf-491e-9365-3f75e98b76a5/scratchpad/c7/`: `build.log`, `lean_*.log`, `comparator.log`, `AxiomAll.out`, `AxiomSol.out`.
+Logs are in `/private<tmp-audit-dir>`: `build.log`, `lean_*.log`, `comparator.log`, `AxiomAll.out`, `AxiomSol.out`.
 
 ---
 
@@ -181,7 +181,7 @@ Then run the reusable preflight (`mode: full`) on the public commit and submit o
 
 ## Cycle 7 Delta Sign-Off (Option P2 remediation) — Claude Code Opus 5.5
 
-**Task:** `task_6c375d340f6a`. **Date:** 2026-11-30.
+**Task:** `[redacted-id]`. **Date:** 2026-11-30.
 
 **Verdict:** **PASS. There are zero remaining mechanical or editorial blockers in the repository contents.** One external blocker is still open: `rathmango/erdos-103` is still **private** (`gh api` reports `private: true`). Make it public before running the preflight or submitting; that is the owner's decision. Eleven cosmetic micro-nits are listed below. None affects the Lean statements, Comparator, or Palomar validation.
 

@@ -1,7 +1,7 @@
 # Cycle 4 Independent Formalization & Numerical Audit — Erdős #103
 
 - **Date:** 2026-11-30
-- **Verifier:** Claude Code Opus (`xhigh` effort, quota-fallback persistent verifier), Dispatch `ctx_0caff376d9b8` (Task `task_439064f20c92`, Terminal `structworker_bf1e6bf7-95f2-42b5-b4bd-50fb754b89cc`, Run `run_a10bc22bedba`)
+- **Verifier:** Claude Code Opus (`xhigh` effort, quota-fallback persistent verifier), Dispatch `[redacted-id]` (Task `[redacted-id]`, Terminal `[redacted-worker]`, Run `[redacted-id]`)
 - **Scope:** Full Lean 4 Foundations Pack (`Erdos103.lean`, `Defs`, `Minimiser`, `Release`, `Plateau`, `SmallN` — 53 public theorems) + 80-digit Krawczyk & tensegrity audit of `n = 32` (`c3_n32_opus_best.json`).
 - **Post-Audit Coordinator Note:** All 5 minor docstring nits (A3g, plus A3c/A3d "100% Non-Vacuous" wording and `heptagonDiam` BF99 attribution nit in A3f) were corrected immediately after this audit without modifying any theorem statement or proof term, followed by a clean `lake build` re-check.
 
@@ -11,8 +11,8 @@
 
 # Cycle 4 Independent Audit — Claude Code Opus 5.5 (fallback verifier)
 
-Task `task_439064f20c92`, run on 2026-11-30. No repository files were modified (`git status` is identical before and after). Evidence and scripts are in
-`/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c4_claude_audit/`.
+Task `[redacted-id]`, run on 2026-11-30. No repository files were modified (`git status` is identical before and after). Evidence and scripts are in
+`<local-audit-dir>/c4_claude_audit/`.
 
 ## Verdict summary
 

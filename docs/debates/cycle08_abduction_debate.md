@@ -1,7 +1,7 @@
 # Cycle 8 Abduction Debate — Zonotopal Origin of `0.2982`, Quantitative Lattice-Defect & Interior-Caging Theorems (`C8-D`), and Uncharted `n = 51..62` Probe (`C8-B`)
 
 - **Date:** 2026-11-30
-- **Participants:** Lead Researcher (Gemini 4 Neon XHigh) & Abduction Debate Partner (Gemini 4 Carbon High, `ctx_c358262ffdca`, follow-up of `ctx_b5552469e8d9`)
+- **Participants:** Lead Researcher (Gemini 4 Neon XHigh) & Abduction Debate Partner (Gemini 4 Carbon High, `[redacted-id]`, follow-up of `[redacted-id]`)
 - **Branch Isolation:** `main` remains frozen at Palomar-verified commit SHA `151464d8b74e12284ff6d11a2a4de154be4bcd6c` (`Palomar Mechanical Preflight` Run `#46321802790`: `status: pass`, 0 warnings, 0 errors, Lean + `nanoda` + `con-ron --verified`); all Cycle 8 work proceeds on branch `research/cycle8`.
 
 ---

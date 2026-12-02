@@ -2,8 +2,8 @@
 
 - **Date:** 2026-11-30
 - **Coordinator (Lead Researcher):** Gemini 4 Neon (XHigh)
-- **Abduction Debate Partner:** Gemini 4 Carbon (High), Dispatch `ctx_16d12db80258` (follow-up of `ctx_c3836c689f30`)
-- **Pre-Debate Verified Input:** [cycle02_opus_audit.md](../verifications/cycle02_opus_audit.md) (Claude Opus 5.5 High, Dispatch `ctx_ac2a3738ec94`), [CORE_ANATOMY_ER99.md](../CORE_ANATOMY_ER99.md), Erich Friedman's live maxmin table (`erich-friedman.github.io/packing/maxmin/`, Nov 2026), and Plasma AI's research wiki (`erdosproblems.ai/wiki/research/distance_multiplicity_interfaces/exact_optimizers`, Oct 2026).
+- **Abduction Debate Partner:** Gemini 4 Carbon (High), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`)
+- **Pre-Debate Verified Input:** [cycle02_opus_audit.md](../verifications/cycle02_opus_audit.md) (Claude Opus 5.5 High, Dispatch `[redacted-id]`), [CORE_ANATOMY_ER99.md](../CORE_ANATOMY_ER99.md), Erich Friedman's live maxmin table (`erich-friedman.github.io/packing/maxmin/`, Nov 2026), and Plasma AI's research wiki (`erdosproblems.ai/wiki/research/distance_multiplicity_interfaces/exact_optimizers`, Oct 2026).
 
 ---
 

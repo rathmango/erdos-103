@@ -1,12 +1,12 @@
 # Cycle 8 Independent Verification Audit — Claude Code Opus 5.5 (fallback verifier)
 
-**Task:** `task_835708046fb7` (dispatch `ctx_63474c58166d`). **Date:** 2026-11-30.
+**Task:** `[redacted-id]` (dispatch `[redacted-id]`). **Date:** 2026-11-30.
 
 **Scope:** branch `research/cycle8`, working tree on top of `151464d`. `main` stays frozen at `151464d8b74e12284ff6d11a2a4de154be4bcd6c`.
 
 **Repository changes:** this report is the only file I wrote. No Lean, Python, JSON or metadata file in the repo was modified. All scratch checks ran in an isolated copy outside the repo.
 
-**Evidence and scripts:** `/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c8_claude_audit/`
+**Evidence and scripts:** `<local-audit-dir>/c8_claude_audit/`
 
 | Path | Contents |
 |---|---|

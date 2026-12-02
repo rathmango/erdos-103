@@ -1,9 +1,9 @@
 # Cycle 5 Abduction Debate & Decision — Erdős #103
 
 - **Date:** 2026-11-30
-- **Debate Partner:** Gemini 4 Carbon (`high`), Dispatch `ctx_de8a3da2d5af` (follow-up of `ctx_2045ef85feee`, Run `run_a10bc22bedba`)
+- **Debate Partner:** Gemini 4 Carbon (`high`), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`, Run `[redacted-id]`)
 - **Audited Inputs:**
-  - [cycle05_opus_audit.md](../verifications/cycle05_opus_audit.md) (Claude Code Opus `xhigh`, Dispatch `ctx_b2d478079ea0`)
+  - [cycle05_opus_audit.md](../verifications/cycle05_opus_audit.md) (Claude Code Opus `xhigh`, Dispatch `[redacted-id]`)
   - Complete contiguous 41-integer certified census (`n = 2..42`, 14 new `n ∈ {21..23, 25..29, 33..36, 39, 40}` Krawczyk-certified at 90 digits & registered against Erich Friedman's live November 2026 table)
   - [BRIDGE_THEOREM_PROOF.md](../BRIDGE_THEOREM_PROOF.md) (audited 100% logically gap-free; polygon-free **Route Ω** Lean 4 architecture added)
 
@@ -55,5 +55,5 @@ Mathematically, **Route Ω** (`(Ω1)–(Ω7)`) is 100% sound. Four subtle Lean 4
    - `Erdos103/Eisenstein.lean` (`EisensteinInt`, Euclidean domain $\implies$ UFD, 6 units, `r_{A_2}(M) ≤ 6 * M.divisors.card`, divisor power bound `τ(M)^9 ≤ C * M`).
    - `Erdos103/BoxBM.lean` (open-box strict-descent Hadwiger–Ohmann 2D Brunn–Minkowski + `|U| ≤ |(U-U)/2|`).
    - `Erdos103/Bridge.lean` (`IsTriangularLatticeSubset`, Parallelogram Injectivity, `(Ω1)–(Ω7)`, unconditional `eventually_h_eq_top_of_triangularLattice_minimiser`), plus `Erdos103/Lattice.lean` (General Unit-Separated Planar Lattice Dichotomy).
-3. **Unified Cycle 6 Independent Audit (Claude Code Opus `xhigh`, `ctx_b2d478079ea0`) & Cycle 6 Debate (Carbon High, `ctx_de8a3da2d5af`):**
+3. **Unified Cycle 6 Independent Audit (Claude Code Opus `xhigh`, `[redacted-id]`) & Cycle 6 Debate (Carbon High, `[redacted-id]`):**
    - Independently verify all new Lean modules (`lake build`, fresh `lake env lean`, `#print axioms`, statement faithfulness) + `n = 43..50` 90-digit Krawczyk certificates + Chebyshev pocket radii $\rho_{\max}$, preparing for Cycle 7 publication/Palomar evaluation.

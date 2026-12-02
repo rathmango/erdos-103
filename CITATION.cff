@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-title: "Project 103: Sharp Onset (n <= 7 vs n = 8), Planar Lattice Obstructions, and Constructive Families for Erdős Problem #103"
+title: "Project 103: Formalization and Computational Study around Erdős Problem #103 (Papers 1 and 2)"
 message: "If you use this software or formalization, please cite it as below."
 type: software
-version: "1.2.0"
-date-released: "2026-11-30"
+version: "2.0.0"
+date-released: "2026-12-02"
 authors:
   - family-names: Jeong
     given-names: Mingyu
@@ -11,20 +11,42 @@ authors:
 repository-code: "https://github.com/rathmango/erdos-103"
 license: Apache-2.0
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0 + Mathlib) formalization and 90-digit Krawczyk-certified
-  computational study around Erdős Problem #103 (multiplicity h(n) of pairwise incongruent
-  diameter-minimizing unit-separated n-point sets in R^2). Formalizes 25 compared theorems
-  across four pillars: (1) complete unconditional exact small-n classification (n = 0..8:
-  Bateman-Erdős 1951 for n = 5, 6, 7 and Bezdek-Fodor 1999 for n = 8) establishing the sharp
-  onset threshold (h n = 1 for all n <= 7, h 8 = top, and IsLeast {n | 2 <= h n} 8);
-  (2) the exact algebraic n = 48 non-congruent rigid twin pair and planar lattice dichotomy;
-  (3) uniform covolume-gap exclusion, quantitative off-lattice defect bounds (Omega(n) and
-  > n^(1/m) for m >= 9), and interior degree >= 3 caging; and (4) constructive Lubachevsky-Graham
-  6k-gon multiplicity families (n = 55, 61, 91, 1 + 3k(k+1)) together with an unconditional
-  refutation of 6k-gon optimality for all k >= 8 (n >= 217).
+  Machine-checked Lean 4 (v4.36.0 + Mathlib v4.36.0) formalization across 34 sorry-free modules
+  and pre-registered high-precision computational audits around Erdős Problem #103 (whether the
+  E(2)-congruence multiplicity h(n) of diameter-minimizing unit-separated n-point sets in R^2
+  tends to infinity; Erdős Problem #103 itself, limsup h(n) >= 2, and exact D(n) for n >= 9
+  remain open). Paper 1 (v1.2.0, Zenodo DOI 10.5281/zenodo.24679838, Palomar Registry
+  PALOMAR-2026-11-30-000030) verifies 25 theorems in Challenge.lean / Solution.lean covering the
+  sharp onset threshold (h(n) = 1 for n <= 7 vs. h(8) = top), exact n = 48 rigid twins,
+  covolume-gap lattice exclusion, interior degree >= 3 caging, and Lubachevsky-Graham 6k-gon
+  multiplicity families with k >= 8 refutation. Paper 2 (Cycles 13-20, anchored at audited
+  commit 71e6677e0ecb749b61ad8199fa227bb5e0e873b8) verifies 54 strictly disjoint theorems in
+  ChallengePaper2.lean / SolutionPaper2.lean across 17 new modules (39,317 lines): sharp
+  Oler-Folkman-Graham packing bounds (c_n <= sqrt(3)/2 + 3/(16 D(n))), constructive 6-sector
+  uphill-shifted strip packing (liminf c_n >= 1/250), unconditional all-lattice exclusion and
+  uniform (3/500) sqrt(n) off-lattice defect, unconditional linear O(D) area stability, O(1)
+  Barbier perimeter stability, O(D^(1/2)) directional width and simultaneous outer/inner Steiner
+  annular circularity around z_0, complete k >= 6 curved-hexagonal refutation (closing n = 127,
+  169 via zero-native_decide Cramer fan-triangle kernel certificates), sharp n >= 3 plateau
+  elimination, unconditional n = 11 bounds, and conditional (h(n) < top) Hopf-Pannwitz cable
+  sandwich, < 2 sqrt(2D - 1) sagitta hull-edge bound, global flex nullity <= |E_diam| + 2,
+  Maxwell unit-strut lower bound >= 2n - 2 pi D - 2, and localized second-order tensegrity
+  rigidity, paired with quarantined 100-digit empirical audits (n = 217 and n = 697).
 keywords:
   - erdos-problems
   - discrete-geometry
   - minimum-diameter-point-sets
   - circle-packing
+  - tensegrity-rigidity
   - lean4
+references:
+  - type: software
+    title: "Sharp onset (n <= 7 vs. n = 8), planar lattice obstructions, and constructive multiplicity families for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "1.2.0"
+    date-released: "2026-11-30"
+    doi: "10.5281/zenodo.24679838"
+    notes: "Paper 1 (Palomar Registry ID PALOMAR-2026-11-30-000030)"

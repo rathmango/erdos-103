@@ -1,7 +1,7 @@
 # Cycle 12 Abduction Debate — Sharp Threshold (`n = 5, 6, 7`: `h = 1` + `h 8 = ⊤`) & `v1.2.0` / Palomar v2 Architecture
 
 - **Date:** 2026-11-30
-- **Debate Partner:** Gemini 4 Carbon High (`dispatch:ctx_0e7a61a0c901`, `task_1b90f3d9f777`)
+- **Debate Partner:** Gemini 4 Carbon High (`dispatch:[redacted-id]`, `[redacted-id]`)
 - **Base Branch:** `research/cycle11` (`4c83874`, Opus `xhigh` PASS, 6/6 kernels) → branching `research/cycle12` (`main` stays frozen at `151464d` until `v1.2.0` merge approval)
 
 ---

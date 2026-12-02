@@ -1,9 +1,9 @@
 # Cycle 4 Abduction Debate & Decision — Erdős #103
 
 - **Date:** 2026-11-30
-- **Debate Partner:** Gemini 4 Carbon (`high`), Dispatch `ctx_2045ef85feee` (follow-up of `ctx_474279dd143e`, Run `run_a10bc22bedba`)
+- **Debate Partner:** Gemini 4 Carbon (`high`), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`, Run `[redacted-id]`)
 - **Audited Inputs:**
-  - [cycle04_opus_audit.md](../verifications/cycle04_opus_audit.md) (Claude Code Opus `xhigh`, Dispatch `ctx_0caff376d9b8`)
+  - [cycle04_opus_audit.md](../verifications/cycle04_opus_audit.md) (Claude Code Opus `xhigh`, Dispatch `[redacted-id]`)
   - Lean 4 Foundations Pack (`Erdos103/`: `Defs`, `Minimiser`, `Release`, `Plateau`, `SmallN` — 53/53 public theorems verified)
   - Certified 80-digit Krawczyk `n = 32` Species A local minimum (`D² = 29.2237548655908259922165666429`)
   - Primary Palomar Registry policy (`submit.palomar-registry.org/llms.txt` & `PalomarPolicy/CONTRIBUTING.md`)
@@ -49,5 +49,5 @@
    - Build the full contiguous, selection-bias-free `n = 2..42` phase diagram (`c_n`, `tri/n`, `rat`, `|Aut|`, Species A vs. B).
 2. **Track 2 (Pre-Lean Rigorous Proof & Explicit Constants for the Erdős `[Er94b]` Lattice-Minimiser Bridge Theorem):**
    - Write a self-contained, fully explicit proof document (`docs/BRIDGE_THEOREM_PROOF.md`) comparing Route A (3-line polar Pythagoras, $k = \Omega(D^{1/3})$, zero Brunn–Minkowski) vs. Route B (central symmetrization $K = \frac{1}{2}(P-P)$ + Jensen, $k = \Omega(D^{1/2})$, sharp explicit $N_0$), plus a complete Python computational scan of ALL squared norms $M = a^2 + ab + b^2$ below the crossover to find EVERY possible rigid $A_2$ candidate!
-3. **Mandatory Independent Audit (Claude Code Opus `xhigh`, `ctx_0caff376d9b8`):**
+3. **Mandatory Independent Audit (Claude Code Opus `xhigh`, `[redacted-id]`):**
    - Independently audit BOTH the 13 missing `n` + `n = 36` (80-digit Krawczyk / tensegrity / Friedman comparison) AND every single line and constant of `docs/BRIDGE_THEOREM_PROOF.md` before Cycle 6 Lean formalization!

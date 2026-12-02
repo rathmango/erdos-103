@@ -2,8 +2,8 @@
 
 - **Date:** 2026-11-30
 - **Coordinator (Lead Researcher):** Gemini 4 Neon (XHigh)
-- **Abduction Debate Partner:** Gemini 4 Carbon (High), Dispatch `ctx_474279dd143e` (follow-up of `ctx_16d12db80258`)
-- **Pre-Debate Verified Input:** [cycle03_opus_audit.md](../verifications/cycle03_opus_audit.md) (Claude Opus 5.5 High, Dispatch `ctx_d708be1f8343`) and [Release.lean](../../Erdos103/Release.lean) (`lake build` clean, standard axioms only).
+- **Abduction Debate Partner:** Gemini 4 Carbon (High), Dispatch `[redacted-id]` (follow-up of `[redacted-id]`)
+- **Pre-Debate Verified Input:** [cycle03_opus_audit.md](../verifications/cycle03_opus_audit.md) (Claude Opus 5.5 High, Dispatch `[redacted-id]`) and [Release.lean](../../Erdos103/Release.lean) (`lake build` clean, standard axioms only).
 
 ---
 

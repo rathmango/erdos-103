@@ -1,8 +1,8 @@
 # Cycle 5 Independent Audit: Claude Code Opus 5.5 (fallback verifier)
 
-**Task:** `task_439064f20c92` → `task_c010777a1b27`. **Date:** 2026-11-30.
+**Task:** `[redacted-id]` → `[redacted-id]`. **Date:** 2026-11-30.
 **Repository:** not modified. `git status` is identical before and after; the ephemeral `uv run --with pillow/matplotlib` did not touch `pyproject.toml` or `uv.lock`.
-**Scripts and evidence:** `/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c5_claude_audit/`
+**Scripts and evidence:** `<local-audit-dir>/c5_claude_audit/`
 
 | File | Purpose |
 |---|---|

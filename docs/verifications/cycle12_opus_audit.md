@@ -1,12 +1,12 @@
 # Cycle 12 + `v1.2.0` Release-Candidate Independent Verification Audit — Claude Code Opus 5.5
 
-**Task:** `task_27fc47a7d228` (dispatch `ctx_9cb462f8ec99`). **Date:** 2026-11-30.
+**Task:** `[redacted-id]` (dispatch `[redacted-id]`). **Date:** 2026-11-30.
 
 **Scope:** branch `research/cycle12`, uncommitted working tree on top of `4c83874`. `main` stays frozen at `151464d8`.
 
 **Repository changes:** this report is the only file I wrote. The scratch comparator copies were built outside the repo and deleted after their results were recorded.
 
-**Evidence and scripts:** `/Users/mingyu/.gemini/antigravity-cli/brain/650225bf-f616-4c63-a573-d42aa4b9dc26/scratch/c12_claude_audit/`
+**Evidence and scripts:** `<local-audit-dir>/c12_claude_audit/`
 
 | File | Contents |
 |---|---|
@@ -96,7 +96,7 @@ All 59 changed lines are `private` → public, or `import` → `public import` (
   - n = 127 record D² = 130.78549736159060 ✓, csc²(π/36) ≈ 131.646 ✓;
   - "≈ 21,000 lines" (actual 20,966) ✓, 17 modules ✓, `Challenge.lean` 368 lines ✓.
 - **Vacuity honesty:** conditional items (h(48), h(55), h(61), h(91), the lattice-minimiser bridges) are labelled conditional in the paper, the README, `formalization.yaml` and the outreach drafts. The "k ≥ 8 vacuous; k = 6, 7 numerically falsified" caveat is present.
-- **Outreach drafts:** **no misattribution**. The only mention of Károly Bezdek is the explicit "do not email `kbezdek@ucalgary.ca`" note, and the endorsement request goes to Prof. Ferenc Fodor with the correct co-author. There is no claim to solve Problem #103, and everything awaits the user's approval with DOI/URL placeholders.
+- **Outreach drafts:** **no misattribution**. The only mention of Károly Bezdek is the explicit "do not email `[redacted-email]`" note, and the endorsement request goes to Prof. Ferenc Fodor with the correct co-author. There is no claim to solve Problem #103, and everything awaits the user's approval with DOI/URL placeholders.
 
 ### Wording and factual items
 

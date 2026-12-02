@@ -1,0 +1,695 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\emergencystretch=1.6em
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\covol}{\operatorname{covol}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Area}{\operatorname{Area}}
+\newcommand{\Perim}{\operatorname{Perim}}
+\newcommand{\diamHull}{\operatorname{diamHull}}
+
+\title{\textbf{Second-Order Packing Bounds, Macroscopic Steiner Circularity,\\
+Curved-Hexagonal Classification, and Microscopic Tensegrity Rigidity\\
+for Erd\H{o}s Problem \#103}}
+
+\author{Mingyu Jeong\thanks{ORCID: \href{https://orcid.org/0009-0004-7781-2004}{0009-0004-7781-2004}. Repository and Lean~4 (\texttt{v4.36.0}) formalization: \url{https://github.com/rathmango/erdos-103} (anchored at audited Lean corpus commit \texttt{71e6677}). Companion Paper~1: Zenodo \texttt{10.5281/zenodo.24679838}, Palomar Registry \texttt{PALOMAR-2026-11-30-000030}.}}
+
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each integer $n \ge 0$, let $D(n)$ be the minimum Euclidean diameter among all $n$-point subsets $A \subset \R^2$ with minimum pairwise distance at least $1$, let $h(n) \in \N \cup \{\infty\}$ denote the number of pairwise incongruent (modulo the full planar isometry group $E(2)$, including reflections) $n$-point sets achieving diameter $D(n)$, and let
+\[
+  c_n := \sqrt{\frac{2\sqrt{3}}{\pi}\,n} - D(n)
+\]
+be the second-order diameter defect relative to the Thue hexagonal-packing leading term. \textbf{Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), and even $\limsup_{n\to\infty} h(n) \ge 2$ or eventual $h(n) \ge 2$, remain unconditionally open}, and exact values of $D(n)$ remain open for all $n \ge 9$.
+
+Building strictly disjointly from our first companion paper~\cite{JeongPaper1} (25 theorems, Palomar entry \texttt{PALOMAR-2026-11-30-000030}), we establish \textbf{54 new machine-checked theorems} across 17 \texttt{sorry}-free Lean~4 (\texttt{v4.36.0} + Mathlib) modules ($39{,}317$ lines added since~\cite{JeongPaper1}; zero warnings, zero \texttt{native\_decide}, zero \texttt{set\_option maxHeartbeats}, verified across six independent kernels against a self-contained Mathlib-only specification \texttt{ChallengePaper2.lean} using strictly \texttt{[propext, Quot.sound, Classical.choice]}). Rather than treating individual regimes in isolation, we show that quantitative two-sided bounds on $c_n$---anchored above by the sharp Oler--Folkman--Graham--Groemer inequality ($c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)}$) and below by an explicit six-sector uphill-shifted armchair strip packing ($c_n \ge \frac{1}{250}$ for large $n$)---force a unified macroscopic-to-microscopic dichotomy:
+\begin{enumerate}
+  \item \textbf{Macroscopic unconditional geometry ($\forall n \ge 3$, no $h(n) < \infty$ assumption):} Every $n$-point diameter minimiser has $O(D)$ isodiametric area deficit, $O(1)$ Barbier perimeter deficit $\pi D - L \le 2\pi(\frac{\sqrt{3}}{2} - c_n) + \frac{2\sqrt{3}}{D}$, $O(D^{1/2})$ directional width stability, simultaneous outer and inner $O(D^{1/2})$ annular circularity around its intrinsic Steiner centroid $z_0$ (with explicit constants $\frac{3\pi}{8}$ and $C_{\mathrm{in}} = 3$), sublinear $5 D^{2/3}$ hull edges, $\Omega(n^{1/4})$ extreme vertices, and uniform $\ge \frac{3}{500}\sqrt{n}$ off-lattice defect across \emph{every} unit-separated planar lattice (including degenerate collinear lattices).
+  \item \textbf{Complete curved-hexagonal boundary ($\forall k \ge 6$) and discrete step structure:} We refute global diameter optimality for every Lubachevsky--Graham $6k$-gon polytype at $n_k = 1 + 3k(k+1)$ for \emph{all} $k \ge 6$ (closing the final gap cases $k = 6, n = 127$ and $k = 7, n = 169$ via zero-\texttt{native\_decide} Cramer fan-triangle kernel certificates alongside $k \ge 8$, leaving only $k \le 5$, notably $n = 61, 91$, as plausible curved-hexagonal minimisers), prove sharp plateau elimination ($\forall n \ge 3,\, h(n) < \infty \implies D(n) < D(n+1)$, sharp at $n = 2$), and establish $D(11) \le 1147/400$ and $5 \le |\ext(A)| \le 8$ at $n = 11$.
+  \item \textbf{Microscopic contact and rigidity obstructions under $h(n) < \infty$:} Assuming $h(n) < \infty$, unit-saturation and localized second-order tensegrity obstructions upgrade hull edges to the sharp circle-sagitta bound $< 2\sqrt{2D - 1}$ and enforce $|E_{\mathrm{diam}}| \le \min(|\ext|, \pi D)$ together with the Hopf--Pannwitz cable sandwich $|\ext| \le 2|E_{\mathrm{diam}}| \le 2|\ext|$, global bilateral flex nullity $\dim V_{\mathrm{flex}} \le |E_{\mathrm{diam}}| + 2$, Maxwell's unit-strut lower bound $|E_{\mathrm{unit}}| \ge 2n - 2\pi D - 2$, pinned-interior Maxwell rigidity, cable-augmented local jamming at every vertex, and support-localized $\sum c = 2$ blocking stresses (with multi-round rattler-peeling lifts).
+  \item \textbf{Quarantined empirical contrast (\texttt{[E]} / \texttt{[E-hp]} / \texttt{[U]}, outside Lean):} Clearly separated from all proved theorems, pre-registered audited numerical studies across $n \in [63, 1057]$ contrast these rigidity obstructions against $0/160$ jammed packings on the unexposed holdout $N_{\mathrm{confirm}}$, persistent $A_2$-seeded shell modulation, 100-digit ($Q = 10^{85}$) closure of $n = 217$ as a first-order rigid 208-vertex core with 9 rattlers (3 interior and 6 hull-vertex rattlers), and refutation of the float64-horizon hypothesis at $n = 697$ via four equal $4.438 \times 10^{-8}$ core--core micro-gaps (while Stage~2 at $n = 697$ remains \texttt{[U]} under $\sim 1.7 \times 10^{-10}$ stress ill-conditioning).
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 52C15, 52C10, 52A40, 52C25. \quad \textbf{arXiv:} \texttt{math.MG}, \texttt{math.CO}, \texttt{math.OC}.
+
+\section{Introduction, Attribution Ledger, and Unified Thesis}
+\label{sec:intro}
+
+Let $\mathcal{S}_n$ denote the collection of $n$-point subsets $A \subset \R^2$ satisfying $\|p - q\| \ge 1$ for all distinct $p, q \in A$. Define the minimum $n$-point diameter, the compact space of $n$-point minimisers, and the $E(2)$-congruence multiplicity by
+\[
+  D(n) := \inf_{A \in \mathcal{S}_n} \diam(A), \quad
+  \mathcal{M}_n := \{A \in \mathcal{S}_n : \diam(A) = D(n)\}, \quad
+  h(n) := |\mathcal{M}_n / {\cong}| \in \N \cup \{\infty\},
+\]
+where $A \cong B$ if $f(A) = B$ for some planar isometry $f \in E(2)$ (including reflections). Erd\H{o}s~\cite{Erdos1994} (Problem~\#103; see also~\cite{ErdosProblems103,FormalConjectures}) asked whether $\lim_{n\to\infty} h(n) = \infty$, observing that even $h(n) \ge 2$ for all sufficiently large $n$ was unknown. Classically, Bateman and Erd\H{o}s~\cite{BatemanErdos1951} proved exact values of $D(n)$ and uniqueness $h(n) = 1$ for $n \le 7$, Bezdek and Fodor~\cite{BezdekFodor1999} established $D(8) = \frac{1}{2\sin(\pi/14)}$ (forcing $h(8) = \infty$ via a free central point), and Fodor~\cite{Fodor1999} studied high-density circular disk packings such as $n = 19$ in a circular container. Nevertheless, \textbf{exact values of $D(n)$ remain open in published mathematics for every $n \ge 9$, and Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, and eventual $h(n) \ge 2$ all remain unconditionally open.}
+
+In our first paper~\cite{JeongPaper1} (\texttt{v1.2.0}, Palomar entry \texttt{PALOMAR-2026-11-30-000030}), we machine-checked 25 theorems establishing the sharp onset threshold $\min\{n : h(n) \ge 2\} = \min\{n : h(n) = \infty\} = 8$, an exact algebraic $n = 48$ non-congruent twin pair, conditional planar lattice dichotomies under $h(n) < \infty$, interior minimum-degree $\ge 3$ caging, and the Lubachevsky--Graham~\cite{LubachevskyGraham1997} curved-hexagonal $6k$-gon family together with its unconditional refutation for $k \ge 8$. (An intermediate Cycle~18 snapshot covering 31 theorems appeared as an archived draft~\cite{JeongPaper2Draft}; the present paper supersedes that draft with the complete 54-theorem Cycle~13--20 theory and 100-digit empirical audit anchored at commit \texttt{71e6677}.)
+
+\subsection{The Central Mathematical Thesis}
+
+By Thue's hexagonal-density benchmark~\cite{Thue1892} (formalized via $A_2$-disk averaging as $\frac{\pi}{4}D(n)^2 \le \frac{\sqrt{3}}{2}n$), the first-order asymptotics of $D(n)$ are governed by $T(n) := \sqrt{\frac{2\sqrt{3}}{\pi}\,n}$. Understanding large-$n$ minimisers therefore hinges on the \emph{second-order diameter defect}
+\begin{equation}
+  c_n := \sqrt{\frac{2\sqrt{3}}{\pi}\,n} - D(n), \qquad
+  c(A) := \sqrt{\frac{2\sqrt{3}}{\pi}\,|A|} - \diam(A) \quad (A \subset \R^2 \text{ finite}),
+  \label{eq:defect}
+\end{equation}
+so that $c(A) = c_n$ for every $A \in \mathcal{M}_n$. Whereas Bondarenko, Hardin, and Saff~\cite{BondarenkoHardinSaff2014} bounded minimal $N$-point diameters in $\R^d$ up to $O(1)$ additive constants (yielding $0 \le c_n \le 2$ in $\R^2$), our core thesis is that \emph{pinning down sharp two-sided second-order bounds on $c_n$ simultaneously unlocks unconditional macroscopic circularity/off-lattice laws and tight conditional microscopic tensegrity obstructions}:
+\begin{enumerate}
+  \item \textbf{Two-sided second-order sandwich (Section~\ref{sec:second-order}):} A triangulation-free $\frac{\sqrt{3}}{4}$-parallel-body proof of Oler's sharp planar packing inequality~\cite{Oler1961,FolkmanGraham1969,Groemer1960} forces $c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)}$ ($\forall n \ge 3$), while a constructive $C_6$-symmetric 5-band uphill-shifted armchair modification of $A_2$ forces $c_n \ge \frac{1}{250}$ for all sufficiently large $n$. Because every unit-separated planar lattice collapses at second order ($c(S) \le 4500\,|S|^{-1/6}$), this strict positive defect floor rules out all planar lattices unconditionally and forces at least $\frac{3}{500}\sqrt{n}$ off-lattice points outside every isometric copy of every unit-separated planar lattice (including degenerate collinear lattices).
+  \item \textbf{Macroscopic hull stability and Steiner annular circularity (Section~\ref{sec:circularity}):} Feeding $c_n \ge 0$ back into the Oler--isodiametric--Barbier master deficit collapses the isodiametric area deficit of $\conv(A)$ from $O(D^2)$ to $O(D)$ and the Barbier perimeter deficit $\pi D - \Perim(P)$ to $O(1)$, unconditionally for every $n \ge 3$. Combining $D$-Lipschitz directional width tents with a right-derivative Fourier--Parseval $|k| \ge 3$ Wirtinger inequality and Hahn--Banach separation traps $\conv(A)$ inside an $O(D^{1/2})$ annulus around its intrinsic Steiner centroid $z_0$.
+  \item \textbf{Complete curved-hexagonal boundary and discrete step structure (Section~\ref{sec:curvedhex}):} Closing the last two open cases $k = 6$ ($n = 127$) and $k = 7$ ($n = 169$) via zero-\texttt{native\_decide} Cramer fan-triangle hull certificates refutes global optimality of \emph{every} Lubachevsky--Graham $6k$-gon polytype for all $k \ge 6$, isolating $k \le 5$ ($n = 61, 91$) as the sole surviving regime. Complementarily, any diameter plateau $D(n) = D(n+1)$ at $n \ge 3$ forces $h(n) = \infty$.
+  \item \textbf{Microscopic contact and rigidity under $h(n) < \infty$ vs.\ empirical rattler-flexibility (Sections~\ref{sec:rigidity}--\ref{sec:empirical}):} If a large-$n$ counterexample to $h(n) = \infty$ exists ($h(n) < \infty$), unit-saturation upgrades convex-hull edges from $5 D^{2/3}$ to the sharp circle-sagitta bound $< 2\sqrt{2D - 1}$, Hopf--Pannwitz alternation gives $|E_{\mathrm{diam}}| \le \min(|\ext|, \pi D)$ and sandwiches $|E_{\mathrm{diam}}|$ between $\frac{1}{2}|\ext|$ and $|\ext|$, bilateral flex nullity is capped at $|E_{\mathrm{diam}}| + 2$, unit struts satisfy $|E_{\mathrm{unit}}| \ge 2n - 2\pi D - 2$, and every vertex is locally jammed by strictly positive strut--cable equilibrium weights. In sharp empirical contrast (Section~\ref{sec:empirical}, outside Lean), audited SLTP sweeps find $0/160$ jammed packings on unexposed holdout integers $N_{\mathrm{confirm}}$, and 100-digit ($Q = 10^{85}$) polishing closes $n = 217$ as a first-order rigid 208-vertex core accompanied by 9 rattlers (3 interior and 6 hull-vertex rattlers; if globally optimal, these rattlers would immediately force $h(217) = \infty$).
+\end{enumerate}
+
+\subsection{Explicit Attribution and Epistemic Quarantine}
+
+To prevent any conflation between newly formalized classical theorems, genuinely new quantitative results, and finite-precision numerical experiments, Table~\ref{tab:attribution} partitions all contributions by mathematical provenance and epistemic status (\texttt{[V]} = Lean~4 kernel-verified or exact-integer certified; \texttt{[E]} = pre-registered float64/LP empirical finding; \texttt{[E-hp]} = 100-digit \texttt{mpmath} + $Q = 10^{85}$ rational/SVD finding; \texttt{[U]} = unresolved).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5.0pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular}{p{0.23\textwidth}p{0.57\textwidth}p{0.13\textwidth}}
+    \toprule
+    \textbf{Category} & \textbf{Mathematical / Computational Content and Primary Attribution} & \textbf{Status} \\
+    \midrule
+    \textbf{I. Classical theorems newly formalized in Lean~4} &
+    $\bullet$ Oler~\cite{Oler1961} / Folkman--Graham~\cite{FolkmanGraham1969} / Groemer~\cite{Groemer1960} sharp planar packing inequality $|A| \le \frac{2}{\sqrt{3}}\Area(P) + \frac{1}{2}\Perim(P) + 1$ and $\limsup c_n \le \frac{\sqrt{3}}{2}$ (sharpening~\cite{BondarenkoHardinSaff2014}), proved via the $\frac{\sqrt{3}}{4}$-parallel body (\texttt{SharpOler.lean}). \newline
+    $\bullet$ Cauchy--Barbier width/perimeter identities and Hurwitz~\cite{Hurwitz1902} / Bonnesen--Fenchel~\cite{BonnesenFenchel1934} Fourier--Wirtinger support-function framework (\texttt{Circularity\allowbreak AndWidthStability.lean}). \newline
+    $\bullet$ Hopf--Pannwitz~\cite{HopfPannwitz1934} diametral chord upper bound, strengthened for minimisers to $|E_{\mathrm{diam}}(A)| \le \min(|\ext(A)|, \pi D(n))$ (\texttt{GlobalRigidity\allowbreak AndHullSharp.lean}). \newline
+    $\bullet$ Sch\"urmann~\cite{Schurmann2002} (see also~\cite{Schurmann2006}) non-lattice optimality for large $n$, formalized uniformly over all planar lattices including $\covol = 0$ (\texttt{SecondOrderBounds.lean}). \newline
+    $\bullet$ Connelly--Whiteley~\cite{ConnellyWhiteley1996} global second-order blocking-stress duality and Torquato--Stillinger~\cite{TorquatoStillinger2001} / Donev et al.~\cite{Donev2004} local jamming (\texttt{Tensegrity2*.lean}). &
+    Lean~4 \texttt{[V]} \newline (zero \texttt{sorry}, 6 kernels) \\
+    \midrule
+    \textbf{II. New quantitative theorems \& formal refutations} &
+    $\bullet$ Explicit 6-sector 5-band uphill-shifted armchair packing exceeding $\frac{2\pi}{\sqrt{3}}R^2$ by $\frac{146}{10000}R$ ($R \ge 2\times 10^5$), giving $\liminf c_n \ge \frac{1}{250}$ (\texttt{SixSectorBounds.lean}). \newline
+    $\bullet$ Uniform lattice collapse $c(S) \le 4500\,|S|^{-1/6}$ and unconditional uniform off-lattice defect $|f(A)\setminus\Lambda| \ge \frac{3}{2}\delta\sqrt{n} \implies \frac{3}{500}\sqrt{n}$ across all unit-separated planar lattices including $\covol = 0$ (\texttt{LatticeSecondOrder.lean}, \texttt{SharpOffLattice\allowbreak AndStability.lean}). \newline
+    $\bullet$ Unconditional ($\forall n \ge 3$) macroscopic stability: $O(D)$ area deficit, $\ell_i \le 5 D^{2/3}$, $n \le 36|\ext|^4$, $O(1)$ Barbier deficit $\le 2\pi(\frac{\sqrt{3}}{2}-c_n)+\frac{2\sqrt{3}}{D}$, $O(D^{1/2})$ width, and simultaneous outer/inner $O(D^{1/2})$ Steiner annular circularity with shared center $z_0$ and constants $\frac{3\pi}{8}$, $C_{\mathrm{in}} = 3$ (\texttt{Circularity\allowbreak AndWidthStability.lean}). \newline
+    $\bullet$ Complete unconditional $\forall k \ge 6$ refutation of Lubachevsky--Graham~\cite{LubachevskyGraham1997} $6k$-gon optimality via zero-\texttt{native\_decide} Cramer fan-triangle kernel certificates at $k = 6, 7$ (\texttt{CurvedHexComplete.lean}), sharp $n \ge 3$ plateau elimination (\texttt{PlateauElimination.lean}), and $n = 11$ brackets $D(11) \le 1147/400$, $5 \le |\ext| \le 8$ (\texttt{Eleven.lean}). \newline
+    $\bullet$ Conditional ($h(n) < \infty$) rigidity suite: sharp sagitta $\ell_i < 2\sqrt{2D - 1}$, cable sandwich $|\ext| \le 2|E_{\mathrm{diam}}| \le 2|\ext|$, flex nullity $\le |E_{\mathrm{diam}}| + 2$, Maxwell strut bound $|E_{\mathrm{unit}}| \ge 2n - 2\pi D - 2$, pinned-interior Maxwell rigidity, support-localized $\sum c = 2$ blocking stress, and multi-round rattler-peeling lifts (\texttt{GlobalRigidity\allowbreak AndHullSharp.lean}, \texttt{Tensegrity*.lean}). &
+    Lean~4 \texttt{[V]} \newline (zero \texttt{sorry}, 6 kernels) \\
+    \midrule
+    \textbf{III. Quarantined empirical audits (outside Lean)} &
+    $\bullet$ Cycles~18--19 pre-registered audits ($n \in [63, 1057]$): $32/71$ Tier-A exact full-$n$ releases \texttt{[V]}; $0/160$ jammed runs on holdout $N_{\mathrm{confirm}}$ (\texttt{Gate C-H4-Penalty [E]}); $A_2$-seeded shell persistence (\texttt{Gate A-ShellPersist [E]}). \newline
+    $\bullet$ Cycle~20 100-digit ($Q = 10^{85}$) audit: $n = 217$ closed as first-order rigid 208-core + 9 rattlers (\texttt{[E-hp]}); $n = 697$ float64-horizon hypothesis refuted via four $4.438\times 10^{-8}$ core micro-gaps while Stage~2 stays \texttt{[U]} ($\delta^* \approx 1.7\times 10^{-10}$ stress ill-conditioning). &
+    \texttt{[E]}, \texttt{[E-hp]}, \newline \texttt{[U]} (outside Lean) \\
+    \midrule
+    \textbf{IV. Open status} &
+    Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, eventual $h(n) \ge 2$, and exact values of $D(n)$ for all $n \ge 9$. &
+    \textbf{OPEN} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Attribution and epistemic ledger separating formalized classical literature, new Lean~4 theorems (54 compared statements in \texttt{ChallengePaper2.lean}), quarantined empirical audits, and open problems.}
+  \label{tab:attribution}
+\end{table}
+
+\paragraph{Notation and convex-hull convention.}
+For any finite set $A \subset \R^2$, write $\ext(A) := \{v \in A : v \notin \conv(A \setminus \{v\})\}$ for its extreme vertices, $N_1(p) := \{q \in A \setminus \{p\} : \|p - q\| = 1\}$ and $N_D(p) := \{q \in A \setminus \{p\} : \|p - q\| = \diam(A)\}$ for unit-strut and diametral-cable neighbors of $p \in A$, and $E_{\mathrm{unit}}(A)$, $E_{\mathrm{diam}}(A)$ for the sets of unordered unit-distance and diametral pairs in $A$. Whenever $A$ is non-collinear (in particular for every $A \in \mathcal{M}_n$ with $n \ge 3$), its $m := |\ext(A)| \ge 3$ extreme vertices admit a canonical counterclockwise convex-hull enumeration $P = (v_0, \dots, v_{m-1})$ (\texttt{HullPoly A m} in \texttt{ChallengePaper2.lean}, matching \texttt{BezdekFodor8.CyclicPoly}). In \texttt{ChallengePaper2.lean}, \texttt{HullPoly} carries the Reinhardt~\cite{Reinhardt1922} perimeter field $\Perim(P) \le 2 m D \sin(\pi/(2m))$ (\texttt{perim\_le}), and our first two compared theorems (\texttt{Paper2.exists\_hullPoly\_of\_not\_collinear} and \texttt{Paper2.exists\_hullPoly\_of\_isMinimiser}) machine-certify inside \texttt{ChallengePaper2.lean} itself that \texttt{HullPoly} at $m = |\ext(A)|$ is nonempty for every non-collinear finite set $A$ and every $n$-minimiser ($n \ge 3$).
+
+\section{Two-Sided Second-Order Packing Bounds and Off-Lattice Defects}
+\label{sec:second-order}
+
+\subsection{Zero-Triangulation Parallel-Body Formalization of Sharp Oler (1961)}
+
+\begin{theorem}[Sharp Oler / Folkman--Graham packing and asymptotic defect ceiling]
+\label{thm:sharp-oler}
+\emph{(Formalized in \texttt{SharpOler.lean}, \texttt{HullDefectScaling.lean}, and \texttt{SecondOrderBounds.lean}.)}
+Every non-collinear finite set $A \subset \R^2$ admits a counterclockwise convex-hull polygon $P$ on $\ext(A)$ with $m = |\ext(A)| \ge 3$ (in particular every $A \in \mathcal{M}_n$ for $n \ge 3$). If $A$ is unit-separated, then for every \texttt{HullPoly} enumeration $P$ of $\ext(A)$,
+\begin{equation}
+  |A| \le \frac{2}{\sqrt{3}}\,\Area(P) + \frac{1}{2}\,\Perim(P) + 1.
+  \label{eq:oler}
+\end{equation}
+Consequently, unconditionally:
+\begin{enumerate}
+  \item $0 \le c_n \le \frac{11}{10}$ for all $n \in \N$;
+  \item $c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)}$ for all $n \ge 3$;
+  \item $\limsup_{n\to\infty} c_n \le \frac{\sqrt{3}}{2} \approx 0.8660254$ ($\forall \varepsilon > 0,\ \forall^\infty n,\ c_n < \frac{\sqrt{3}}{2} + \varepsilon$).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof architecture.}
+Classical proofs of Oler~\cite{Oler1961} and Folkman--Graham~\cite{FolkmanGraham1969} triangulate the point set $A$ or induct via chord cuts. To avoid planar triangulation topology in Lean~4, \texttt{SharpOler.lean} works directly on the $\frac{\sqrt{3}}{4}$-parallel body $Q := \{x \in \R^2 : \operatorname{dist}(x, \conv(A)) \le \frac{\sqrt{3}}{4}\}$, whose Lebesgue area satisfies $\vol(Q) \le \Area(P) + \frac{\sqrt{3}}{4}\Perim(P) + \frac{3\pi}{16}$. Partitioning $Q$ modulo measure-zero bisectors into closed convex Voronoi cells $W_{\mathrm{cl}}(p) := V_{\mathrm{cl}}(p) \cap Q$ and introducing the universal depth threshold $\tau := \frac{1}{2} - \frac{\sqrt{3}}{4}$:
+\begin{itemize}
+  \item \emph{Interior vertices $p \in A \setminus \ext(A)$:} Using maximal-disjoint depth-$\frac{\sqrt{3}}{4}$ edge caps and a straddle dominance lemma inside $B(p, 1/\sqrt{3})$, three depth regimes---(I.1) all active edges at depth $h_j \ge \tau$, (I.2) a unique shallow edge $h_1 < \tau$ augmented by an ear rectangle $R_{\mathrm{ear}}(h_1) \subseteq W_{\mathrm{cl}}(p)$ and $30^\circ$ side half-caps, and (I.3) two shallow edges $h_1, h_2 < \tau$ containing an explicit 4-corner convex quadrilateral---each yield $\vol(W_{\mathrm{cl}}(p)) \ge \frac{\sqrt{3}}{2}$.
+  \item \emph{Extreme vertices $v_i \in \ext(A)$:} Letting $\beta_i \in (0, \pi)$ denote the exterior turning angle at $v_i$, decomposing $W_{\mathrm{cl}}(v_i)$ into its exterior sector ($\frac{3}{32}\beta_i$), two $\frac{1}{2}\times\frac{\sqrt{3}}{4}$ flanking rectangles ($\frac{\sqrt{3}}{4}$), and an inner corner region (or a 4-corner quadrilateral when an opposite edge has depth $< \tau$) yields $\vol(W_{\mathrm{cl}}(v_i)) \ge \frac{\sqrt{3}}{2} - (\frac{\sqrt{3}}{4\pi} - \frac{3}{32})\beta_i$.
+\end{itemize}
+Summing over $A$ with $\sum_{i=0}^{m-1} \beta_i = 2\pi$ cancels $\frac{3\pi}{16}$ identically and establishes~\eqref{eq:oler}. Combining~\eqref{eq:oler} on $A \in \mathcal{M}_n$ ($n \ge 3$) with $\Area(P) \le \frac{\pi}{4}D^2$, $\Perim(P) \le \pi D$, and $\frac{2\sqrt{3}}{\pi} - \frac{3}{4} < \frac{3}{8}$ yields $(D + c_n)^2 \le (D + \frac{\sqrt{3}}{2})^2 + \frac{3}{8} < (D + \frac{\sqrt{3}}{2} + \frac{3}{16D})^2$, proving~(2) and~(3).
+
+\subsection{Simultaneous Six-Sector Strip Packing and Uniform \texorpdfstring{$\Omega(\sqrt{n})$}{Omega(sqrt n)} Off-Lattice Defects}
+
+\begin{theorem}[Six-sector armchair packing and uniform $\Omega(\sqrt{n})$ off-lattice defects]
+\label{thm:six-sector}
+\emph{(Formalized in \texttt{SixSectorBounds.lean}, \texttt{LatticeSecondOrder.lean}, \texttt{SecondOrderBounds.lean}, and \texttt{SharpOffLatticeAndStability.lean}.)}
+\begin{enumerate}
+  \item \textbf{Constructive six-sector packing above Thue:} For every real radius $R \ge 200{,}000$, there exists a finite unit-separated set $S \subset \overline{B}(0, R)$ satisfying
+  \begin{equation}
+    |S| \ge \frac{2\pi}{\sqrt{3}}\,R^2 + \frac{146}{10000}\,R.
+    \label{eq:sixsector}
+  \end{equation}
+  \item \textbf{Uniform positive second-order defect floor:} For all sufficiently large $n$ (explicitly $n \ge 1.6 \times 10^{11}$),
+  \[
+    c_n \ge \frac{1}{250} = 0.004.
+  \]
+  Hence $\frac{1}{250} \le \liminf_{n\to\infty} c_n \le \limsup_{n\to\infty} c_n \le \frac{\sqrt{3}}{2}$.
+  \item \textbf{Universal lattice second-order collapse and unconditional all-lattice exclusion:} For every $\varepsilon > 0$, there exists $N_0(\varepsilon)$ independent of $(v_1, v_2)$ such that every $n$-point subset $S \subset \Lambda(v_1, v_2)$ ($n \ge N_0(\varepsilon)$) of any non-degenerate unit-separated planar lattice satisfies $c(S) < \varepsilon$. Consequently, for all sufficiently large $n$, no $A \in \mathcal{M}_n$ is congruent to a subset of \emph{any} unit-separated planar lattice $\Lambda(v_1, v_2)$ (including degenerate collinear lattices of covolume $0$ and $A_2$), with \emph{no} hypothesis on $h(n)$.
+  \item \textbf{Unconditional uniform $\Omega(\sqrt{n})$ off-lattice defect:} Whenever $\delta > 0$ satisfies $\forall^\infty n,\, c_n \ge \delta$, there exists $N_1(\delta)$ \emph{uniform} across all $A \in \mathcal{M}_n$, all set-separated planar lattices $\Lambda(v_1, v_2)$ (including $\covol(v_1, v_2) = 0$), and all $f \in E(2)$ such that for all $n \ge N_1(\delta)$,
+  \[
+    \bigl|f(A) \setminus \Lambda(v_1, v_2)\bigr| \ge \frac{3}{2}\,\delta\sqrt{n}.
+  \]
+  Instantiating $\delta = \frac{1}{250}$ yields $\bigl|f(A) \setminus \Lambda(v_1, v_2)\bigr| \ge \frac{3}{500}\sqrt{n}$ unconditionally for all sufficiently large $n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92, >=Stealth]
+    % Left panel: 6-sector C6 disk
+    \begin{scope}[shift={(-4.4,0)}]
+      \fill[blue!4] (0,0) circle (2.25);
+      \draw[thick, gray!70] (0,0) circle (2.25);
+      \foreach \ang in {0,60,120,180,240,300} {
+        \begin{scope}[rotate=\ang]
+          \fill[orange!32] (-0.31,2.00) -- (-0.31,2.228) arc[start angle=97.9, end angle=82.1, radius=2.25] -- (0.31,2.00) -- cycle;
+          \draw[orange!80!black, thick] (-0.31,2.228) arc[start angle=97.9, end angle=82.1, radius=2.25];
+          \draw[dashed, gray!55] (0,0) -- ({2.25*cos(60)},{2.25*sin(60)});
+        \end{scope}
+      }
+      \fill (0,0) circle (1.5pt) node[below right, font=\scriptsize] {$0$};
+      \draw[<->, thin, blue!70!black] (0,0) -- (-1.948,-1.125) node[midway, above left=-1pt, font=\scriptsize] {$R$};
+      \node[font=\scriptsize, align=center] at (0,2.68) {Top modified arc\\$|x|/R \le 3/40$ (5 bands)};
+      \draw[->, thick, green!50!black] (1.12,2.14) arc[start angle=62, end angle=34, radius=2.42]
+        node[midway, above right=-1pt, font=\scriptsize] {$\operatorname{rot}_{60}$};
+      \node[font=\scriptsize, align=center] at (0,-2.82) {(a) Simultaneous $C_6$ boundary arcs;\\$\phi_{60}(a,b)=(-b,a+b)$ on $(\Z/10^5\Z)^2$};
+    \end{scope}
+
+    % Right panel: Period-4 uphill-shifted armchair pocket (cleanly spaced)
+    \begin{scope}[shift={(3.55,-0.15)}]
+      % Boundary curve and secant envelope
+      \draw[thick, blue!70!black, domain=-3.05:3.05, samples=40] plot (\x, {1.92 - 0.065*\x*\x});
+      \node[blue!70!black, font=\scriptsize, anchor=south west] at (1.35,1.82) {$\sqrt{R^2 - x^2}$};
+      \draw[dashed, red!65!black] (-2.95,1.88) -- (2.95,1.38);
+      \node[red!65!black, font=\scriptsize, anchor=west] at (1.55,1.22) {secant $sl_0, sl_1$};
+
+      % 4 columns of A2: k-1, k (carved -> doubled), k+1, k+2
+      \foreach \xc/\lbl in {-2.25/{k{-}1}, -0.75/{k}, 0.75/{k{+}1}, 2.25/{k{+}2}} {
+        \draw[gray!35] (\xc,-1.55) -- (\xc,1.85);
+        \node[font=\scriptsize, gray!70!black] at (\xc,-1.82) {col.\ $\lbl$};
+      }
+      % Base kept lattice points
+      \foreach \y in {-1.25,-0.15} {
+        \fill[black] (-2.25,\y) circle (2pt);
+        \fill[black] (0.75,\y) circle (2pt);
+      }
+      \foreach \y in {-0.70,0.40} {
+        \fill[black] (-0.75,\y) circle (2pt);
+        \fill[black] (2.25,\y) circle (2pt);
+      }
+      \fill[black] (-2.25,0.95) circle (2pt);
+      \fill[black] (0.75,0.95) circle (2pt);
+      \fill[black] (2.25,1.40) circle (2pt);
+
+      % Carved top point in col k (mod 4)
+      \draw[red!80!black, thick] (-0.75,1.62) circle (2.7pt);
+      \draw[red!80!black, thick] (-0.83,1.54) -- (-0.67,1.70);
+      \draw[red!80!black, thick] (-0.83,1.70) -- (-0.67,1.54);
+      \node[red!80!black, font=\scriptsize] at (-0.75,2.14) {carve $1$};
+      \draw[->, thin, red!80!black] (-0.75,1.98) -- (-0.75,1.72);
+
+      % Inserted uphill-shifted pair p_L, p_R
+      \fill[orange!90!black] (-1.42,1.42) circle (2.4pt);
+      \node[orange!85!black, font=\scriptsize, below left=-1pt] at (-1.42,1.40) {$p_L$};
+      \fill[orange!90!black] (-0.30,1.42) circle (2.4pt);
+      \node[orange!85!black, font=\scriptsize, below right=-1pt] at (-0.28,1.40) {$p_R$};
+      \draw[orange!90!black, thick] (-1.42,1.42) -- (-0.30,1.42);
+      \node[orange!85!black, font=\scriptsize] at (-0.86,1.15) {$2\,\mathrm{dx}=1$};
+
+      % Uphill shift arrow cleanly separated below
+      \draw[->, thick, purple!75!black] (-0.75,0.82) -- (-0.98,0.82);
+      \node[purple!75!black, font=\scriptsize] at (-0.86,0.58) {uphill shift $s_0$};
+
+      \node[font=\scriptsize, align=center] at (0,-2.67) {(b) Period-4 pocket doubling (carve $1$, insert $2$):\\net gain $+6\times\text{5 bands} \ge \frac{146}{10000}\,R$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Constructive six-sector 5-band uphill-shifted armchair packing (\texttt{SixSectorBounds.lean}, Theorem~\ref{thm:six-sector}). Rotating the five rational armchair bands across all six $60^\circ$ boundary arcs via the discrete bijection $\phi_{60}$ boosts the uniform asymptotic defect floor by $400\times$ from $10^{-5}$ to $1/250$.}
+  \label{fig:sixsector}
+\end{figure}
+
+\paragraph{Proof architecture and exact rational band parameters.}
+In \texttt{SecondOrderBounds.lean}, a single-sector period-4 armchair modification first gave $c_n \ge 10^{-5}$. In \texttt{SixSectorBounds.lean} (Figure~\ref{fig:sixsector}), we partition $|x|/R \in [0, 3/40]$ into five equal bands $[u_0, u_1]$ of width $\frac{3}{200}$, each using exact half-spacing $\mathrm{dx} = \frac{1}{2}$, exact cut threshold $h_{\mathrm{Cut}} = 1 - t_{\mathrm{Lo}}$, linear secant slope envelopes $[sl_0, sl_1]$ on $\sqrt{R^2 - x^2}$, and an uphill horizontal shift $s_0$ toward $x = 0$:
+\begin{center}
+  \footnotesize
+  \setlength{\tabcolsep}{5.4pt}
+  \begin{tabular}{ccccccccc}
+    \toprule
+    Band & $u_0$ & $u_1$ & $s_0$ & $h_{\mathrm{Cut}}$ & $t_{\mathrm{Lo}}$ & $t_{\mathrm{Dbl}}$ & $sl_0$ & $sl_1$ \\
+    \midrule
+    0 & $0$ & $3/200$ & $19/2000$ & $1217/2500$ & $1283/2500$ & $9477/10000$ & $0$ & $1501/100000$ \\
+    1 & $3/200$ & $3/100$ & $7/250$ & $2369/5000$ & $2631/5000$ & $4799/5000$ & $1500/100000$ & $3002/100000$ \\
+    2 & $3/100$ & $9/200$ & $47/1000$ & $288/625$ & $337/625$ & $2427/2500$ & $3001/100000$ & $4505/100000$ \\
+    3 & $9/200$ & $3/50$ & $131/2000$ & $4477/10000$ & $5523/10000$ & $9809/10000$ & $4504/100000$ & $6011/100000$ \\
+    4 & $3/50$ & $3/40$ & $21/250$ & $2173/5000$ & $2827/5000$ & $99/100$ & $6010/100000$ & $7522/100000$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+All separation margins (of order $1.9\times 10^{-4}$ to $8.6\times 10^{-4}$) are kernel-certified over $\Q$ using $\frac{866025}{10^6} < \frac{\sqrt{3}}{2} < \frac{86603}{10^5}$ (quoting the exact rationals above is essential, as the thin linearised margins would not survive decimal rounding). Working on the finite shift grid $(\Z/10^5\Z)^2$ with $e_1 = (0, 1)$ and $e_2 = (\frac{\sqrt{3}}{2}, \frac{1}{2})$, the $60^\circ$ clockwise isometry $\operatorname{rot}_{60}$ acts via the exact bijection $\phi_{60}(a, b) = (-b, a+b)$ modulo $A_2$, placing six pairwise-distant ($> 0.7R$) modified arcs around $\partial B(0, R)$ with identical shift averages. Discrete pigeonhole at $R \ge 200{,}000$ yields~\eqref{eq:sixsector} (against a continuum 6-sector model gain $\approx 0.01567 R$, leaving $\approx 0.00107 R$ to absorb guard-column and $10^{-5}$-grid discretization losses; accordingly, $\frac{1}{250}$ is a conservative bound for this construction and is \emph{not} claimed sharp).
+
+For parts~(3)--(4), \texttt{LatticeSecondOrder.lean} proves Pick's theorem on $\Z^2$ triangles and deduces $|S_{\mathrm{on}}| \le \frac{\pi}{2\sqrt{3}}D^2 + 4000\,D^{2/3}$ (hence $c(S) \le 4500\,|S|^{-1/6}$) uniformly over all Gauss-reduced bases of non-degenerate unit-separated lattices, while any collinear ($\covol = 0$) set satisfies $|S_{\mathrm{on}}| \le D + 1$. Substituting $D(n) \le T(n) - \delta$ into $|S_{\mathrm{on}}| + |S_{\mathrm{off}}| = n$ yields $|S_{\mathrm{off}}| \ge \frac{\pi}{\sqrt{3}}\delta T(n) - O(T(n)^{2/3}) \ge \frac{3}{2}\delta\sqrt{n}$ uniformly across all planar lattices and isometries.
+
+\section{Macroscopic Unconditional Convex-Hull Stability and Steiner Circularity}
+\label{sec:circularity}
+
+\begin{theorem}[Unconditional macroscopic area, perimeter, width, and Steiner annular circularity]
+\label{thm:circularity}
+\emph{(Formalized in \texttt{SharpOffLatticeAndStability.lean}, \texttt{HullDefectScaling.lean}, and \texttt{CircularityAndWidthStability.lean}.)}
+Let $n \ge 3$, let $A \in \mathcal{M}_n$ with $D = D(n)$ and $c = c_n$, and let $P$ be any counterclockwise \texttt{HullPoly} enumeration of $\ext(A)$ ($m = |\ext(A)| \ge 3$) with edge lengths $\ell_i = \|v_{i+1} - v_i\|$, directional width $w_P(\theta) = h_P(\theta) + h_P(\theta + \pi)$, odd support function $g_P(\theta) = \frac{1}{2}(h_P(\theta) - h_P(\theta + \pi))$, and intrinsic Steiner centroid
+\[
+  z_0(P) := \frac{2}{\pi}\int_0^\pi g_P(\theta)\,(\cos\theta, \sin\theta)\,d\theta.
+\]
+Then unconditionally (with \emph{no} hypothesis on $h(n)$):
+\begin{enumerate}
+  \item \textbf{Master deficit and $O(D)$ area stability:}
+  \[
+    \frac{2}{\sqrt{3}}\Bigl(\frac{\pi}{4}D^2 - \Area(P)\Bigr) + \frac{1}{2}\bigl(\pi D - \Perim(P)\bigr) \le \frac{\pi}{\sqrt{3}}\Bigl(\frac{\sqrt{3}}{2} - c\Bigr)D - \frac{\pi}{2\sqrt{3}}c^2 + 1,
+  \]
+  \[
+    \frac{\pi}{4}D^2 - \Area(P) \le \frac{\pi}{2}\Bigl(\frac{\sqrt{3}}{2} - c\Bigr)D + \frac{\sqrt{3}}{2} \le \frac{\pi\sqrt{3}}{4}\,D + \frac{\sqrt{3}}{2}.
+  \]
+  \item \textbf{Sublinear hull edges and extreme-vertex growth:} $\sum_{i=0}^{m-1} \ell_i^3 \le 24\pi(\frac{\sqrt{3}}{2} - c)D^2 + 24\sqrt{3}\,D$, $\max_i \ell_i \le 5\,D^{2/3}$, and $n \le 36\,|\ext(A)|^4$.
+  \item \textbf{Polygon area--perimeter and $O(1)$ Barbier stability:} $4\,\Area(P) \le D\,\Perim(P)$ and
+  \[
+    0 \le \pi D - \Perim(P) \le 2\pi\Bigl(\frac{\sqrt{3}}{2} - c\Bigr) + \frac{2\sqrt{3}}{D}.
+  \]
+  \item \textbf{$O(D^{1/2})$ directional width stability:} For every angle $\theta \in \R$,
+  \[
+    w_P(\theta) \ge D - \sqrt{2\pi\Bigl(\frac{\sqrt{3}}{2} - c\Bigr)D + 2\sqrt{3}}.
+  \]
+  \item \textbf{Simultaneous outer and inner $O(D^{1/2})$ annular circularity around $z_0 = z_0(P)$:} Setting
+  \[
+    E_{\mathrm{out}} := \frac{3\pi}{8}\sqrt{\Bigl(\frac{\sqrt{3}}{2} - c\Bigr)D + \frac{\sqrt{3}}{\pi}}, \qquad
+    E_w := \frac{1}{2}\sqrt{2\pi\Bigl(\frac{\sqrt{3}}{2} - c\Bigr)D + 2\sqrt{3}},
+  \]
+  every $x \in A$ satisfies $\|x - z_0\| \le \frac{D}{2} + E_{\mathrm{out}}$, and simultaneously
+  \[
+    \overline{B}\Bigl(z_0,\, \frac{D}{2} - E_w - E_{\mathrm{out}}\Bigr) \subseteq \conv(A)
+    \quad\text{and}\quad
+    \overline{B}\Bigl(z_0,\, \frac{D}{2} - 3\sqrt{D}\Bigr) \subseteq \conv(A),
+  \]
+  where the clean absolute inner constant $C_{\mathrm{in}} = 3$ ($> C_{\mathrm{in}}^* \approx 2.8947$) is non-vacuous for $D > 36$ ($n \gtrsim 1200$) and vacuously true via $\overline{B}(z_0, r) = \emptyset$ when $D \le 36$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92, >=Stealth]
+    % Left panel: Steiner annular circularity
+    \begin{scope}[shift={(-4.35,0)}]
+      \fill[blue!8] (0,0) circle (2.05);
+      \draw[dashed, blue!70!black, thick] (0,0) circle (2.05);
+      \draw[thick, black, fill=green!8]
+        (1.86,0.14) -- (1.30,1.38) -- (0.11,1.88) -- (-1.24,1.42) -- (-1.85,0.20)
+        -- (-1.40,-1.25) -- (-0.15,-1.87) -- (1.31,-1.35) -- cycle;
+      \fill[white] (0,0) circle (1.35);
+      \fill[orange!12] (0,0) circle (1.35);
+      \draw[thick, orange!85!black] (0,0) circle (1.35);
+      \fill (0,0) circle (1.6pt) node[below, font=\scriptsize] {$z_0$};
+      \draw[->, thin, orange!85!black] (0,0) -- ({1.35*cos(26)},{1.35*sin(26)});
+      \node[orange!85!black, font=\scriptsize, anchor=west] at (0.22,2.24) {$r_{\mathrm{in}} = \frac{D}{2}-E_w-E_{\mathrm{out}}$};
+      \draw[->, thin, orange!85!black] (0.95,2.08) -- ({1.35*cos(55)},{1.35*sin(55)});
+      \draw[->, thin, blue!70!black] (0,0) -- ({2.05*cos(135)},{2.05*sin(135)});
+      \node[blue!70!black, font=\scriptsize, anchor=east] at (-0.28,2.24) {$r_{\mathrm{out}} = \frac{D}{2}+E_{\mathrm{out}}$};
+      \draw[->, thin, blue!70!black] (-1.20,2.08) -- ({2.05*cos(125)},{2.05*sin(125)});
+      \node[green!45!black, font=\scriptsize] at (0,-1.60) {$\conv(A)$};
+      \node[font=\scriptsize, align=center] at (0,-2.65) {(a) Unconditional ($\forall n \ge 3$) $O(D^{1/2})$\\Steiner annulus around $z_0(P)$};
+    \end{scope}
+
+    % Right panel: Conditional circle-sagitta hull edge bound
+    \begin{scope}[shift={(3.95,0)}]
+      \fill[green!8] (-2.15,-1.45) -- (-1.65,0.28) -- (1.65,0.28) -- (2.15,-1.45) -- cycle;
+      \draw[thick, black] (-2.15,-1.45) -- (-1.65,0.28) -- (1.65,0.28) -- (2.15,-1.45);
+      \draw[dashed, blue!65!black, thick] (-2.25,-0.04) arc[start angle=128, end angle=52, radius=3.65];
+      \fill (-1.65,0.28) circle (2pt) node[left=3pt, font=\scriptsize] {$v_i$};
+      \fill (1.65,0.28) circle (2pt) node[right=3pt, font=\scriptsize] {$v_{i+1}$};
+      \fill (0,0.28) circle (1.6pt) node[below right=-1pt, font=\scriptsize] {$m_i$};
+      \fill[red!80!black] (0,1.25) circle (2.2pt) node[above=3pt, font=\scriptsize] {$z_* \in \diamHull(A)$};
+      \draw[<->, thick, red!80!black] (0,0.32) -- (0,1.21);
+      \node[red!80!black, font=\scriptsize, anchor=west] at (0.18,1.02) {$s = D - \sqrt{D^2 - \ell_i^2/4}$};
+      \fill[purple!80!black] (-0.75,-0.38) circle (2pt) node[below left=-1pt, font=\scriptsize] {$q \in A$};
+      \draw[dotted, thick, purple!80!black] (0,1.25) -- (-0.75,-0.38);
+      \node[purple!80!black, font=\scriptsize, anchor=east] at (-0.42,0.82) {$\|z_*-q\| < 1$};
+      \draw[<->, thin, black] (-1.65,-0.98) -- (1.65,-0.98)
+        node[midway, below, font=\scriptsize] {$\ell_i = \|v_{i+1}-v_i\|$};
+      \draw[densely dotted, gray] (-1.65,0.28) -- (-1.65,-1.05);
+      \draw[densely dotted, gray] (1.65,0.28) -- (1.65,-1.05);
+      \node[font=\scriptsize, align=center] at (0,-2.65) {(b) Conditional ($h(n)<\infty$) sagitta:\\$s \le \|z_*-q\| < 1 \implies \ell_i < 2\sqrt{2D-1}$};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Macroscopic vs.\ microscopic hull geometry: (a) Theorem~\ref{thm:circularity}(5) traps $\conv(A)$ unconditionally inside an $O(D^{1/2})$ annulus around $z_0(P)$; (b) under $h(n) < \infty$, Theorem~\ref{thm:rigidity1}(2) upgrades convex-hull edges from $5 D^{2/3}$ to the sharp circle-sagitta bound $< 2\sqrt{2D-1}$.}
+  \label{fig:annulus-sagitta}
+\end{figure}
+
+\paragraph{Proof architecture.}
+Rewriting $|A| = n = \frac{\pi}{2\sqrt{3}}(D + c)^2$ in~\eqref{eq:oler} produces the exact algebraic deficit~(1); nonnegativity $\pi D - \Perim(P) \ge 0$ drops the area deficit to $O(D)$, and combining~(1) with the chord-sagitta area deficit $\frac{\pi}{4}D^2 - \Area(P) \ge \frac{1}{48D}\sum_i \ell_i^3$ (\texttt{LatticeSecondOrder.lean}) gives~(2). On the folded $\pi$-periodic edge-angle partition (\texttt{WidthPartition}), telescoping $\int_{\beta_k}^{\beta_{k+1}} \langle d_k, u(\theta)\rangle\,d\theta$ yields Cauchy's identity $\int_0^\pi w_P(\theta)\,d\theta = \Perim(P)$ and $4\,\Area(P) \le D\,\Perim(P)$, whence $D(\pi D - \Perim(P)) \le 4(\frac{\pi}{4}D^2 - \Area(P))$ implies~(3). Direct maximization $w_P(\theta) = \max_{i,j}\langle v_i - v_j, u(\theta)\rangle$ proves $w_P$ is $D$-Lipschitz without referencing support-norm bounds; embedding a $D$-Lipschitz tent of half-width $M/D \le 1 < \pi/2$ under $D - w_P \ge 0$ yields $M^2/D \le \pi D - \Perim(P)$, proving~(4). Finally, for $\tilde{g}(\theta) := g_P(\theta) - \langle z_0(P), u(\theta)\rangle$, $\pi$-antiperiodicity kills all even Fourier modes on $\R/2\pi\Z$ while the choice of $z_0(P)$ kills the $k = \pm 1$ modes. Applying Mathlib's right-derivative Fourier coefficient theorem (\texttt{fourierCoeffOn\_of\_hasDeriv\_right}) and Parseval's identity (\texttt{tsum\_sq\_fourierCoeffOn}) to the piecewise-smooth $\tilde{g}$ forces $\int_0^\pi \tilde{g}'^2 \ge 9\int_0^\pi \tilde{g}^2$, hence $\int_0^\pi \tilde{g}'^2 \le \frac{9}{8}(\frac{\pi}{4}D^2 - \Area(P))$. Anchoring at a zero $\tilde{g}(\theta_0) = 0$ (by the intermediate value theorem on $\tilde{g}(\theta_0 + \pi) = -\tilde{g}(\theta_0)$) gives $2|\tilde{g}(\theta)| \le \int_{\theta_0}^{\theta_0+\pi}|\tilde{g}'|$, so Cauchy--Schwarz yields $|\tilde{g}(\theta)| \le E_{\mathrm{out}}$; geometric Hahn--Banach separation then converts $h_P(\theta) - \langle z_0, u(\theta)\rangle = \frac{1}{2}w_P(\theta) + \tilde{g}(\theta)$ into both disks of~(5) (Figure~\ref{fig:annulus-sagitta}(a)). Notice that if $\lim_{n\to\infty} c_n = \frac{\sqrt{3}}{2}$ held along a subsequence, every leading $(\frac{\sqrt{3}}{2} - c_n)$ coefficient in~(1)--(5) would vanish!
+
+\section{Complete Curved-Hexagonal Classification (\texorpdfstring{$k \ge 6$}{k >= 6}), Plateau Elimination, and \texorpdfstring{$n = 11$}{n = 11}}
+\label{sec:curvedhex}
+
+\begin{theorem}[Complete $\forall k \ge 6$ curved-hexagonal refutation, plateau elimination, and $n = 11$ brackets]
+\label{thm:curvedhex}
+\emph{(Formalized in \texttt{CurvedHexComplete.lean}, \texttt{PlateauElimination.lean}, and \texttt{Eleven.lean}.)}
+\begin{enumerate}
+  \item \textbf{Complete formal refutation of Lubachevsky--Graham $6k$-gon optimality ($\forall k \ge 6$):} Unconditionally,
+  \[
+    D(127) < \frac{1}{\sin(\pi/36)}, \qquad
+    D(169) < \frac{1}{\sin(\pi/42)},
+  \]
+  and hence $\forall k \ge 6$, $D\bigl(1 + 3k(k+1)\bigr) < \dfrac{1}{\sin(\pi/(6k))}$.
+  In particular, for every integer $k \ge 6$ and every permutation $\mathrm{perm} : \operatorname{Fin} k \simeq \Z/k\Z$, the Lubachevsky--Graham configuration $\operatorname{curvedHex}(\mathrm{perm})$ is \emph{not} a diameter minimiser.
+  \item \textbf{Sharp plateau elimination:} For every integer $n \ge 3$, $D(n) = D(n+1) \implies h(n) = \infty$ (equivalently $h(n) < \infty \implies D(n) < D(n+1)$). This threshold is sharp at $n = 2$: $D(2) = D(3) = 1$ while $h(2) = 1$.
+  \item \textbf{Unconditional $n = 11$ bounds:} $D(11) \le \frac{1147}{400} = 2.8675$, and every $A \in \mathcal{M}_{11}$ satisfies $5 \le |\ext(A)| \le 8$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Zero-\texttt{native\_decide} Cramer fan-triangle certificates and plateau collapse.}
+In~\cite{JeongPaper1}, rational-centre $A_2$ disk cuts and lattice averaging refuted $6k$-gon optimality for all $k \ge 8$, leaving $k = 6$ ($n = 127$) and $k = 7$ ($n = 169$) open in Lean~4 because pure $A_2$ disks no longer beat $\csc(\pi/36) \approx 11.473713$ or $\csc(\pi/42) \approx 13.381490$. In \texttt{CurvedHexComplete.lean}, we certify rationalized off-lattice witnesses scaled by $1/Q$ directly inside Lean's standard kernel (\texttt{by decide}, zero \texttt{native\_decide}):
+\begin{itemize}
+  \item $k = 6$ ($n = 127$, $Q = 1000$, quantized from archived Cycle~15 \texttt{r3\_ctrl\_0} scaled by $1.0016$): $\min d^2 = 1{,}001{,}450 \ge 10^6$, 30 hull vertices, $\max d^2 = 131{,}214{,}989$, giving $D(127) \le \frac{\sqrt{131214989}}{1000} < \frac{11455}{1000} < \frac{36}{3.1416} < \frac{36}{\pi} < \csc\frac{\pi}{36}$.
+  \item $k = 7$ ($n = 169$, $Q = 500$, quantized from exposed $n = 169$ \texttt{t2\_belt\_hole\_h48} scaled by $1.003$): $\min d^2 = 250{,}466 \ge 250{,}000$, 33 hull vertices, $\max d^2 = 44{,}383{,}265$, giving $D(169) \le \frac{\sqrt{44383265}}{500} < \frac{6663}{500} < \frac{42}{3.1416} < \frac{42}{\pi} < \csc\frac{\pi}{42}$.
+\end{itemize}
+To verify the exact set diameter without Reuleaux circumdisk slack or $O(n^2)$ real norm proofs, we check $\max d^2 \le D_2$ only on the $30$ (resp.\ $33$) extreme vertices and certify every remaining point $p$ as an exact nonnegative barycentric combination of a hull fan triangle $(v_0, v_b, v_c)$ via $2\times 2$ integer Cramer determinants; double convexity of closed balls transfers the diameter bound to all $\binom{n}{2}$ pairs. Thus, among all $k \ge 1$, the conditional multiplicity bound $D(n_k) = \csc(\pi/(6k)) \implies h(n_k) \ge \max(1, (k-1)!/2)$ of~\cite{JeongPaper1} is non-vacuous at most for $k \le 5$ ($n = 61, 91$ nontrivial; Figure~\ref{fig:landscape}).
+
+For part~(2) (\texttt{PlateauCollapse.lean}, \texttt{PlateauElimination.lean}), if $D(n) = D(n+1)$ with $n \ge 4$ and $h(n) < \infty$, erasing any vertex of $B \in \mathcal{M}_{n+1}$ yields an $n$-minimiser; unified caging and pinned-interior Maxwell bounds (Theorem~\ref{thm:rigidity2}) force every extreme vertex to have unit degree $3$ and diametral degree $2$ (forming an odd star cycle of length $\ge 7$) and every interior vertex to have unit degree $\ge 5$, producing a Maxwell edge-count contradiction upon erasing an extreme point ($n = 3$ follows directly from $D(3) = 1 < \sqrt{2} = D(4)$).
+
+\section{Microscopic Contact and Tensegrity Rigidity Obstructions}
+\label{sec:rigidity}
+
+\begin{theorem}[Hopf--Pannwitz cable sandwich, sagitta hull edges, and flex/Maxwell bounds]
+\label{thm:rigidity1}
+\emph{(Formalized in \texttt{GlobalRigidityAndHullSharp.lean} and \texttt{HullDefectScaling.lean}.)}
+Let $A \in \mathcal{M}_n$ with $D = D(n)$.
+\begin{enumerate}
+  \item \textbf{Hopf--Pannwitz cable bounds ($\forall n \ge 3$):} Unconditionally for every $n \ge 3$, $|E_{\mathrm{diam}}(A)| \le \min(|\ext(A)|, \pi D(n))$.\footnote{The separately exported statements in \texttt{ChallengePaper2.lean} are $|E_{\mathrm{diam}}(A)| \le |\ext(A)|$ and $|E_{\mathrm{diam}}(A)| \le \pi D(n)$; the bound $|\ext(A)| \le \Perim(P) \le \pi D(n)$ is proved as a kernel-checked intermediate step inside \texttt{card\_\allowbreak diamEdges\_\allowbreak le\_\allowbreak pi\_\allowbreak mul\_\allowbreak minDiam}.} If additionally $n \ge 4$ and $h(n) < \infty$, then $|\ext(A)| \le 2\,|E_{\mathrm{diam}}(A)| \le 2\,|\ext(A)|$ and $n \le 576\,|E_{\mathrm{diam}}(A)|^4$.
+  \item \textbf{Sharp circle-sagitta hull-edge bound ($\forall n \ge 3,\, h(n) < \infty$):} Every consecutive edge of any \texttt{HullPoly} enumeration $P$ of $\ext(A)$ satisfies strictly
+  \[
+    \|v_{i+1} - v_i\| < 2\sqrt{2\,D(n) - 1}.
+  \]
+  \item \textbf{Global bilateral flex nullity and Maxwell unit-strut lower bound ($h(n) < \infty$):} Let $V_{\mathrm{flex}}(A) \le \R^{2n}$ be the subspace of velocity fields $v : A \to \R^2$ orthogonal to every active unit strut and every active diametral cable. For all $n \ge 1$ with $h(n) < \infty$,
+  \[
+    \dim_\R V_{\mathrm{flex}}(A) \le |E_{\mathrm{diam}}(A)| + 2
+    \qquad\text{and}\qquad
+    2n \le |E_{\mathrm{unit}}(A)| + 2\,|E_{\mathrm{diam}}(A)| + 2,
+  \]
+  where $\dim_\R V_{\mathrm{flex}} \le |E_{\mathrm{diam}}| + 2$ is algebraically sharp at $n = 2$ ($3 = 1 + 2$). Combining with~(1) for $n \ge 3$ and $h(n) < \infty$ gives $|E_{\mathrm{unit}}(A)| \ge 2n - 2\pi D(n) - 2$ (average unit degree $\ge 4 - O(n^{-1/2})$).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[First- and second-order localized tensegrity, local jamming, and rattler lifting]
+\label{thm:rigidity2}
+\emph{(Formalized in \texttt{UnifiedCaging.lean}, \texttt{Tensegrity.lean}, \texttt{Tensegrity2.lean}, and \texttt{Tensegrity2Local.lean}.)}
+\begin{enumerate}
+  \item \textbf{Unified caging and pinned-interior Maxwell rigidity:} Unconditionally, $|N_1(v)| \le 3$ for every $v \in \ext(A)$ of any unit-separated $A$. Under $n \ge 4$ and $h(n) < \infty$, every $A \in \mathcal{M}_n$ satisfies $|N_1(p)| + |N_D(p)| \ge 3$ ($\forall p \in A$), $A \cap \partial\conv(A) = \ext(A)$, and for every nonempty $S \subseteq A \setminus \ext(A)$, $2|S| + 1 \le |E_1(A, S)|$ together with a strictly positive unit-strut stress $\lambda > 0$ on $E_1(A, S)$ in equilibrium on $S$.
+  \item \textbf{Unconditional virial self-stress and second-order blocking duality ($n \ge 2$):} Every $A \in \mathcal{M}_n$ admits symmetric nonnegative strut/cable weights $(s, c)$ with $\sum_{p,q\in A} c = 2$, $\sum_{p,q\in A} s = 2D^2$, vertex equilibrium, and $\sum s\langle p-q, u\rangle^2 = \sum c\langle p-q, u\rangle^2$ ($\forall u \in \R^2$). Moreover, for every unilateral first-order flex $v$, there exists a $v$-tight equilibrium self-stress $(s, c)$ satisfying $\sum s\|v(p)-v(q)\|^2 \le \sum c\|v(p)-v(q)\|^2$ (conversely, any non-constant quadratic-arc collective release $(v, a)$ forces $h(n) = \infty$).
+  \item \textbf{Unit saturation, support-localized $\sum c = 2$ blocking, and all-vertex local jamming ($h(n) < \infty$):} For $n \ge 3$ and $h(n) < \infty$, every $A \in \mathcal{M}_n$ unit-saturates $\diamHull(A) := \bigcap_{x\in A}\overline{B}(x, D)$, admits no nonzero weak unilateral single-vertex escape at any $p_0 \in A$ (sharp at $n = 2$), and carries $N_1(p_0) \neq \emptyset$ with strictly positive local equilibrium weights $s(q) > 0$ ($q \in N_1(p_0)$), $c(q) > 0$ ($q \in N_D(p_0)$). For any $n$ with $h(n) < \infty$, any non-constant unilateral flex $v$ admits a blocking stress supported strictly on edges incident to $S = \{p \in A : v(p) \neq 0\}$ with unconditional $\sum c = 2$.
+  \item \textbf{Hierarchical multi-round rattler-peeling lift:} Given an inductive rattler-peeling sequence (\texttt{IsRattlerPeelingSequence}) building $A$ from core $S_1$ by disjoint rounds $(R_r, w_r)$ of strict unilateral escapes: (a) if $A \in \mathcal{M}_n$ and $(v, a)$ is an $S_1$-internal quadratic release with either $(v, a)$ non-constant on $S_1$ or $a \not\equiv 0$ on $S_1 \subsetneq A$, then $h(n) = \infty$; (b) if $|A| \ge 2$ and $(v, a)$ satisfies $S_1$-internal quadratic strut non-compression and strict cable contraction, then $A \notin \mathcal{M}_{|A|}$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof highlights for Section~\ref{sec:rigidity}.}
+In Theorem~\ref{thm:rigidity1}(1), every diametral endpoint lies in $\ext(A)$, and mapping each active $u \in \ext(A)$ to its minimal cyclic-step diametral partner $\varphi(u)$ covers $E_{\mathrm{diam}}(A)$ without case splits because any uncovered chord would form a strictly interleaved quadruple contradicting diametral chord alternation (\texttt{Eleven.lean}). In~(2) (Figure~\ref{fig:annulus-sagitta}(b)), for a hull edge of length $\ell_i$ with midpoint $m_i$ and outward unit normal $n_{\mathrm{out}}$, the parallelogram law $\|x - m_i\|^2 \le D^2 - \ell_i^2/4$ places $z_* := m_i + (D - \sqrt{D^2 - \ell_i^2/4})\,n_{\mathrm{out}}$ inside $\diamHull(A)$ while $\langle q - m_i, n_{\mathrm{out}}\rangle \le 0$ forces $\|z_* - q\| \ge s$ for all $q \in A$; unit saturation under $h(n) < \infty$ forces $s < 1$, i.e.\ $\ell_i < 2\sqrt{2D - 1}$. In~(3), the linear map $\Psi : V_{\mathrm{flex}}(A) \to \R^{E_{\mathrm{diam}}}$ recording transverse cable velocities $\det_2(p_e - q_e, v(p_e) - v(q_e))$ forces $v(p_e) = v(q_e)$ on every cable along $\ker\Psi$; first-order collective linear release then forces $\ker\Psi$ to consist of constant translations ($\dim \le 2$), giving $\dim V_{\mathrm{flex}} \le |E_{\mathrm{diam}}| + 2$ and the rank--nullity Maxwell bound on the bilateral rigidity map $R : \R^{2n} \to \R^{E_{\mathrm{unit}}} \times \R^{E_{\mathrm{diam}}}$.
+
+\section{Pre-Registered Empirical Audits Across \texorpdfstring{$n \in [63, 1057]$}{n in [63, 1057]} (Outside Lean)}
+\label{sec:empirical}
+
+\emph{Epistemic quarantine:} Every statement in this section describes pre-registered, independently audited computational experiments stored under \texttt{experiments/} and \texttt{docs/verifications/} (Cycles~15--20). Exact rational/integer all-pairs verifications of concrete finite witnesses are tagged \texttt{[V]}; optimizer/LP outcomes are tagged \texttt{[E]} (float64/HiGHS) or \texttt{[E-hp]} (100-digit \texttt{mpmath} + $Q = 10^{85}$ exact integer gates); unresolved solver branches are tagged \texttt{[U]}. None of these computational results claims global optimality for $n \ge 9$.
+
+\subsection{Tier-A Rattler Lifting, Unexposed Holdout Jamming (0/160), and Shell Persistence}
+
+\begin{itemize}
+  \item \textbf{Cycle~18 Tier-A and medium-$n$ crossover replication (\texttt{dbd0855} effective seal; replicated in Cycle~19 Step~B1):} Across $71$ KKT-certified Cycles~15--16 runs ($n \in [127, 1057]$; float pre-screened for $n > 220$ and independently re-verified by Opus \texttt{xhigh} via full exact-integer brute force; certificate vectors deterministically regenerable with logged SHA-256 hashes), Cycle~18 certified $32/71$ exact full-$n$ non-congruent releases \texttt{[V]} ($11$ \texttt{n\_unknown}, $3$ \texttt{infeasible\_all\_solvers} under the $E^+$ rule), while Cycle~19's upgraded Round-0 + $\texttt{box}=1.0$ pipeline certified $68/71$ Tier-A runs ($9/9$ per-file winners, leaving only the $3$ rigid \texttt{curved\_hex\_0} runs at $n = 127, 217, 331$). At $n = 506$ (\texttt{a2\_disk\_06}, $S_1/E^+ = 491/19$; provenance: \texttt{cycle16\_h5\_scaling.json}, noting a filename typo in the \texttt{kick\_2} JSON note), \texttt{kick\_2} polishing reached $c_{506} = 0.24847077629849$ \texttt{[V]} with certified collective and Round-0 releases; rescaling Stage~2 to $\texttt{box}=1.0$ (Cycle~19 Step~B3, witness hashes verified by deterministic regeneration; robust threshold evaluated at $\texttt{box}=1.0$) also resolved both $n = 1057$ \texttt{solver\_unknown} runs (\texttt{a2\_disk\_06}, \texttt{a2\_reul3\_15}). Across the $108$-run medium-$n$ audit ($n \in [63, 136]$), $0/4$ winners on unexposed $N_{\mathrm{gate}} = \{97, 103, 115, 121\}$ were jammed (\texttt{Gate H4-Death [E]}; $17/17$ non-$91$ winners release-certified in B1), leaving only the exposed $k = 5$ magic number $n = 91$ ($c_{91} = 0.450306$, both \texttt{a2\_disk\_origin} and \texttt{curved\_hex\_ctrl} jammed) plus two suboptimal jammed runs at $n = 73, 97$.
+  \item \textbf{Cycle~19 unexposed holdout jamming census (\texttt{08a5730} seal $\to$ \texttt{99196a8} results, \texttt{confirm\_peeks} $= 1$):} On $N_{\mathrm{confirm}} = \{247, 264, 364, 384, 499, 517, 690, 704, 913, 928\}$ ($10$ integers $\times 16$ multi-topology seeds $= 160$ runs), \textbf{$0/160$ runs were jammed} (\texttt{Gate C-H4-Penalty [E]}), backed by exact dyadic-integer all-pairs release certificates \texttt{[V]} on all $160/160$ runs ($159/160$ carry $\ge 1$ Stage-1 rattler including all $21$ runs with Stage-2 or robust status $\neq$ \texttt{ok} ($19$ \texttt{solver\_unknown}/\texttt{not\_run} plus $2$ robust-only); the lone 0-rattler run $n = 499$ \texttt{t1\_a2\_origin} has $|E^+_{\mathrm{robust}}| = 144$, nullity~$72$, and certified collective release at $\varepsilon = 10^{-2}$). Because zero jammed runs occurred on $N_{\mathrm{confirm}}$, the $\ge 0.08$ jamming-penalty clause held vacuously (penalty magnitude unmeasured on $N_{\mathrm{confirm}}$; in the separate unpooled exposed stratum, $n = 103$ \texttt{t1\_a2\_reul3\_origin} is genuinely jammed \texttt{[E]} at exact $c = 0.294313$ \texttt{[V]}, trailing the flexible best $0.434084$ by $0.140$ \texttt{[E]}). Three KKT-certified non-winners carried exact strict ratio-decreasing certificates, illustrating that first-order KKT certification does not imply local optimality.
+  \item \textbf{Cycle~19 peak-vs.-cliff audit on $N_{\mathrm{confirm}}$ (\texttt{Gate A-ShellPersist [E]}):} Across the 5 peak/cliff pairs on $N_{\mathrm{confirm}}$, $\overline{c}_{\mathrm{cliff,hi}} = 0.277906$ (sitting $0.0021$ below the $0.28$ \texttt{H2-CliffBreak} threshold; sensitivity left untested to preserve read-once holdout discipline \texttt{[U]}), $\overline{c}_{\mathrm{hi}} = 0.300608$, and $\overline{\Delta c}_{\mathrm{pair}} = +0.067315 \ge 0.06$. Interpretation caveats: (i) the pure-$A_2$ cliff depth depends strongly on baseline choice ($\overline{\Delta}_{A_2} = 0.1803$ for the script's origin seed-0 with float $r^2$ sorting where the $\operatorname{atan2}$ tie-break is inert on exact shells, $0.3233$ for Wyckoff full-shell prose values, and $0.1052$ for Cycle~16's 196-shift pure-$A_2$ baseline); and (ii) \texttt{ShellPersist} is carried by lattice-seeded \texttt{T1} winners ($8/10$ winners, including $3$ unoptimized origin disks at $247, 499, 913$), whereas non-\texttt{T1} topologies alone give $\overline{\Delta c}_{\mathrm{pair}}^{\mathrm{no\text{-}T1}} = +0.0256$ and $\overline{c}_{\mathrm{cliff,hi}}^{\mathrm{no\text{-}T1}} = 0.2599$.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1.18cm, y=5.0cm, >=Stealth]
+    % Axes: x(n) = (log10(n) - 1.60) / (3.05 - 1.60) * 8.8, y = c(A) in [0, 0.96]
+    \draw[->, thick] (0,0) -- (9.1,0) node[right, font=\scriptsize] {$n$ (log scale)};
+    \draw[->, thick] (0,-0.03) -- (0,0.96) node[above, font=\scriptsize] {Second-order defect $c(A) = \sqrt{\frac{2\sqrt{3}}{\pi}n} - \diam(A)$};
+
+    % Y-axis ticks
+    \foreach \yv/\ylbl in {0/0, 0.25/0.25, 0.50/0.50, 0.866/{\frac{\sqrt{3}}{2}}} {
+      \draw (-0.08,\yv) -- (0.08,\yv);
+      \node[left=2pt, font=\tiny] at (0,\yv) {$\ylbl$};
+    }
+
+    % Horizontal reference lines
+    \draw[dashed, red!75!black, thick] (0,0.866) -- (8.85,0.866);
+    \node[red!75!black, font=\scriptsize, anchor=south east] at (8.82,0.875) {Sharp Oler ceiling $\limsup c_n \le \frac{\sqrt{3}}{2} \approx 0.8660$ \texttt{[V]}};
+    \draw[densely dotted, green!50!black, thick] (0,0.024) -- (8.85,0.024);
+    \node[green!45!black, font=\scriptsize, align=right, anchor=south east] at (8.84,0.034) {6-sector floor $\liminf c_n \ge \frac{1}{250}$ \texttt{[V]}\\($= 0.004$; planar lattices $c \to 0$)};
+
+    % X-axis ticks (exact log10 mapping)
+    \foreach \xpos/\nlbl in {1.125/61, 2.179/91, 3.058/127, 3.811/169, 4.470/217, 5.582/331, 6.701/506, 7.545/697, 8.300/928} {
+      \draw (\xpos,0.012) -- (\xpos,-0.012) node[below=1pt, font=\tiny] {$\nlbl$};
+    }
+
+    % Lubachevsky-Graham 6k-gon curve: exact c = T(n_k) - csc(pi/(6k))
+    \draw[thick, purple!75!black] (1.125,0.5401) -- (2.179,0.4503) -- (3.058,0.3600) -- (3.811,0.2695) -- (4.470,0.1788) -- (5.055,0.0880);
+    \fill[purple!80!black] (1.125,0.5401) circle[radius=2.2pt];
+    \node[purple!80!black, font=\scriptsize, above=2pt] at (1.125,0.548) {$k{=}4$ ($n{=}61$)};
+    \fill[purple!80!black] (2.179,0.4503) circle[radius=2.3pt];
+    \node[purple!80!black, font=\scriptsize, align=center] at (1.28,0.355) {$k{=}5$ ($n{=}91$,\\rigid)};
+    \draw[->, thin, purple!80!black] (1.84,0.392) -- (2.12,0.443);
+    \draw[purple!80!black, thick, fill=white] (3.058,0.3600) circle[radius=1.95pt];
+    \draw[purple!80!black, thick, fill=white] (3.811,0.2695) circle[radius=2.1pt];
+    \draw[purple!80!black, thick, fill=white] (4.470,0.1788) circle[radius=2.1pt];
+    \draw[purple!80!black, thick, fill=white] (5.055,0.0880) circle[radius=2.1pt];
+    \node[purple!80!black, font=\scriptsize, align=center] at (2.12,0.155) {$6k$-gon refuted\\$\forall k \ge 6$ \texttt{[V]}};
+    \draw[->, thin, purple!80!black] (3.02,0.188) -- (3.74,0.263);
+    \draw[->, thin, purple!80!black] (3.02,0.160) -- (4.39,0.178);
+    \draw[->, thin, purple!80!black] (3.02,0.132) -- (4.98,0.091);
+
+    % Lean kernel witnesses beating k=6,7 (exact rationalized Q=1000, Q=500 bounds)
+    \fill[blue!80!black] (3.058,0.3788) circle[radius=1.95pt];
+    \fill[blue!80!black] (3.811,0.3268) circle[radius=2.15pt];
+    \node[blue!80!black, font=\scriptsize, align=center] at (2.88,0.70) {Lean kernel witnesses\\beating $k{=}6, 7$ \texttt{[V]}};
+    \draw[->, thin, blue!80!black] (2.96,0.62) -- (3.055,0.396);
+    \draw[->, thin, blue!80!black] (3.24,0.62) -- (3.795,0.343);
+
+    % All 10 unexposed N_confirm winners (all 5 peak/cliff pairs)
+    \foreach \xp/\yp in {4.811/0.4097, 4.986/0.3423, 5.833/0.3539, 5.974/0.3929, 6.664/0.3918, 6.758/0.3033, 7.519/0.3755, 7.571/0.2668, 8.257/0.2965, 8.300/0.2636} {
+      \fill[teal!75!black] (\xp,\yp) circle[radius=2.0pt];
+    }
+    \node[teal!70!black, font=\scriptsize, align=center] at (6.48,0.63) {Holdout $N_{\mathrm{confirm}}$ winners\\($10$ pts, $0/160$ jammed \texttt{[E]})};
+    \draw[->, thin, teal!70!black] (6.22,0.55) -- (5.99,0.408);
+    \draw[->, thin, teal!70!black] (6.56,0.55) -- (6.655,0.407);
+
+    % Cycle 20 100-digit audited points: 217 (0.3692), 697 (0.2897)
+    \fill[orange!90!black] (4.470,0.3692) circle[radius=2.4pt];
+    \node[orange!85!black, font=\scriptsize, align=center] at (5.32,0.77) {$n{=}217$ rigid core\\$+9$ rattlers \texttt{[E-hp]}};
+    \draw[->, thin, orange!85!black] (5.05,0.695) -- (4.485,0.386);
+
+    \fill[orange!90!black] (7.545,0.2897) circle[radius=2.4pt];
+    \node[orange!85!black, font=\scriptsize, align=center] at (8.20,0.465) {$n{=}697$ ($4.4\text{e-}8$ gap)\\Stage~2 \texttt{[U]}};
+    \draw[->, thin, orange!85!black] (7.98,0.395) -- (7.58,0.302);
+  \end{tikzpicture}
+  \caption{Synthesis of proven bounds and audited configurations: Oler ceiling $\frac{\sqrt{3}}{2}$ and 6-sector floor $\frac{1}{250}$ (\texttt{[V]}; visual line offset slightly from $0$ for legibility), complete $k \ge 6$ refutation of the Lubachevsky--Graham $6k$-gon family (\texttt{[V]}), unexposed $N_{\mathrm{confirm}}$ winners (\texttt{[E]}), and Cycle~20 100-digit targets $n = 217$ (\texttt{[E-hp]}) and $n = 697$ (\texttt{[U]}).}
+  \label{fig:landscape}
+\end{figure}
+
+\subsection{Cycle 20 100-Digit Audit: Closure of \texorpdfstring{$n = 217$}{n = 217} and Core Micro-Gaps at \texorpdfstring{$n = 697$}{n = 697}}
+
+In Cycles~18--19, archived float64 coordinates at $n = 217$ (\texttt{a2\_reul3\_1}) and $n = 697$ (\texttt{a2\_disk\_02}) exhibited sub-threshold quadratic-arc diameter decrease ($|\Delta\rho^2/\rho^2| \sim 10^{-13}$--$10^{-15}$ \texttt{[E]}), leaving open (\texttt{[U]~\#8}) whether true local optima admit second-order descent or whether those float64 arcs merely relaxed residual contact gaps. In Cycle~20 (\texttt{868294c} seal $\to$ \texttt{5ca39d9} results, zero $N_{\mathrm{confirm}}$ keys accessed, independently reproduced at 220-digit rational precision by Opus \texttt{xhigh}), damped Gauss--Newton KKT polishing at 100-digit \texttt{mpmath} precision with $Q = 10^{85}$ exact integer all-pairs verification yielded two contrasting outcomes (Table~\ref{tab:c20}):
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.8pt}
+  \begin{tabular}{llcccc}
+    \toprule
+    Target & 100-digit $c(A)$ \texttt{[V]} & $|S_1|$ / rat. & Struts / cables & $\max|M\omega|$ & Pre-registered verdict \\
+    \midrule
+    \texttt{C15 n=217} (\texttt{c0}) & $0.369195514510369$ & $208$ / $9$ & $456$ / $22$ & $2.36 \times 10^{-77}$ & \texttt{rigid\_core [E-hp]} \\
+    \texttt{C16 n=697} (\texttt{c2}) & $0.289674953413919$ & $684$ / $13$ & $1671$ / $53$ & $7.29 \times 10^{-85}$ & \texttt{Stage-2 unknown [U]} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Cycle~20 100-digit ($Q = 10^{85}$) audit summary (\texttt{experiments/\allowbreak results/\allowbreak cycle20\_u8\_highprec.json}). Both selected candidates passed all 6 qualification gates (5 exact plus float64 Motzkin LP).}
+  \label{tab:c20}
+\end{table}
+
+\begin{enumerate}
+  \item \textbf{$n = 217$ closed as a first-order rigid core with 9 rattlers (\texttt{[E-hp]}):} Candidate \texttt{c0} ($c_{217} = 0.36919551451036866139\dots$, active closure $\le 1.41\times 10^{-75}$, true minimum inactive core gaps $2.10\times 10^{-3}$ and $3.65\times 10^{-3}$, 9 rattlers with clearance $\ge 3.53\times 10^{-4}$) has $E^+ = \emptyset$ confirmed both by all six HiGHS variants and by an independent Gordan maximum-support stress dual, with bilateral core rank $413 = 2\cdot 208 - 3$ ($\text{nullity} = 0$, spectral gap $> 2.4\times 10^{13}$). All three Cycle~19 $6\times 10^{-7}$ gaps were rattler--core pairs (\texttt{H7: not\_\allowbreak applicable\_\allowbreak rattler\_\allowbreak artifact}); the Cycle~18--19 quadratic drift on $n = 217$ was purely pre-asymptotic float64 KKT relaxation.
+  \item \textbf{$n = 697$ refutes the float64-horizon hypothesis (\texttt{H7}) while Stage~2 stays \texttt{[U]}:} At the 100-digit KKT point \texttt{c2} ($c_{697} = 0.28967495341391930930\dots$, rational stress residual $7.29\times 10^{-85}$, 13 rattlers with clearance $\ge 5.01\times 10^{-6}$), four core--core pairs $(340,392)$, $(361,411)$, $(395,439)$, $(432,470)$ share the \emph{identical} genuine positive gap $4.43804940370649588339 \times 10^{-8}$ (and forcing them closed in \texttt{c1} fails with $\|F\|_\infty = 1.2\times 10^{-8}$), refuting the hypothesis that sub-$10^{-6}$ gaps vanish at 100-digit KKT precision. However, because \texttt{c2}'s exact 100-digit self-stress carries ultra-small positive weights ($\min \omega_{\mathrm{supp}} = 2.52\times 10^{-9}$, max-min positive stress $\delta^* \approx 1.7\times 10^{-10}$ below float64 LP tolerances), every float64 Stage-2 LP variant returns \texttt{solver\_unknown}. Although descriptive SVD of all $1724$ active core edges gives full bilateral rank $1365 = 2\cdot 684 - 3$ (spectral gap $1.35\times 10^{12}$) and $1206/1724$ edges carry strictly positive 100-digit stress, Stage~2 on $n = 697$ remains formally \texttt{[U]} pending an exact rational or arbitrary-precision simplex solver (and refuting \texttt{H7} does not by itself prove \texttt{c2} is a local minimum).
+\end{enumerate}
+
+\section{Machine Verification}
+\label{sec:verification}
+
+All 54 theorems in Sections~\ref{sec:second-order}--\ref{sec:rigidity} are formally proved under \texttt{leanprover/lean4:v4.36.0} with Mathlib \texttt{v4.36.0} across 17 \texttt{sorry}-free modules added after~\cite{JeongPaper1} ($39{,}317$ lines in \texttt{Erdos103/*.lean} at audited commit \texttt{71e6677}; 34 \texttt{Erdos103/} modules total, zero warnings, zero \texttt{native\_decide}, zero \texttt{set\_option maxHeartbeats}). All 54 statements are restated self-contained over canonical Mathlib in \texttt{ChallengePaper2.lean} (matching the core definitions of~\cite{FormalConjectures} with zero overlap with the 25 theorems of \texttt{Challenge.lean}~\cite{JeongPaper1}) and verified against \texttt{SolutionPaper2.lean} via the command \texttt{lake comparator -{}-config comparator\_paper2.json -{}-paranoid}, passing all six independent kernel checks (Lean's kernel in default and paranoid modes, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron}) using strictly the standard axioms \texttt{[propext, Quot.sound, Classical.choice]}.
+
+\section{Concluding Remarks and Open Problems}
+\label{sec:conclusion}
+
+Our results show that any putative large-$n$ counterexample to $h(n) = \infty$ must simultaneously inhabit an $O(D^{1/2})$ Steiner annulus with $O(1)$ Barbier perimeter deficit and $\Omega(\sqrt{n})$ off-lattice points (Theorems~\ref{thm:six-sector}--\ref{thm:circularity}) while avoiding all $6k$-gon polytypes for $k \ge 6$ (Theorem~\ref{thm:curvedhex}) and maintaining zero free rattlers, unit saturation, $< 2\sqrt{2D - 1}$ hull edges, $\ge 2n - 2\pi D - 2$ unit struts, and strictly positive local equilibrium stresses at every vertex (Theorems~\ref{thm:rigidity1}--\ref{thm:rigidity2}). Bridging the remaining gap between these rigid counterexample obstructions and the ubiquitous rattler-flexibility observed in empirical packings remains the central challenge: \textbf{Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, eventual $h(n) \ge 2$, and exact values of $D(n)$ for all $n \ge 9$ remain open}, as does determining the exact values of $\liminf_{n\to\infty} c_n$ and $\limsup_{n\to\infty} c_n$ within $[\frac{1}{250}, \frac{\sqrt{3}}{2}]$.
+
+\begin{thebibliography}{99}
+
+\bibitem{BatemanErdos1951}
+P.~Bateman and P.~Erd\H{o}s,
+\emph{Geometrical extrema suggested by a lemma of Besicovitch},
+Amer.\ Math.\ Monthly \textbf{58} (1951), no.~5, 306--314.
+
+\bibitem{BezdekFodor1999}
+A.~Bezdek and F.~Fodor,
+\emph{Minimal diameter of certain sets in the plane},
+J.~Combin.\ Theory Ser.~A \textbf{85} (1999), no.~1, 105--111.
+
+\bibitem{BondarenkoHardinSaff2014}
+A.~V.~Bondarenko, D.~P.~Hardin, and E.~B.~Saff,
+\emph{Minimal $N$-point diameters and $f$-best-packing constants in $\R^d$},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), no.~3, 981--988, arXiv:1204.4403.
+
+\bibitem{BonnesenFenchel1934}
+T.~Bonnesen and W.~Fenchel,
+\emph{Theorie der konvexen K\"orper},
+Springer, Berlin, 1934.
+
+\bibitem{ConnellyWhiteley1996}
+R.~Connelly and W.~Whiteley,
+\emph{Second-order rigidity and prestress stability for tensegrity frameworks},
+SIAM J.\ Discrete Math.\ \textbf{9} (1996), no.~3, 453--491.
+
+\bibitem{Donev2004}
+A.~Donev, S.~Torquato, F.~H.~Stillinger, and R.~Connelly,
+\emph{Jamming in hard sphere and disk packings},
+J.\ Appl.\ Phys.\ \textbf{95} (2004), 989--999.
+
+\bibitem{Erdos1994}
+P.~Erd\H{o}s,
+\emph{Some problems in number theory, combinatorics and combinatorial geometry},
+Mathematica Pannonica \textbf{5} (1994), no.~2, 261--269.
+
+\bibitem{ErdosProblems103}
+T.~Bloom (curator),
+\emph{Erd\H{o}s Problem \#103} (and \#99),
+\url{https://www.erdosproblems.com/103}.
+
+\bibitem{Fodor1999}
+F.~Fodor,
+\emph{The densest packing of 19 congruent circles in a circle},
+Geom.\ Dedicata \textbf{74} (1999), no.~2, 139--145.
+
+\bibitem{FolkmanGraham1969}
+J.~H.~Folkman and R.~L.~Graham,
+\emph{A packing inequality for compact convex subsets of the plane},
+Canad.\ Math.\ Bull.\ \textbf{12} (1969), 745--752.
+
+\bibitem{FormalConjectures}
+Google DeepMind Formal Conjectures Authors,
+\emph{FormalConjectures/ErdosProblems/103.lean},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{Groemer1960}
+H.~Groemer,
+\emph{\"Uber die Einlagerung von Kreisen in einen konvexen Bereich},
+Math.\ Z.\ \textbf{73} (1960), 285--294.
+
+\bibitem{HopfPannwitz1934}
+H.~Hopf and E.~Pannwitz,
+\emph{Aufgabe Nr.~167},
+Jahresber.\ Deutsch.\ Math.-Verein.\ \textbf{43} (1934), 114; solutions by J.~W.~Sutherland and W.~Fenchel in \textbf{45} (1935), 33--35.
+
+\bibitem{Hurwitz1902}
+A.~Hurwitz,
+\emph{Sur quelques applications g\'eom\'etriques des s\'eries de Fourier},
+Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (3) \textbf{19} (1902), 357--408.
+
+\bibitem{JeongPaper1}
+M.~Jeong,
+\emph{Sharp onset ($n \le 7$ vs.\ $n = 8$), planar lattice obstructions, and constructive multiplicity families for Erd\H{o}s Problem~\#103},
+Zenodo \texttt{10.5281/zenodo.24679838} (\texttt{v1.2.0}), Palomar Registry \texttt{PALOMAR-2026-11-30-000030} (2026).
+
+\bibitem{JeongPaper2Draft}
+M.~Jeong,
+\emph{Sharp second-order diameter defect bounds, unconditional planar lattice exclusion, plateau elimination, and localized second-order tensegrity for Erd\H{o}s Problem~\#103} (preliminary Cycle~18 snapshot),
+Zenodo \texttt{10.5281/zenodo.24734483} (2026).
+
+\bibitem{LubachevskyGraham1997}
+B.~D.~Lubachevsky and R.~L.~Graham,
+\emph{Curved hexagonal packings of equal disks in a circle},
+Discrete Comput.\ Geom.\ \textbf{18} (1997), 179--194.
+
+\bibitem{Oler1961}
+N.~Oler,
+\emph{An inequality in the geometry of numbers},
+Acta Math.\ \textbf{105} (1961), 19--48.
+
+\bibitem{Reinhardt1922}
+K.~Reinhardt,
+\emph{Extremale Polygone gegebenen Durchmessers},
+Jahresber.\ Deutsch.\ Math.-Verein.\ \textbf{31} (1922), 251--270.
+
+\bibitem{Schurmann2002}
+A.~Sch\"urmann,
+\emph{On extremal finite packings},
+Discrete Comput.\ Geom.\ \textbf{28} (2002), 389--403.
+
+\bibitem{Schurmann2006}
+A.~Sch\"urmann,
+\emph{On packing spheres into containers (about Kepler's finite sphere packing problem)},
+Doc.\ Math.\ \textbf{11} (2006), 393--406, arXiv:math/0506200.
+
+\bibitem{Thue1892}
+A.~Thue,
+\emph{Om nogle geometrisk-taltheoretiske Theoremer},
+Forhandlingerne ved de Skandinaviske Naturforskeres \textbf{14} (Copenhagen, 1892), 352--353.
+
+\bibitem{TorquatoStillinger2001}
+S.~Torquato and F.~H.~Stillinger,
+\emph{Multiplicity of generation, selection, and classification procedures for jammed hard-particle packings},
+J.\ Phys.\ Chem.\ B \textbf{105} (2001), 11849--11853.
+
+\end{thebibliography}
+
+\end{document}
