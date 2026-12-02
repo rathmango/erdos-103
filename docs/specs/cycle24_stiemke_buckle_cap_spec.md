@@ -1,6 +1,6 @@
-# Cycle 24 Track 2 Pre-Registered Specification (`cycle24-stiemke-buckle-cap-v4`)
+# Cycle 24 Track 2 Pre-Registered Specification (`cycle24-stiemke-buckle-cap-v5`)
 
-- **Spec ID:** `cycle24-stiemke-buckle-cap-v4` *(supersedes `v3`, resolving all 4 remaining delta items `V4-B1`–`V4-B4` in `docs/verifications/cycle24_phase1_codex_v3_reaudit.md` while keeping all normative definitions self-contained)*
+- **Spec ID:** `cycle24-stiemke-buckle-cap-v5` *(supersedes `v4`, resolving the 2 live-API/numeric items `V4-B3` and `V4-B4` plus `V4-B1`/`V4-B2` clarifications in `docs/verifications/cycle24_phase1_codex_v4_reaudit.md`)*
 - **Branch:** `research/cycle24`
 - **Target Script:** `experiments/audit_c24_stiemke_buckle_cap.py`
 - **Result Artifacts (committed ONLY after sealed execution):**
@@ -37,10 +37,10 @@ Decoding assertions: for every decoded coordinate entry, assert `len(xs) == len(
 - Exercises synthetic in-memory fixtures strictly for `n ∈ {4, 7, 91, 151}` (`n ∉ N_CONFIRM`, `n ∉ {217, 506, 697, 1165, 1261, 1395, 1483, 1573}`):
   1. Unrounded `M_raw_int` mod-`p` rank on unit square `(0,0),(3,4),(-4,3),(-1,7)` across `[1000000007, 1000000009, 1000000021]` (asserting exact rank `5`).
   2. Adversarial signed limb-split matrix-multiply vs pure-Python big-int oracle at both `b = 28` (`L_UVM = 2, L_T = 5`) and `b = 42` (`L_UVM = 3, L_T = 7`), asserting exact bit-for-bit equality for `G_U`, `G_V`, `T_int`, and `B_int`.
-  3. Directed endpoint serializer (`V4-B3`): verify on `+√2` and `-√2` (`mp.iv.dps = 120`) that parsing the 45-digit `ROUND_FLOOR` / `ROUND_CEILING` `Decimal` strings back as exact `Fraction` satisfies `Fraction(lo_str) ≤ exact_lo_frac ≤ exact_hi_frac ≤ Fraction(hi_str)` on both signs!
+  3. Directed endpoint serializer (`V4-B3`): verify on `+√2` and `-√2` (`mp.iv.dps = 120`) using exact `iv_val._mpi_` binary tuple extraction (`lo_t, hi_t`) → Python `Fraction` → 45-digit `ROUND_FLOOR` / `ROUND_CEILING` `Decimal` strings that parsing back as exact `Fraction` satisfies `Fraction(lo_str) ≤ exact_lo_frac ≤ exact_hi_frac ≤ Fraction(hi_str)` on both signs, and test `iv.sqrt(iv.mpf(num) / iv.mpf(den))` on exact `Fraction` inputs!
   4. Exact `Fraction` `rho_indiv` tests on planted tangent-strut, tangent-cable, zero-discriminant, 0-ray, 1-ray, antipodal-`π`, `gap < π` (`T_cert == 0`), and multi-candidate displacement-ranking cases.
-  5. Exact `s0_a2disk_concentric_rings`, `s1_hex_lenticular_arcs` on `n = 151` (`len == 151`, finite, `d_min > 0`, `norm_mult ≤ 1.25`), plus **`build_d6_origin_cut(151)`** asserting `q_shell == 39` (`139` points below `q = 39` + `12`-orbit `(5, 2)` on `q = 39`, exact `151` points) and **`build_d6_origin_cut(1483)`** shell-count scalar check (`q_shell == 403`, `1459` points below `q = 403` + two `12`-orbits `(19, 2), (14, 9)` on `q = 403`, exact `1483` points — zero optimization on `1483` in smoke mode!).
-  6. Synthetic `n = 91` end-to-end pipeline + planted gate unit tests covering ALL branches of `Gate 24A`, `Gate 24B`, and `Gate 24C`: retention-band crossing, mixed-witness lead (`U = 1, D = 1 - ε`, covered witness `1 - 2ε` MUST NOT trigger Gate 24B.2!), failed planned upgrade, missing Step-7 mobility, `UNRESOLVED_INTERVAL`, `ControlFailed`, and `FullLabelledNearCore` vs `VerifiedPorous`.
+  5. Exact `s0_a2disk_concentric_rings`, `s1_hex_lenticular_arcs` on `n = 151` (`len == 151`, finite, `d_min > 0`, `norm_mult ≤ 1.25`), `build_d6_origin_cut(151)` asserting `q_shell == 39` (`139` below + `12`-orbit `(5, 2)` on `q = 39`, exact `151` points), and the **scalar-only shell-counting helper** `count_d6_shells_scalar(1483)` asserting `q_shell == 403`, `1459` below + `24` (`(19, 2), (14, 9)`) on `q = 403` (**zero `1483`-point coordinate array generated in smoke mode!**).
+  6. Synthetic `n = 91` end-to-end pipeline (exercising the exact `iv_val._mpi_` serializer, Python-`int` `U_hat/V_hat/M_hat` limb-split & directed `iv.mpf(num)/iv.mpf(den)` Gershgorin/Weyl path, AND oblique-wedge `$D_6$` SLTP + `L-BFGS-B` box-bounds polish with zero SciPy warnings!) + planted gate unit tests covering ALL branches of `Gate 24A`, `Gate 24B`, and `Gate 24C`: retention-band crossing, mixed-witness lead (`U = 1, D = 1 - ε`, covered witness `1 - 2ε` MUST NOT trigger Gate 24B.2!), failed planned upgrade, missing Step-7 mobility, `UNRESOLVED_INTERVAL`, `ControlFailed`, and `FullLabelledNearCore` vs `VerifiedPorous`.
 
 ### 1.3 Determinism, Threading & Metadata Separation (`B-N2`)
 - Pin `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `VECLIB_MAXIMUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1` before importing NumPy/SciPy.
@@ -59,12 +59,12 @@ For any quantization scale `Q ∈ {2**40, 10**85}` and coordinate array `P ∈ �
 3. Promote to Python `int` **before** subtraction and squaring, computing exact `d2_int(i, j) = (x_i - x_j)^2 + (y_i - y_j)^2` over all $i < j$:
    $$s := \min_{i < j} d2_{\text{int}}(i, j) > 0, \qquad b := \max_{i < j} d2_{\text{int}}(i, j) \ge s.$$
 4. **Unified Exact Realization (`P_norm`):** $P_{\text{norm}} := \{X_i / \sqrt{s}\}_{i=0}^{n-1}$ has exact $d_{\min}(P_{\text{norm}}) = 1$ and exact $D_{\text{exact}}^2 = b / s$.
-5. **Exact Binary Endpoint Extraction & Sign-Safe Directed Decimal Serialization (`V4-B3`):**
-   - Evaluate `D_iv = iv.sqrt(iv.mpf(b) / iv.mpf(s))` and `c_iv = iv.sqrt(iv.mpf(2) * iv.sqrt(3) * n / iv.pi) - D_iv` at `mp.iv.dps = 120`.
-   - Extract the exact underlying dyadic rational `Fraction` of any `mp.iv` scalar endpoint `ep` (e.g., `c_iv.a` or `c_iv.b`) via its exact binary tuple `(sign, man, exp, bc) = ep._mpf_` (accessed via `mp.mpf(ep._mpf_)` or directly `c_iv._mpf_a` / `c_iv._mpf_b`, verified in `--smoke-test`!):
-     `frac(ep) = (-1 if sign else 1) * (Fraction(man) * (Fraction(2)**exp) if exp >= 0 else Fraction(man, 1 << (-exp)))`.
+5. **Exact Binary Endpoint Extraction & Sign-Safe Directed Decimal Serialization (`V4-B3`, Live-Verified in `mpmath 1.3.0`):**
+   - Evaluate `D_iv = iv.sqrt(iv.mpf(b) / iv.mpf(s))` and `c_iv = iv.sqrt(iv.mpf(2) * iv.sqrt(3) * iv.mpf(n) / iv.pi) - D_iv` at `mp.iv.dps = 120`.
+   - Extract the exact underlying binary rational pair directly from **`lo_t, hi_t = iv_val._mpi_`** (zero intermediate context-rounded scalar conversion!): for each 4-tuple `(sign, man, exp, _bc)`,
+     `val = Fraction(int(man)) * (Fraction(2) ** int(exp)) if exp >= 0 else Fraction(int(man), 1 << (-int(exp)))`; return `-val if sign else val`.
    - **All gate arithmetic** (thresholds, differences, maxima, retention checks) runs directly in **exact Python `Fraction`** on these extracted exact binary endpoints `[c_lo_frac, c_hi_frac]` (zero floating-point or string rounding error, guaranteed `c_lo_frac ≤ c_exact ≤ c_hi_frac`!).
-   - **Directed 45-digit Decimal Serialization (`decimal` module):** Convert `frac_lo` and `frac_hi` via `decimal.localcontext()` (`prec = 60`, then quantize / normalize to 45 significant digits with `ROUND_FLOOR` for `lo` and `ROUND_CEILING` for `hi` — explicitly sign-safe for both positive and negative values!): `c_lo_str` satisfies `Fraction(c_lo_str) ≤ c_lo_frac ≤ c_exact`, and `c_hi_str` satisfies `c_exact ≤ c_hi_frac ≤ Fraction(c_hi_str)`. Also emit exact `s`, `b` (int strings) and convenience downward float64 `c_lo_f64 = math.nextafter(float(c_lo_frac), -math.inf)`.
+   - **Directed 45-digit Decimal Serialization (`decimal` module):** Inside `decimal.localcontext()` with `ctx.prec = 45` and `ctx.rounding = ROUND_FLOOR` (for `lo`) or `ROUND_CEILING` (for `hi`), compute `Decimal(fr.numerator) / Decimal(fr.denominator)` — explicitly sign-safe for both positive and negative values! `c_lo_str` satisfies `Fraction(c_lo_str) ≤ c_lo_frac ≤ c_exact`, and `c_hi_str` satisfies `c_exact ≤ c_hi_frac ≤ Fraction(c_hi_str)`. Also emit exact `s`, `b` (int strings) and convenience downward float64 `c_lo_f64 = math.nextafter(float(c_lo_frac), -math.inf)`.
 6. **Three-Way Directed Comparison Policy (Exact `Fraction` Intervals):** For `A = [a_lo, a_hi]`, `B = [b_lo, b_hi]` (with exact rational constants `τ = [τ, τ]`):
    - `cmp_ge(A, B)`: `"TRUE"` iff `a_lo ≥ b_hi`; `"FALSE"` iff `a_hi < b_lo`; `"UNRESOLVED_INTERVAL"` otherwise.
    - `cmp_lt(A, B)`: `"TRUE"` iff `a_hi < b_lo`; `"FALSE"` iff `a_lo ≥ b_hi`; `"UNRESOLVED_INTERVAL"` otherwise.
@@ -76,7 +76,11 @@ For any quantization scale `Q ∈ {2**40, 10**85}` and coordinate array `P ∈ �
   - Strut screen (`cKDTree`): all pairs with `d_ij ≤ 1 + max(0.25, 8 * r)` → linear constraint `(p_i - p_j)·(Δp_i - Δp_j) ≥ (1 - d_ij^2) / 2`.
   - Cable screen (exact all-pairs `pdist`): all pairs with `d_ij ≥ D - max(0.25, 8 * r)` → linear constraint `(p_i - p_j)·(Δp_i - Δp_j) - D·ΔD ≤ (D^2 - d_ij^2) / 2`.
   - Unconstrained: minimize `ΔD` s.t. `-r ≤ Δp_{i,c} ≤ r`.
-  - **`$D_6$`-Equivariant Lift (`d6_opt`, `V4-B4`):** Both SLTP and L-BFGS-B optimize strictly in generator coordinates `θ` with exact linear lift `P(θ) = L θ` (`ΔP = L Δθ`), enforcing ambient trust box `-r ≤ (L Δθ)_{i,c} ≤ r` AND strict generator-domain bounds preserving exact orbit cardinality (`r_ray0 ≥ 0.4`, `r_ray30 ≥ 0.4`, interior wedge `y_int ≥ 1e-6`, `x_int * tan(π/6) - y_int ≥ 1e-6`, `hypot(x_int, y_int) ≥ 0.4`, asserting `len(P) == n` and `d_min > 0` on every step!).
+  - **`$D_6$`-Equivariant Linear Oblique-Wedge Lift (`d6_opt`, `V4-B4`):** Represent each interior fundamental-wedge generator linearly in the oblique wedge basis $e_0 = (1, 0)$, $e_{30} = (\frac{\sqrt{3}}{2}, \frac{1}{2})$ as $p(u, v) = u\, e_0 + v\, e_{30} = (u + \frac{\sqrt{3}}{2}v,\, \frac{1}{2}v)$, and axis generators as $r_{\text{ray0}}\, e_0$, $r_{\text{ray30}}\, e_{30}$ (origin fixed at $(0, 0)$). Then the orbit lift `P(θ) = L θ` (`ΔP = L Δθ`) is **100% linear** in `θ`, AND all orbit-cardinality-preserving wedge constraints become **exact independent box bounds**:
+    $$r_{\text{ray0}} \ge 0.4, \qquad r_{\text{ray30}} \ge 0.4, \qquad u \ge 10^{-5}, \qquad v \ge 10^{-5}$$
+    (since $y = v/2 > 0$ and $x\sin\frac{\pi}{6} - y\cos\frac{\pi}{6} = u/2 > 0$, keeping every 12-orbit strictly inside the open wedge with zero nonlinear constraints!).
+    * In `d6_opt` SLTP: enforce lifted ambient trust box `-r ≤ (L Δθ)_{i,c} ≤ r` (linear in `Δθ`) AND the linear generator box bounds `θ + Δθ ≥ θ_lb`.
+    * In `d6_opt` L-BFGS-B polish: optimize strictly in `θ` with native SciPy `bounds=[(lb_k, None), ...]` (`P = L θ`, `∇_θ Φ = L^T ∇_P Φ`; distance from the fixed origin vertex `(0, 0)` and between orbit copies is enforced by `100 ∑_{d < 1} (1 - d^2)^2` plus exact post-step `d_min > 1e-6` and `len(P) == n` assertions; zero nonlinear constraints, zero SciPy warnings!).
 - **All-Pairs Acceptance on EVERY Step:** Compute exact float64 all-pairs `d_min_new`, `d_max_new` via `pdist`; `R_old = D_old`, `R_new = d_max_new / d_min_new`.
   - Accept iff finite, `d_min_new > 1e-6`, and `R_new < R_old - 1e-15`; then normalize `P ← (P + ΔP) / d_min_new` (in `d6_opt`, uniformly scale `θ ← θ / d_min_new`, preserving exact `$D_6$` origin symmetry!), recenter (`uncon` only; `d6_opt` is already origin-centered!).
   - Strong acceptance: `actual_gain = R_old - R_new`, `pred_gain = -ΔD`; if accepted and `pred_gain > 0` and `actual_gain ≥ 0.25 * pred_gain`, grow `r ← min(0.15, 1.35 * r)`; if weak accept, keep `r`; if rejected, shrink `r ← 0.5 * r`.
@@ -108,27 +112,27 @@ Steps on exact input `(X_0, s_0, b_0)` (`P_0 = X_0 / √s_0`, `D_0 = √(b_0 / s
      `max_{e ∈ E_stress_struts} (d2_int(e) - s) * 10**70 ≤ s` AND `max_{e ∈ E_stress_cables} (b - d2_int(e)) * 10**70 ≤ s` (else `step6_status = "failed_activity_res"`).
    - **Exact Unrounded Mod-`p` Rank (`B-B3`):** Build `M_raw_int` directly from exact Python big integers `X_i` (strut column `e=(p,q)`: `+(X_p - X_q)` at `p`, `-(X_p - X_q)` at `q`; cable column: opposite signs), reduce **every** entry modulo `p` in Python `int` **BEFORE** casting to `int64`, and run modular Gaussian elimination with fully reduced `(a * b) % p` over `[1000000007, 1000000009, 1000000021]`, stopping at the first prime achieving `rank_mod_p == 2|V_stress| - 3` (else `step6_status = "failed_modp_rank"`).
    - **Normative Outward Rectangular `certify_weyl_rank` (`B-B3`, `V4-B4`):**
-     * Define exact `M_unit(P_norm) ∈ ℝ^{2|V_stress| × |E_stress|}` in `mp.iv` (`mp.dps = 120`): for each strut column `e=(p,q)`, entries `±(X_p - X_q) / iv.sqrt(d2_int(p,q))`; for each cable column, opposite signs (`r := 2|V_stress| - 3`).
+     * Define exact `M_unit(P_norm) ∈ ℝ^{2|V_stress| × |E_stress|}` in `mp.iv` (`mp.dps = 120`): for each strut column `e=(p,q)`, entries `±iv.mpf(X_p - X_q) / iv.sqrt(iv.mpf(d2_int(p, q)))`; for each cable column, opposite signs (`r := 2|V_stress| - 3`).
      * Try `b_bits = 28` (`q = 2**28`, `LIMB_BITS = 15, L_UVM = 2, L_T = 5`); if `λ_lo ≤ 0` or `σ_low ≤ 0`, run fallback `b_bits = 42` (`q = 2**42`, `LIMB_BITS = 15, L_UVM = 3, L_T = 7`).
-     * **Construction & scaling of `M_hat, U_hat, V_hat`:**
+     * **Construction & scaling of `M_hat, U_hat, V_hat` (Explicit Python `int`, ZERO Float Boxing, `V4-B4`):**
        - `M_hat[i, j] = int(mp.nint(M_unit_mid[i, j] * q))` (exact Python `int`, scaled matrix `M_tilde := M_hat / q`).
-       - Compute thin float64 SVD `U_f64, s_f64, Vt_f64 = np.linalg.svd(M_hat / float(q), full_matrices=False)`.
-       - `U_hat = np.rint(U_f64[:, :r] * q).astype(object)` (`2|V_stress| × r` exact Python `int`, `U_tilde := U_hat / q`).
-       - `V_hat = np.rint(Vt_f64[:r, :].T * q).astype(object)` (`|E_stress| × r` exact Python `int`, `V_tilde := V_hat / q`).
+       - Compute thin float64 SVD `U_f64, s_f64, Vt_f64 = np.linalg.svd(M_hat_f64 / float(q), full_matrices=False)`.
+       - Convert `U_hat = [[int(x) for x in row] for row in np.rint(U_f64[:, :r] * q).astype(np.int64)]` and `V_hat = [[int(x) for x in row] for row in np.rint(Vt_f64[:r, :].T * q).astype(np.int64)]` (**strictly Python `int`**, never boxed floats via `.astype(object)`!; note `|U_hat|, |V_hat| ≤ 2^{42} ≪ 2^{63}` fits `np.int64` exactly before `.tolist()` / `int()`!).
      * **Runtime overflow guards & signed-magnitude big-int recombination:**
        - Assert `max(2*|V_stress|, |E_stress|) * (2**15 - 1)**2 < 2**52`, `max(|U_hat|,|V_hat|,|M_hat|) < 2**(L_UVM * 15)`.
        - Compute exact sparse `T_int = U_hat^T M_hat` (`r × |E_stress|`) directly in Python `int` (4 nonzeros per column of `M_hat`), and assert `max(|T_int|) < 2**(L_T * 15)`.
        - Split signed-magnitude matrices into `LIMB_BITS = 15` limbs propagating sign to every limb; compute exact limb-pair products via float64 BLAS (`exact` in binary64 since `< 2^52`) and accumulate **every** entry of `G_U = U_hat^T U_hat`, `G_V = V_hat^T V_hat`, `B_int = T_int V_hat`, and **every** Gershgorin row sum strictly in **Python arbitrary-precision `int`**!
-     * **Normative Directed Outward Enclosures (`mp.iv.dps = 120`):**
-       - `λ_lo`: exact lower endpoint of `min_i (2 * B_int[i, i] - ∑_{j ≠ i} |B_int[i, j] + B_int[j, i]|) / (2 * q^3)` (exact Gershgorin lower bound on `λ_min(sym(U_tilde^T M_tilde V_tilde))`).
-       - `u_hi`: exact upper endpoint of `iv.sqrt(max_i (∑_j |G_U[i, j]|) / q^2)` (upper bound on `‖U_tilde‖_2`).
-       - `v_hi`: exact upper endpoint of `iv.sqrt(max_i (∑_j |G_V[i, j]|) / q^2)` (upper bound on `‖V_tilde‖_2`).
-       - `e_hi`: exact upper endpoint of `iv.sqrt(∑_{i, j} (M_unit_iv[i, j] - iv.mpf(M_hat[i, j]) / q)^2)` (directed Frobenius upper bound on `‖M_unit(P_norm) - M_tilde‖_2`).
-       - `σ_low := max(0, (iv.mpf(λ_lo) / (iv.mpf(u_hi) * iv.mpf(v_hi)) - iv.mpf(e_hi)).a)` (strictly outward lower bound on `σ_r(M_unit(P_norm))`; require `σ_low > 0`, else `step6_status = "failed_weyl"`).
-   - **Exact Directed Farkas Margin (`B-N1`):** Compute directed upper bound `R_hi := (iv.sqrt(∑_k (∑_e M_unit_iv[k, e] * ω_rat_iv[e])^2)).b` in `mp.iv.dps = 120`, and outward lower bound `delta_cert := (min_e ω_rat_iv[e] - iv.mpf(R_hi) / iv.mpf(σ_low)).a`. Require `delta_cert > 0` (else `step6_status = "failed_farkas"`).
+     * **Normative Directed Outward Enclosures (`mp.iv.dps = 120` + Exact `Fraction`, ZERO Python Float Division, `V4-B4`):**
+       Enclose EVERY integer/Fraction numerator and denominator in `iv.mpf(...)` **BEFORE** dividing!
+       - `λ_lo_frac = Fraction(min_i (2 * B_int[i, i] - ∑_{j ≠ i} |B_int[i, j] + B_int[j, i]|), 2 * q**3)` (exact Python `Fraction` Gershgorin lower bound on `λ_min(sym(U_tilde^T M_tilde V_tilde))`).
+       - `u_hi_frac`: upper binary endpoint (`_mpi_[1]`) of `iv.sqrt(iv.mpf(max_i (∑_j |G_U[i, j]|)) / iv.mpf(q**2))` (exact `Fraction ≥ ‖U_tilde‖_2`).
+       - `v_hi_frac`: upper binary endpoint (`_mpi_[1]`) of `iv.sqrt(iv.mpf(max_i (∑_j |G_V[i, j]|)) / iv.mpf(q**2))` (exact `Fraction ≥ ‖V_tilde‖_2`).
+       - `e_hi_frac`: upper binary endpoint (`_mpi_[1]`) of `iv.sqrt(∑_{i, j} (M_unit_iv[i, j] - iv.mpf(M_hat[i, j]) / iv.mpf(q))**2)` (exact `Fraction ≥ ‖M_unit(P_norm) - M_tilde‖_F`).
+       - `σ_low_frac = max(Fraction(0), λ_lo_frac / (u_hi_frac * v_hi_frac) - e_hi_frac)` when `λ_lo_frac > 0` else `Fraction(0)` (exact Python `Fraction` arithmetic, guaranteed `≤ σ_r(M_unit(P_norm))`; require `σ_low_frac > 0`, else `step6_status = "failed_weyl"`).
+   - **Exact Directed Farkas Margin (`B-N1`):** Enclose every rational weight via `ω_rat_iv[e] = iv.mpf(w.numerator) / iv.mpf(w.denominator)` before any arithmetic; compute upper binary endpoint `R_hi_frac` (`_mpi_[1]`) of `iv.sqrt(∑_k (∑_e M_unit_iv[k, e] * ω_rat_iv[e])**2)` in `mp.iv.dps = 120`, and exact Python `Fraction` margin `delta_cert_frac = min(ω_rat) - R_hi_frac / σ_low_frac`. Require `delta_cert_frac > 0` (else `step6_status = "failed_farkas"`).
    - Set `step6_status = "certified"` **iff** all Step-6 checks pass!
-7. **Step 7 (`[V]` Exact `Fraction` Full-Segment `rho_indiv` on `R_stress`, `B-P2`, `V4-B2`, `V4-B4`):**
-   - Executed independently when `step6_status == "certified"` (`step7_status ∈ {"ok", "skipped_empty_R", "failed_step7"}`, strictly separate from `step6_status`!).
+7. **Step 7 (`[V]` Exact `Fraction` Full-Segment `rho_indiv` on `R_stress`, `B-P2`, `V4-B2`, `V4-B3`):**
+   - Executed independently when `step6_status == "certified"` (`step7_status ∈ {"ok", "skipped_empty_R", "failed_step7"}`, where `"skipped_empty_R"` is permitted **iff** `|R_stress| == 0`, strictly separate from `step6_status`!).
    - Active signed rays on `(X_i, s, b)`: struts `d2_int * 10**12 ≤ s * (10**6 + 1)**2` → `X_p - X_q`; cables `d2_int * 10**12 ≥ b * (10**6 - 1)**2` → `X_q - X_p`.
    - Candidate directions `u_rat ∈ ℤ^2 \ {0}` (`Q_dir = 2**30`): `0` rays → `[(1, 0)]`; `1` ray → `[quantized ray]`; `≥ 2` rays → deterministic angle sort `(atan2, idx)`, largest cyclic gap `[θ_a, θ_b]`:
      * `gap < π - 1e-12`: return `T_cert = Fraction(0)`, `rho_lo = Fraction(0)` (`"no_single_ray_gap"`, NOT immobility!).
@@ -142,7 +146,7 @@ Steps on exact input `(X_0, s_0, b_0)` (`P_0 = X_0 / √s_0`, `D_0 = √(b_0 / s
      * **Cable limit (`f_q(t) ≤ b` on `[0, T]`):**
        - Discriminant `Δ_c = B_q^2 + A (b - C_q) ≥ 0` (since `C_q ≤ b`); positive root is `t_+ = (-B_q + √Δ_c) / A ≥ 0`: compute `r_floor = isqrt(Δ_c * S**2)` (exact `floor(√(Δ_c) * S)`), giving exact conservative floor `k_cable_q = max(0, ((-B_q) * S + r_floor) // A)`.
      * Take `k_cert = min` over all non-`None` limits `k_strut_q, k_cable_q` (guaranteed finite since `k_cable_q` exists for all `n - 1` vertices!), `T_cert = Fraction(k_cert, S)`, and run a **mandatory exact `Fraction` full-segment verification** over all `q ≠ p`: `f_q(clamp(-B_q/A, 0, T_cert)) ≥ s` AND `f_q(0) ≤ b` AND `f_q(T_cert) ≤ b` (decrementing `k_cert` by 1 if boundary rounding ever tripped; asserting verification passes!).
-     * Exact squared normalized displacement `rho_sq_frac = Fraction(k_cert**2 * A, S**2 * s)`. Across multiple candidates (e.g., `±e_perp`), rank strictly by **exact `rho_sq_frac`** (certified displacement, invariant to `‖u_rat‖`!). Extract exact directed `[rho_lo, rho_hi]` from `iv.sqrt(rho_sq_frac)`.
+     * Exact squared normalized displacement `rho_sq_frac = Fraction(k_cert**2 * A, S**2 * s)`. Across multiple candidates (e.g., `±e_perp`), rank strictly by **exact `rho_sq_frac`** (certified displacement, invariant to `‖u_rat‖`!). Extract exact directed binary endpoints `[rho_lo, rho_hi]` from `iv.sqrt(iv.mpf(rho_sq_frac.numerator) / iv.mpf(rho_sq_frac.denominator))._mpi_` (`V4-B3`!).
    - Report `n_outside_core = |R_stress|` and `n_certified_mobile = |{p ∈ R_stress : rho_lo(p) > 0}|` separately.
 
 ---
@@ -155,7 +159,7 @@ Steps on exact input `(X_0, s_0, b_0)` (`P_0 = X_0 / √s_0`, `D_0 = √(b_0 / s
 ### 3.2 Arm 24A-Buckle (`20` Required Run IDs: `4` targets in `T_24A` × `5` slots)
 - Stress-weighted buckling candidate classifier (`[E]` heuristic): identical to `v3` §3.2 (`q_1 < q_2`, angle `≥ π - 1e-2`, `ω_arch ≥ 1e-4`, signed strut/cable open-side checks over all `E_act(1e-6)`, canonical tie-breaks).
 - 5 required `run_id` slots per `t ∈ T_24A` (`r0 = 0.02`, `max_iter = 120`, L-BFGS-B `150` evals): `24A_bkl_{t}_ctrl_nokick` (always dispatched), `24A_bkl_{t}_top1_2e3`, `24A_bkl_{t}_top2_2e3`, `24A_bkl_{t}_all_1e3`, `24A_bkl_{t}_all_4e3` (intentional skips recorded as `"skipped_zero_open"` / `"skipped_lt2_open"`).
-- **Planned Stage-2 Upgrade Set `U_24A` (defined BEFORE running Stage-2, `V4-B2`):**
+- **Planned Stage-2 Upgrade Set `U_24A` (formed strictly AFTER Arm 24A-Cert completes and BEFORE candidate upgrades run, `V4-B2`):**
   1. **Unconditionally** all `4` matched controls `24A_bkl_{t}_ctrl_nokick` (`t ∈ T_24A`), PLUS
   2. Every dispatched kicked run whose `Q = 2^40` interval satisfies `c40_hi ≥ c_base_85_lo(t) - 1e-4 - 2e-7` (widened by `2δ`!) OR `n_rat_stiemke_f64 == 0`.
 
@@ -166,7 +170,7 @@ Steps on exact input `(X_0, s_0, b_0)` (`P_0 = X_0 / √s_0`, `D_0 = √(b_0 / s
   - **Exact Verified Counts (`[V]`):** For `n = 1483`, `1459` points lie strictly below **`q = 403`** and **`rem = 24 ≡ 0 (mod 12)`** lie on `q = 403` (both strictly interior 12-orbits `(19, 2)` and `(14, 9)`, NO size-6 orbit on `q = 403`; uncompressed `D^2 = 4 * 403 = 1612`, `D = 2√403`). For smoke fixture `n = 151`, `139` points lie below **`q = 39`** and `12` on `q = 39` (`(5, 2)`).
 - **Deterministic Warm `$D_6$` Orbit Fit on `armB1_n1483_d6_winner`:** Exact same deterministic origin/radial-shell/6-orbit/angle/wedge-cluster rule as `v3` §3.3 (assert max reconstruction error `< 1e-7`, exact `1483` points, else `"d6_fit_failed"`).
 - **Exact `16` Required Run IDs (`r0 = 0.08`, `max_iter = 150`, L-BFGS-B `150` evals):**
-  - **Sub-Arm 24B-Paired (`12` runs = `6` shared `$D_6$`-symmetric starting arrays × `{d6_opt, uncon_opt}`):** Generate ONE normalized, deterministically ordered `1483 × 2` array per shared start (`4` warm generator kicks `sigma ∈ {0, 1e-5, 1e-3, 1e-2}` + `2` cold `build_d6_origin_cut(1483)` radial compressions `coeff ∈ {0.005, 0.008}, sigma = 0`), log its SHA-256 hash at BOTH dispatches asserting bit-exact equality, and report paired `d6_opt` vs `uncon_opt` deltas separately from pooled record comparisons!
+  - **Sub-Arm 24B-Paired (`12` runs = `6` shared `$D_6$`-symmetric starting arrays × `{d6_opt, uncon_opt}`):** Generate ONE normalized, deterministically ordered `1483 × 2` array per shared start (`4` warm generator kicks `sigma ∈ {0, 1e-5, 1e-3, 1e-2}` + `2` cold `build_d6_origin_cut(1483)` radial compressions `coeff ∈ {0.005, 0.008}, sigma = 0`), log the SHA-256 hash of the **actual initialized coordinate array presented to each optimizer** at BOTH dispatches (asserting bit-exact equality!), and report paired `d6_opt` vs `uncon_opt` deltas separately from pooled record comparisons!
     * `24B_pair_warm_{s0,1e5,1e3,1e2}_{d6,uncon}` (`8` runs), `24B_pair_cold_{005,008}_{d6,uncon}` (`4` runs).
   - **Sub-Arm 24B-SymBreak (`4` runs):** `24B_symbrk_warm_{1e5,1e3,1e2}`, `24B_symbrk_cold_005_1e3`.
 - **Planned Stage-2 Upgrade Sets `U_24B_d6` & `U_24B_uncon` (defined BEFORE certification, `V4-B2`):**
@@ -190,7 +194,7 @@ Identical to `v3` §3.5: `24D-1` exact integer multi-scale `η`-spectrum includi
 
 ## 4. Mutually Exclusive, Exhaustive Single-Witness Pre-Registered Decision Gates (`First Match Wins`, `V4-B2`)
 
-All gates check complete required `run_id` coverage, check **every** planned upgrade ID for BOTH `step6_status == "certified"` AND `step7_status ∈ {"ok", "skipped_empty_R"}` **BEFORE** forming maxima, evaluate joint performance + structure strictly on the **SAME `Q = 10^{85}` witness**, and route any `"UNRESOLVED_INTERVAL"` comparison directly to `UNRESOLVED`.
+All gates check complete required `run_id` coverage, check **every** planned upgrade ID for BOTH `step6_status == "certified"` AND valid Step-7 status (`step7_status == "ok"` when `|R_stress| ≥ 1`, `step7_status == "skipped_empty_R"` **iff** `|R_stress| == 0`) **BEFORE** forming maxima, evaluate joint performance + structure strictly on the **SAME `Q = 10^{85}` witness**, and route any `"UNRESOLVED_INTERVAL"` comparison directly to `UNRESOLVED`.
 
 ### Gate 24A (Arm 24A — `Q = 10^{85}` Labelled Near-Cores vs Unilateral Buckling, Single-Witness Bound)
 Evaluated strictly over `T_24A = {506_freshwin, 697_c22win, 1261_uncon_win, 1483_d6_c22win}` using each target's Arm 24A-Cert `Q = 10^{85}` interval `[c_base_lo(t), c_base_hi(t)]` and matched `ctrl_nokick` `Q = 10^{85}` interval `[c_ctrl_lo(t), c_ctrl_hi(t)]`:
