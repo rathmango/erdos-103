@@ -43,3 +43,6 @@ public import Erdos103.InfinitesimalRigidityAndSharpMaxwell
 public import Erdos103.CutVerticesAndBridges
 public import Erdos103.InteriorSparsityAndDegreeLaws
 public import Erdos103.ApproximateHexagonStability
+public import Erdos103.NearPlanarityAndHarborthStability
+public import Erdos103.TriangleConservationAndStraightChains
+public import Erdos103.PocketSwitchMultiplicity
