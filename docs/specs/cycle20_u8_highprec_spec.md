@@ -1,85 +1,105 @@
-# Cycle 20 Track 2 — Pre-Registered Specification (`v1`): Surgical 100-Digit High-Precision Active-Set Closure of `[U]` #8 (`C15 n=217 a2_reul3_1` & `C16 n=697 a2_disk_02`)
+# Cycle 20 Track 2 — Pre-Registered Specification (`v2`): Surgical 100-Digit High-Precision Active-Set Closure of `[U]` #8 (`C15 n=217 a2_reul3_1` & `C16 n=697 a2_disk_02`)
 
-- **Spec ID:** `cycle20-u8-highprec-v1`
+- **Spec ID:** `cycle20-u8-highprec-v2` (resolves all 7 Phase 1 blockers `T2-B1`–`T2-B7` and all non-blocking items from `docs/verifications/cycle20_phase1_opus_audit.md`)
 - **Branch:** `research/cycle20`
-- **Co-Sealed Authoritative Script:** `experiments/audit_c20_u8_highprec.py` (to be committed in the pre-execution git seal commit alongside this spec after Opus `xhigh` Phase 1 audit, prior to generating `experiments/results/cycle20_u8_highprec.json`).
-- **Companion Lean 4 Tracks:**
+- **Co-Sealed Authoritative Script:** `experiments/audit_c20_u8_highprec.py` — committed in the **same pre-execution git seal commit (`assay I4.a`)** alongside this `v2` spec prior to running on `217` or `697` or writing `experiments/results/cycle20_u8_highprec*`. The co-sealed script is authoritative for internal solver plumbing (preconditioning refresh cadence, damping schedule, rattler centering LP details), while **every decision threshold, candidate index, and classification rule is pinned in this spec**.
+- **Companion Lean 4 Tracks (all passed Phase 1):**
   - Track 1A: `Erdos103/CircularityAndWidthStability.lean`
   - Track 1B: `Erdos103/GlobalRigidityAndHullSharp.lean`
   - Track 1C: `Erdos103/CurvedHexComplete.lean`
 
 ---
 
-## 0. Strict Exposure Isolation & Pre-Registration Disclosure (`assay I4.a`, `I5.c`)
+## 0. Strict Exposure Isolation, Pre-Seal Ban & Post-Hoc Disclosures (`assay I4.a/b`, `I5.c`)
 
-1. **Zero `N_confirm` Exposure:** This audit touches **zero** integers in Cycle 19's holdout `N_confirm = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}` (`confirm_peeks` remains `1`).
-2. **Disclosed Exposed Exploratory Archive Targets:** Both targets are the two pre-existing Cycle 15–16 archived configurations where Cycle 18/19 left open ledger item `[U]` #8 (`polish_failed_target` at `float64` precision):
-   - **Target 1 (`C15 n=217 a2_reul3_1`):** Starting from Cycle 19 Step B2.2's archived `t = 0.005` post-collision coordinates (`cycle19_witnesses_and_coords.json.gz`, key `part_b_step_b2.b2_2_217_coords.t_0.005.pts_final`, where float64 had `stress = 1.11e-14`, 3 gaps in `(6.3e-7, 9.99e-7)`, and 208-vertex core `nullity = 0`), **plus** an independent second start directly from archived `C15 n=217 a2_reul3_1` shifted along Step B2.1's arc at `t = 0.001` (`b2_2_217_coords.t_0.001.pts_final`, where float64 had `0` gaps in `(1e-10, 1e-6)` and `stress = 4.89e-13`).
-   - **Target 2 (`C16 n=697 a2_disk_02`):** Starting directly from archived `C16 n=697 a2_disk_02` (`cycle16_h5_scaling.json`, where float64 had 4 strut gaps at `4.44e-8` and `nullity = 2`), **plus** a second start from `b2_2_697_coords.t_1e-05.pts_final` (`t = 1e-5` post-collision).
-3. **Prior Knowledge Disclosure (`assay I4.a`):** Pre-flight inspection in Cycle 20 Stage 2 revealed that both cores are hyperstatic (`499` active edges vs `2n - 3 = 431` on `217`; `1751`/`1755` active edges vs `1391` on `697`, with `697`'s four `4.44e-8` struts first-order linearly dependent on the `1726` tight struts). This specification is explicitly designed as a **deterministic high-precision numerical closure** (not a blinded statistical test) testing `H7-U8-Float64Horizon`.
-
----
-
-## 1. Mathematical Problem & 100-Digit Precision Specification (`mpmath.mp.dps = 100`)
-
-Given a starting float64 configuration $P^{(0)} \in \mathbb{R}^{n \times 2}$ (promoted exactly to 100-digit `mpmath.mpf` via exact `Fraction(float(x))` dyadic conversion), define the scale-invariant squared diameter ratio $\rho^2(P) := \max_{i<j}\|p_i - p_j\|^2 / \min_{i<j}\|p_i - p_j\|^2$.
-
-### 1.1 Active-Set Identification & Hyperstatic Preconditioned Gauss–Newton / SQP Polish
-Because both bulk $A_2$ cores are hyperstatic (more active contacts $m$ than $2|S_1| - 3$ degrees of freedom), we do **not** assume a square active Jacobian. Instead, at each outer active-set iteration `outer = 0, ..., 15`:
-
-1. **Candidate Active Set (`tol_cand = 1e-6` on initial float64 start, then exact 100-digit gap classification):**
-   - Identify the Stage-1 non-rattler core $S_1$ and its active struts $E_s(S_1)$ and cables $E_c(S_1)$ (using initial threshold `tol_init` = `1e-9` for `217_t0.001`, and **both** `1e-9` and `1e-6` candidate active sets for `217_t0.005` and `697_t0` to test whether the `6.3e-7..9.99e-7` and `4.44e-8` near-active struts are consistent with exact contact closure!).
-   - Fix a canonical 3-DOF Euclidean gauge on two anchored cable endpoints $(a, b) \in E_c(S_1)$: $p_a = (0, 0)$, $p_{b, y} = 0$, $p_{b, x} = D$ (so `D` is a single scalar variable and `S_1` has $2|S_1| - 3$ coordinate variables).
-2. **Exact Constraint-Manifold Projection (100-Digit Preconditioned Gauss–Newton on the Core $S_1$):**
-   - Form the nonlinear residual vector $F(x, D) \in \mathbb{R}^m$ over all active edges of $S_1$:
-     - Struts $e = (i, j) \in E_s(S_1)$: $F_e(x, D) := \|p_i - p_j\|^2 - 1 = 0$,
-     - Cables $e = (i, j) \in E_c(S_1)$: $F_e(x, D) := \|p_i - p_j\|^2 - D^2 = 0$.
-   - Compute the float64 Jacobian $J_0 = \partial F / \partial(x, D) \in \mathbb{R}^{m \times d}$ (`d = 2|S_1| - 2`) and its truncated SVD pseudoinverse $J_0^+$ (singular values $\ge 10^{-11}\sigma_{\max}$) once at the start of the inner loop (refreshing if residual reduction slows below `10×` per step).
-   - Iterate 100-digit preconditioned Gauss–Newton / Richardson steps:
-     - First check **compatibility** of $F(x^{(k)}, D^{(k)})$ with $\operatorname{range}(J_0)$: let $r_{\text{res}} := \|F(x^{(k)}, D^{(k)})\|_\infty$ and $r_{\text{norm}} := \|J_0^T F\|_\infty$.
-     - Compute step $\Delta u = -J_0^+ F(x^{(k)}, D^{(k)})$ in 100-digit arithmetic (or damped step if $\|F\|$ does not decrease), up to `max_inner = 40` iterations, stopping when $\|F\|_\infty < 10^{-75}$ OR stagnation ($\|F_{\text{new}}\|_\infty > 0.99 \|F_{\text{old}}\|_\infty$ after a Jacobian refresh).
-   - **Critical Hyperstatic Branching (Exact Contact Consistency Test):**
-     - **Case 1 (Consistent Closed Active Set, $\|F\|_\infty < 10^{-65}$):** All candidate active contacts close simultaneously to `< 10^{-65}`!
-       - If the linearized core Jacobian $J_{\text{core}}$ has nontrivial bilateral nullspace (`d_eff > 0`), take an explicit 100-digit projected steepest-descent / SQP step on $D$ along the tangent cone (`ker J_core` + active inequalities) until either `d_eff = 0`, a new contact collides (adding it to the active set and repeating the outer loop), or KKT optimality holds to `< 10^{-55}`.
-     - **Case 2 (Inconsistent Hyperstatic Candidate Set, $\|F\|_\infty$ stalls $\gg 10^{-40}$):** The near-active struts (e.g. `697`'s four `4.44e-8` struts or `217`'s three `6e-7` struts) are **geometrically incompatible** with simultaneously closing all `1e-9`-active edges! Drop the incompatible struts (those with strictly positive residual $F_e > 0$ at the Gauss–Newton minimum, or test the clean `1e-9` subset) and re-project to `< 10^{-75}`, checking whether the dropped struts settle at a clean positive separation `> 1e-6` or whether a subset of them closes!
-3. **Rattler Feasibility Preservation:**
-   - Vertices $v \notin S_1$ remain fixed (or undergo a single 100-digit strict-margin centering step if any core vertex shifted by $> 10^{-5}$), then verify ALL $\binom{n}{2}$ pairwise distances in 100-digit `mpmath` arithmetic (full all-pairs check!):
-     - Every inactive strut satisfies $d_{ij} - 1 \ge 10^{-6}$ (zero gaps in `(1e-45, 1e-6)`),
-     - Every inactive cable satisfies $D - d_{ij} \ge 10^{-6}$ (zero gaps in `(1e-45, 1e-6)`),
-     - Every active strut satisfies $|d_{ij} - 1| < 10^{-55}$,
-     - Every active cable satisfies $|D - d_{ij}| < 10^{-55}$.
+1. **Zero `N_confirm` Exposure:** Zero reads or runs on any integer in Cycle 19's `N_confirm = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}` (`confirm_peeks` remains `1`).
+2. **Pre-Seal Execution Ban on Targets (`217` & `697`):** Zero pilot, tuning, or smoke-test runs of `audit_c20_u8_highprec.py` are permitted on `217` or `697` prior to the pre-execution git seal commit (`assay I4.a`). All script development and smoke-testing use strictly a non-target archived configuration (`cycle10_n127_crossover.json`, `hop_b0_5`, `n = 127`).
+3. **Disclosed Pre-Flight Facts (`T2-B1`, `assay I4.a`):**
+   - Both target cores are hyperstatic (`499` active edges vs `2n - 3 = 431` on `217`; `1751`/`1755` active edges vs `1391` on `697`, where `697`'s four `4.44e-8` struts are core–core struts in $S_1$ that are first-order linearly dependent on the `1726` tight struts).
+   - Opus Phase 1 independently proved that **all three** near-active `(6.3e-7..9.99e-7)` pairs on `217_t0.005` (`(130,143)`, `(131,159)`, `(144,186)`) are **rattler–core pairs** involving rattlers `130, 131, 186` (`|S_1| = 208`, rattlers `{126, 130, 131, 186, 188, 190, 195, 196, 197}`). Consequently, Cycle 19's `217_t0.005` failure was a rattler-placement artifact, and **`H7-U8-Float64Horizon` is tested on `697`'s four `4.44e-8` core–core struts (`217` is marked `H7: not_applicable`)**.
+4. **Explicit Post-Hoc Re-Spec Disclosure (`assay I4.b`):**
+   - Outcome 5 (`genuine_second_order_saddle_persists`) intentionally removes Cycle 19 Step B2.2's float64-motivated `|Δρ²/ρ²| ≥ 1e-8` floor (which blocked `217` in Cycle 19 Step B2.1 at `-2.5337e-9`), because at `dps = 100` exact rational evaluation resolves curvature cleanly down to `t = 10^-15` (`|Δρ²/ρ²| ~ 10^-33`). This is explicitly disclosed as a post-hoc precision upgrade relative to Cycle 19; Cycle 19's sealed verdicts remain unchanged on their own record.
 
 ---
 
-## 2. 100-Digit KKT Equilibrium, Stage-2 `E+`, & Second-Order Rigidity Certification
+## 1. Enumerated Candidate Starts (`T2-B4`) & 100-Digit Active-Set Solver (`T2-B1`, `T2-B5`)
 
-On every converged 100-digit configuration $P^*$ (with active graph built at `tol_hp = 1e-45`):
+Working precision: `mpmath.mp.dps = 100` (all archived float64 coordinates promoted bit-exactly via `Fraction(float(x))` dyadic conversion).
 
-1. **100-Digit Non-Negative Equilibrium Self-Stress (`stress_inf_res_hp`):**
-   - Solve the float64 minimum-residual nonnegative equilibrium LP (`∑_{cables} ω_c = 1, ω ≥ 0`) to identify the positive stress support $E_{\text{supp}} = \{e : \omega_e > 10^{-11}\}$.
-   - Refine $\omega$ on $E_{\text{supp}}$ in 100-digit `mpmath` arithmetic via preconditioned Gauss–Newton / normal equations solving $M_{\text{supp}} \omega = 0$, $\sum_{c} \omega_c = 1$ (checking $\min_{e \in E_{\text{supp}}} \omega_e > 0$ strictly!).
-   - Certify `stress_inf_res_hp := max_i |(M ω)_i| < 1e-50` and `min_omega_supp > 0`.
-2. **Stage-1 Core, Stage-2 `E+_robust` (`box = 1.0` & `box = 10.0`), and Stage-3 SVD:**
-   - Compute exact Stage-1 core $S_1$ and `n_rattlers` on the `1e-45`-active graph.
-   - Compute `E+_robust` on $S_1$ (`box = 1.0`, plus cross-check at `box = 10.0`).
-   - Compute Stage-3 bilateral SVD on `E(S_1) \ E+_robust` (checking singular value spectral gap cleanly — reporting `sigma_min_nonzero / sigma_max` and `nullity_bilateral`).
-3. **Second-Order Descent Check (if `|E+_robust| == 0` and `nullity_bilateral > 0`):**
-   - Run the all-$S_1$-edges bounded-$a$ (`[-2, 2]`) second-order LP and verify any candidate quadratic arc `(v_lift, a_lift)` in **100-digit `mpmath` full all-pairs arithmetic** across $t \in \{10^{-2}, 10^{-3}, \dots, 10^{-15}\}$.
+### 1.1 Exact Enumerated Candidate Tables (`T2-B4`)
+- **Target 1 (`C15 n=217 a2_reul3_1`):**
+  - `c0`: `cycle19_witnesses_and_coords.json.gz` key `part_b_step_b2.b2_2_217_coords.t_0.005.pts_final`, initial active tolerance `tol_init = 1e-9`
+  - `c1`: same starting coordinates (`t_0.005`), `tol_init = 1e-6`
+  - `c2`: `part_b_step_b2.b2_2_217_coords.t_0.001.pts_final`, `tol_init = 1e-9`
+- **Target 2 (`C16 n=697 a2_disk_02`):**
+  - `c0`: archived `cycle16_h5_scaling.json` (`n=697, a2_disk_02`), `tol_init = 1e-9`
+  - `c1`: archived `cycle16_h5_scaling.json` (`n=697, a2_disk_02`), `tol_init = 1e-6`
+  - `c2`: `part_b_step_b2.b2_2_697_coords.t_1e-05.pts_final`, `tol_init = 1e-9`
+  - `c3`: `part_b_step_b2.b2_2_697_coords.t_1e-05.pts_final`, `tol_init = 1e-6`
+
+### 1.2 Deterministic Primal-Dual Active-Set SQP / Preconditioned Gauss–Newton (`T2-B1`, `T2-B5`)
+For each candidate `(P0, tol_init)`:
+1. **Stage-1 LP Core & Rigid Gauge Transformation (`T2-B1`):**
+   - Identify Stage-1 LP core $S_1$ and rattler set $R = \{0, \dots, n-1\} \setminus S_1$ on `P0` at `tol_init` using Cycle 19's `run_stage1_v4`.
+   - Select canonical anchored cable $(a, b) \in E_c(S_1)$ (largest exact squared distance, ties by lexicographically smallest `(a, b)`) and apply the exact 100-digit rigid planar isometry mapping $p_a \mapsto (0, 0)$ and $p_b \mapsto (D, 0)$ to **ALL `n` vertices (both core $S_1$ AND rattlers $R$)**!
+2. **Outer Active-Set Primal-Dual Loop (`outer = 0, ..., 24`, zero uncovered residual bands, `T2-B5`):**
+   - Maintain core active sets `A_s` (struts in $S_1 \times S_1$) and `A_c` (cables in $S_1 \times S_1$), initialized from `tol_init`.
+   - **Inner 100-digit Preconditioned Gauss–Newton Projection (`max_inner = 40`):**
+     Minimize $\|F(x, D)\|_2^2$ on core variables $(x_{S_1}, D)$ (`3` gauge coordinates fixed: $p_a = (0,0)$, $p_{b,y} = 0$, $p_{b,x} = D$) where $F_e = \|p_i - p_j\|^2 - 1$ for $e \in A_s$ and $F_e = \|p_i - p_j\|^2 - D^2$ for $e \in A_c$, using float64 truncated-SVD pseudoinverse $J_0^+$ (`sv >= 1e-11 * sv_max`) as preconditioner on 100-digit residuals with exact Armijo backtracking on $\|F\|_2^2$ (refreshing $J_0^+$ whenever reduction factor $> 0.1$). Stop inner loop when $\|F\|_\infty < 10^{-75}$ or after `40` iterations / stagnation.
+   - **Active-Set Update Rules (exhaustive):**
+     - **Step A (Add violated core–core pairs):** Check ALL $\binom{|S_1|}{2}$ core–core pairs in 100-digit arithmetic. If any inactive pair violates feasibility by $> 10^{-60}$ (`d_ij - 1 < -1e-60` or `D - d_ij < -1e-60`), add the most-violated pair(s) (up to 4 per outer step) to `A_s` / `A_c` and continue.
+     - **Step B (Drop inconsistent / negative-multiplier edges):**
+       - If $\|F\|_\infty \ge 10^{-60}$ after inner convergence (inconsistent hyperstatic active set): compute minimum-violation active subset by solving a float64 LP `min D_step` subject to linearized unit-sep and cable constraints on all current core active edges; drop the single active strut with strictly largest positive slack (or largest positive residual $F_e > 10^{-60}$ in `A_s`, ties by lexicographically smallest edge `(i, j)`) and continue.
+       - If $\|F\|_\infty < 10^{-60}$ (consistent active set): solve the float64 KKT equilibrium LP (`certify_kkt_c19` sign convention: struts push apart `-dx`, cables pull together `+dx`, `sum_{cables} omega_c = 1`, `omega >= 0`). If `stress_inf_res > 1e-10` (i.e. a first-order descent direction exists on $S_1$!), solve the float64 primal LP maximizing `-dD` (`box = 1e-3`) along the tangent cone, take a damped 100-digit line-search step decreasing `D` until either a new core–core contact hits (add it) or `1e-2` trust cap is reached, drop any active edge that opened by $> 10^{-30}$, and continue.
+     - **Step C (Terminate at 100-digit KKT):** If $\|F\|_\infty < 10^{-60}$, zero core–core feasibility violations $> 10^{-60}$, AND float64 KKT succeeds (`stress_inf_res <= 1e-10`, `motzkin_delta <= 1e-10`), refine the nonnegative equilibrium stress $\omega$ on its positive support $E_{\text{supp}} = \{e : \omega_e > 10^{-11}\}$ in 100-digit arithmetic (preconditioned Gauss–Newton solving $M_{\text{supp}} \omega = 0$, $\sum_{c \in E_{\text{supp}}} \omega_c = 1$ with `min(omega) > 0`), and break!
+3. **Deterministic Rattler Re-Centering (`T2-B1`):**
+   - Holding the converged 100-digit core $S_1$ completely fixed, for each rattler $v \in R$ in ascending vertex order: check its 100-digit minimum clearance $\mu_v := \min(\min_{u \ne v}(d_{vu} - 1), \min_{u \ne v}(D - d_{vu}))$ against all other vertices (using already-updated rattlers). If $\mu_v < 10^{-5}$, solve a single 3-variable LP `(dx, dy, delta)` maximizing `delta` subject to linearized clearances from all core vertices and previously placed rattlers within band `0.1`, apply the 100-digit shift `(dx, dy)` (with halving backtracking if needed) to strictly increase $\mu_v$, and verify **strict feasibility** ($\mu_v > 10^{-45}$) for EVERY rattler pair!
 
 ---
 
-## 3. Pre-Registered Mutually Exclusive & Exhaustive 6-Way Classification of `[U]` #8
+## 2. Qualification Gate, Resolution Gap Band & Stage-2/3 Rules (`T2-B2`, `T2-B3`, `T2-B6`)
 
-For each target independently (**Target 1: `C15 n=217 a2_reul3_1`** and **Target 2: `C16 n=697 a2_disk_02`**), if both starting points qualify (`max_active_err < 1e-55`, `stress_inf_res_hp < 1e-50`, zero inactive gaps in `(1e-45, 1e-6)` across all $\binom{n}{2}$ pairs), select the qualifying start maximizing 100-digit $c_n$ (ties broken by start index `0 < 1`). Evaluate in exact order:
+### 2.1 Candidate Qualification Criteria (`T2-B2`, `T2-B3` — ALL six must hold simultaneously)
+Using the 100-digit configuration $P^*$ and exact `certify_kkt_c19` equilibrium sign convention (`-dx` on active struts, `+dx` on active cables):
+1. **Active Closure:** Every active core edge in $A_s \cup A_c$ satisfies $|d_{ij} - 1| < 10^{-55}$ (struts) or $|D - d_{ij}| < 10^{-55}$ (cables).
+2. **Resolution-Based Core–Core Gap Gate (`T2-B2`):** Across ALL $\binom{|S_1|}{2}$ core–core pairs:
+   - active $\iff$ `gap < 1e-60`;
+   - inactive $\iff$ `gap > 1e-30`;
+   - **zero** core–core pairs in the ambiguous band `(1e-60, 1e-30)`, and zero feasibility violations (`d_ij < 1 - 1e-60` or `d_ij > D + 1e-60`).
+   *(Full gap spectra for both core–core and rattler pairs are recorded in the JSON.)*
+3. **Strict Rattler Feasibility (`T2-B1`):** Every pair involving a rattler $v \in R$ satisfies $d_{vu} > 1 + 10^{-45}$ and $d_{vu} < D - 10^{-45}$ (strictly interior to $(1, D)$ in 100-digit arithmetic).
+4. **100-Digit Strictly Non-Negative Equilibrium Self-Stress (`T2-B3`):** $\omega_e \ge 0$ on all active core edges, $\sum_{e \in A_c} \omega_e = 1$, `min_omega_supp > 0` strictly on support $E_{\text{supp}}$ (`|E_supp| >= 1`), and `stress_inf_res_hp := max_i |(M ω)_i| < 1e-50`.
+5. **Motzkin Check (`T2-B3`):** Cycle 19 `certify_kkt_c19` Motzkin LP on the `1e-60`-active core graph returns `"ok"` with `motzkin_delta <= 1e-10`.
+6. **Exact Rational Unit-Separation Normalization:** Promoting the 100-digit decimal strings of $P^*$ (truncated/rounded to `10^-85` exact `Fraction` rational coordinates and scaled by `1 + 10^-75` if needed) satisfies exact `Fraction` `min_d2 >= 1` across all $\binom{n}{2}$ pairs (keeping `max_active_err < 1e-55`!).
 
-1. **`hp_polish_failed_target ([U]):`** Neither starting point for that target achieved `max_active_err < 1e-55`, `stress_inf_res_hp < 1e-50`, and **zero** inactive gaps in `(1e-45, 1e-6)` across all $\binom{n}{2}$ pairs.
-2. **`converted_to_first_order_flex ([V]):`** Qualifying 100-digit configuration achieved with `|E+_robust| > 0` (and full-$n$ exact release certified in 100-digit arithmetic; if release cert fails, falls through to `6`).
-3. **`true_local_min_first_order_rigid_core ([V]):`** Qualifying 100-digit configuration achieved, `|E+_robust| == 0`, AND `nullity_bilateral(S_1) == 0` (the entire non-rattler core is **first-order rigid** with strictly positive self-stress equilibrium; any remaining degrees of freedom are strictly isolated rattlers!).
-4. **`true_local_min_second_order_rigid_core ([V]):`** Qualifying 100-digit configuration achieved, `|E+_robust| == 0`, `nullity_bilateral(S_1) > 0`, AND all-$S_1$-edges second-order LP yields $\kappa^* \le 10^{-12}$ (prestress / second-order rigid local minimum).
-5. **`genuine_second_order_saddle_persists ([V]):`** Qualifying 100-digit configuration achieved with `|E+_robust| == 0`, `nullity_bilateral(S_1) > 0`, $\kappa^* > 10^{-12}$, AND a 100-digit all-pairs verified consecutive pair $(t_k, t_{k+1})$ showing strict $\rho^2$ decrease with $q(t_k), q(t_{k+1}) \in [0.5, 2.0]\,\kappa^*(1 + 1/D^2)$.
-6. **`inconclusive_sub_threshold_or_higher_order ([U]):`** Otherwise (e.g., $\kappa^* > 10^{-12}$ without a qualifying consecutive pair, or `|E+_robust| > 0` without a certified full-$n$ release, or solver failure in Stage 2/3).
+### 2.2 Stage-2 & Stage-3 Rules (`T2-B6`)
+Evaluated on the `1e-60`-active graph of the selected qualifying candidate:
+- **Stage 1:** Stage-1 LP core $S_1^{\text{post}}$ (`run_stage1_v4`).
+- **Stage 2 (`box = 1.0` decides; `box = 10.0` reported descriptively):** Compute raw $E^+$ on $S_1^{\text{post}}$ at **`box = 1.0`, `tau_sigma = 1e-12`** (using `solve_lp_fallback` with `primal_feasibility_tolerance = 1e-10`); also report `box = 10.0` and `E+_robust` (`box = 1.0`, `s_max >= 1e-3`) descriptively.
+- **Stage 3 SVD:** Compute `np.linalg.svd` on `E(S_1^post) \ E+` (float64 values of $P^*$); define rank threshold `sigma > 1e-10 * sigma_max` with required spectral gap `sigma_rank / sigma_{rank+1} >= 1e6` (when `nullity > 0`), and verify every basis vector $v \in B_{\text{flex}}$ in 100-digit arithmetic (`‖R_hp v‖_∞ < 1e-55` after 1-step 100-digit nullspace projection).
+- **Second-Order $\kappa^*$:** Defined verbatim by Cycle 19's `run_f3_second_order_audit` (all-$S_1$-edges bounded-$a$ `[-2, 2]` LP, 3-DOF gauge, `d_eff` basis vectors + `100` draws `default_rng(20261202)`), with any candidate quadratic arc `(v_lift, a_lift)` evaluated across $t \in \{10^{-2}, \dots, 10^{-15}\}$ in **exact `Fraction` arithmetic** on the rationalized 100-digit coordinates!
 
 ---
 
-## 4. Persistence & Independent Reproducibility (`assay I2.b`)
-Save full summary + 100-digit decimal coordinate strings (`pts_hp_str`), active edge lists, 100-digit equilibrium stresses (`omega_hp_str`), and singular-value spectra to `experiments/results/cycle20_u8_highprec.json` (plus gzipped high-precision coordinates/stresses `experiments/results/cycle20_u8_highprec_coords.json.gz` with its SHA-256 recorded in the main JSON) so Opus `xhigh` can independently verify every active residual, every inactive gap across all $\binom{n}{2}$ pairs, every stress residual, and every rank/nullity claim in independent 100-digit arithmetic.
+## 3. Pre-Registered Mutually Exclusive & Exhaustive 6-Way Classification (`T2-B7`)
+
+For each target independently (**Target 1: `C15 n=217 a2_reul3_1`** and **Target 2: `C16 n=697 a2_disk_02`**), select the qualifying candidate maximizing 100-digit $c_n$, breaking ties by lowest candidate index (`c0 < c1 < c2 < c3`). Evaluate in exact order:
+
+1. **`hp_polish_failed_target ([U]):`** No candidate for that target satisfies all 6 qualification criteria in §2.1.
+2. **`converted_to_first_order_flex ([V]):`** Qualifying candidate has `|E+| > 0` (`box = 1.0`, `tau_sigma = 1e-12`) AND an **exact rational (`Fraction`) full-$n$ non-congruent release certificate** (`max_e * min0 <= max0 * min_e`, `sq_e * min0 != sq0 * min_e`, all $\binom{n}{2}$ pairs verified) on the rationalized 100-digit configuration!
+3. **`true_local_min_first_order_rigid_core ([E-hp]):`** Qualifying candidate has `|E+| == 0`, Stage-2 `ok`, AND `nullity_bilateral(S_1^post) == 0` with clean singular-value spectral gap.
+4. **`true_local_min_second_order_rigid_core ([E-hp]):`** Qualifying candidate has `|E+| == 0`, `nullity_bilateral(S_1^post) > 0`, AND all-$S_1$-edges bounded-$a$ LP yields $\kappa^* \le 10^{-12}$.
+5. **`genuine_second_order_saddle_persists ([V] ladder / [E-hp] κ*):`** Qualifying candidate has `|E+| == 0`, `nullity_bilateral(S_1^post) > 0`, $\kappa^* > 10^{-12}$, AND an **exact rational (`Fraction`) all-pairs verified** consecutive pair $(t_k, t_{k+1})$ ($k \in \{2, \dots, 14\}$) with strict $\rho^2$ decrease and $q(t_k), q(t_{k+1}) \in [0.5, 2.0]\,\kappa^*(1 + 1/D^2)$.
+6. **`inconclusive_sub_threshold_or_higher_order ([U]):`** Otherwise (e.g., $\kappa^* > 10^{-12}$ without a qualifying consecutive exact-rational pair, `|E+| > 0` without an exact rational release certificate, spectral gap failure, or Stage-2 solver failure).
+
+### Pre-Registered Mapping to `H7-U8-Float64Horizon` (`T2-B2`)
+- **Target 1 (`217`):** `H7_status = "not_applicable_rattler_artifact"` (all three `6e-7` gaps were rattler–core pairs per Phase 1 audit).
+- **Target 2 (`697`):** Inspect the four archived `4.44e-8` core–core struts on the selected qualifying candidate:
+  - All 4 close to `< 1e-60` $\implies$ `H7_status = "supported_float64_horizon_confirmed"`
+  - At least 1 remains genuinely inactive in `(1e-30, 1e-6)` $\implies$ `H7_status = "refuted_genuine_small_core_gap"`
+  - Otherwise (e.g. `hp_polish_failed_target` or all 4 open `> 1e-6`) $\implies$ `H7_status = "inconclusive_or_opened"`.
+
+---
+
+## 4. Self-Contained Persistence (`assay I2.b`)
+Save summary JSON to `experiments/results/cycle20_u8_highprec.json` and 100-digit decimal coordinate strings (`pts_hp_str`), exact rationalized numerators/denominators, active edge lists, 100-digit stress vectors (`omega_hp_str`), and release/quadratic witness payloads to `experiments/results/cycle20_u8_highprec_coords.json.gz` (recording its SHA-256 in the main JSON).
