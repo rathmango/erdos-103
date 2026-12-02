@@ -762,6 +762,16 @@ def run_sltp_and_polish_uncon(
             "eligible_d1_radius": False,
             "eligible_d0_stopcode": False,
             "is_eligible": False,
+            "init_array_sha256": sha256_array(P),
+            "kick_init_dmin_before_norm": None,
+            "kick_init_norm_mult": None,
+            "final_r": None,
+            "n_iter": 0,
+            "n_active_cables_1e7_final": 0,
+            "oracle_q40": {"exact_valid": False},
+            "xs_q40": [],
+            "ys_q40": [],
+            "P_final": P,
         }
     d_min_before, d_max_before = _all_pairs_dmin_dmax(P)
     if d_min_before <= 1e-12:
@@ -774,6 +784,16 @@ def run_sltp_and_polish_uncon(
             "eligible_d1_radius": False,
             "eligible_d0_stopcode": False,
             "is_eligible": False,
+            "init_array_sha256": sha256_array(P),
+            "kick_init_dmin_before_norm": float(d_min_before),
+            "kick_init_norm_mult": None,
+            "final_r": None,
+            "n_iter": 0,
+            "n_active_cables_1e7_final": 0,
+            "oracle_q40": {"exact_valid": False},
+            "xs_q40": [],
+            "ys_q40": [],
+            "P_final": P,
         }
     norm_mult = 1.0
     if abs(d_min_before - 1.0) > 1e-14:
@@ -1981,7 +2001,7 @@ def certify_weyl_rank_and_farkas(
                     ents_hat.append((row_i, val_int))
                     M_hat_f64[row_i, col] = float(val_int) / float(q)
                     diff_iv = val_iv - mp.iv.mpf(val_int) / q_iv
-                    e_sq_iv += diff_iv * diff_iv
+                    e_sq_iv += diff_iv ** 2
                 col_M_hat.append(ents_hat)
             _, e_hi_frac = mpi_to_frac_pair(mp.iv.sqrt(e_sq_iv))
 
@@ -2061,7 +2081,7 @@ def certify_weyl_rank_and_farkas(
                 res_vec[row_i] += val_iv * wc
         r_sq_iv = mp.iv.mpf(0)
         for rv in res_vec:
-            r_sq_iv += rv * rv
+            r_sq_iv += rv ** 2
         _, R_hi_frac = mpi_to_frac_pair(mp.iv.sqrt(r_sq_iv))
 
     min_omega_frac = min(omega_rat)
@@ -2375,7 +2395,7 @@ def certify_stage2_c25(
                 or rec.get("last_ep_status") == "failed_eplus_lp"
             ):
                 return True
-        return bool(extra_lp_failure_flag)
+        return False
 
     st1 = step1_balance_pool_f64(P0_f64, D0_f64)
     v_stress_0: List[int] = []
@@ -2459,6 +2479,7 @@ def certify_stage2_c25(
             "peel_pre": _strip_probe_for_json(peel_pre),
             "gn0_info": gn0_info,
             "any_norm_lp_failure": _compute_any_norm_lp_failure(),
+            "extra_stage_lp_failure": bool(extra_lp_failure_flag),
             "modp_rank_cand": modp_rank_cand,
             "modp_rank_nv_cand": modp_rank_nv_cand,
             "P_cls_mode": P_cls_mode,
@@ -2707,36 +2728,20 @@ def certify_stage2_c25(
     D_mp = gn["D_mp"]
     P_pol_f64 = np.array([[float(P_mp[i][0]), float(P_mp[i][1])] for i in range(n)], dtype=np.float64)
 
-    # Step 3: Post-GN 1-pass E+ confirm (with 1 re-peel + re-polish retry if any edge drops)
-    ep_post = _iterative_eplus_strip_norm(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=20)
+    # Step 3: Post-GN strict 1-pass zero-drop E+ confirm (Spec v3 line 61)
+    ep_post = _iterative_eplus_strip_norm(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=1)
     if ep_post["ep_status"] == "failed_eplus_lp":
         extra_lp_failure_flag = True
-    if not ep_post["ok"]:
-        return _finish_branch_ia(f"step3:{ep_post['ep_status']}", d2_peeled, non_peel_lost)
-    if ep_post["n_dropped_struts"] > 0 or ep_post["n_dropped_cables"] > 0:
-        prev_post_verts = set(cand_verts)
-        fp2 = _peel_deg_le_two_and_eplus_fixpoint_norm(
-            P_pol_f64, ep_post["v_stress"], ep_post["struts"], ep_post["cables"], max_rounds=10
+    if (
+        not ep_post["ok"]
+        or ep_post["n_dropped_struts"] > 0
+        or ep_post["n_dropped_cables"] > 0
+    ):
+        return _finish_branch_ia(
+            f"step3_confirm:{ep_post['ep_status']}:drops={ep_post['n_dropped_struts']}+{ep_post['n_dropped_cables']}",
+            d2_peeled,
+            non_peel_lost,
         )
-        if fp2.get("last_ep_status") == "failed_eplus_lp":
-            extra_lp_failure_flag = True
-        if not fp2["ok"]:
-            post_lost = (prev_post_verts - set(ep_post["v_stress"])) | set(fp2.get("d2_peeled", [])) | set(fp2.get("non_peel_lost", []))
-            non_peel_lost = sorted((set(non_peel_lost) | post_lost) - set(d2_peeled))
-            return _finish_branch_ia(f"step3_re_peel:{fp2.get('reason')}", d2_peeled, non_peel_lost)
-        cand_verts, cand_struts, cand_cables = list(fp2["v_rigid"]), list(fp2["struts"]), list(fp2["cables"])
-        non_peel_lost = sorted((set(non_peel_lost) | (prev_post_verts - set(cand_verts))) - set(d2_peeled))
-        gn2 = _chord_gn_polish_100d(P_mp, D_mp, cand_verts, cand_struts, cand_cables, max_steps=18)
-        if not gn2["converged"]:
-            return _finish_branch_ia("failed_gn_repolish", d2_peeled, non_peel_lost)
-        P_mp = gn2["P_mp"]
-        D_mp = gn2["D_mp"]
-        P_pol_f64 = np.array([[float(P_mp[i][0]), float(P_mp[i][1])] for i in range(n)], dtype=np.float64)
-        ep_chk = _iterative_eplus_strip_norm(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=1)
-        if ep_chk["ep_status"] == "failed_eplus_lp":
-            extra_lp_failure_flag = True
-        if not ep_chk["ok"] or ep_chk["n_dropped_struts"] > 0 or ep_chk["n_dropped_cables"] > 0:
-            return _finish_branch_ia("failed_eplus_confirm", d2_peeled, non_peel_lost)
 
     v_rigid = cand_verts
     s_rigid = cand_struts
@@ -3023,7 +3028,7 @@ def certify_stage2_c25(
     max_s_res_frac = Fraction(0)
     for i, j in s_rigid:
         d2 = (xs85[i] - xs85[j]) ** 2 + (ys85[i] - ys85[j]) ** 2
-        if (d2 - s85) * scale70 > s85:
+        if (d2 - s85) * scale70 >= s85:
             return _finish_branch_ia("failed_activity_res_strut", d2_peeled, non_peel_lost, {"edge": [i, j]})
         rf = Fraction(d2 - s85, s85)
         if rf > max_s_res_frac:
@@ -3031,7 +3036,7 @@ def certify_stage2_c25(
     max_c_res_frac = Fraction(0)
     for i, j in c_rigid:
         d2 = (xs85[i] - xs85[j]) ** 2 + (ys85[i] - ys85[j]) ** 2
-        if (b85 - d2) * scale70 > s85:
+        if (b85 - d2) * scale70 >= s85:
             return _finish_branch_ia("failed_activity_res_cable", d2_peeled, non_peel_lost, {"edge": [i, j]})
         rf = Fraction(b85 - d2, s85)
         if rf > max_c_res_frac:
@@ -3100,6 +3105,7 @@ def certify_stage2_c25(
         "peel_pre": _strip_probe_for_json(peel_pre),
         "gn0_info": gn0_info,
         "any_norm_lp_failure": _compute_any_norm_lp_failure(),
+        "extra_stage_lp_failure": bool(extra_lp_failure_flag),
         "modp_rank_cand": modp_rank_cand,
         "modp_rank_nv_cand": modp_rank_nv_cand,
         "P_cls_mode": P_cls_mode,
@@ -3799,12 +3805,14 @@ def verify_pocket_switch_family_exact(
             "k_indep": 0,
             "dropped_zero_step": 0,
             "all_6_clauses_ok": False,
-            "quotient_lb": 1,
+            "quotient_lb": None,
+            "raw_quotient_if_valid": None,
             "m_bf": 0,
             "n_bf_configs": 0,
             "bf_all_exact_ok": False,
             "n_unique_d2_hashes": 0,
             "pockets": [],
+            "evidence_tag": "[E] no_probe_set (not a verified IsPocketSwitchFamily)",
         }
 
     # Filter certified Step-7 witnesses: rho_lo >= 1e-4 (recomputed exactly from ux,uy,k_cert) AND strict interior of E
@@ -3855,12 +3863,14 @@ def verify_pocket_switch_family_exact(
             "k_indep": 0,
             "dropped_zero_step": 0,
             "all_6_clauses_ok": False,
-            "quotient_lb": 1,
+            "quotient_lb": None,
+            "raw_quotient_if_valid": None,
             "m_bf": 0,
             "n_bf_configs": 0,
             "bf_all_exact_ok": False,
             "n_unique_d2_hashes": 0,
             "pockets": [],
+            "evidence_tag": "[E] no_feasible_step (not a verified IsPocketSwitchFamily)",
         }
 
     # Build integer displacements per pocket, dropping any zero-step or invalid candidate back into B
@@ -3933,12 +3943,14 @@ def verify_pocket_switch_family_exact(
             "k_indep": 0,
             "dropped_zero_step": dropped_zero_step,
             "all_6_clauses_ok": False,
-            "quotient_lb": 1,
+            "quotient_lb": None,
+            "raw_quotient_if_valid": None,
             "m_bf": 0,
             "n_bf_configs": 0,
             "bf_all_exact_ok": False,
             "n_unique_d2_hashes": 0,
             "pockets": [],
+            "evidence_tag": "[E] no_feasible_step (not a verified IsPocketSwitchFamily)",
         }
 
     # Final frozen shell B = V \ P_indep
@@ -4005,7 +4017,8 @@ def verify_pocket_switch_family_exact(
         and clause6_all_cross_pairs_valid
     )
 
-    quotient_lb = ((1 << k_indep) + aut_order_E - 1) // aut_order_E
+    raw_quotient_if_valid = ((1 << k_indep) + aut_order_E - 1) // aut_order_E
+    quotient_lb: Optional[int] = raw_quotient_if_valid if all_6_ok else None
 
     # Brute-force sub-family enumeration on top m_bf = min(k_indep, 5) pockets (<= 32 configs)
     m_bf = min(k_indep, 5)
@@ -4050,12 +4063,15 @@ def verify_pocket_switch_family_exact(
         touched_hashes.add(h_obj.hexdigest())
 
     n_unique_d2_hashes = len(touched_hashes)
-    if all_6_ok and max(quotient_lb, n_unique_d2_hashes) >= 2:
+    if all_6_ok and quotient_lb is not None and max(quotient_lb, n_unique_d2_hashes) >= 2:
         status = "verified"
+        evidence_tag = "[V] exact near-minimiser realization of IsPocketSwitchFamily (no global-minimality claim)"
     elif all_6_ok:
         status = "quotient_lt_2"
+        evidence_tag = "[V] exact near-minimiser realization of IsPocketSwitchFamily (quotient_lt_2, no global-minimality claim)"
     else:
         status = "clauses_failed"
+        evidence_tag = "[E] clauses_failed (not a verified IsPocketSwitchFamily)"
 
     pockets_json = [
         {
@@ -4089,12 +4105,13 @@ def verify_pocket_switch_family_exact(
         },
         "all_6_clauses_ok": all_6_ok,
         "quotient_lb": quotient_lb,
+        "raw_quotient_if_valid": raw_quotient_if_valid,
         "m_bf": m_bf,
         "n_bf_configs": n_bf_configs,
         "bf_all_exact_ok": bf_all_exact_ok,
         "n_unique_d2_hashes": n_unique_d2_hashes,
         "pockets": pockets_json,
-        "evidence_tag": "[V] exact near-minimiser realization of IsPocketSwitchFamily (no global-minimality claim)",
+        "evidence_tag": evidence_tag,
     }
 
 
@@ -4182,7 +4199,7 @@ def _worker_run_uncon_c25(task: Dict[str, Any]) -> Dict[str, Any]:
 # 12. Pre-Registered Mutually Exclusive Decision Gates (Spec v3 §4 + Codex Pin 1)
 # ---------------------------------------------------------------------------
 
-def _is_oracle85_ok(rec: Optional[Dict[str, Any]]) -> bool:
+def _is_oracle85_raw_ok(rec: Optional[Dict[str, Any]]) -> bool:
     if rec is None:
         return False
     or85 = rec.get("oracle_q85")
@@ -4192,6 +4209,26 @@ def _is_oracle85_ok(rec: Optional[Dict[str, Any]]) -> bool:
         and or85.get("exact_valid", False)
         and "c_lo_frac" in or85
         and "c_hi_frac" in or85
+    )
+
+
+def _is_oracle85_ok(rec: Optional[Dict[str, Any]]) -> bool:
+    """
+    Inherited C24 v6 oracle85_ok gate predicate (Spec v3 line 4):
+    requires valid Q85 exact oracle AND consistent Step-7 status
+    ((n_outside_core == 0 and step7_status == 'skipped_empty_R') or
+     (n_outside_core > 0 and step7_status == 'ok')).
+    """
+    if not _is_oracle85_raw_ok(rec):
+        return False
+    assert rec is not None
+    n_out = rec.get("n_outside_core")
+    st7 = rec.get("step7_status")
+    if not isinstance(n_out, int):
+        return False
+    return bool(
+        (n_out == 0 and st7 == "skipped_empty_R")
+        or (n_out > 0 and st7 == "ok")
     )
 
 
@@ -4301,20 +4338,28 @@ def evaluate_gate_25a_buckle(
     open_counts: Dict[str, Optional[int]],
     slots_25a: Dict[str, Dict[str, Any]],
     upgrade_certs_25a: Dict[str, Dict[str, Any]],
+    planned_upgrade_ids: Optional[Sequence[str]] = None,
 ) -> Dict[str, Any]:
     """Gate 25A-Buckle (Spec v3 §4(2), first-match-wins with exact Fraction intervals)."""
     eps = Fraction(1, 10**5)
     valid_statuses = {"dispatched", "skipped_no_candidates", "skipped_classifier_unavailable"}
     issues: List[str] = []
+    required_upgrade_ids: Set[str] = {f"25A_bkl_{t}_ctrl_nokick" for t in T_25A}
+    if planned_upgrade_ids is not None:
+        required_upgrade_ids.update(planned_upgrade_ids)
 
     for t in T_25A:
-        if not _is_oracle85_ok(certs_25a.get(t)):
+        base_ok = _is_oracle85_ok(certs_25a.get(t))
+        if not base_ok:
             issues.append(f"base:{t}:oracle85_invalid")
         if open_counts.get(t) is None:
             issues.append(f"open_counts:{t}:None")
         ctrl_id = f"25A_bkl_{t}_ctrl_nokick"
         if ctrl_id not in upgrade_certs_25a or not _is_oracle85_ok(upgrade_certs_25a.get(ctrl_id)):
             issues.append(f"ctrl:{ctrl_id}:missing_or_oracle85_invalid")
+        base_thresh: Optional[Fraction] = None
+        if _is_oracle85_raw_ok(certs_25a.get(t)):
+            base_thresh = certs_25a[t]["oracle_q85"]["c_lo_frac"] - Fraction(1, 10**4) - Fraction(2, 10**7)
         for km in KICK_MODES_25A:
             sid = f"25A_bkl_{t}_{km}"
             sl = slots_25a.get(sid)
@@ -4326,8 +4371,20 @@ def evaluate_gate_25a_buckle(
                 issues.append(f"slot:{sid}:unknown_status:{ds}")
             elif ds == "skipped_classifier_unavailable":
                 issues.append(f"slot:{sid}:classifier_unavailable")
-            elif ds == "dispatched" and not sl.get("exact_valid", False):
-                issues.append(f"slot:{sid}:dispatched_not_exact_valid")
+            elif ds == "dispatched":
+                if not sl.get("exact_valid", False):
+                    issues.append(f"slot:{sid}:dispatched_not_exact_valid")
+                elif km != "ctrl_nokick":
+                    or40 = sl.get("oracle_q40")
+                    if not isinstance(or40, dict) or "c_hi_frac" not in or40:
+                        issues.append(f"slot:{sid}:missing_oracle_q40")
+                    elif base_thresh is not None:
+                        if or40["c_hi_frac"] >= base_thresh or sl.get("n_rat_stiemke_f64") == 0:
+                            required_upgrade_ids.add(sid)
+
+    for uid in sorted(required_upgrade_ids):
+        if uid not in upgrade_certs_25a or not _is_oracle85_ok(upgrade_certs_25a.get(uid)):
+            issues.append(f"required_upgrade:{uid}:missing_or_oracle85_invalid")
 
     for uid, urec in upgrade_certs_25a.items():
         if not _is_oracle85_ok(urec):
@@ -4564,7 +4621,8 @@ def evaluate_gate_25c(
         status_by_target[t] = str(pr.get("status", "unknown"))
         ok6 = bool(pr.get("all_6_clauses_ok", False))
         k_ind = int(pr.get("k_indep", 0))
-        q_lb = int(pr.get("quotient_lb", 0))
+        q_lb_raw = pr.get("quotient_lb")
+        q_lb = 0 if q_lb_raw is None else int(q_lb_raw)
         u_d2 = int(pr.get("n_unique_d2_hashes", 0))
         bf_ok = bool(pr.get("bf_all_exact_ok", False))
         if ok6 and k_ind >= 3 and q_lb >= 8 and bf_ok:
@@ -4649,7 +4707,60 @@ def run_smoke_tests() -> None:
     assert ep_sq1["attempted"] and ep_sq1["max_z_final"] is not None and ep_sq1["max_z_final"] <= 1e-10
     ep_sq2 = _iterative_eplus_strip_norm(P_sq, sq_v, sq_s, sq_c, max_passes=5, force_cascade_skip_first=True)
     assert ep_sq2["ok"] and ep_sq2["method_used"] == "highs-ds:presolve=False"
-    print("[SMOKE 1/5] Crossover-off probe & unit-normalized E+ strip presolve=False cascade + telemetry: PASS")
+
+    # Blocker 1 regression: Weyl-Farkas interval squaring (diff_iv**2 & rv**2) on zero-crossing intervals
+    # (1a) Rank-5 unit square with 130-digit rational approx to 1/sqrt(2) on struts and 1 on diagonal cables
+    s_inv_rt2_130 = Fraction(math.isqrt((10**260) // 2), 10**130)
+    wf_sq130 = certify_weyl_rank_and_farkas(
+        [0, 1, 1, 0], [0, 0, 1, 1], sq_v, sq_s, sq_c,
+        [s_inv_rt2_130, s_inv_rt2_130, s_inv_rt2_130, s_inv_rt2_130, Fraction(1), Fraction(1)],
+    )
+    assert wf_sq130["ok"] and wf_sq130["status"] == "ok", wf_sq130
+    # (1b) Exact 3-by-4 rectangle with exact positive rational equilibrium weights (3/5, 4/5, 3/5, 4/5, 1, 1)
+    wf_rect34 = certify_weyl_rank_and_farkas(
+        [0, 3, 3, 0], [0, 0, 4, 4], sq_v, sq_s, sq_c,
+        [Fraction(3, 5), Fraction(4, 5), Fraction(3, 5), Fraction(4, 5), Fraction(1), Fraction(1)],
+    )
+    assert wf_rect34["ok"] and wf_rect34["status"] == "ok", wf_rect34
+
+    # Blocker 4 regression: mocked first-try LP failure followed by clean restricted-support retry
+    # MUST keep any_norm_lp_failure == False while recording extra_stage_lp_failure == True
+    xs_sq40, ys_sq40, or_sq40 = quantize_and_eval_q40(P_sq)
+    orig_strip_norm = globals()["_iterative_eplus_strip_norm"]
+    mock_calls = [0]
+
+    def _mock_first_lp_fail(*args: Any, **kwargs: Any) -> Dict[str, Any]:
+        mock_calls[0] += 1
+        if mock_calls[0] == 1:
+            return {
+                "attempted": True, "ok": False, "ep_status": "failed_eplus_lp",
+                "method_used": "mock_fail_once", "highs_status": -1, "highs_message": "mock",
+                "max_z_first": None, "max_z_final": None, "passes": 1,
+                "n_v_init": 4, "n_s_init": 4, "n_c_init": 2, "n_v_out": 0, "n_s_out": 0, "n_c_out": 0,
+                "n_dropped_struts": 0, "n_dropped_cables": 0,
+                "v_stress": [], "struts": [], "cables": [],
+            }
+        return orig_strip_norm(*args, **kwargs)
+
+    globals()["_iterative_eplus_strip_norm"] = _mock_first_lp_fail
+    try:
+        cert_sq_retry = certify_stage2_c25(xs_sq40, ys_sq40, or_sq40, "smoke_sq_retry_lp")
+    finally:
+        globals()["_iterative_eplus_strip_norm"] = orig_strip_norm
+    assert cert_sq_retry["probe_norm_pre"]["retry_used"] is True
+    assert cert_sq_retry["probe_norm_pre"]["first_try_ep_status"] == "failed_eplus_lp"
+    assert cert_sq_retry["probe_norm_pre"]["ep_status"] == "ok"
+    assert cert_sq_retry["any_norm_lp_failure"] is False, cert_sq_retry["any_norm_lp_failure"]
+    assert cert_sq_retry["extra_stage_lp_failure"] is True
+
+    # Nit E regression: invalid-start records carry safe fields for collectors & gates
+    P_nan = P_sq.copy()
+    P_nan[0, 0] = float("nan")
+    res_nan = run_sltp_and_polish_uncon(P_nan, "G1_pinned3dof", "D1_c22_damped", max_iter=5, polish_maxfun=5)
+    assert not res_nan["exact_valid"] and res_nan["stop_reason"] == "error_nonfinite"
+    assert "init_array_sha256" in res_nan and "oracle_q40" in res_nan and "kick_init_dmin_before_norm" in res_nan
+    assert "final_r" in res_nan and not res_nan["is_eligible"]
+    print("[SMOKE 1/5] Crossover-off probe, E+ cascade, Weyl-Farkas sq130/rect34, retry LP predicate & invalid-start: PASS")
 
     # Group 2: F4 + B3 regression tests on classify_geom_open_buckling
     # (2a) Synthetic interior regular-hexagon deg=6 vertex with 2 stressed collinear struts and 4 unstressed active struts -> n_open == 0!
@@ -4836,6 +4947,23 @@ def run_smoke_tests() -> None:
         full_d2_sigs.add(hashlib.sha256(",".join(str(v) for v in d2_all).encode("ascii")).hexdigest())
     assert len(full_d2_sigs) == pk_res["n_unique_d2_hashes"], (len(full_d2_sigs), pk_res["n_unique_d2_hashes"])
 
+    # Blocker 5 regression: 7-site square-shell fixture where a certified interior mobile site supplies
+    # the UNIQUE baseline minimum distance s0 -> removing it breaks s_B == s0 -> clauses_failed,
+    # quotient_lb is None, and evidence_tag MUST NOT carry [V]!
+    S_f7 = 10**10
+    xs_f7 = [0, 6 * S_f7, 6 * S_f7, 0, 2 * S_f7, 4 * S_f7, 2 * S_f7]
+    ys_f7 = [0, 0, 6 * S_f7, 6 * S_f7, 3 * S_f7, 2 * S_f7, 4 * S_f7]
+    s_f7, b_f7 = exact_all_pairs_extrema_bigint(xs_f7, ys_f7)
+    assert s_f7 == S_f7 * S_f7
+    st7_f7 = step7_certify_rho_indiv(xs_f7, ys_f7, s_f7, b_f7, [6])
+    assert st7_f7["n_certified_mobile"] == 1, st7_f7
+    pk_fail7 = verify_pocket_switch_family_exact("smoke_n7_clauses_failed", xs_f7, ys_f7, s_f7, b_f7, st7_f7["witnesses"])
+    assert pk_fail7["status"] == "clauses_failed", pk_fail7
+    assert pk_fail7["all_6_clauses_ok"] is False
+    assert pk_fail7["clauses"]["B_sep_and_extrema_exact"] is False
+    assert pk_fail7["quotient_lb"] is None
+    assert not pk_fail7["evidence_tag"].startswith("[V]"), pk_fail7["evidence_tag"]
+
     # Exhaustive planted unit tests for ALL 4 Gates (every single branch!)
     _run_gate_unit_tests()
     print(
@@ -4863,11 +4991,14 @@ def _run_gate_unit_tests() -> None:
         rk: Optional[int] = 97,
         nv_rk: Optional[int] = 50,
         include_peel_pre: bool = True,
+        step7_status: Optional[str] = None,
     ) -> Dict[str, Any]:
+        st7_val = step7_status if step7_status is not None else ("skipped_empty_R" if n_out == 0 else "ok")
         d: Dict[str, Any] = {
             "oracle85_valid": or_ok,
             "step6_status": step6,
             "core_kind": core_kind,
+            "step7_status": st7_val,
             "n_d2_peeled": n_d2,
             "n_outside_core": n_out,
             "n_certified_mobile": n_mob,
@@ -4884,10 +5015,16 @@ def _run_gate_unit_tests() -> None:
             d["peel_pre"] = {"attempted": False, "ok": False, "reason": "not_needed_postgn_active"}
         return d
 
-    # Gate 25A-Diag: Branches 1 (including missing peel_pre!), 2, 3 (peel collapse + rank<2nv-3), 4
+    # Gate 25A-Diag: Branches 1 (missing peel_pre AND Step-7 failure!), 2, 3 (peel collapse + rank<2nv-3), 4
     c_miss_peel_pre = {cid: _mk_cert() for cid in CERT_BASELINES_25A}
     c_miss_peel_pre["217_c0"] = _mk_cert(include_peel_pre=False)
     assert evaluate_gate_25a_diag(c_miss_peel_pre)["branch"] == 1
+    c_bad_st7 = {cid: _mk_cert() for cid in CERT_BASELINES_25A}
+    c_bad_st7["217_c0"] = _mk_cert(n_out=1, step7_status="failed_step7")
+    assert evaluate_gate_25a_diag(c_bad_st7)["branch"] == 1
+    c_bad_st7_zero = {cid: _mk_cert() for cid in CERT_BASELINES_25A}
+    c_bad_st7_zero["217_c0"] = _mk_cert(n_out=0, step7_status="ok")
+    assert evaluate_gate_25a_diag(c_bad_st7_zero)["branch"] == 1
     c_b2 = {cid: _mk_cert() for cid in CERT_BASELINES_25A}
     assert evaluate_gate_25a_diag(c_b2)["branch"] == 2
     c_b3 = {cid: _mk_cert(step6="unverified_arch_or_rank_def", peel_reason="peel_collapsed", rk=None, nv_rk=None) for cid in CERT_BASELINES_25A}
@@ -4901,10 +5038,15 @@ def _run_gate_unit_tests() -> None:
     c_b4_lp["506_freshwin"] = _mk_cert(step6="unverified_arch_or_rank_def", peel_reason="peel_collapsed", any_lp_fail=True)
     assert evaluate_gate_25a_diag(c_b4_lp)["branch"] == 4
 
-    # Gate 25A-Buckle: Branches 1, 2, 3, 4, 5
+    # Gate 25A-Buckle: Branches 1 (including Step-7 fail & missing qualifying/planned kicked upgrade!), 2, 3, 4, 5
     base_certs = {cid: _mk_cert(c_lo=Fraction(30, 100), c_hi=Fraction(30, 100)) for cid in CERT_BASELINES_25A}
     slots_ok = {
-        f"25A_bkl_{t}_{km}": {"dispatch_status": "dispatched", "exact_valid": True}
+        f"25A_bkl_{t}_{km}": {
+            "dispatch_status": "dispatched",
+            "exact_valid": True,
+            "oracle_q40": {"c_lo_frac": Fraction(29, 100), "c_hi_frac": Fraction(29, 100)},
+            "n_rat_stiemke_f64": 2,
+        }
         for t in T_25A for km in KICK_MODES_25A
     }
     upg_ctrl = {f"25A_bkl_{t}_ctrl_nokick": _mk_cert(c_lo=Fraction(30, 100), c_hi=Fraction(30, 100)) for t in T_25A}
@@ -4912,6 +5054,42 @@ def _run_gate_unit_tests() -> None:
     oc_pos = {t: 1 for t in T_25A}
     # B1: classifier unavailable
     assert evaluate_gate_25a_buckle(base_certs, {**oc_pos, "697_c22win": None}, slots_ok, upg_ctrl)["branch"] == 1
+    # B1 (Blocker 2): Step-7 failed on a base or upgrade cert
+    assert evaluate_gate_25a_buckle(
+        {**base_certs, "697_c22win": _mk_cert(c_lo=Fraction(30, 100), c_hi=Fraction(30, 100), n_out=1, step7_status="failed_step7")},
+        oc_pos, slots_ok, upg_ctrl,
+    )["branch"] == 1
+    # B1 (Blocker 3): qualifying kicked slot (c40_hi=0.31 >= 0.30 - 1e-4 - 2e-7) missing from upgrade_certs_25a -> Branch 1!
+    slots_miss_q40 = {
+        **slots_ok,
+        "25A_bkl_697_c22win_top1_2e3": {
+            "dispatch_status": "dispatched",
+            "exact_valid": True,
+            "oracle_q40": {"c_lo_frac": Fraction(31, 100), "c_hi_frac": Fraction(31, 100)},
+            "n_rat_stiemke_f64": 2,
+        },
+    }
+    assert evaluate_gate_25a_buckle(base_certs, oc_pos, slots_miss_q40, upg_ctrl)["branch"] == 1
+    assert evaluate_gate_25a_buckle(
+        base_certs, oc_pos, slots_miss_q40, upg_ctrl,
+        planned_upgrade_ids=list(upg_ctrl.keys()) + ["25A_bkl_697_c22win_top1_2e3"],
+    )["branch"] == 1
+    # B1 (Blocker 3): qualifying kicked slot via n_rat_stiemke_f64 == 0 missing from upgrade_certs_25a -> Branch 1!
+    slots_miss_nrat0 = {
+        **slots_ok,
+        "25A_bkl_697_c22win_top1_2e3": {
+            "dispatch_status": "dispatched",
+            "exact_valid": True,
+            "oracle_q40": {"c_lo_frac": Fraction(29, 100), "c_hi_frac": Fraction(29, 100)},
+            "n_rat_stiemke_f64": 0,
+        },
+    }
+    assert evaluate_gate_25a_buckle(base_certs, oc_pos, slots_miss_nrat0, upg_ctrl)["branch"] == 1
+    # B1 (Blocker 3): explicit planned_upgrade_ids entry absent from upgrade_certs_25a -> Branch 1!
+    assert evaluate_gate_25a_buckle(
+        base_certs, oc_pos, slots_ok, upg_ctrl,
+        planned_upgrade_ids=list(upg_ctrl.keys()) + ["25A_bkl_697_c22win_all_1e3"],
+    )["branch"] == 1
     # B2: all open_counts == 0
     assert evaluate_gate_25a_buckle(base_certs, oc_zero, slots_ok, upg_ctrl)["branch"] == 2
     # B3: full rigid winner
@@ -4963,11 +5141,15 @@ def _run_gate_unit_tests() -> None:
     assert evaluate_gate_25b(_mk_runs_25b((Fraction(300, 1000), Fraction(300, 1000)), (Fraction(230, 1000), Fraction(249, 1000))))["branch"] == 4
     assert evaluate_gate_25b(_mk_runs_25b((Fraction(300, 1000), Fraction(300, 1000)), (Fraction(220, 1000), Fraction(229, 1000))))["branch"] == 5
 
-    # Gate 25C: Branches 1..4
+    # Gate 25C: Branches 1 (including Step-7 failure!), 2, 3, 4 (including quotient_lb=None)
     pk_ok_exp = {"status": "verified", "all_6_clauses_ok": True, "k_indep": 4, "quotient_lb": 8, "n_unique_d2_hashes": 8, "bf_all_exact_ok": True}
     pk_ok_one = {"status": "verified", "all_6_clauses_ok": True, "k_indep": 1, "quotient_lb": 2, "n_unique_d2_hashes": 2, "bf_all_exact_ok": True}
-    pk_none = {"status": "no_probe_set", "all_6_clauses_ok": False, "k_indep": 0, "quotient_lb": 1, "n_unique_d2_hashes": 0, "bf_all_exact_ok": False}
+    pk_none = {"status": "no_probe_set", "all_6_clauses_ok": False, "k_indep": 0, "quotient_lb": None, "n_unique_d2_hashes": 0, "bf_all_exact_ok": False}
     assert evaluate_gate_25c(base_certs, {"217_c0": pk_ok_exp})["branch"] == 1
+    assert evaluate_gate_25c(
+        {**base_certs, "217_c0": _mk_cert(n_out=1, step7_status="failed_step7")},
+        {"217_c0": pk_ok_exp, "506_freshwin": pk_ok_exp, "697_c22win": pk_none},
+    )["branch"] == 1
     assert evaluate_gate_25c(base_certs, {"217_c0": pk_ok_exp, "506_freshwin": pk_ok_exp, "697_c22win": pk_none})["branch"] == 2
     assert evaluate_gate_25c(base_certs, {"217_c0": pk_ok_one, "506_freshwin": pk_none, "697_c22win": pk_none})["branch"] == 3
     assert evaluate_gate_25c(base_certs, {"217_c0": pk_none, "506_freshwin": pk_none, "697_c22win": pk_none})["branch"] == 4
@@ -5094,7 +5276,7 @@ def run_full_sealed(workers: int = 8) -> None:
 
         for t in T_25A:
             cert_t = certs_25a[t]
-            if _is_oracle85_ok(cert_t):
+            if _is_oracle85_raw_ok(cert_t):
                 P_b = ints_to_norm_f64(cert_t["xs85"], cert_t["ys85"], int(cert_t["oracle_q85"]["min_d2_int"]))
                 D_b = float(cert_t["oracle_q85"]["D_lo_f64"])
             else:
@@ -5136,7 +5318,7 @@ def run_full_sealed(workers: int = 8) -> None:
                         "kicked_vertices": [],
                     }
                     continue
-                elif len(cands_t) == 0:
+                elif len(cands_t) == 0 or (km == "top2_2e3" and len(cands_t) < 2):
                     slots_25a[sid] = {
                         "run_id": sid,
                         "target": t,
@@ -5193,9 +5375,13 @@ def run_full_sealed(workers: int = 8) -> None:
             res["dispatch_status"] = "dispatched"
             slots_25a[sid] = res
             dispatched_kicks[sid] = res
+            c40_disp = res.get("oracle_q40", {}).get("c_lo_f64")
+            dmin0_disp = res.get("kick_init_dmin_before_norm")
+            c40_s = f"{c40_disp:.8f}" if isinstance(c40_disp, (int, float)) else "nan"
+            dmin0_s = f"{dmin0_disp:.6f}" if isinstance(dmin0_disp, (int, float)) else "nan"
             print(
-                f"  [25A-Kick] {sid}: stop={res['stop_reason']} c40={res['oracle_q40'].get('c_lo_f64', float('nan')):.8f} "
-                f"n_rat={res['n_rat_stiemke_f64']} dmin0={res['kick_init_dmin_before_norm']:.6f}"
+                f"  [25A-Kick] {sid}: stop={res['stop_reason']} c40={c40_s} "
+                f"n_rat={res.get('n_rat_stiemke_f64')} dmin0={dmin0_s}"
             )
 
         # Upgrade set U_25A
@@ -5206,7 +5392,7 @@ def run_full_sealed(workers: int = 8) -> None:
             if not rec.get("exact_valid", False):
                 continue
             is_ctrl = km == "ctrl_nokick"
-            if _is_oracle85_ok(certs_25a[t]):
+            if _is_oracle85_raw_ok(certs_25a[t]):
                 c_base_lo = certs_25a[t]["oracle_q85"]["c_lo_frac"]
             else:
                 c_base_lo = decoded_baselines[t]["oracle"]["c_lo_frac"]
@@ -5220,6 +5406,7 @@ def run_full_sealed(workers: int = 8) -> None:
                     "oracle_in": rec["oracle_q40"],
                     "run_label": sid,
                 })
+        planned_upgrade_ids: List[str] = sorted(tk["run_label"] for tk in upg_tasks)
 
         print(f"[C25] Arm 25A-3: Upgrading {len(upg_tasks)} runs in U_25A to Stage-2 Q=10^85...")
         upgrade_certs_25a: Dict[str, Dict[str, Any]] = {}
@@ -5295,15 +5482,20 @@ def run_full_sealed(workers: int = 8) -> None:
             rid = res["run_id"]
             tm = task_meta_25b[rid]
             total_worker_warnings += int(res.get("highs_warnings_captured", 0))
-            assert res["init_array_sha256"] == tm["seed_sha256"], f"Bit-exact seed mismatch on {rid}!"
+            if res.get("exact_valid", False):
+                assert res.get("init_array_sha256") == tm["seed_sha256"], f"Bit-exact seed mismatch on {rid}!"
             res["sub_arm"] = tm["sub_arm"]
             res["seed_name"] = tm["seed_name"]
             res["seed_norm_mult"] = tm["seed_norm_mult"]
             res["seed_sha256"] = tm["seed_sha256"]
             runs_25b[rid] = res
+            r_disp = res.get("final_r")
+            c40_disp = res.get("oracle_q40", {}).get("c_lo_f64")
+            r_s = f"{r_disp:.2e}" if isinstance(r_disp, (int, float)) else "nan"
+            c40_s = f"{c40_disp:.8f}" if isinstance(c40_disp, (int, float)) else "nan"
             print(
-                f"  [25B] {rid}: stop={res['stop_reason']} r={res['final_r']:.2e} "
-                f"elig={res['is_eligible']} c40={res['oracle_q40'].get('c_lo_f64', float('nan')):.8f}"
+                f"  [25B] {rid}: stop={res['stop_reason']} r={r_s} "
+                f"elig={res['is_eligible']} c40={c40_s}"
             )
 
     # Select deterministic Arm 25B winners per n in {697, 1165, 1395, 1573}
@@ -5403,7 +5595,9 @@ def run_full_sealed(workers: int = 8) -> None:
     # Evaluate ALL 4 Pre-Registered Gates
     # ------------------------------------------------------------------
     gate_25a_diag = evaluate_gate_25a_diag(certs_25a)
-    gate_25a_buckle = evaluate_gate_25a_buckle(certs_25a, open_counts_25a, slots_25a, upgrade_certs_25a)
+    gate_25a_buckle = evaluate_gate_25a_buckle(
+        certs_25a, open_counts_25a, slots_25a, upgrade_certs_25a, planned_upgrade_ids=planned_upgrade_ids
+    )
     gate_25b = evaluate_gate_25b(runs_25b)
     gate_25c = evaluate_gate_25c(certs_25a, pockets_25c)
 
@@ -5437,8 +5631,8 @@ def run_full_sealed(workers: int = 8) -> None:
             }
 
     c24_ref = {
-        "arm24c_1573_winner_c_lo": c24_meta.get("arm_24c", {}).get("winners", {}).get("1573", {}).get("c_lo_str"),
-        "arm24c_697_winner_c_lo": c24_meta.get("arm_24c", {}).get("winners", {}).get("697", {}).get("c_lo_str"),
+        "arm24c_1573_winner_c_lo": c24_meta.get("arm_24c", {}).get("winners", {}).get("1573", {}).get("winner_c40_lo_str"),
+        "arm24c_697_winner_c_lo": c24_meta.get("arm_24c", {}).get("winners", {}).get("697", {}).get("winner_c40_lo_str"),
     }
 
     summary_doc: Dict[str, Any] = {
@@ -5471,6 +5665,7 @@ def run_full_sealed(workers: int = 8) -> None:
             "certs": {cid: _strip_cert_for_json(certs_25a[cid]) for cid in CERT_BASELINES_25A},
             "classifier_reports": cls_reports_25a,
             "open_counts": open_counts_25a,
+            "planned_upgrade_ids": planned_upgrade_ids,
             "slots": {
                 sid: (_strip_opt_for_json(sl) if sl.get("dispatch_status") == "dispatched" else sl)
                 for sid, sl in sorted(slots_25a.items())
