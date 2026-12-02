@@ -20,7 +20,7 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | *(Cycle 24 `ctx_dcb13e288efb` released; fresh uncontaminated Cycle 25 session launching)* | transitioning to Cycle 25 |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_e4a661c6cc3b` *(fresh uncontaminated Cycle 25 Stage 1 unanchored divergence running)* | active (`keep-open`) |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
 | Independent Data/Number Verifier (Tier-1 Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(weekly usage limit reached on `ctx_7befe6c2c675`, resets Dec 4 01:00 KST)* | quota exhausted (stopped) |
 | Independent Data/Number Verifier (Tier-2 Fallback) | `codex` (Codex CLI) | `gpt-6.2-sol` | `xhigh` | English | `ctx_d160162ea040` *(Cycle 24 Phase 2A Lean PASS + Phase 2B Track 2 PASS WITH CAVEATS complete; active Tier-2 verifier)* | active (`keep-open`, reuse across Cycle 25) |
