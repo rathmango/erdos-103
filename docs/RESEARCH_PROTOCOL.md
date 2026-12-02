@@ -20,10 +20,10 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_1b1968b1959e` *(Cycle 22 complete; spawn fresh uncontaminated session for Cycle 23)* | Cycle 22 complete |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_a36ed6602479` *(Cycle 23 complete; spawn fresh uncontaminated session for Cycle 24)* | Cycle 23 complete |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(latest follow-up `ctx_d6fa5e35683e`; Cycle 22 Phase 1, 2A PASS & 2B PASS WITH CAVEATS + Paper 2 final re-audit PASS)* | active (`keep-open`, reuse for Cycle 23+) |
-| Paper 2 Isolated Author/Packager | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0ad5ace3b264` *(isolated worktree `release-paper2-c20` @ `e293d70`, GitHub `paper2-v2.0.0` + Zenodo `10.5281/zenodo.24742542` live; Palomar 6-kernel PASS awaiting API credits)* | idle (`keep-open`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(latest follow-up `ctx_878578c8a2f4`; Cycle 23 Phase 1, Spec v2 re-audit, Phase 2A PASS & Phase 2B PASS WITH CAVEATS)* | active (`keep-open`, reuse for Cycle 24+) |
+| Paper 2 Isolated Author/Packager | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0ad5ace3b264` *(isolated worktree `release-paper2-c20` @ `e293d70`, GitHub `paper2-v2.0.0` + Zenodo `10.5281/zenodo.24742542` live; Palomar explicitly paused per user)* | idle (`keep-open`) |
 
 ## 3. Debate, Verification Logs & Formal Cross-References
 
