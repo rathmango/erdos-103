@@ -34,3 +34,6 @@ public import Erdos103.SixSectorBounds
 public import Erdos103.CircularityAndWidthStability
 public import Erdos103.GlobalRigidityAndHullSharp
 public import Erdos103.CurvedHexComplete
+public import Erdos103.UnitContactAndDegreeBounds
+public import Erdos103.UnconditionalCablesAndHullConstants
+public import Erdos103.WeylEquidistributionAndCavities
