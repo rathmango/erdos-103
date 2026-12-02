@@ -56,12 +56,13 @@ from scipy.optimize import OptimizeWarning
 # 1. Constants, Holdout Firewall & Pre-Open Allowlist (Spec §1.1, §1.3)
 # ---------------------------------------------------------------------------
 
-SPEC_ID = "cycle24-stiemke-buckle-cap-v5"
+SPEC_ID = "cycle24-stiemke-buckle-cap-v6"
+SUPERSEDES_SPEC = "cycle24-stiemke-buckle-cap-v5@4f9cb68"
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 N_CONFIRM: Set[int] = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}
 TARGET_NS: Set[int] = {217, 506, 697, 1165, 1261, 1395, 1483, 1573}
-SMOKE_ALLOWED_NS: Set[int] = {4, 7, 91, 151}
+SMOKE_ALLOWED_NS: Set[int] = {4, 7, 91, 92, 151}
 
 PINNED_ALLOWLIST: Dict[str, str] = {
     "experiments/results/cycle20_u8_highprec_coords.json.gz":
@@ -465,8 +466,58 @@ def strip_frac_fields(oracle: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 4. HiGHS Wrapper With Narrow Known-Warning Capture (Co-Seal Pin 1)
+# 4. Non-Hanging HiGHS Wrapper & Startup Crossover Probe (S2-B1, Co-Seal Pin 1)
 # ---------------------------------------------------------------------------
+
+_HIGHS_CROSSOVER_OFF_CACHED: Any = None
+
+
+def _probe_highs_crossover_off() -> Any:
+    """
+    Auto-probe SciPy/HiGHS `run_crossover` disable option ("off" on SciPy >= 1.14 / 1.18.1,
+    False on older HiGHS) on a 2x2 bounded toy LP (S2-B1).
+    """
+    global _HIGHS_OPT_WARNINGS_CAPTURED
+    c_t = np.array([-1.0, -1.0], dtype=np.float64)
+    A_t = np.array([[1.0, 1.0]], dtype=np.float64)
+    b_t = np.array([1.0], dtype=np.float64)
+    for val in ("off", False):
+        opts = {
+            "presolve": False,
+            "run_crossover": val,
+            "maxiter": 20,
+            "time_limit": 2.0,
+            "threads": 1,
+        }
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            try:
+                res = optimize.linprog(
+                    c=c_t, A_ub=A_t, b_ub=b_t, bounds=[(0.0, 1.0), (0.0, 1.0)],
+                    method="highs-ipm", options=opts,
+                )
+            except Exception:
+                continue
+        bad_warn = False
+        for w in caught:
+            msg = str(w.message)
+            if issubclass(w.category, OptimizeWarning) and "Unrecognized options detected" in msg and (
+                "threads" in msg or "run_crossover" in msg
+            ):
+                _HIGHS_OPT_WARNINGS_CAPTURED += 1
+            else:
+                bad_warn = True
+        if not bad_warn and res.success and getattr(res, "crossover_nit", 0) == 0:
+            return val
+    return "off"
+
+
+def _get_highs_crossover_off() -> Any:
+    global _HIGHS_CROSSOVER_OFF_CACHED
+    if _HIGHS_CROSSOVER_OFF_CACHED is None:
+        _HIGHS_CROSSOVER_OFF_CACHED = _probe_highs_crossover_off()
+    return _HIGHS_CROSSOVER_OFF_CACHED
+
 
 def linprog_highs(
     c: np.ndarray,
@@ -475,26 +526,33 @@ def linprog_highs(
     A_eq: Any = None,
     b_eq: Any = None,
     bounds: Any = None,
+    method: str = "highs",
+    presolve: bool = True,
+    maxiter: int = 50000,
+    time_limit: float = 15.0,
+    run_crossover: Any = None,
 ) -> optimize.OptimizeResult:
     global _HIGHS_OPT_WARNINGS_CAPTURED
-    opts = {
+    opts: Dict[str, Any] = {
         "threads": 1,
-        "presolve": True,
+        "presolve": bool(presolve),
         "primal_feasibility_tolerance": 1e-9,
         "dual_feasibility_tolerance": 1e-9,
-        "simplex_iteration_limit": 50000,
-        "ipm_iteration_limit": 500,
+        "maxiter": int(maxiter),
+        "time_limit": float(time_limit),
     }
+    if run_crossover is not None:
+        opts["run_crossover"] = run_crossover
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         res = optimize.linprog(
             c=c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq,
-            bounds=bounds, method="highs", options=opts,
+            bounds=bounds, method=method, options=opts,
         )
     for w in caught:
         msg = str(w.message)
         if issubclass(w.category, OptimizeWarning) and "Unrecognized options detected" in msg and (
-            "threads" in msg or "simplex_iteration_limit" in msg or "ipm_iteration_limit" in msg
+            "threads" in msg or "run_crossover" in msg
         ):
             _HIGHS_OPT_WARNINGS_CAPTURED += 1
         else:
@@ -888,52 +946,53 @@ def _all_pairs_dmin_dmax(P: np.ndarray) -> Tuple[float, float]:
     return float(np.min(d)), float(np.max(d))
 
 
-def _lbfgs_polish_obj_grad_cartesian(
-    P: np.ndarray, D0: float, cable_pairs: np.ndarray, beta: float = 500.0
+def _lbfgs_ratio_obj_grad_cartesian(
+    P: np.ndarray,
+    strut_pairs: np.ndarray,
+    cable_pairs: np.ndarray,
+    beta: float = 200.0,
 ) -> Tuple[float, np.ndarray]:
     """
-    Smooth exact-scale penalty (Spec §2.2):
-      Phi(P) = (1/beta) * log sum_{(i,j) in C_win} exp(beta*(d_ij^2 - D0^2))
-               + 100 * sum_{d_ij < 1} (1 - d_ij^2)^2
+    Scale-invariant smooth ratio objective (Spec v6 §2.2, S2-B7):
+      Phi_ratio(P) = smax_beta(d_C^2) / max(smin_beta(d_S^2), 1e-6)
+    where smax_beta(x) = (1/beta) log sum exp(beta x), smin_beta(x) = -(1/beta) log sum exp(-beta x).
     """
-    n = len(P)
     grad = np.zeros_like(P)
-    val = 0.0
+    if len(cable_pairs) == 0 or len(strut_pairs) == 0:
+        return 1e9, grad
 
-    # Cable log-sum-exp term
-    if len(cable_pairs) > 0:
-        ci = cable_pairs[:, 0]
-        cj = cable_pairs[:, 1]
-        diff_c = P[ci] - P[cj]
-        d2_c = np.sum(diff_c * diff_c, axis=1)
-        z = beta * (d2_c - D0 * D0)
-        z_max = float(np.max(z))
-        ez = np.exp(z - z_max)
-        s_ez = float(np.sum(ez))
-        val += (z_max + math.log(s_ez)) / beta
-        w = (2.0 / s_ez) * ez  # d/d(d_ij^2) * 2
-        g_c = diff_c * w[:, None]
-        np.add.at(grad, ci, g_c)
-        np.add.at(grad, cj, -g_c)
+    ci, cj = cable_pairs[:, 0], cable_pairs[:, 1]
+    diff_c = P[ci] - P[cj]
+    d2_c = np.sum(diff_c * diff_c, axis=1)
+    zc = beta * d2_c
+    zc_max = float(np.max(zc))
+    ec = np.exp(zc - zc_max)
+    s_ec = float(np.sum(ec))
+    num = (zc_max + math.log(s_ec)) / beta
+    wc = ec / s_ec  # d(num)/d(d2_c)
 
-    # Strut violation penalty via cKDTree
-    tree = spatial.cKDTree(P)
-    spairs = tree.query_pairs(r=1.0, output_type="ndarray")
-    if len(spairs) > 0:
-        si = spairs[:, 0]
-        sj = spairs[:, 1]
-        diff_s = P[si] - P[sj]
-        d2_s = np.sum(diff_s * diff_s, axis=1)
-        mask = d2_s < 1.0
-        if np.any(mask):
-            si, sj = si[mask], sj[mask]
-            diff_s = diff_s[mask]
-            viol = 1.0 - d2_s[mask]
-            val += 100.0 * float(np.sum(viol * viol))
-            # d/dp_i of 100*(1 - d^2)^2 = -400 * viol * (p_i - p_j)
-            g_s = (-400.0 * viol)[:, None] * diff_s
-            np.add.at(grad, si, g_s)
-            np.add.at(grad, sj, -g_s)
+    si, sj = strut_pairs[:, 0], strut_pairs[:, 1]
+    diff_s = P[si] - P[sj]
+    d2_s = np.sum(diff_s * diff_s, axis=1)
+    zs = -beta * d2_s
+    zs_max = float(np.max(zs))
+    es = np.exp(zs - zs_max)
+    s_es = float(np.sum(es))
+    smin = -(zs_max + math.log(s_es)) / beta
+    den = max(smin, 1e-6)
+    ws = es / s_es  # d(smin)/d(d2_s)
+
+    val = num / den
+    # d(val)/d(d2_c) = wc / den; d(d2_c)/dP_i = 2*(P_i - P_j)
+    gc = (2.0 / den) * wc[:, None] * diff_c
+    np.add.at(grad, ci, gc)
+    np.add.at(grad, cj, -gc)
+
+    if smin > 1e-6:
+        # d(val)/d(d2_s) = -(num / den^2) * ws
+        gs = (-2.0 * num / (den * den)) * ws[:, None] * diff_s
+        np.add.at(grad, si, gs)
+        np.add.at(grad, sj, -gs)
 
     return val, grad
 
@@ -1045,7 +1104,22 @@ def run_sltp_and_polish_uncon(
         c_obj[2 * n] = 1.0  # minimize dD
 
         bounds = [(-r, r)] * (2 * n) + [(-D, 1.0)]
-        res = linprog_highs(c=c_obj, A_ub=A_ub, b_ub=b_ub, bounds=bounds)
+        # 3-DOF linear rigid-motion gauge A_eq @ x = 0 (Spec v6 §2.2, S2-B7)
+        r2_all = np.sum(P * P, axis=1)
+        i0 = int(np.argmin(r2_all))
+        d2_from_i0 = np.sum((P - P[i0]) ** 2, axis=1)
+        i1 = int(np.argmax(d2_from_i0))
+        dv = P[i1] - P[i0]
+        A_eq_g = sparse.csc_matrix(
+            (
+                np.array([1.0, 1.0, -float(dv[1]), float(dv[0])], dtype=np.float64),
+                (np.array([0, 1, 2, 2], dtype=np.int64), np.array([2 * i0, 2 * i0 + 1, 2 * i1, 2 * i1 + 1], dtype=np.int64)),
+            ),
+            shape=(3, n_vars),
+            dtype=np.float64,
+        )
+        b_eq_g = np.zeros(3, dtype=np.float64)
+        res = linprog_highs(c=c_obj, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq_g, b_eq=b_eq_g, bounds=bounds)
         if not res.success or res.x is None or not np.all(np.isfinite(res.x)):
             if r < 1e-9:
                 stop_reason = "lp_fail_collapse"
@@ -1095,31 +1169,41 @@ def run_sltp_and_polish_uncon(
     polish_accepted = False
 
     if or_pre["exact_valid"] and polish_maxfun > 0:
-        cpairs_pol = _build_cable_pairs_window(P, D, 0.1)
-        D0 = D
+        tree_pol = spatial.cKDTree(P)
+        spairs_pol = tree_pol.query_pairs(r=1.03, output_type="ndarray")
+        cpairs_pol = _build_cable_pairs_window(P, D, 0.10)
+        best_pol_state = {"ratio": D, "P": P.copy()}
 
         def fun_and_grad(x_flat: np.ndarray) -> Tuple[float, np.ndarray]:
             Px = x_flat.reshape(n, 2)
-            v, g = _lbfgs_polish_obj_grad_cartesian(Px, D0, cpairs_pol, beta=500.0)
+            v, g = _lbfgs_ratio_obj_grad_cartesian(Px, spairs_pol, cpairs_pol, beta=200.0)
+            if np.all(np.isfinite(Px)):
+                dm_c, dx_c = _all_pairs_dmin_dmax(Px)
+                if dm_c > 1e-6 and math.isfinite(dx_c):
+                    r_c = dx_c / dm_c
+                    if r_c < best_pol_state["ratio"]:
+                        best_pol_state["ratio"] = r_c
+                        best_pol_state["P"] = (Px / dm_c) - np.mean(Px / dm_c, axis=0, keepdims=True)
             return v, g.ravel()
 
-        pol = optimize.minimize(
-            fun_and_grad,
-            P.ravel(),
-            method="L-BFGS-B",
-            jac=True,
-            options={"maxfun": polish_maxfun, "ftol": 1e-15, "gtol": 1e-12},
-        )
-        if pol.x is not None and np.all(np.isfinite(pol.x)):
-            P_pol = pol.x.reshape(n, 2)
-            xs_post, ys_post, or_post = quantize_and_eval_q40(P_pol)
-            if or_post["exact_valid"] and cmp_gt(
-                (or_post["c_lo_frac"], or_post["c_hi_frac"]),
-                (or_pre["c_lo_frac"], or_pre["c_hi_frac"]),
-            ) == "TRUE":
-                P_best = P_pol
-                xs_best, ys_best, or_best = xs_post, ys_post, or_post
-                polish_accepted = True
+        if len(spairs_pol) > 0 and len(cpairs_pol) > 0:
+            optimize.minimize(
+                fun_and_grad,
+                P.ravel(),
+                method="L-BFGS-B",
+                jac=True,
+                options={"maxfun": polish_maxfun, "ftol": 1e-15, "gtol": 1e-12},
+            )
+            P_pol = best_pol_state["P"]
+            if np.all(np.isfinite(P_pol)):
+                xs_post, ys_post, or_post = quantize_and_eval_q40(P_pol)
+                if or_post["exact_valid"] and cmp_gt(
+                    (or_post["c_lo_frac"], or_post["c_hi_frac"]),
+                    (or_pre["c_lo_frac"], or_pre["c_hi_frac"]),
+                ) == "TRUE":
+                    P_best = P_pol
+                    xs_best, ys_best, or_best = xs_post, ys_post, or_post
+                    polish_accepted = True
 
     n_cab_1e7 = exact_active_cable_count_1e7(xs_best, ys_best, or_best["max_d2_int"]) if or_best["exact_valid"] else 0
     return {
@@ -1305,37 +1389,54 @@ def run_sltp_and_polish_d6(
     polish_accepted = False
 
     if or_pre["exact_valid"] and polish_maxfun > 0:
-        cpairs_pol = _build_cable_pairs_window(P, D, 0.1)
-        D0 = D
+        tree_pol = spatial.cKDTree(P)
+        spairs_pol = tree_pol.query_pairs(r=1.03, output_type="ndarray")
+        cpairs_pol = _build_cable_pairs_window(P, D, 0.10)
         L_T = L.T.tocsc()
         pol_bounds = [(float(lbs[k]), None) for k in range(d)]
+        best_pol_d6 = {"ratio": D, "theta": theta.copy(), "P": P.copy()}
 
         def fun_and_grad_d6(th_vec: np.ndarray) -> Tuple[float, np.ndarray]:
             Px = (L @ th_vec).reshape(n, 2)
-            v, g_cart = _lbfgs_polish_obj_grad_cartesian(Px, D0, cpairs_pol, beta=500.0)
+            v, g_cart = _lbfgs_ratio_obj_grad_cartesian(Px, spairs_pol, cpairs_pol, beta=200.0)
             g_th = np.asarray(L_T @ g_cart.ravel(), dtype=np.float64)
+            if np.all(np.isfinite(Px)):
+                dm_c, dx_c = _all_pairs_dmin_dmax(Px)
+                if dm_c > 1e-6 and math.isfinite(dx_c):
+                    th_sc = th_vec / dm_c
+                    if np.all(th_sc >= lbs - 1e-12):
+                        th_cl = np.maximum(th_sc, lbs)
+                        P_cl = (L @ th_cl).reshape(n, 2)
+                        dm_cl, dx_cl = _all_pairs_dmin_dmax(P_cl)
+                        if dm_cl > 1e-6 and math.isfinite(dx_cl):
+                            r_c = dx_cl / dm_cl
+                            if r_c < best_pol_d6["ratio"]:
+                                best_pol_d6["ratio"] = r_c
+                                best_pol_d6["theta"] = th_cl
+                                best_pol_d6["P"] = P_cl
             return v, g_th
 
-        pol = optimize.minimize(
-            fun_and_grad_d6,
-            theta,
-            method="L-BFGS-B",
-            jac=True,
-            bounds=pol_bounds,
-            options={"maxfun": polish_maxfun, "ftol": 1e-15, "gtol": 1e-12},
-        )
-        if pol.x is not None and np.all(np.isfinite(pol.x)):
-            th_pol = np.maximum(pol.x, lbs)
-            P_pol = (L @ th_pol).reshape(n, 2)
-            xs_post, ys_post, or_post = quantize_and_eval_q40(P_pol)
-            if or_post["exact_valid"] and cmp_gt(
-                (or_post["c_lo_frac"], or_post["c_hi_frac"]),
-                (or_pre["c_lo_frac"], or_pre["c_hi_frac"]),
-            ) == "TRUE":
-                P_best = P_pol
-                theta_best = th_pol
-                xs_best, ys_best, or_best = xs_post, ys_post, or_post
-                polish_accepted = True
+        if len(spairs_pol) > 0 and len(cpairs_pol) > 0:
+            optimize.minimize(
+                fun_and_grad_d6,
+                theta,
+                method="L-BFGS-B",
+                jac=True,
+                bounds=pol_bounds,
+                options={"maxfun": polish_maxfun, "ftol": 1e-15, "gtol": 1e-12},
+            )
+            th_pol = best_pol_d6["theta"]
+            P_pol = best_pol_d6["P"]
+            if np.all(np.isfinite(P_pol)):
+                xs_post, ys_post, or_post = quantize_and_eval_q40(P_pol)
+                if or_post["exact_valid"] and cmp_gt(
+                    (or_post["c_lo_frac"], or_post["c_hi_frac"]),
+                    (or_pre["c_lo_frac"], or_pre["c_hi_frac"]),
+                ) == "TRUE":
+                    P_best = P_pol
+                    theta_best = th_pol
+                    xs_best, ys_best, or_best = xs_post, ys_post, or_post
+                    polish_accepted = True
 
     n_cab_1e7 = exact_active_cable_count_1e7(xs_best, ys_best, or_best["max_d2_int"]) if or_best["exact_valid"] else 0
     return {
@@ -1443,8 +1544,51 @@ def build_unit_eq_matrix_f64(
     return sparse.csc_matrix((vals, (rows, cols)), shape=(2 * nv, m), dtype=np.float64)
 
 
+def _solve_uncapped_stress_lp_f64(
+    P_f64: np.ndarray,
+    verts: List[int],
+    struts: List[Tuple[int, int]],
+    cables: List[Tuple[int, int]],
+) -> Optional[np.ndarray]:
+    """Solve uncapped interior self-stress LP: max tau s.t. M w = 0, sum_C w = 2, w >= tau > 0."""
+    nv = len(verts)
+    m_s = len(struts)
+    m_c = len(cables)
+    m = m_s + m_c
+    if nv < 2 or m_c == 0 or m_s == 0:
+        return None
+    M_core = build_unit_eq_matrix_f64(P_f64, verts, struts, cables)
+    A_eq_s = sparse.vstack([
+        sparse.hstack([M_core, sparse.csc_matrix((2 * nv, 1), dtype=np.float64)], format="csc"),
+        sparse.csc_matrix(
+            (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
+            shape=(1, m + 1),
+            dtype=np.float64,
+        ),
+    ], format="csc")
+    b_eq_s = np.zeros(2 * nv + 1, dtype=np.float64)
+    b_eq_s[2 * nv] = 2.0
+    A_ub_s = sparse.hstack([
+        -sparse.eye(m, format="csc", dtype=np.float64),
+        sparse.csc_matrix(np.ones((m, 1), dtype=np.float64)),
+    ], format="csc")
+    b_ub_s = np.zeros(m, dtype=np.float64)
+    c_s = np.zeros(m + 1, dtype=np.float64)
+    c_s[m] = -1.0
+    res_s = linprog_highs(
+        c=c_s, A_ub=A_ub_s, b_ub=b_ub_s, A_eq=A_eq_s, b_eq=b_eq_s,
+        bounds=(0.0, None), time_limit=15.0,
+    )
+    if not res_s.success or res_s.x is None or float(res_s.x[m]) <= 0.0:
+        return None
+    return np.array(res_s.x[:m], dtype=np.float64)
+
+
 def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
-    """Step 1 [E] heuristic Stiemke candidate selector (Spec §2.3)."""
+    """
+    Step 1 [E] Non-hanging bounded equality-form IPM support LP + pre-peel Stiemke
+    core (V_stress_0, E_stress_0, w_stress_0) (Spec v6 §2.3, S2-B1, S2-B2, S2-B5).
+    """
     n = len(P)
     tree = spatial.cKDTree(P)
     sp = tree.query_pairs(r=1.0 + 1e-6, output_type="ndarray")
@@ -1470,23 +1614,26 @@ def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
     m_s = len(struts)
     m_c = len(cables)
     m = m_s + m_c
+    nr = 2 * n
 
-    # Min-residual LP: min t s.t. M w - t <= 0, -M w - t <= 0, sum_C w = 2, w >= 0, t >= 0
-    ones_2n = sparse.csc_matrix(np.full((2 * n, 1), -1.0, dtype=np.float64))
-    A_ub = sparse.vstack([
-        sparse.hstack([M, ones_2n], format="csc"),
-        sparse.hstack([-M, ones_2n], format="csc"),
+    # res1: min sum(r+ + r-) s.t. M w + r+ - r- = 0, sum_C w = 2, 0 <= w <= 1000, 0 <= r+- <= 10
+    I_nr = sparse.eye(nr, format="csc", dtype=np.float64)
+    A_eq1 = sparse.vstack([
+        sparse.hstack([M, I_nr, -I_nr], format="csc"),
+        sparse.csc_matrix(
+            (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
+            shape=(1, m + 2 * nr),
+            dtype=np.float64,
+        ),
     ], format="csc")
-    b_ub = np.zeros(4 * n, dtype=np.float64)
-    A_eq = sparse.csc_matrix(
-        (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
-        shape=(1, m + 1),
-        dtype=np.float64,
+    b_eq1 = np.zeros(nr + 1, dtype=np.float64)
+    b_eq1[nr] = 2.0
+    c1 = np.concatenate([np.zeros(m, dtype=np.float64), np.ones(2 * nr, dtype=np.float64)])
+    bounds1 = [(0.0, 1000.0)] * m + [(0.0, 10.0)] * (2 * nr)
+    res1 = linprog_highs(
+        c=c1, A_eq=A_eq1, b_eq=b_eq1, bounds=bounds1,
+        method="highs", presolve=True, maxiter=50000, time_limit=10.0,
     )
-    b_eq = np.array([2.0], dtype=np.float64)
-    c1 = np.zeros(m + 1, dtype=np.float64)
-    c1[m] = 1.0
-    res1 = linprog_highs(c=c1, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq, bounds=(0.0, None))
     if not res1.success or res1.x is None:
         return {
             "ok": False,
@@ -1494,79 +1641,203 @@ def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
             "n_rat_stiemke_f64": n,
             "n_rat_peel_strict": n_peel,
         }
-    t_min = float(res1.x[m])
-    if t_min > 1e-3:
+    t_sum = float(np.sum(res1.x[m:]))
+    if t_sum / max(1, nr) > 1e-3:
         return {
             "ok": False,
             "status": "failed_step1_lp",
-            "t_min": t_min,
+            "t_sum": t_sum,
             "n_rat_stiemke_f64": n,
             "n_rat_peel_strict": n_peel,
         }
 
-    # Capped support LP: max sum u_e s.t. 0 <= u_e <= min(w_e, 1e-3), ||M w||_inf <= eps_bal, sum_C w = 2
-    eps_bal = max(5.0 * t_min, 1e-10)
-    # Variables: [w (m), u (m)]
-    Z_2nm = sparse.csc_matrix((2 * n, m), dtype=np.float64)
-    I_m = sparse.eye(m, format="csc", dtype=np.float64)
-    A_ub2 = sparse.vstack([
-        sparse.hstack([M, Z_2nm], format="csc"),
-        sparse.hstack([-M, Z_2nm], format="csc"),
-        sparse.hstack([-I_m, I_m], format="csc"),
+    # res2: highs-ipm with presolve=False & crossover disabled, capped u_e objective (S2-B1, S2-B2)
+    # Variables: [w (m), r+ (nr), r- (nr), u (m)]
+    eps_sum = max(5.0 * t_sum, 1e-11)
+    Z_nr_m = sparse.csc_matrix((nr, m), dtype=np.float64)
+    A_eq2 = sparse.vstack([
+        sparse.hstack([M, I_nr, -I_nr, Z_nr_m], format="csc"),
+        sparse.csc_matrix(
+            (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
+            shape=(1, 2 * m + 2 * nr),
+            dtype=np.float64,
+        ),
     ], format="csc")
-    b_ub2 = np.concatenate([
-        np.full(4 * n, eps_bal, dtype=np.float64),
-        np.zeros(m, dtype=np.float64),
-    ])
-    A_eq2 = sparse.csc_matrix(
-        (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
-        shape=(1, 2 * m),
+    b_eq2 = b_eq1
+
+    # Single scalar residual sum row + m rows (u_e - w_e <= 0)
+    r_sum_row = sparse.csc_matrix(
+        (np.ones(2 * nr, dtype=np.float64), (np.zeros(2 * nr, dtype=np.int64), np.arange(m, m + 2 * nr, dtype=np.int64))),
+        shape=(1, 2 * m + 2 * nr),
         dtype=np.float64,
     )
-    c2 = np.concatenate([np.zeros(m, dtype=np.float64), -np.ones(m, dtype=np.float64)])
-    bounds2 = [(0.0, None)] * m + [(0.0, 1e-3)] * m
-    res2 = linprog_highs(c=c2, A_ub=A_ub2, b_ub=b_ub2, A_eq=A_eq2, b_eq=b_eq, bounds=bounds2)
+    I_m = sparse.eye(m, format="csc", dtype=np.float64)
+    Z_m_2nr = sparse.csc_matrix((m, 2 * nr), dtype=np.float64)
+    u_le_w = sparse.hstack([-I_m, Z_m_2nr, I_m], format="csc")
+    A_ub2 = sparse.vstack([r_sum_row, u_le_w], format="csc")
+    b_ub2 = np.concatenate([np.array([eps_sum], dtype=np.float64), np.zeros(m, dtype=np.float64)])
+    c2 = np.concatenate([
+        np.zeros(m + 2 * nr, dtype=np.float64),
+        -np.ones(m, dtype=np.float64),
+    ])
+    bounds2 = [(0.0, 1000.0)] * m + [(0.0, 10.0)] * (2 * nr) + [(0.0, 1e-3)] * m
+    res2 = linprog_highs(
+        c=c2, A_ub=A_ub2, b_ub=b_ub2, A_eq=A_eq2, b_eq=b_eq2, bounds=bounds2,
+        method="highs-ipm", presolve=False, maxiter=500, time_limit=10.0,
+        run_crossover=_get_highs_crossover_off(),
+    )
     w_vec = res2.x[:m] if (res2.success and res2.x is not None) else res1.x[:m]
 
-    # Pin 4.1: include edge iff gap <= 1e-9 or omega >= 1e-11
-    cand_struts: List[Tuple[int, int]] = []
-    cand_cables: List[Tuple[int, int]] = []
-    edge_w_init: Dict[Tuple[str, int, int], float] = {}
+    # Spec v6 §2.3 Step 1 initial active filter (eliminating 1261 bystander bloat)
+    init_struts: List[Tuple[int, int]] = []
+    init_cables: List[Tuple[int, int]] = []
+    edge_w_pool: Dict[Tuple[str, int, int], float] = {}
     for idx_e, (i, j) in enumerate(struts):
         gap = float(math.hypot(P[i, 0] - P[j, 0], P[i, 1] - P[j, 1]) - 1.0)
         w = float(w_vec[idx_e])
-        if gap <= 1e-9 or w >= 1e-11:
-            cand_struts.append((i, j))
-            edge_w_init[("s", i, j)] = w
+        edge_w_pool[("s", i, j)] = w
+        if gap <= 1e-8 or (gap <= 2e-7 and w >= 1e-6):
+            init_struts.append((i, j))
     for k_c, (i, j) in enumerate(cables):
         gap = float(D - math.hypot(P[i, 0] - P[j, 0], P[i, 1] - P[j, 1]))
         w = float(w_vec[m_s + k_c])
-        if gap <= 1e-9 or w >= 1e-11:
-            cand_cables.append((i, j))
-            edge_w_init[("c", i, j)] = w
+        edge_w_pool[("c", i, j)] = w
+        if gap <= 1e-8 or (gap <= 2e-7 and w >= 1e-6):
+            init_cables.append((i, j))
 
-    v_set: Set[int] = set()
-    for i, j in cand_struts:
-        v_set.add(i)
-        v_set.add(j)
-    for i, j in cand_cables:
-        v_set.add(i)
-        v_set.add(j)
-    v_cand = sorted(v_set)
+    v_init = sorted({v for e in init_struts + init_cables for v in e})
+    if len(v_init) < 3 or len(init_cables) == 0 or len(init_struts) == 0:
+        return {
+            "ok": False,
+            "status": "failed_step1_filter_empty",
+            "t_sum": t_sum,
+            "n_rat_stiemke_f64": n,
+            "n_rat_peel_strict": n_peel,
+        }
+
+    # Immediate float64 E+ strip yielding pre-D2-peel (V_stress_0, E_stress_0)
+    ep0 = _iterative_eplus_strip(P, v_init, init_struts, init_cables, max_passes=20)
+    if not ep0["ok"]:
+        # Fallback: also try strictly stress-supported edges (w >= 1e-7) if raw gap edges had slight Q40 jitter
+        sup_s = [e for e in init_struts if edge_w_pool.get(("s", e[0], e[1]), 0.0) >= 1e-7]
+        sup_c = [e for e in init_cables if edge_w_pool.get(("c", e[0], e[1]), 0.0) >= 1e-7]
+        v_sup = sorted({v for e in sup_s + sup_c for v in e})
+        if len(v_sup) >= 3 and len(sup_c) > 0 and len(sup_s) > 0:
+            ep0 = _iterative_eplus_strip(P, v_sup, sup_s, sup_c, max_passes=20)
+    if not ep0["ok"]:
+        return {
+            "ok": True,
+            "status": "step1_eplus_failed",
+            "eplus0_ok": False,
+            "t_sum": t_sum,
+            "eps_sum": eps_sum,
+            "res2_crossover_nit": int(getattr(res2, "crossover_nit", 0) or 0),
+            "v_stress_0": v_init,
+            "struts_stress_0": init_struts,
+            "cables_stress_0": init_cables,
+            "w_stress_0": [edge_w_pool.get(("s", i, j), 0.0) for i, j in init_struts]
+            + [edge_w_pool.get(("c", i, j), 0.0) for i, j in init_cables],
+            "edge_w_pool": edge_w_pool,
+            "n_rat_stiemke_f64": n - len(v_init),
+            "n_rat_peel_strict": n_peel,
+            "n_struts_pool": len(struts),
+            "n_cables_pool": len(cables),
+        }
+
+    vs0 = ep0["v_stress"]
+    ss0 = ep0["struts"]
+    cs0 = ep0["cables"]
+    w_lp0 = _solve_uncapped_stress_lp_f64(P, vs0, ss0, cs0)
+    if w_lp0 is not None:
+        w_stress_0 = [float(x) for x in w_lp0]
+    else:
+        w_stress_0 = [edge_w_pool.get(("s", i, j), 0.0) for i, j in ss0] + [
+            edge_w_pool.get(("c", i, j), 0.0) for i, j in cs0
+        ]
+
     return {
         "ok": True,
         "status": "ok",
-        "t_min": t_min,
-        "eps_bal": eps_bal,
-        "v_cand": v_cand,
-        "cand_struts": cand_struts,
-        "cand_cables": cand_cables,
-        "edge_w_init": edge_w_init,
-        "n_rat_stiemke_f64": n - len(v_cand),
+        "eplus0_ok": True,
+        "t_sum": t_sum,
+        "eps_sum": eps_sum,
+        "res2_crossover_nit": int(getattr(res2, "crossover_nit", 0) or 0),
+        "v_stress_0": vs0,
+        "struts_stress_0": ss0,
+        "cables_stress_0": cs0,
+        "w_stress_0": w_stress_0,
+        "edge_w_pool": edge_w_pool,
+        "n_rat_stiemke_f64": n - len(vs0),
         "n_rat_peel_strict": n_peel,
         "n_struts_pool": len(struts),
         "n_cables_pool": len(cables),
     }
+
+
+def _peel_deg_le_two_and_eplus_fixpoint(
+    P_f64: np.ndarray,
+    verts: List[int],
+    struts: List[Tuple[int, int]],
+    cables: List[Tuple[int, int]],
+    max_rounds: int = 10,
+) -> Dict[str, Any]:
+    """
+    Step 1B [E]: Alternating (deg <= 2 peel <-> E+ strip) fixed-point decomposition
+    (Spec v6 §2.3 Step 1B, Trap 1 resolution).
+    """
+    v_cur = list(verts)
+    s_cur = list(struts)
+    c_cur = list(cables)
+    d2_peeled: List[int] = []
+    d2_set: Set[int] = set()
+
+    for rnd in range(max_rounds):
+        # Inner loop: iteratively peel all vertices with total degree <= 2 in (s_cur U c_cur)
+        while True:
+            deg: Dict[int, int] = {v: 0 for v in v_cur}
+            for i, j in s_cur:
+                deg[i] = deg.get(i, 0) + 1
+                deg[j] = deg.get(j, 0) + 1
+            for i, j in c_cur:
+                deg[i] = deg.get(i, 0) + 1
+                deg[j] = deg.get(j, 0) + 1
+            low = [v for v in v_cur if deg[v] <= 2]
+            if not low:
+                break
+            low_set = set(low)
+            for v in low:
+                if v not in d2_set:
+                    d2_peeled.append(v)
+                    d2_set.add(v)
+            s_cur = [(i, j) for (i, j) in s_cur if i not in low_set and j not in low_set]
+            c_cur = [(i, j) for (i, j) in c_cur if i not in low_set and j not in low_set]
+            v_cur = sorted({v for e in s_cur + c_cur for v in e})
+            if len(v_cur) < 3 or len(c_cur) == 0 or len(s_cur) == 0:
+                return {"ok": False, "reason": "peel_collapsed", "d2_peeled": sorted(d2_peeled)}
+
+        ep = _iterative_eplus_strip(P_f64, v_cur, s_cur, c_cur, max_passes=20)
+        if not ep["ok"]:
+            return {"ok": False, "reason": f"eplus_{ep['status']}", "d2_peeled": sorted(d2_peeled)}
+        dropped = ep["n_dropped_struts"] + ep["n_dropped_cables"]
+        v_cur = ep["v_stress"]
+        s_cur = ep["struts"]
+        c_cur = ep["cables"]
+        if dropped == 0:
+            # Verify min_deg >= 3 holds simultaneously with E+ == empty!
+            deg_chk: Dict[int, int] = {v: 0 for v in v_cur}
+            for i, j in s_cur + c_cur:
+                deg_chk[i] += 1
+                deg_chk[j] += 1
+            if min(deg_chk.values()) >= 3:
+                return {
+                    "ok": True,
+                    "v_rigid": v_cur,
+                    "struts": s_cur,
+                    "cables": c_cur,
+                    "d2_peeled": sorted(d2_peeled),
+                    "rounds": rnd + 1,
+                }
+    return {"ok": False, "reason": "fixpoint_cap", "d2_peeled": sorted(d2_peeled)}
 
 
 def _select_nondegenerate_gauge(
@@ -1610,47 +1881,51 @@ def _chord_gn_polish_100d(
     verts: List[int],
     struts: List[Tuple[int, int]],
     cables: List[Tuple[int, int]],
-    max_steps: int = 15,
+    max_steps: int = 18,
 ) -> Dict[str, Any]:
-    """100-digit Chord-Gauss-Newton polish on F(z)=0 (Spec §2.3 Step 2)."""
+    """
+    100-digit Chord-Gauss-Newton polish on F(z)=0 with rescaled D-column (-2.0)
+    and 1 Jacobian refresh at step 6 if max_res >= 1e-45 (Spec v6 §2.3 Step 2).
+    """
     nv = len(verts)
     vmap = {v: idx for idx, v in enumerate(verts)}
-    P_f64 = np.array([[float(P_mp_in[v][0]), float(P_mp_in[v][1])] for v in range(len(P_mp_in))], dtype=np.float64)
-    D_f64 = float(D_mp_in)
-    pinned, free = _select_nondegenerate_gauge(P_f64, verts, cables)
+    P_f64_0 = np.array([[float(P_mp_in[v][0]), float(P_mp_in[v][1])] for v in range(len(P_mp_in))], dtype=np.float64)
+    pinned, free = _select_nondegenerate_gauge(P_f64_0, verts, cables)
     free_map = {lc: idx for idx, lc in enumerate(free)}
     n_free = len(free)
-    n_vars = n_free + 1  # last var is D
+    n_vars = n_free + 1  # last var is du = D * dD (column entry -2.0)
     m_s = len(struts)
     m_c = len(cables)
     m = m_s + m_c
 
-    # Build analytical float64 Jacobian J (m x n_vars)
-    J = np.zeros((m, n_vars), dtype=np.float64)
-    for row, (i, j) in enumerate(struts):
-        vi, vj = vmap[i], vmap[j]
-        dx = 2.0 * (P_f64[i, 0] - P_f64[j, 0])
-        dy = 2.0 * (P_f64[i, 1] - P_f64[j, 1])
-        for lc, val in ((2 * vi, dx), (2 * vi + 1, dy), (2 * vj, -dx), (2 * vj + 1, -dy)):
-            if lc in free_map:
-                J[row, free_map[lc]] = val
-    for k_c, (i, j) in enumerate(cables):
-        row = m_s + k_c
-        vi, vj = vmap[i], vmap[j]
-        dx = 2.0 * (P_f64[i, 0] - P_f64[j, 0])
-        dy = 2.0 * (P_f64[i, 1] - P_f64[j, 1])
-        for lc, val in ((2 * vi, dx), (2 * vi + 1, dy), (2 * vj, -dx), (2 * vj + 1, -dy)):
-            if lc in free_map:
-                J[row, free_map[lc]] = val
-        J[row, n_free] = -2.0 * D_f64
+    def _build_j_pinv(P_ref: np.ndarray) -> np.ndarray:
+        J = np.zeros((m, n_vars), dtype=np.float64)
+        for row, (i, j) in enumerate(struts):
+            vi, vj = vmap[i], vmap[j]
+            dx = 2.0 * (P_ref[i, 0] - P_ref[j, 0])
+            dy = 2.0 * (P_ref[i, 1] - P_ref[j, 1])
+            for lc, val in ((2 * vi, dx), (2 * vi + 1, dy), (2 * vj, -dx), (2 * vj + 1, -dy)):
+                if lc in free_map:
+                    J[row, free_map[lc]] = val
+        for k_c, (i, j) in enumerate(cables):
+            row = m_s + k_c
+            vi, vj = vmap[i], vmap[j]
+            dx = 2.0 * (P_ref[i, 0] - P_ref[j, 0])
+            dy = 2.0 * (P_ref[i, 1] - P_ref[j, 1])
+            for lc, val in ((2 * vi, dx), (2 * vi + 1, dy), (2 * vj, -dx), (2 * vj + 1, -dy)):
+                if lc in free_map:
+                    J[row, free_map[lc]] = val
+            J[row, n_free] = -2.0
+        return np.linalg.pinv(J, rcond=1e-12)
 
-    J_pinv = np.linalg.pinv(J, rcond=1e-12)
+    J_pinv = _build_j_pinv(P_f64_0)
 
     with mp.workdps(120):
         P_cur = [(mp.mpf(x), mp.mpf(y)) for x, y in P_mp_in]
         D_cur = mp.mpf(D_mp_in)
         max_res = mp.mpf("inf")
         edge_res: List[Any] = []
+        refreshed = False
 
         for step in range(max_steps):
             F_mp: List[Any] = []
@@ -1679,12 +1954,16 @@ def _chord_gn_polish_100d(
                 }
             if max_res == 0:
                 break
+            if step == 6 and not refreshed and max_res >= mp.mpf("1e-45"):
+                P_ref_6 = np.array([[float(P_cur[v][0]), float(P_cur[v][1])] for v in range(len(P_cur))], dtype=np.float64)
+                J_pinv = _build_j_pinv(P_ref_6)
+                refreshed = True
+
             scale = max_res
             f_scaled = np.array([float(x / scale) for x in F_mp], dtype=np.float64)
             dz = J_pinv @ f_scaled
             if not np.all(np.isfinite(dz)):
                 break
-            # Update free coordinates and D
             coords_local: List[Any] = []
             for v in verts:
                 coords_local.append(P_cur[v][0])
@@ -1693,7 +1972,8 @@ def _chord_gn_polish_100d(
                 coords_local[lc] = coords_local[lc] - scale * mp.mpf(float(dz[f_idx]))
             for lv, v in enumerate(verts):
                 P_cur[v] = (coords_local[2 * lv], coords_local[2 * lv + 1])
-            D_cur = D_cur - scale * mp.mpf(float(dz[n_free]))
+            # du = D * dD -> dD = du / D_cur
+            D_cur = D_cur - (scale * mp.mpf(float(dz[n_free]))) / D_cur
 
         # Final residual evaluation
         F_mp = []
@@ -2421,7 +2701,9 @@ def run_stage2_q85_certification(
     run_label: str,
 ) -> Dict[str, Any]:
     """
-    Complete Section 2.3 Stage-2 Q=10^85 labelled near-core certification (Steps 1-7).
+    Complete Spec v6 §2.3 7-Step Stage-2 Q=10^85 Certification:
+    Alternating (D_2 <-> E+) fixed-point decomposition, Branch Ib (full or D_2-peeled rigid subcore)
+    vs Branch Ia (second_order_arch_or_rank_deficient with exact Q=10^85 oracle + Step-7 mobility).
     """
     t0 = time.perf_counter()
     n = len(xs_in)
@@ -2431,160 +2713,200 @@ def run_stage2_q85_certification(
     P0_f64 = ints_to_norm_f64(xs_in, ys_in, s0)
     D0_f64 = float(oracle_q40["D_lo_f64"])
 
-    # Step 1 [E]: Float64 Stiemke candidate selector
-    st1 = step1_stiemke_heuristic_f64(P0_f64, D0_f64)
-    if not st1["ok"]:
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": st1["status"],
-            "step7_status": "not_run",
-            "step1": st1,
-            "elapsed_sec": time.perf_counter() - t0,
-        }
-
-    # Initialize 120-digit coordinates directly from exact input (xs_in, ys_in, s0)
     with mp.workdps(120):
         inv_sqrt_s0 = mp.mpf(1) / mp.sqrt(mp.mpf(s0))
-        P_mp = [(mp.mpf(xs_in[i]) * inv_sqrt_s0, mp.mpf(ys_in[i]) * inv_sqrt_s0) for i in range(n)]
-        D_mp = mp.sqrt(mp.mpf(b0) / mp.mpf(s0))
+        P0_mp = [(mp.mpf(xs_in[i]) * inv_sqrt_s0, mp.mpf(ys_in[i]) * inv_sqrt_s0) for i in range(n)]
+        D0_mp = mp.sqrt(mp.mpf(b0) / mp.mpf(s0))
 
-    # Step 2 [E]: 100-digit Chord-GN with max-3 zero-stress outlier drops
-    cand_struts = list(st1["cand_struts"])
-    cand_cables = list(st1["cand_cables"])
-    v_cand = list(st1["v_cand"])
-    w_init = st1["edge_w_init"]
-    gn_drops = 0
+    # Step 1 [E]: Non-hanging equality-form IPM support LP + pre-D2-peel Stiemke core (V_stress_0, E_stress_0)
+    st1 = step1_stiemke_heuristic_f64(P0_f64, D0_f64)
+    v_stress_0: List[int] = list(st1.get("v_stress_0", []))
+    s_stress_0: List[Tuple[int, int]] = list(st1.get("struts_stress_0", []))
+    c_stress_0: List[Tuple[int, int]] = list(st1.get("cables_stress_0", []))
+    w_stress_0: List[float] = list(st1.get("w_stress_0", []))
+    n_outside_vstress0 = n - len(v_stress_0) if st1.get("ok") else n
 
-    gn = _chord_gn_polish_100d(P_mp, D_mp, v_cand, cand_struts, cand_cables, max_steps=15)
-    while not gn["converged"] and gn_drops < 3:
-        # Drop single edge with Step-1 omega < 1e-9 having largest |F_e|
-        m_s = len(cand_struts)
-        best_drop: Optional[Tuple[Any, str, int]] = None
-        for idx_s, e in enumerate(cand_struts):
-            if w_init.get(("s", e[0], e[1]), 0.0) < 1e-9:
-                r_e = gn["edge_res"][idx_s]
-                if best_drop is None or r_e > best_drop[0]:
-                    best_drop = (r_e, "s", idx_s)
-        for idx_c, e in enumerate(cand_cables):
-            if w_init.get(("c", e[0], e[1]), 0.0) < 1e-9:
-                r_e = gn["edge_res"][m_s + idx_c]
-                if best_drop is None or r_e > best_drop[0]:
-                    best_drop = (r_e, "c", idx_c)
-        if best_drop is None:
-            break
-        if best_drop[1] == "s":
-            cand_struts.pop(best_drop[2])
+    def _finish_branch_ia(reason: str, d2_peeled_list: List[int], diag: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Step 6B [V]: Clean Branch Ia Q=10^85 coordinates on untouched P0_mp + Step 7 rho_indiv."""
+        with mp.workdps(120):
+            xs85_b = [int(mp.nint(P0_mp[i][0] * Q85)) for i in range(n)]
+            ys85_b = [int(mp.nint(P0_mp[i][1] * Q85)) for i in range(n)]
+        or85_b = eval_exact_oracle_from_ints(xs85_b, ys85_b, Q85)
+        if or85_b["exact_valid"]:
+            ret_d = max(
+                or85_b["c_hi_frac"] - oracle_q40["c_lo_frac"],
+                oracle_q40["c_hi_frac"] - or85_b["c_lo_frac"],
+            )
+            or85_ok = bool(ret_d <= Fraction(1, 10**7))
         else:
-            cand_cables.pop(best_drop[2])
-        v_set: Set[int] = set()
-        for i, j in cand_struts:
-            v_set.add(i); v_set.add(j)
-        for i, j in cand_cables:
-            v_set.add(i); v_set.add(j)
-        v_cand = sorted(v_set)
-        gn_drops += 1
-        if len(v_cand) < 2 or len(cand_cables) == 0:
-            break
-        gn = _chord_gn_polish_100d(P_mp, D_mp, v_cand, cand_struts, cand_cables, max_steps=15)
-
-    if not gn["converged"]:
+            ret_d = Fraction(999)
+            or85_ok = False
+        # Non-core set R_rigid for Step 7: (A \ V_stress_0) U d2_peeled
+        if st1.get("ok") and len(v_stress_0) > 0:
+            vs0_set = set(v_stress_0)
+            r_ia = sorted((set(range(n)) - vs0_set) | set(d2_peeled_list))
+        else:
+            r_ia = []
+        if or85_ok:
+            st7_b = step7_certify_rho_indiv(xs85_b, ys85_b, int(or85_b["min_d2_int"]), int(or85_b["max_d2_int"]), r_ia)
+        else:
+            st7_b = {
+                "step7_status": "failed_step7",
+                "n_outside_core": len(r_ia),
+                "n_certified_mobile": 0,
+                "max_rho_lo_frac": Fraction(0),
+                "max_rho_hi_frac": Fraction(0),
+                "max_rho_lo_str": "0",
+                "witnesses": [],
+            }
         return {
             "run_label": run_label,
             "n": n,
-            "step6_status": "failed_gn",
-            "step7_status": "not_run",
-            "gn_max_res": str(gn["max_res"]),
-            "gn_drops": gn_drops,
+            "step6_status": "unverified_arch_or_rank_def",
+            "core_kind": "second_order_arch_or_rank_deficient",
+            "branch_ia_reason": reason,
+            "oracle85_valid": or85_ok,
+            "step7_status": st7_b["step7_status"],
+            "n_v_stress_0": len(v_stress_0),
+            "n_v_rigid": len(v_stress_0) - len(d2_peeled_list) if len(v_stress_0) >= len(d2_peeled_list) else 0,
+            "n_outside_vstress0": n_outside_vstress0,
+            "n_d2_peeled": len(d2_peeled_list),
+            "n_outside_core": len(r_ia),
+            "n_certified_mobile": st7_b["n_certified_mobile"],
+            "n_rat_stiemke_f64_step1": int(st1.get("n_rat_stiemke_f64", n)),
+            "n_rat_peel_strict_step1": int(st1.get("n_rat_peel_strict", n)),
+            "retention_drift_str": frac_to_dec_directed(ret_d, "u", 20),
+            "labelled_eplus_empty_V": False,
+            "first_order_rigid_core_algebraic_E_hp": False,
+            "branch_ia_diag": diag,
+            "step7": st7_b,
+            "oracle_q85": or85_b,
+            "cert_payload": {
+                "Q": "1e85",
+                "n": n,
+                "core_kind": "second_order_arch_or_rank_deficient",
+                "xs_int_str": [str(x) for x in xs85_b],
+                "ys_int_str": [str(y) for y in ys85_b],
+                "min_d2_int_str": or85_b.get("min_d2_int_str", "0"),
+                "max_d2_int_str": or85_b.get("max_d2_int_str", "0"),
+                "R_rigid": r_ia,
+                "d2_peeled": sorted(d2_peeled_list),
+            },
+            "v_stress_0": v_stress_0,
+            "struts_stress_0": s_stress_0,
+            "cables_stress_0": c_stress_0,
+            "w_stress_0": w_stress_0,
+            "xs85": xs85_b,
+            "ys85": ys85_b,
             "elapsed_sec": time.perf_counter() - t0,
         }
+
+    if not st1.get("ok") or not st1.get("eplus0_ok", False):
+        return _finish_branch_ia(f"step1:{st1.get('status')}", [])
+
+    # Step 1B [E]: Alternating (D_2 peel <-> E+ strip) fixed-point decomposition
+    fp = _peel_deg_le_two_and_eplus_fixpoint(P0_f64, v_stress_0, s_stress_0, c_stress_0, max_rounds=10)
+    d2_peeled: List[int] = list(fp.get("d2_peeled", []))
+    if not fp["ok"]:
+        return _finish_branch_ia(f"step1b:{fp.get('reason')}", d2_peeled)
+
+    cand_verts = list(fp["v_rigid"])
+    cand_struts = list(fp["struts"])
+    cand_cables = list(fp["cables"])
+    w_pool = st1["edge_w_pool"]
+    gn_drops = 0
+
+    # Step 2 [E]: Rescaled 100-digit Chord-GN with 1 Jacobian refresh & up to 15 lowest-w outlier drops
+    P_mp = list(P0_mp)
+    D_mp = D0_mp
+    gn = _chord_gn_polish_100d(P_mp, D_mp, cand_verts, cand_struts, cand_cables, max_steps=18)
+    while not gn["converged"] and gn_drops < 15:
+        m_s = len(cand_struts)
+        # Candidate outlier edges: |F_e| > 1e-50, prefer lowest w_pool then largest |F_e|
+        drop_cands: List[Tuple[float, float, str, int]] = []
+        for idx_s, e in enumerate(cand_struts):
+            rf = float(gn["edge_res"][idx_s])
+            if rf > 1e-50:
+                wp = w_pool.get(("s", e[0], e[1]), 0.0)
+                if wp < 1e-4:
+                    drop_cands.append((wp, -rf, "s", idx_s))
+        for idx_c, e in enumerate(cand_cables):
+            rf = float(gn["edge_res"][m_s + idx_c])
+            if rf > 1e-50:
+                wp = w_pool.get(("c", e[0], e[1]), 0.0)
+                if wp < 1e-4:
+                    drop_cands.append((wp, -rf, "c", idx_c))
+        if not drop_cands:
+            break
+        drop_cands.sort()
+        _wp, _nrf, dkind, didx = drop_cands[0]
+        if dkind == "s":
+            cand_struts.pop(didx)
+        else:
+            cand_cables.pop(didx)
+        cand_verts = sorted({v for e in cand_struts + cand_cables for v in e})
+        gn_drops += 1
+        # Re-enforce (D_2 <-> E+) fixed-point after any drop
+        fp_sub = _peel_deg_le_two_and_eplus_fixpoint(P0_f64, cand_verts, cand_struts, cand_cables, max_rounds=6)
+        d2_peeled = sorted(set(d2_peeled) | set(fp_sub.get("d2_peeled", [])))
+        if not fp_sub["ok"]:
+            return _finish_branch_ia(f"step2_re_peel:{fp_sub.get('reason')}", d2_peeled)
+        cand_verts = list(fp_sub["v_rigid"])
+        cand_struts = list(fp_sub["struts"])
+        cand_cables = list(fp_sub["cables"])
+        gn = _chord_gn_polish_100d(P0_mp, D0_mp, cand_verts, cand_struts, cand_cables, max_steps=18)
+
+    if not gn["converged"]:
+        return _finish_branch_ia("failed_gn", d2_peeled, {"gn_max_res": str(gn["max_res"]), "gn_drops": gn_drops})
 
     P_mp = gn["P_mp"]
     D_mp = gn["D_mp"]
     P_pol_f64 = np.array([[float(P_mp[i][0]), float(P_mp[i][1])] for i in range(n)], dtype=np.float64)
 
-    # Step 3 [E]: Iterative primal E+ stripping
-    ep = _iterative_eplus_strip(P_pol_f64, v_cand, cand_struts, cand_cables, max_passes=20)
-    if not ep["ok"]:
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": ep["status"],
-            "step7_status": "not_run",
-            "elapsed_sec": time.perf_counter() - t0,
-        }
-    v_stress = ep["v_stress"]
-    s_stress = ep["struts"]
-    c_stress = ep["cables"]
-    v_stress_set = set(v_stress)
-    R_stress = [i for i in range(n) if i not in v_stress_set]
-
-    if ep["n_dropped_struts"] > 0 or ep["n_dropped_cables"] > 0:
-        gn2 = _chord_gn_polish_100d(P_mp, D_mp, v_stress, s_stress, c_stress, max_steps=12)
+    # Step 3 [E]: Post-GN E+ & min_deg >= 3 confirmation (with 1 retry if any edge drops)
+    ep_post = _iterative_eplus_strip(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=10)
+    if not ep_post["ok"]:
+        return _finish_branch_ia(f"step3:{ep_post['status']}", d2_peeled)
+    if ep_post["n_dropped_struts"] > 0 or ep_post["n_dropped_cables"] > 0:
+        fp2 = _peel_deg_le_two_and_eplus_fixpoint(P_pol_f64, ep_post["v_stress"], ep_post["struts"], ep_post["cables"], max_rounds=6)
+        d2_peeled = sorted(set(d2_peeled) | set(fp2.get("d2_peeled", [])))
+        if not fp2["ok"]:
+            return _finish_branch_ia(f"step3_re_peel:{fp2.get('reason')}", d2_peeled)
+        cand_verts, cand_struts, cand_cables = list(fp2["v_rigid"]), list(fp2["struts"]), list(fp2["cables"])
+        gn2 = _chord_gn_polish_100d(P_mp, D_mp, cand_verts, cand_struts, cand_cables, max_steps=15)
         if not gn2["converged"]:
-            return {
-                "run_label": run_label,
-                "n": n,
-                "step6_status": "failed_gn_repolish",
-                "step7_status": "not_run",
-                "elapsed_sec": time.perf_counter() - t0,
-            }
+            return _finish_branch_ia("failed_gn_repolish", d2_peeled)
         P_mp = gn2["P_mp"]
         D_mp = gn2["D_mp"]
         P_pol_f64 = np.array([[float(P_mp[i][0]), float(P_mp[i][1])] for i in range(n)], dtype=np.float64)
-        ep_chk = _iterative_eplus_strip(P_pol_f64, v_stress, s_stress, c_stress, max_passes=1)
+        ep_chk = _iterative_eplus_strip(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=1)
         if not ep_chk["ok"] or ep_chk["n_dropped_struts"] > 0 or ep_chk["n_dropped_cables"] > 0:
-            return {
-                "run_label": run_label,
-                "n": n,
-                "step6_status": "failed_eplus_confirm",
-                "step7_status": "not_run",
-                "elapsed_sec": time.perf_counter() - t0,
-            }
+            return _finish_branch_ia("failed_eplus_confirm", d2_peeled)
 
-    # Step 4 [E]: Uncapped interior self-stress LP + 120-digit M_pinv refinement
-    M_core_f64 = build_unit_eq_matrix_f64(P_pol_f64, v_stress, s_stress, c_stress)
-    nv = len(v_stress)
-    m_s = len(s_stress)
-    m_c = len(c_stress)
+    v_rigid = cand_verts
+    s_rigid = cand_struts
+    c_rigid = cand_cables
+    v_rigid_set = set(v_rigid)
+    R_rigid = [i for i in range(n) if i not in v_rigid_set]
+
+    # Step 4 [E]: Uncapped interior self-stress LP + 120-digit M_pinv refinement with MANDATORY r_norm2 < 1e-80 guard
+    w_f64 = _solve_uncapped_stress_lp_f64(P_pol_f64, v_rigid, s_rigid, c_rigid)
+    if w_f64 is None:
+        return _finish_branch_ia("failed_stress_lp", d2_peeled)
+    M_core_f64 = build_unit_eq_matrix_f64(P_pol_f64, v_rigid, s_rigid, c_rigid)
+    nv = len(v_rigid)
+    m_s = len(s_rigid)
+    m_c = len(c_rigid)
     m = m_s + m_c
-    # Maximize tau s.t. M w = 0, sum_C w = 2, w_e - tau >= 0 (no artificial upper cap!)
-    # Variables: [w (m), tau (1)]
-    A_eq_s = sparse.vstack([
-        sparse.hstack([M_core_f64, sparse.csc_matrix((2 * nv, 1), dtype=np.float64)], format="csc"),
-        sparse.csc_matrix(
-            (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
-            shape=(1, m + 1),
-            dtype=np.float64,
-        ),
-    ], format="csc")
-    b_eq_s = np.zeros(2 * nv + 1, dtype=np.float64)
-    b_eq_s[2 * nv] = 2.0
-    A_ub_s = sparse.hstack([
-        -sparse.eye(m, format="csc", dtype=np.float64),
-        sparse.csc_matrix(np.ones((m, 1), dtype=np.float64)),
-    ], format="csc")
-    b_ub_s = np.zeros(m, dtype=np.float64)
-    c_s = np.zeros(m + 1, dtype=np.float64)
-    c_s[m] = -1.0
-    res_s = linprog_highs(c=c_s, A_ub=A_ub_s, b_ub=b_ub_s, A_eq=A_eq_s, b_eq=b_eq_s, bounds=(0.0, None))
-    if not res_s.success or res_s.x is None or float(res_s.x[m]) <= 0.0:
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": "failed_stress_lp",
-            "step7_status": "not_run",
-            "elapsed_sec": time.perf_counter() - t0,
-        }
-    w_f64 = res_s.x[:m]
     M_pinv = np.linalg.pinv(M_core_f64.toarray(), rcond=1e-12)
-    vmap = {v: idx for idx, v in enumerate(v_stress)}
+    vmap = {v: idx for idx, v in enumerate(v_rigid)}
 
     with mp.workdps(120):
         w_mp = [mp.mpf(float(x)) for x in w_f64]
-        for _ in range(12):
+        r_norm2 = mp.mpf("inf")
+        for _ in range(15):
             r_mp = [mp.mpf(0) for _ in range(2 * nv)]
-            for col, (i, j) in enumerate(s_stress):
+            for col, (i, j) in enumerate(s_rigid):
                 vi, vj = vmap[i], vmap[j]
                 dx = P_mp[i][0] - P_mp[j][0]
                 dy = P_mp[i][1] - P_mp[j][1]
@@ -2595,7 +2917,7 @@ def run_stage2_q85_certification(
                 r_mp[2 * vi + 1] += uy * wc
                 r_mp[2 * vj] -= ux * wc
                 r_mp[2 * vj + 1] -= uy * wc
-            for k_c, (i, j) in enumerate(c_stress):
+            for k_c, (i, j) in enumerate(c_rigid):
                 col = m_s + k_c
                 vi, vj = vmap[i], vmap[j]
                 dx = P_mp[i][0] - P_mp[j][0]
@@ -2608,9 +2930,7 @@ def run_stage2_q85_certification(
                 r_mp[2 * vj] += ux * wc
                 r_mp[2 * vj + 1] += uy * wc
             s_res = max(abs(x) for x in r_mp)
-            if s_res == 0:
-                break
-            r_norm2 = mp.sqrt(sum(x * x for x in r_mp))
+            r_norm2 = mp.mpf(0) if s_res == 0 else mp.sqrt(sum(x * x for x in r_mp))
             if r_norm2 < mp.mpf("1e-90"):
                 break
             r_scaled = np.array([float(x / s_res) for x in r_mp], dtype=np.float64)
@@ -2618,37 +2938,123 @@ def run_stage2_q85_certification(
             for idx_w in range(m):
                 w_mp[idx_w] = w_mp[idx_w] - s_res * mp.mpf(float(dw[idx_w]))
 
-        if min(w_mp) <= 0:
-            return {
-                "run_label": run_label,
-                "n": n,
-                "step6_status": "failed_stress_refine",
-                "step7_status": "not_run",
-                "elapsed_sec": time.perf_counter() - t0,
-            }
+        # Mandatory post-loop residual & positivity guard (Spec v6 §2.3 Step 4)
+        if r_norm2 >= mp.mpf("1e-80") or min(w_mp) <= 0:
+            return _finish_branch_ia("failed_stress_refine_guard", d2_peeled, {"r_norm2": str(r_norm2)})
         W_SCALE = 10 ** 100
         omega_rat = [Fraction(int(mp.nint(w * W_SCALE)), W_SCALE) for w in w_mp]
         if any(w <= 0 for w in omega_rat):
-            return {
-                "run_label": run_label,
-                "n": n,
-                "step6_status": "failed_stress_quant",
-                "step7_status": "not_run",
-                "elapsed_sec": time.perf_counter() - t0,
-            }
+            return _finish_branch_ia("failed_stress_quant", d2_peeled)
 
-    # Step 5: Joint multi-rattler max-margin LP pocket re-placement (B-P1)
+    # Step 5 [E]: Explicit 120-digit Second-Order Perpendicular/Open-Ray Nudge + Joint Multi-Rattler LP (S2-B4)
     rattler_lp_status = "skipped_empty_R"
-    if len(R_stress) > 0:
+    if len(R_rigid) > 0:
         D_pol_f64 = float(D_mp)
         D2_pol = D_pol_f64 * D_pol_f64
-        rmap = {r_v: idx for idx, r_v in enumerate(R_stress)}
-        nr = len(R_stress)
+
+        def _vertex_margin_mp(p_idx: int, px: Any, py: Any, P_list: List[Tuple[Any, Any]], D2_val: Any) -> Any:
+            min_m = mp.mpf("1e9")
+            for q in range(n):
+                if q == p_idx:
+                    continue
+                dx = px - P_list[q][0]
+                dy = py - P_list[q][1]
+                d2 = dx * dx + dy * dy
+                ms = d2 - mp.mpf(1)
+                mc = D2_val - d2
+                mv = ms if ms < mc else mc
+                if mv < min_m:
+                    min_m = mv
+            return min_m
+
+        # 5a. Explicit second-order midpoint + perpendicular/open-ray nudge for tight/pinched R_rigid vertices
+        nudged_any = False
+        with mp.workdps(120):
+            D2_mp = D_mp * D_mp
+            for r_v in R_rigid:
+                cur_m = _vertex_margin_mp(r_v, P_mp[r_v][0], P_mp[r_v][1], P_mp, D2_mp)
+                if cur_m > mp.mpf("1e-11"):
+                    continue
+                # Find active rays at 1e-5 window in float64
+                pr = P_pol_f64[r_v]
+                rays_r: List[Tuple[float, int, np.ndarray, str]] = []
+                for q in range(n):
+                    if q == r_v:
+                        continue
+                    diff = pr - P_pol_f64[q]
+                    dq = float(math.hypot(diff[0], diff[1]))
+                    if dq <= 1.0 + 1e-5:
+                        rays_r.append((math.atan2(float(diff[1]), float(diff[0])), q, diff / max(dq, 1e-12), "s"))
+                    elif dq >= D_pol_f64 - 1e-5:
+                        rays_r.append((math.atan2(float(-diff[1]), float(-diff[0])), q, -diff / max(dq, 1e-12), "c"))
+                cand_starts: List[Tuple[Any, Any]] = [(P_mp[r_v][0], P_mp[r_v][1])]
+                esc_dirs: List[Tuple[float, float]] = []
+                if len(rays_r) == 0:
+                    esc_dirs = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)]
+                elif len(rays_r) == 1:
+                    u = rays_r[0][2]
+                    esc_dirs = [(float(u[0]), float(u[1]))]
+                else:
+                    rays_r.sort(key=lambda t: (t[0], t[1]))
+                    best_g = -1.0
+                    best_i = 0
+                    for k in range(len(rays_r)):
+                        a0 = rays_r[k][0]
+                        a1 = rays_r[k + 1][0] if k + 1 < len(rays_r) else rays_r[0][0] + 2.0 * math.pi
+                        if a1 - a0 > best_g:
+                            best_g = a1 - a0
+                            best_i = k
+                    j_next = (best_i + 1) % len(rays_r)
+                    if abs(best_g - math.pi) <= 1e-2:
+                        # Antipodal pinch: try midpoint of (q1, q2) first if both are struts at dist >= 2 - 1e-9
+                        qa, qb = rays_r[best_i][1], rays_r[j_next][1]
+                        if rays_r[best_i][3] == "s" and rays_r[j_next][3] == "s":
+                            dqab2 = (P_mp[qa][0] - P_mp[qb][0]) ** 2 + (P_mp[qa][1] - P_mp[qb][1]) ** 2
+                            if dqab2 >= mp.mpf("4") - mp.mpf("1e-8"):
+                                cand_starts.insert(0, (
+                                    (P_mp[qa][0] + P_mp[qb][0]) / mp.mpf(2),
+                                    (P_mp[qa][1] + P_mp[qb][1]) / mp.mpf(2),
+                                ))
+                        u_ref = rays_r[best_i][2]
+                        esc_dirs = [(-float(u_ref[1]), float(u_ref[0])), (float(u_ref[1]), -float(u_ref[0]))]
+                    elif best_g > math.pi - 1e-2:
+                        th_esc = rays_r[best_i][0] + 0.5 * best_g + math.pi
+                        esc_dirs = [(math.cos(th_esc), math.sin(th_esc))]
+                best_pos = (P_mp[r_v][0], P_mp[r_v][1])
+                best_m = cur_m
+                for sx, sy in cand_starts:
+                    m_base = _vertex_margin_mp(r_v, sx, sy, P_mp, D2_mp)
+                    if m_base > best_m:
+                        best_m = m_base
+                        best_pos = (sx, sy)
+                    for ux, uy in esc_dirs:
+                        for tau in (1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6):
+                            nx = sx + mp.mpf(tau) * mp.mpf(ux)
+                            ny = sy + mp.mpf(tau) * mp.mpf(uy)
+                            mv = _vertex_margin_mp(r_v, nx, ny, P_mp, D2_mp)
+                            if mv > best_m:
+                                best_m = mv
+                                best_pos = (nx, ny)
+                            if best_m > mp.mpf("1e-10"):
+                                break
+                        if best_m > mp.mpf("1e-10"):
+                            break
+                    if best_m > mp.mpf("1e-10"):
+                        break
+                if best_m > cur_m:
+                    P_mp[r_v] = best_pos
+                    P_pol_f64[r_v, 0] = float(best_pos[0])
+                    P_pol_f64[r_v, 1] = float(best_pos[1])
+                    nudged_any = True
+
+        # 5b. Joint multi-rattler max-margin LP pocket re-placement
+        rmap = {r_v: idx for idx, r_v in enumerate(R_rigid)}
+        nr = len(R_rigid)
 
         def _noncore_margin(P_arr: np.ndarray) -> float:
             min_s_m = 1e9
             min_c_m = 1e9
-            for r_v in R_stress:
+            for r_v in R_rigid:
                 diff = P_arr - P_arr[r_v]
                 d2 = np.sum(diff * diff, axis=1)
                 d2[r_v] = 1e9
@@ -2662,7 +3068,9 @@ def run_stage2_q85_certification(
             return min(min_s_m, min_c_m)
 
         cur_margin = _noncore_margin(P_pol_f64)
-        rattler_lp_status = "already_clear" if cur_margin > 1e-12 else "unchanged"
+        rattler_lp_status = "nudged_clear" if (nudged_any and cur_margin > 1e-12) else (
+            "already_clear" if cur_margin > 1e-12 else ("nudged" if nudged_any else "unchanged")
+        )
         for b_iter in (1e-5, 1e-7, 1e-9):
             if cur_margin > 1e-12:
                 break
@@ -2671,8 +3079,7 @@ def run_stage2_q85_certification(
             vals_r: List[float] = []
             b_r: List[float] = []
             row_id = 0
-            # Candidate pairs involving at least one vertex in R_stress
-            for idx_a, r_v in enumerate(R_stress):
+            for idx_a, r_v in enumerate(R_rigid):
                 diff = P_pol_f64[r_v] - P_pol_f64
                 dist_v = np.hypot(diff[:, 0], diff[:, 1])
                 for q in range(n):
@@ -2684,7 +3091,6 @@ def run_stage2_q85_certification(
                     d2q = dq * dq
                     dx, dy = float(diff[q, 0]), float(diff[q, 1])
                     if dq <= 1.0 + 1e-3:
-                        # -(2 dx dpr_x + 2 dy dpr_y - 2 dx dpq_x - 2 dy dpq_y) + mu <= d2q - 1
                         rows_r.extend([row_id, row_id, row_id])
                         cols_r.extend([2 * idx_a, 2 * idx_a + 1, 2 * nr])
                         vals_r.extend([-2.0 * dx, -2.0 * dy, 1.0])
@@ -2696,7 +3102,6 @@ def run_stage2_q85_certification(
                         b_r.append(d2q - 1.0)
                         row_id += 1
                     elif dq >= D_pol_f64 - 1e-2:
-                        # +(2 dx dpr_x + 2 dy dpr_y - ...) + mu <= D^2 - d2q - 8*b_iter^2
                         rows_r.extend([row_id, row_id, row_id])
                         cols_r.extend([2 * idx_a, 2 * idx_a + 1, 2 * nr])
                         vals_r.extend([2.0 * dx, 2.0 * dy, 1.0])
@@ -2708,7 +3113,6 @@ def run_stage2_q85_certification(
                         b_r.append(D2_pol - d2q - 8.0 * b_iter * b_iter)
                         row_id += 1
             if row_id == 0:
-                rattler_lp_status = "empty_candidates"
                 break
             A_rlp = sparse.csc_matrix((vals_r, (rows_r, cols_r)), shape=(row_id, 2 * nr + 1), dtype=np.float64)
             c_rlp = np.zeros(2 * nr + 1, dtype=np.float64)
@@ -2718,130 +3122,87 @@ def run_stage2_q85_certification(
             if res_r.success and res_r.x is not None and np.all(np.isfinite(res_r.x)):
                 dR = res_r.x[: 2 * nr].reshape(nr, 2)
                 P_try = P_pol_f64.copy()
-                for idx_a, r_v in enumerate(R_stress):
+                for idx_a, r_v in enumerate(R_rigid):
                     P_try[r_v] += dR[idx_a]
                 new_margin = _noncore_margin(P_try)
                 if new_margin > cur_margin:
                     P_pol_f64 = P_try
                     cur_margin = new_margin
                     with mp.workdps(120):
-                        for idx_a, r_v in enumerate(R_stress):
+                        for idx_a, r_v in enumerate(R_rigid):
                             P_mp[r_v] = (
                                 P_mp[r_v][0] + mp.mpf(float(dR[idx_a, 0])),
                                 P_mp[r_v][1] + mp.mpf(float(dR[idx_a, 1])),
                             )
                     rattler_lp_status = "improved"
 
-    # Step 6 [V]: Exact Q = 10^85 quantization + retention + near-activity + mod-p rank + Weyl/Farkas
+    # Step 6A [V]: Full Branch Ib Q=10^85 certification on (V_rigid, E_rigid)
     with mp.workdps(120):
         xs85 = [int(mp.nint(P_mp[i][0] * Q85)) for i in range(n)]
         ys85 = [int(mp.nint(P_mp[i][1] * Q85)) for i in range(n)]
     or85 = eval_exact_oracle_from_ints(xs85, ys85, Q85)
     if not or85["exact_valid"]:
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": "failed_q85_oracle",
-            "step7_status": "not_run",
-            "elapsed_sec": time.perf_counter() - t0,
-        }
+        return _finish_branch_ia("failed_q85_oracle", d2_peeled)
 
-    # Directed retention check against run's own Q40 interval (V3-B2)
     ret_drift = max(
         or85["c_hi_frac"] - oracle_q40["c_lo_frac"],
         oracle_q40["c_hi_frac"] - or85["c_lo_frac"],
     )
     if ret_drift > Fraction(1, 10**7):
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": "failed_retention",
-            "step7_status": "not_run",
-            "retention_drift_str": frac_to_dec_directed(ret_drift, "u", 20),
-            "oracle_q85": or85,
-            "elapsed_sec": time.perf_counter() - t0,
-        }
+        return _finish_branch_ia("failed_retention", d2_peeled, {"ret_drift": frac_to_dec_directed(ret_drift, "u", 20)})
 
-    # Exact core near-activity check <= 10^-70 [V]
     s85 = int(or85["min_d2_int"])
     b85 = int(or85["max_d2_int"])
     scale70 = 10**70
     max_s_res_frac = Fraction(0)
-    for i, j in s_stress:
+    for i, j in s_rigid:
         d2 = (xs85[i] - xs85[j]) ** 2 + (ys85[i] - ys85[j]) ** 2
         if (d2 - s85) * scale70 > s85:
-            return {
-                "run_label": run_label,
-                "n": n,
-                "step6_status": "failed_activity_res",
-                "step7_status": "not_run",
-                "bad_edge": ["s", i, j],
-                "res_str": frac_to_dec_directed(Fraction(d2 - s85, s85), "u", 20),
-                "elapsed_sec": time.perf_counter() - t0,
-            }
+            return _finish_branch_ia("failed_activity_res_strut", d2_peeled, {"edge": [i, j]})
         rf = Fraction(d2 - s85, s85)
         if rf > max_s_res_frac:
             max_s_res_frac = rf
     max_c_res_frac = Fraction(0)
-    for i, j in c_stress:
+    for i, j in c_rigid:
         d2 = (xs85[i] - xs85[j]) ** 2 + (ys85[i] - ys85[j]) ** 2
         if (b85 - d2) * scale70 > s85:
-            return {
-                "run_label": run_label,
-                "n": n,
-                "step6_status": "failed_activity_res",
-                "step7_status": "not_run",
-                "bad_edge": ["c", i, j],
-                "res_str": frac_to_dec_directed(Fraction(b85 - d2, s85), "u", 20),
-                "elapsed_sec": time.perf_counter() - t0,
-            }
+            return _finish_branch_ia("failed_activity_res_cable", d2_peeled, {"edge": [i, j]})
         rf = Fraction(b85 - d2, s85)
         if rf > max_c_res_frac:
             max_c_res_frac = rf
 
-    # Unrounded M_raw_int mod-p rank cross-check (B-B3)
-    modp = modp_rank_unrounded_m_raw(xs85, ys85, v_stress, s_stress, c_stress)
+    modp = modp_rank_unrounded_m_raw(xs85, ys85, v_rigid, s_rigid, c_rigid)
     if not modp["ok"]:
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": "failed_modp_rank",
-            "step7_status": "not_run",
-            "modp": modp,
-            "elapsed_sec": time.perf_counter() - t0,
-        }
+        return _finish_branch_ia("failed_modp_rank", d2_peeled, {"modp": modp})
 
-    # Outward rectangular Fan-Hoffman Weyl + directed Farkas margin (B-B3, V4-B4)
-    wf = certify_weyl_rank_and_farkas(xs85, ys85, v_stress, s_stress, c_stress, omega_rat)
+    wf = certify_weyl_rank_and_farkas(xs85, ys85, v_rigid, s_rigid, c_rigid, omega_rat)
     if not wf["ok"]:
-        return {
-            "run_label": run_label,
-            "n": n,
-            "step6_status": wf["status"],
-            "step7_status": "not_run",
-            "modp": modp,
-            "weyl_farkas": {k: v for k, v in wf.items() if not k.endswith("_frac")},
-            "elapsed_sec": time.perf_counter() - t0,
-        }
+        return _finish_branch_ia(wf["status"], d2_peeled, {"modp": modp, "weyl_float_s_r": wf.get("weyl", {}).get("float_s_r")})
 
-    # Step 7 [V]: Independent exact Fraction full-segment rho_indiv on R_stress
-    st7 = step7_certify_rho_indiv(xs85, ys85, s85, b85, R_stress)
+    # Step 7 [V]: Exact Fraction full-segment rho_indiv on ALL of R_rigid (including D_2_peeled!)
+    st7 = step7_certify_rho_indiv(xs85, ys85, s85, b85, R_rigid)
+    core_kind = (
+        "first_order_rigid_full_Vstress" if len(d2_peeled) == 0 else "first_order_rigid_subcore_after_D2_peel"
+    )
 
     return {
         "run_label": run_label,
         "n": n,
         "step6_status": "certified",
+        "core_kind": core_kind,
+        "oracle85_valid": True,
         "step7_status": st7["step7_status"],
-        "n_v_stress": len(v_stress),
-        "n_outside_core": len(R_stress),
+        "n_v_stress_0": len(v_stress_0),
+        "n_v_rigid": len(v_rigid),
+        "n_outside_vstress0": n_outside_vstress0,
+        "n_d2_peeled": len(d2_peeled),
+        "n_outside_core": len(R_rigid),
         "n_certified_mobile": st7["n_certified_mobile"],
-        "n_struts_stress": len(s_stress),
-        "n_cables_stress": len(c_stress),
+        "n_struts_stress": len(s_rigid),
+        "n_cables_stress": len(c_rigid),
         "n_rat_stiemke_f64_step1": st1["n_rat_stiemke_f64"],
         "n_rat_peel_strict_step1": st1["n_rat_peel_strict"],
         "gn_drops": gn_drops,
-        "eplus_dropped_struts": ep["n_dropped_struts"],
-        "eplus_dropped_cables": ep["n_dropped_cables"],
         "rattler_lp_status": rattler_lp_status,
         "retention_drift_str": frac_to_dec_directed(ret_drift, "u", 20),
         "max_core_strut_res_str": frac_to_dec_directed(max_s_res_frac, "u", 20),
@@ -2855,14 +3216,16 @@ def run_stage2_q85_certification(
         "cert_payload": {
             "Q": "1e85",
             "n": n,
+            "core_kind": core_kind,
             "xs_int_str": [str(x) for x in xs85],
             "ys_int_str": [str(y) for y in ys85],
             "min_d2_int_str": str(s85),
             "max_d2_int_str": str(b85),
-            "v_stress": v_stress,
-            "R_stress": R_stress,
-            "struts_stress": s_stress,
-            "cables_stress": c_stress,
+            "v_stress": v_rigid,
+            "R_stress": R_rigid,
+            "d2_peeled": sorted(d2_peeled),
+            "struts_stress": s_rigid,
+            "cables_stress": c_rigid,
             "omega_rat_num_str": [str(w.numerator) for w in omega_rat],
             "omega_rat_den_str": [str(w.denominator) for w in omega_rat],
             "b_bits": wf["b_bits"],
@@ -2870,11 +3233,16 @@ def run_stage2_q85_certification(
             "L_UVM": wf["L_UVM"],
             "L_T": wf["L_T"],
         },
-        "v_stress": v_stress,
-        "R_stress": R_stress,
-        "struts_stress": s_stress,
-        "cables_stress": c_stress,
+        "v_stress": v_rigid,
+        "R_stress": R_rigid,
+        "d2_peeled": sorted(d2_peeled),
+        "struts_stress": s_rigid,
+        "cables_stress": c_rigid,
         "omega_rat": omega_rat,
+        "v_stress_0": v_stress_0,
+        "struts_stress_0": s_stress_0,
+        "cables_stress_0": c_stress_0,
+        "w_stress_0": w_stress_0,
         "xs85": xs85,
         "ys85": ys85,
         "elapsed_sec": time.perf_counter() - t0,
@@ -2946,59 +3314,120 @@ def _a2_center_based_cut(n: int, shift: Tuple[float, float]) -> np.ndarray:
     return np.array([[t[3], t[4]] for t in cands[:n]], dtype=np.float64)
 
 
-def build_seed_s0_a2disk_concentric_rings(n: int, rng: np.random.Generator) -> Tuple[np.ndarray, float]:
-    """s0_a2disk_concentric_rings (Spec §3.4, B-B6, V4-B4)."""
-    assert_not_n_confirm(n, "s0_a2disk_concentric_rings")
-    R0 = math.sqrt((SQRT3 / (2.0 * math.pi)) * n)
-    R_core = R0 - SQRT3
-    r_cut = R_core - 0.52
-    lim = int(math.ceil(max(r_cut, 2.0) / SQRT3_HALF)) + 3
-    core_cands: List[Tuple[float, float, float, float, float]] = []
+def exact_a2_diameter_peel(center_uv30: Sequence[int], n: int, max_steps: int = 10) -> np.ndarray:
+    """
+    Exact integer A2 diameter-peeling cut (C22/Spec v6 §3):
+    Exact key K(a,b) = (60a + 30b - (2u30 + v30))^2 + 3*(30b - v30)^2, greedily swapping
+    a highest-diameter-degree vertex with the nearest unused lattice point while exact
+    integer max_d2 strictly decreases.
+    """
+    assert_not_n_confirm(n, "exact_a2_diameter_peel")
+    u30, v30 = int(center_uv30[0]), int(center_uv30[1])
+    R_est = math.sqrt((SQRT3 / (2.0 * math.pi)) * n) * 1.45 + 6.0
+    lim = int(math.ceil(R_est / SQRT3_HALF)) + 3
+    two_u_v = 2 * u30 + v30
+    cands: List[Tuple[int, int, int]] = []
     for a in range(-lim, lim + 1):
         for b in range(-lim, lim + 1):
-            x = float(a) + 0.5 * float(b)
-            y = SQRT3_HALF * float(b)
-            r2 = x * x + y * y
-            if r2 <= r_cut * r_cut + 1e-12:
-                core_cands.append((round(r2, 12), round(x, 12), round(y, 12), x, y))
-    core_cands.sort(key=lambda t: (t[0], t[1], t[2]))
-    core_cands = core_cands[: max(0, n - 12)]
-    pts: List[List[float]] = [[t[3], t[4]] for t in core_cands]
+            dx_k = 60 * a + 30 * b - two_u_v
+            dy_k = 30 * b - v30
+            K = dx_k * dx_k + 3 * dy_k * dy_k
+            cands.append((K, a, b))
+    cands.sort()
+    chosen = [(a, b) for (_K, a, b) in cands[:n]]
+    pool_next = [(a, b) for (_K, a, b) in cands[n : n + max(40, max_steps * 6)]]
 
-    rem = n - len(pts)
-    r1 = R_core + 0.40
-    r2 = R_core + 1.28
-    # Largest-remainder rounding proportional to (r1, r2), tie-break outer ring r2
-    exact1 = rem * (r1 / (r1 + r2))
-    exact2 = rem * (r2 / (r1 + r2))
-    m1 = int(math.floor(exact1))
-    m2 = int(math.floor(exact2))
-    left = rem - (m1 + m2)
-    if left == 1:
-        f1 = exact1 - m1
-        f2 = exact2 - m2
-        if f1 > f2 + 1e-15:
-            m1 += 1
-        else:
-            m2 += 1
-    assert m1 + m2 == rem and m1 >= 1 and m2 >= 1
+    def _lat_d2(p: Tuple[int, int], q: Tuple[int, int]) -> int:
+        da = p[0] - q[0]
+        db = p[1] - q[1]
+        return da * da + da * db + db * db
 
+    def _diam_and_counts(pts: List[Tuple[int, int]]) -> Tuple[int, List[int]]:
+        m_pts = len(pts)
+        # Only hull-like outer points can realize max; use exact integer max across top-200 norm points or all
+        arr = np.array([[a + 0.5 * b, SQRT3_HALF * b] for a, b in pts], dtype=np.float64)
+        try:
+            hv = list(spatial.ConvexHull(arr).vertices)
+        except Exception:
+            hv = list(range(m_pts))
+        b_max = 0
+        for i_h in range(len(hv)):
+            pa = pts[hv[i_h]]
+            for j_h in range(i_h + 1, len(hv)):
+                d2 = _lat_d2(pa, pts[hv[j_h]])
+                if d2 > b_max:
+                    b_max = d2
+        deg_max = [0] * m_pts
+        for i_h in range(len(hv)):
+            ia = hv[i_h]
+            pa = pts[ia]
+            for j_h in range(i_h + 1, len(hv)):
+                ib = hv[j_h]
+                if _lat_d2(pa, pts[ib]) == b_max:
+                    deg_max[ia] += 1
+                    deg_max[ib] += 1
+        return b_max, deg_max
+
+    cur_d2, deg_m = _diam_and_counts(chosen)
+    for _step in range(max_steps):
+        if not pool_next:
+            break
+        worst_idx = max(range(n), key=lambda idx: (deg_m[idx], -idx))
+        if deg_m[worst_idx] == 0:
+            break
+        improved = False
+        for p_idx, cand_pt in enumerate(pool_next[:24]):
+            trial = list(chosen)
+            trial[worst_idx] = cand_pt
+            new_d2, new_deg = _diam_and_counts(trial)
+            if new_d2 < cur_d2:
+                old_pt = chosen[worst_idx]
+                chosen = trial
+                cur_d2, deg_m = new_d2, new_deg
+                pool_next.pop(p_idx)
+                pool_next.append(old_pt)
+                improved = True
+                break
+        if not improved:
+            break
+
+    sx = u30 / 30.0 + 0.5 * (v30 / 30.0)
+    sy = SQRT3_HALF * (v30 / 30.0)
+    P = np.array([[float(a) + 0.5 * float(b) - sx, SQRT3_HALF * float(b) - sy] for a, b in chosen], dtype=np.float64)
+    return P
+
+
+def build_seed_s0_a2disk_concentric_rings(n: int, rng: np.random.Generator) -> Tuple[np.ndarray, float]:
+    """Count-matched 2-ring s0_a2disk_concentric_rings (Spec v6 §3, fixes v5 crowding bug)."""
+    assert_not_n_confirm(n, "s0_a2disk_concentric_rings")
+    R0 = math.sqrt((SQRT3 / (2.0 * math.pi)) * n)
+    m1 = max(6, int(math.floor(2.0 * math.pi * max(1.0, R0 - 0.98) / 1.04)))
+    m2 = max(6, int(math.floor(2.0 * math.pi * max(1.5, R0 - 0.10) / 1.04)))
+    if m1 + m2 >= n - 7:
+        rem_cap = max(12, n - 7)
+        m1 = rem_cap // 2
+        m2 = rem_cap - m1
+    n_core = n - (m1 + m2)
+    core_P = _a2_center_based_cut(n_core, (0.0, 0.0))
+    r_core_max = float(np.max(np.hypot(core_P[:, 0], core_P[:, 1])))
+    r1 = r_core_max + 0.95
+    r2 = r1 + 0.92
+    pts: List[List[float]] = core_P.tolist()
     for j in range(m1):
         ang = 2.0 * math.pi * j / m1
         pts.append([r1 * math.cos(ang), r1 * math.sin(ang)])
     for j in range(m2):
         ang = (2.0 * j + 1.0) * math.pi / m2
         pts.append([r2 * math.cos(ang), r2 * math.sin(ang)])
-
     P = _softcore_prerelax(np.array(pts, dtype=np.float64), maxiter=25)
     return _finalize_seed(P, n, rng, sigma=1e-3, max_mult=1.25)
 
 
 def build_seed_s1_hex_lenticular_arcs(n: int, rng: np.random.Generator) -> Tuple[np.ndarray, float]:
-    """s1_hex_lenticular_arcs with exact chord spacing and outer-ring fill (Spec §3.4, B-B6)."""
+    """2pi-balanced strided outer-ring s1_hex_lenticular_arcs (Spec v6 §3, fixes v5 crescent bug)."""
     assert_not_n_confirm(n, "s1_hex_lenticular_arcs")
     R0 = math.sqrt((SQRT3 / (2.0 * math.pi)) * n)
-    M_cap = int(math.floor(R0 - 1.0))
+    M_cap = int(math.floor(R0 - 0.25))
     M = 0
     for cand_m in range(1, max(1, M_cap) + 1):
         if 1 + 3 * cand_m * (cand_m + 1) <= n - 6:
@@ -3011,23 +3440,34 @@ def build_seed_s1_hex_lenticular_arcs(n: int, rng: np.random.Generator) -> Tuple
     assert len(pts) == 1 + 3 * M * (M + 1)
 
     pts_arr = np.array(pts, dtype=np.float64)
-    min_clr2 = 0.92 * 0.92
-    for k in range(51):
+    min_clr2 = 0.94 * 0.94
+    for k in range(61):
         if len(pts) >= n:
             break
-        rk = SQRT3_HALF * M + 0.90 + 0.866 * k
-        ratio = min(0.99, 0.92 / (2.0 * rk))
+        rk = SQRT3_HALF * M + 0.88 + 0.45 * k
+        ratio = min(0.99, 0.96 / (2.0 * rk))
         dtheta = 2.0 * math.asin(ratio)
         mk = max(1, int(math.floor(2.0 * math.pi / dtheta)))
+        ring_ok: List[np.ndarray] = []
         for j in range(mk):
-            if len(pts) >= n:
-                break
             ang = 2.0 * math.pi * j / mk
             cand = np.array([rk * math.cos(ang), rk * math.sin(ang)], dtype=np.float64)
             diff = pts_arr - cand
             if float(np.min(np.sum(diff * diff, axis=1))) >= min_clr2:
-                pts.append([float(cand[0]), float(cand[1])])
-                pts_arr = np.vstack([pts_arr, cand[None, :]])
+                # Also enforce clearance vs already collected candidates on this ring
+                if not ring_ok or float(np.min(np.sum((np.array(ring_ok) - cand) ** 2, axis=1))) >= min_clr2:
+                    ring_ok.append(cand)
+        if not ring_ok:
+            continue
+        rem = n - len(pts)
+        if len(ring_ok) <= rem:
+            chosen_ring = ring_ok
+        else:
+            # Evenly strided around 2*pi (fixes contiguous theta=0 crescent protrusion!)
+            chosen_ring = [ring_ok[int(math.floor(t * len(ring_ok) / rem))] for t in range(rem)]
+        for c_pt in chosen_ring:
+            pts.append([float(c_pt[0]), float(c_pt[1])])
+        pts_arr = np.vstack([pts_arr, np.array(chosen_ring, dtype=np.float64)])
 
     assert len(pts) == n, f"s1_hex_lenticular_arcs failed to reach n={n}: got {len(pts)}"
     P = _softcore_prerelax(pts_arr, maxiter=25)
@@ -3043,25 +3483,31 @@ def build_arm24c_seed(n: int, seed_name: str, center_uv30: Sequence[int]) -> Tup
         return build_seed_s1_hex_lenticular_arcs(n, rng)
     u30, v30 = int(center_uv30[0]), int(center_uv30[1])
     c_shift = (u30 / 30.0 + 0.5 * (v30 / 30.0), SQRT3_HALF * (v30 / 30.0))
-    if seed_name.startswith("s2_grid228") or seed_name.startswith("s3_grid228") or seed_name.startswith("s4_grid228"):
+    if seed_name == "s2_grid228_peel_1e3":
+        P = exact_a2_diameter_peel(center_uv30, n, max_steps=10)
+        return _finalize_seed(P, n, rng, sigma=1e-3, max_mult=1.25)
+    if seed_name in ("s3_grid228_w1", "s4_grid228_w2"):
         P = _a2_center_based_cut(n, c_shift)
         return _finalize_seed(P, n, rng, sigma=0.02, max_mult=1.25)
-    if seed_name.startswith("s5_armchair") or seed_name.startswith("s6_armchair"):
+    if seed_name == "s5_armchair_1e3":
         P = _a2_center_based_cut(n, (0.5, 0.0))
-        return _finalize_seed(P, n, rng, sigma=0.015, max_mult=1.25)
-    if seed_name.startswith("s7_radial_bow"):
-        P = _a2_center_based_cut(n, c_shift)
+        return _finalize_seed(P, n, rng, sigma=1e-3, max_mult=1.25)
+    if seed_name == "s6_armchair_008":
+        P = _a2_center_based_cut(n, (0.5, 0.0))
+        return _finalize_seed(P, n, rng, sigma=0.008, max_mult=1.25)
+    if seed_name == "s7_radial_bow_1e3":
+        P = exact_a2_diameter_peel(center_uv30, n, max_steps=10)
         P -= np.mean(P, axis=0, keepdims=True)
         rad = np.hypot(P[:, 0], P[:, 1])
         r_max = max(float(np.max(rad)), 1e-9)
         scale = 1.0 - 0.006 * (rad / r_max) ** 2
         P = P * scale[:, None]
-        return _finalize_seed(P, n, rng, sigma=0.015, max_mult=1.25)
+        return _finalize_seed(P, n, rng, sigma=1e-3, max_mult=1.25)
     raise ValueError(f"Unknown Arm 24C seed_name: {seed_name}")
 
 
 # ---------------------------------------------------------------------------
-# 9. Arms 24A, 24B, 24C, 24D Execution Helpers (Spec §3.1 - §3.5)
+# 9. Arms 24A, 24B, 24C, 24D Execution Helpers (Spec v6 §3)
 # ---------------------------------------------------------------------------
 
 T_24A: List[str] = ["506_freshwin", "697_c22win", "1261_uncon_win", "1483_d6_c22win"]
@@ -3069,12 +3515,12 @@ ARM24C_NS: List[int] = [697, 1165, 1395, 1573]
 ARM24C_SEEDS: List[str] = [
     "s0_a2disk_concentric_rings",
     "s1_hex_lenticular_arcs",
-    "s2_grid228_w0",
+    "s2_grid228_peel_1e3",
     "s3_grid228_w1",
     "s4_grid228_w2",
-    "s5_armchair_w0",
-    "s6_armchair_w1",
-    "s7_radial_bow_w0",
+    "s5_armchair_1e3",
+    "s6_armchair_008",
+    "s7_radial_bow_1e3",
 ]
 
 
@@ -3611,8 +4057,8 @@ def run_arm24d_2_fixed_hull_repack(
             st1_sig = {
                 "ok": bool(st1_n["ok"]),
                 "n_rat_stiemke_f64": int(st1_n["n_rat_stiemke_f64"]),
-                "n_struts_cand": len(st1_n.get("cand_struts", [])),
-                "n_cables_cand": len(st1_n.get("cand_cables", [])),
+                "n_struts_stress0": len(st1_n.get("struts_stress_0", [])),
+                "n_cables_stress0": len(st1_n.get("cables_stress_0", [])),
             }
         trials.append({
             "sigma": sig,
@@ -3634,27 +4080,29 @@ def run_arm24d_2_fixed_hull_repack(
         "base_stiemke_step1_sig_E": {
             "ok": bool(st1_base["ok"]),
             "n_rat_stiemke_f64": int(st1_base["n_rat_stiemke_f64"]),
-            "n_struts_cand": len(st1_base.get("cand_struts", [])),
-            "n_cables_cand": len(st1_base.get("cand_cables", [])),
+            "n_struts_stress0": len(st1_base.get("struts_stress_0", [])),
+            "n_cables_stress0": len(st1_base.get("cables_stress_0", [])),
         },
         "trials": trials,
     }
 
 
 # ---------------------------------------------------------------------------
-# 10. Exact Single-Witness Pre-Registered Gate Evaluators (Spec §4)
+# 10. Exact Single-Witness Pre-Registered Gate Evaluators (Spec v6 §4, S2-B6)
 # ---------------------------------------------------------------------------
 
-def _is_valid_cert_and_step7(rec: Optional[Dict[str, Any]]) -> bool:
-    if rec is None:
-        return False
-    if rec.get("step6_status") != "certified":
+def _is_oracle85_ok(rec: Optional[Dict[str, Any]]) -> bool:
+    if rec is None or not bool(rec.get("oracle85_valid", False)):
         return False
     n_out = int(rec.get("n_outside_core", -1))
     s7 = rec.get("step7_status")
     if n_out == 0:
         return s7 == "skipped_empty_R"
     return n_out >= 1 and s7 == "ok"
+
+
+def _is_rigid_cert_ok(rec: Optional[Dict[str, Any]]) -> bool:
+    return _is_oracle85_ok(rec) and rec is not None and rec.get("step6_status") == "certified"
 
 
 def _extract_c85_iv(rec: Dict[str, Any]) -> Tuple[Fraction, Fraction]:
@@ -3675,7 +4123,7 @@ def evaluate_gate_24a(
     open_counts: Dict[str, int],
 ) -> Dict[str, Any]:
     """
-    Mutually exclusive, exhaustive Gate 24A evaluator (Spec §4 verbatim, exact Fraction).
+    Mutually exclusive, exhaustive Spec v6 Gate 24A evaluator (exact Fraction, zero threshold loosening).
     """
     eps_1e5 = Fraction(1, 10**5)
     eps_1e6 = Fraction(1, 10**6)
@@ -3685,7 +4133,7 @@ def evaluate_gate_24a(
         for slot in ("ctrl_nokick", "top1_2e3", "top2_2e3", "all_1e3", "all_4e3"):
             required_bkl_ids.append(f"24A_bkl_{t}_{slot}")
 
-    # Branch 1: UNRESOLVED checks
+    # Branch 1: UNRESOLVED checks (oracle85_ok required on T_24A U U_24A)
     unresolved_reasons: List[str] = []
     for cid in required_cert_ids:
         if cid not in certs_24a:
@@ -3703,22 +4151,21 @@ def evaluate_gate_24a(
 
     for t in T_24A:
         cid = f"24A_cert_{t}"
-        if not _is_valid_cert_and_step7(certs_24a.get(cid)):
-            unresolved_reasons.append(f"failed_cert_or_step7:{cid}")
+        if not _is_oracle85_ok(certs_24a.get(cid)):
+            unresolved_reasons.append(f"failed_oracle85_or_step7:{cid}")
         ctrl_id = f"24A_bkl_{t}_ctrl_nokick"
         if ctrl_id not in u_24a_ids:
             unresolved_reasons.append(f"missing_ctrl_in_U24A:{ctrl_id}")
     for uid in u_24a_ids:
-        if not _is_valid_cert_and_step7(buckle_certs.get(uid)):
-            unresolved_reasons.append(f"failed_upgrade_cert_or_step7:{uid}")
+        if not _is_oracle85_ok(buckle_certs.get(uid)):
+            unresolved_reasons.append(f"failed_upgrade_oracle85_or_step7:{uid}")
 
     if unresolved_reasons:
         return {
-            "verdict": "UNRESOLVED_Arm24A_MissingCertMobilityOrInterval [E]",
+            "verdict": "UNRESOLVED_Arm24A_MissingRunOracleOrInterval [E]",
             "reasons": unresolved_reasons,
         }
 
-    # Check ALL directed comparisons for any UNRESOLVED_INTERVAL before branching
     base_ivs = {t: _extract_c85_iv(certs_24a[f"24A_cert_{t}"]) for t in T_24A}
     ctrl_ivs = {t: _extract_c85_iv(buckle_certs[f"24A_bkl_{t}_ctrl_nokick"]) for t in T_24A}
 
@@ -3732,7 +4179,7 @@ def evaluate_gate_24a(
                 break
         if matched_t is None:
             return {
-                "verdict": "UNRESOLVED_Arm24A_MissingCertMobilityOrInterval [E]",
+                "verdict": "UNRESOLVED_Arm24A_MissingRunOracleOrInterval [E]",
                 "reasons": [f"unmapped_u24a_id:{uid}"],
             }
         kicked_by_t[matched_t].append(uid)
@@ -3747,7 +4194,7 @@ def evaluate_gate_24a(
             c_ctrl = cmp_ge(u_iv, ctrl_plus)
             if c_base == "UNRESOLVED_INTERVAL" or c_ctrl == "UNRESOLVED_INTERVAL":
                 return {
-                    "verdict": "UNRESOLVED_Arm24A_MissingCertMobilityOrInterval [E]",
+                    "verdict": "UNRESOLVED_Arm24A_MissingRunOracleOrInterval [E]",
                     "reasons": [f"interval_straddle:{uid}:base={c_base}:ctrl={c_ctrl}"],
                 }
             cmp_cache[uid] = (c_base, c_ctrl)
@@ -3757,11 +4204,19 @@ def evaluate_gate_24a(
         for uid in kicked_by_t[t]:
             c_base, c_ctrl = cmp_cache[uid]
             cert_u = buckle_certs[uid]
-            if c_base == "TRUE" and c_ctrl == "TRUE" and int(cert_u["n_outside_core"]) == 0:
+            if (
+                c_base == "TRUE"
+                and c_ctrl == "TRUE"
+                and _is_rigid_cert_ok(cert_u)
+                and cert_u.get("core_kind") == "first_order_rigid_full_Vstress"
+                and int(cert_u.get("n_d2_peeled", -1)) == 0
+                and int(cert_u["n_outside_core"]) == 0
+            ):
                 return {
                     "verdict": "SUPPORT_H24_4_BucklingImproves_FullLabelledNearCore [V/E-hp]",
                     "witness_run_id": uid,
                     "target": t,
+                    "core_kind": cert_u.get("core_kind"),
                 }
 
     # Branch 3: PARTIAL_H24_4_BucklingImprovesDefect_VerifiedPorous [V/E]
@@ -3779,12 +4234,16 @@ def evaluate_gate_24a(
                     "verdict": "PARTIAL_H24_4_BucklingImprovesDefect_VerifiedPorous [V/E]",
                     "witness_run_id": uid,
                     "target": t,
+                    "core_kind": cert_u.get("core_kind"),
+                    "step6_status": cert_u.get("step6_status"),
                 }
 
-    # Branch 4: SUPPORT_H24_1_and_H24_5_CertifiedPorousLabelledNearCores [V/E-hp]
+    # Branch 4: SUPPORT_H24_1_and_H24_5_CertifiedPorousRigidSubcores [V/E-hp]
     b4_failures: List[str] = []
     for t in T_24A:
         ct = certs_24a[f"24A_cert_{t}"]
+        if not _is_rigid_cert_ok(ct):
+            b4_failures.append(f"cert_not_rigid:{t}:{ct.get('core_kind')}")
         if int(ct["n_outside_core"]) < 5:
             b4_failures.append(f"cert_R_lt_5:{t}:{ct['n_outside_core']}")
         max_rho_lo = ct["step7"]["max_rho_lo_frac"]
@@ -3798,6 +4257,8 @@ def evaluate_gate_24a(
             cert_u = buckle_certs[uid]
             if c_base != "FALSE":
                 b4_failures.append(f"kicked_not_below_base_plus_1e5:{uid}")
+            if not _is_rigid_cert_ok(cert_u):
+                b4_failures.append(f"kicked_not_rigid:{uid}:{cert_u.get('core_kind')}")
             if int(cert_u["n_outside_core"]) < 5 or int(cert_u["n_certified_mobile"]) < 1:
                 b4_failures.append(
                     f"kicked_not_porous_5:{uid}:R={cert_u['n_outside_core']}:mob={cert_u['n_certified_mobile']}"
@@ -3805,13 +4266,13 @@ def evaluate_gate_24a(
 
     if not b4_failures:
         return {
-            "verdict": "SUPPORT_H24_1_and_H24_5_CertifiedPorousLabelledNearCores [V/E-hp]",
+            "verdict": "SUPPORT_H24_1_and_H24_5_CertifiedPorousRigidSubcores [V/E-hp]",
             "open_counts": dict(open_counts),
         }
 
     # Branch 5: Exact complement
     return {
-        "verdict": "INCONCLUSIVE_Arm24A_MixedOrControlMatched [E]",
+        "verdict": "INCONCLUSIVE_Arm24A_MixedOrRankDeficientOrControlMatched [E]",
         "sub_reasons": b4_failures,
     }
 
@@ -3824,7 +4285,7 @@ def evaluate_gate_24b(
     certs_24b: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
     """
-    Mutually exclusive, exhaustive single-witness Gate 24B evaluator (Spec §4 verbatim, exact Fraction).
+    Mutually exclusive, exhaustive Spec v6 Gate 24B evaluator (exact Fraction, zero boundary overlap, S2-B6).
     """
     eps = Fraction(1, 10**5)
     required_24b = [
@@ -3850,11 +4311,11 @@ def evaluate_gate_24b(
     if len(u_24b_uncon_ids) == 0:
         unresolved_reasons.append("U_24B_uncon_empty")
     for uid in list(u_24b_d6_ids) + list(u_24b_uncon_ids):
-        if not _is_valid_cert_and_step7(certs_24b.get(uid)):
-            unresolved_reasons.append(f"failed_cert_or_step7:{uid}")
+        if not _is_oracle85_ok(certs_24b.get(uid)):
+            unresolved_reasons.append(f"failed_oracle85_or_step7:{uid}")
     if unresolved_reasons:
         return {
-            "verdict": "UNRESOLVED_Arm24B_MissingCertMobilityOrInterval [E]",
+            "verdict": "UNRESOLVED_Arm24B_MissingRunOracleOrInterval [E]",
             "reasons": unresolved_reasons,
         }
 
@@ -3862,48 +4323,63 @@ def evaluate_gate_24b(
     unc_ivs = {uid: _extract_c85_iv(certs_24b[uid]) for uid in u_24b_uncon_ids}
     d6_max = iv_max_enclosure(list(d6_ivs.values()))
     unc_max = iv_max_enclosure(list(unc_ivs.values()))
-
-    d6_near_thresh = iv_add_const(d6_max, -eps)
-    unc_minus_eps = iv_add_const(unc_max, -eps)
     d6_plus_eps = iv_add_const(d6_max, eps)
 
-    # Straddle checks per Spec §4 Gate 24B Branch 1
+    # Check unc_max vs d6_max + eps straddle first
+    if interval_straddles_iv(unc_max, d6_plus_eps):
+        return {
+            "verdict": "UNRESOLVED_Arm24B_MissingRunOracleOrInterval [E]",
+            "reasons": ["straddle_unc_vs_d6_plus_eps"],
+        }
+
+    # Branch 2: FALSIFY_D6_RecordSuperiority_Caveat6Closed [V]
+    if unc_max[0] >= d6_plus_eps[1]:
+        best_unc_id = max(u_24b_uncon_ids, key=lambda u: (unc_ivs[u][0], u))
+        cu = certs_24b[best_unc_id]
+        return {
+            "verdict": "FALSIFY_D6_RecordSuperiority_Caveat6Closed [V]",
+            "witness_run_id": best_unc_id,
+            "witness_core_kind": cu.get("core_kind"),
+            "witness_step6_status": cu.get("step6_status"),
+            "witness_n_outside_core": int(cu.get("n_outside_core", -1)),
+            "witness_n_certified_mobile": int(cu.get("n_certified_mobile", -1)),
+        }
+
+    # Here unc_max_hi < d6_max_lo + eps strictly (D6 ties or leads uncon!)
+    d6_near_thresh = iv_add_const(d6_max, -eps)
+    unc_minus_eps = iv_add_const(unc_max, -eps)
     for uid, iv_r in d6_ivs.items():
         if interval_straddles_iv(iv_r, d6_near_thresh):
             unresolved_reasons.append(f"straddle_d6_near:{uid}")
         if interval_straddles_iv(iv_r, unc_minus_eps):
             unresolved_reasons.append(f"straddle_unc_minus_eps:{uid}")
-    if interval_straddles_iv(unc_max, d6_plus_eps):
-        unresolved_reasons.append("straddle_unc_vs_d6_plus_eps")
     if unresolved_reasons:
         return {
-            "verdict": "UNRESOLVED_Arm24B_MissingCertMobilityOrInterval [E]",
+            "verdict": "UNRESOLVED_Arm24B_MissingRunOracleOrInterval [E]",
             "reasons": unresolved_reasons,
         }
 
-    # Exact non-straddling near-best D6 partition S_d6_near
     s_d6_near = [uid for uid, iv_r in d6_ivs.items() if iv_r[0] >= d6_near_thresh[1]]
 
-    # Branch 2: Single witness r in S_d6_near with c85_lo(r) >= unc_max_hi - eps AND |R_stress(r)| == 0
+    # Branch 3: D6_SingleWitness_FullLabelledNearCore_Lead [V/E-hp]
     for uid in s_d6_near:
-        if d6_ivs[uid][0] >= unc_minus_eps[1] and int(certs_24b[uid]["n_outside_core"]) == 0:
+        cr = certs_24b[uid]
+        if (
+            d6_ivs[uid][0] >= unc_minus_eps[1]
+            and _is_rigid_cert_ok(cr)
+            and cr.get("core_kind") == "first_order_rigid_full_Vstress"
+            and int(cr.get("n_d2_peeled", -1)) == 0
+            and int(cr["n_outside_core"]) == 0
+        ):
             return {
                 "verdict": "D6_SingleWitness_FullLabelledNearCore_Lead [V/E-hp]",
                 "witness_run_id": uid,
                 "s_d6_near": s_d6_near,
             }
 
-    # Branch 3: FALSIFY_D6_RecordSuperiority_Caveat6Closed [V]
-    if unc_max[0] >= d6_plus_eps[1]:
-        return {
-            "verdict": "FALSIFY_D6_RecordSuperiority_Caveat6Closed [V]",
-            "s_d6_near": s_d6_near,
-        }
-
     # Branch 4: POROUS_D6_RecordLeadOrTie_H24_3_Undermined [V/E]
     if (
-        unc_max[1] < d6_plus_eps[0]
-        and len(s_d6_near) > 0
+        len(s_d6_near) > 0
         and all(
             int(certs_24b[uid]["n_outside_core"]) >= 1
             and int(certs_24b[uid]["n_certified_mobile"]) >= 1
@@ -3921,6 +4397,8 @@ def evaluate_gate_24b(
         "s_d6_near": s_d6_near,
         "near_details": {
             uid: {
+                "core_kind": certs_24b[uid].get("core_kind"),
+                "step6_status": certs_24b[uid].get("step6_status"),
                 "n_outside_core": int(certs_24b[uid]["n_outside_core"]),
                 "n_certified_mobile": int(certs_24b[uid]["n_certified_mobile"]),
             }
@@ -4014,7 +4492,9 @@ def run_smoke_tests() -> None:
     global _SMOKE_MODE
     _SMOKE_MODE = True
     t0 = time.perf_counter()
-    print("[SMOKE] Starting Cycle 24 Track 2 zero-read/zero-write smoke suite (Spec v5 §1.2)...")
+    print(f"[SMOKE] Starting Cycle 24 Track 2 zero-read/zero-write smoke suite ({SPEC_ID} §1.2)...")
+    co_opt = _get_highs_crossover_off()
+    assert co_opt in ("off", False), f"Unexpected crossover_off probe: {co_opt}"
 
     # Guard 0: verify open_tracked raises PermissionError in smoke mode
     for p_test in list(PINNED_ALLOWLIST.keys()) + ["experiments/results/cycle19_witnesses_and_coords.json.gz"]:
@@ -4126,12 +4606,14 @@ def run_smoke_tests() -> None:
     assert remp["step7_status"] == "skipped_empty_R"
     print("[SMOKE 4/6] Exact Fraction rho_indiv (0-ray, 1-ray, antipodal-pi, gap<pi, tangent/zero-disc, empty-R): PASS")
 
-    # Test 5: s0/s1 on n=151, build_d6_origin_cut(151) q=39, and scalar-only count_d6_shells_scalar(1483) q=403
+    # Test 5: Fixed v6 s0/s1 & exact_a2_diameter_peel on n=151, build_d6_origin_cut(151) q=39, scalar count_d6_shells_scalar(1483) q=403
     rng151 = np.random.default_rng(2405)
     P_s0, m_s0 = build_seed_s0_a2disk_concentric_rings(151, rng151)
     assert P_s0.shape == (151, 2) and np.all(np.isfinite(P_s0)) and m_s0 <= 1.25
     P_s1, m_s1 = build_seed_s1_hex_lenticular_arcs(151, rng151)
     assert P_s1.shape == (151, 2) and np.all(np.isfinite(P_s1)) and m_s1 <= 1.25
+    P_peel151 = exact_a2_diameter_peel([0, 0], 151, max_steps=10)
+    assert P_peel151.shape == (151, 2) and np.all(np.isfinite(P_peel151))
     lift151 = build_d6_origin_cut(151)
     assert lift151["n"] == 151 and lift151["q_shell"] == 39, lift151["q_shell"]
     sc1483 = count_d6_shells_scalar(1483)
@@ -4139,7 +4621,7 @@ def run_smoke_tests() -> None:
     assert sc1483["D_sq_uncompressed"] == 1612
     outer_reps = [o[1] for o in sc1483["outer_orbits"]]
     assert outer_reps == [(14, 9), (19, 2)] or sorted(outer_reps) == [(14, 9), (19, 2)], outer_reps
-    print(f"[SMOKE 5/6] s0/s1 (n=151, mults={m_s0:.3f}/{m_s1:.3f}), D6(151) q=39, scalar D6(1483) q=403 (1459+24): PASS")
+    print(f"[SMOKE 5/6] v6 s0/s1/peel (n=151, mults={m_s0:.3f}/{m_s1:.3f}), D6(151) q=39, scalar D6(1483) q=403 (1459+24): PASS")
 
     # Test 6: Synthetic n=91 end-to-end (oblique D6 SLTP + L-BFGS-B + paired SHA-256 bit-equality + Stage-2 Q=10^85 + ALL Gate branches)
     lift91 = build_d6_origin_cut(91)
@@ -4162,14 +4644,52 @@ def run_smoke_tests() -> None:
     assert res91_d6["init_array_sha256"] == sha_shared, "D6 solver entry mutated paired start!"
     assert res91_un["init_array_sha256"] == sha_shared, "Uncon solver entry mutated paired start!"
 
-    # Run full Stage-2 Q=10^85 certification on a converged symmetry-broken n=91 witness
+    # Run full Stage-2 Q=10^85 certification on:
+    # (a) converged symmetry-broken n=91 -> Branch Ib (first_order_rigid_full_Vstress)
     rng91 = np.random.default_rng(2406)
     P_91_brk = P_shared + rng91.normal(0.0, 0.01, size=P_shared.shape)
     res91_brk = run_sltp_and_polish_uncon(P_91_brk, r0=0.08, max_iter=120, polish_maxfun=120)
     assert res91_brk["exact_valid"]
     cert91 = run_stage2_q85_certification(res91_brk["xs_q40"], res91_brk["ys_q40"], res91_brk["oracle_q40"], "smoke_n91_uncon")
-    assert cert91["step6_status"] == "certified", f"Smoke n=91 Stage-2 failed: {cert91.get('step6_status')}"
-    assert _is_valid_cert_and_step7(cert91)
+    assert cert91["step6_status"] == "certified" and _is_rigid_cert_ok(cert91), f"Smoke n=91 Branch Ib failed: {cert91.get('step6_status')}"
+
+    # (b) unbowed D6 n=91 -> Branch Ia (second_order_arch_or_rank_deficient, oracle85_valid=True)
+    cert91_ia = run_stage2_q85_certification(res91_d6["xs_q40"], res91_d6["ys_q40"], res91_d6["oracle_q40"], "smoke_n91_d6_ia")
+    assert cert91_ia["step6_status"] == "unverified_arch_or_rank_def" and cert91_ia["core_kind"] == "second_order_arch_or_rank_deficient"
+    assert _is_oracle85_ok(cert91_ia), f"Smoke n=91 Branch Ia oracle85 failed: {cert91_ia.get('branch_ia_reason')}"
+
+    # (c) n=92 multi-rattler s0(92) -> Branch Ib with R >= 1, Step-5 nudge & Step-7 exact mobility
+    rng92 = np.random.default_rng(2490)
+    P92_s, _ = build_seed_s0_a2disk_concentric_rings(92, rng92)
+    res92 = run_sltp_and_polish_uncon(P92_s, r0=0.08, max_iter=120, polish_maxfun=120)
+    assert res92["exact_valid"]
+    cert92 = run_stage2_q85_certification(res92["xs_q40"], res92["ys_q40"], res92["oracle_q40"], "smoke_n92_nudge")
+    assert cert92["step6_status"] == "certified" and _is_rigid_cert_ok(cert92), f"Smoke n=92 failed: {cert92.get('step6_status')}"
+    assert cert92["n_outside_core"] >= 1 and cert92["n_certified_mobile"] >= 1, cert92["step7"]
+
+    # (d) n=7 unbalanced bowtie -> tests clean Step-1 fallback into Step 6B Branch Ia (oracle85_valid=True)
+    P7_bow = np.array([
+        [-1.0, 0.0],
+        [1.0, 0.0],
+        [-1.0 - SQRT3_HALF, 0.5],
+        [-1.0 - SQRT3_HALF, -0.5],
+        [1.0 + SQRT3_HALF, 0.5],
+        [1.0 + SQRT3_HALF, -0.5],
+        [0.0, 0.0],
+    ], dtype=np.float64)
+    xs7b, ys7b, or7b = quantize_and_eval_q40(P7_bow)
+    assert or7b["exact_valid"]
+    cert7_arch = run_stage2_q85_certification(xs7b, ys7b, or7b, "smoke_n7_bowtie_arch")
+    assert cert7_arch["step6_status"] == "unverified_arch_or_rank_def" and cert7_arch["core_kind"] == "second_order_arch_or_rank_deficient"
+    assert _is_oracle85_ok(cert7_arch)
+
+    # (e) Direct unit test of alternating (D_2 peel <-> E+ strip) fixed-point decomposition (Step 1B)
+    P91_f = ints_to_norm_f64(cert91["xs85"], cert91["ys85"], int(cert91["oracle_q85"]["min_d2_int"]))
+    P92_syn = np.vstack([P91_f, np.array([[0.0, 0.0]])])
+    syn_v = list(cert91["v_stress"]) + [91]
+    syn_s = list(cert91["struts_stress"]) + [(91, cert91["v_stress"][0]), (91, cert91["v_stress"][1])]
+    fp_syn = _peel_deg_le_two_and_eplus_fixpoint(P92_syn, syn_v, syn_s, list(cert91["cables_stress"]))
+    assert fp_syn["ok"] and fp_syn["d2_peeled"] == [91] and len(fp_syn["v_rigid"]) == len(cert91["v_stress"]), fp_syn
 
     # Test D6 warm-fit recovery on rotated n=91 P_shared, D6 multi-step compression on n=151,
     # unilateral buckling classifier, and Arm 24D-1/24D-2 on n=91
@@ -4219,20 +4739,39 @@ def run_smoke_tests() -> None:
     )
     assert len(d2_91["trials"]) == 4
 
-    # Planted Gate 24A, 24B, 24C exhaustive unit tests (Spec §1.2 item 6)
-    def _mk_cert(c_lo: Fraction, c_hi: Fraction, n_out: int, n_mob: int, max_rho: Fraction = Fraction(1, 10**4), s6: str = "certified", s7: Optional[str] = None) -> Dict[str, Any]:
+    # Planted Gate 24A, 24B, 24C exhaustive unit tests (Spec v6 §1.2, §4, S2-B6)
+    def _mk_cert(
+        c_lo: Fraction,
+        c_hi: Fraction,
+        n_out: int,
+        n_mob: int,
+        max_rho: Fraction = Fraction(1, 10**4),
+        s6: str = "certified",
+        s7: Optional[str] = None,
+        core_kind: Optional[str] = None,
+        n_d2: int = 0,
+        or85_ok: bool = True,
+    ) -> Dict[str, Any]:
         if s7 is None:
             s7 = "skipped_empty_R" if n_out == 0 else "ok"
+        if core_kind is None:
+            if s6 != "certified":
+                core_kind = "second_order_arch_or_rank_deficient"
+            else:
+                core_kind = "first_order_rigid_full_Vstress" if n_d2 == 0 else "first_order_rigid_subcore_after_D2_peel"
         return {
             "step6_status": s6,
+            "core_kind": core_kind,
+            "oracle85_valid": or85_ok,
             "step7_status": s7,
+            "n_d2_peeled": n_d2,
             "n_outside_core": n_out,
             "n_certified_mobile": n_mob,
             "step7": {"max_rho_lo_frac": max_rho, "max_rho_lo_str": str(float(max_rho))},
             "oracle_q85": {"c_lo_frac": c_lo, "c_hi_frac": c_hi},
         }
 
-    # Gate 24B planted tests (including mixed-witness trap: U=1, D=1-eps, covered witness 1-2eps MUST NOT trigger Branch 2!)
+    # Gate 24B planted tests (including exact unc == d6 + eps, Branch Ia D6 losers, and V4-B2 mixed-witness trap!)
     req24b = {
         rid: {"exact_valid": True}
         for rid in [
@@ -4249,18 +4788,24 @@ def run_smoke_tests() -> None:
     d6_ids = ["24A_cert_1483_d6_c22win", "24B_pair_warm_s0_d6", "24B_pair_warm_1e5_d6", "24B_pair_warm_1e3_d6", "24B_pair_warm_1e2_d6", "24B_pair_cold_005_d6", "24B_pair_cold_008_d6"]
     unc_ids = ["24B_pair_warm_s0_uncon"]
     eps5 = Fraction(1, 10**5)
-    # 6a: Mixed-witness trap! U = 1, D_best = 1 - eps (porous, R=5, mob=5), D_cov = 1 - 2*eps (R=0, in S_d6_near since >= D_best - eps, BUT < U - eps!)
-    certs_trap = {uid: _mk_cert(Fraction(1) - 3*eps5, Fraction(1) - 3*eps5, 5, 5) for uid in d6_ids}
-    certs_trap[d6_ids[0]] = _mk_cert(Fraction(1) - eps5, Fraction(1) - eps5, 5, 5)
+    # 6a: Exact unc == d6 + eps + Branch Ia D6 losers -> FALSIFY_D6 (zero boundary overlap!)
+    certs_trap = {uid: _mk_cert(Fraction(1) - 3*eps5, Fraction(1) - 3*eps5, 5, 5, s6="unverified_arch_or_rank_def") for uid in d6_ids}
+    certs_trap[d6_ids[0]] = _mk_cert(Fraction(1) - eps5, Fraction(1) - eps5, 5, 5, s6="unverified_arch_or_rank_def")
     certs_trap[d6_ids[1]] = _mk_cert(Fraction(1) - 2*eps5, Fraction(1) - 2*eps5, 0, 0)
     certs_trap[unc_ids[0]] = _mk_cert(Fraction(1), Fraction(1), 5, 5)
     g24b_trap = evaluate_gate_24b(req24b, True, d6_ids, unc_ids, certs_trap)
     assert g24b_trap["verdict"].startswith("FALSIFY_D6_RecordSuperiority"), g24b_trap
-    # 6b: Single-witness Branch 2
-    certs_b2 = {uid: _mk_cert(Fraction(1) - 3*eps5, Fraction(1) - 3*eps5, 5, 5) for uid in d6_ids}
-    certs_b2[d6_ids[0]] = _mk_cert(Fraction(1), Fraction(1), 0, 0)
-    certs_b2[unc_ids[0]] = _mk_cert(Fraction(1), Fraction(1), 5, 5)
-    assert evaluate_gate_24b(req24b, True, d6_ids, unc_ids, certs_b2)["verdict"].startswith("D6_SingleWitness_FullLabelledNearCore")
+    # 6a2: V4-B2 mixed-witness trap when D6 leads/ties (U=1-0.5eps, D_best=1-eps porous, D_cov=1-2eps R=0 -> MUST NOT trigger Branch 3!)
+    certs_v4b2 = {uid: _mk_cert(Fraction(1) - 3*eps5, Fraction(1) - 3*eps5, 5, 5) for uid in d6_ids}
+    certs_v4b2[d6_ids[0]] = _mk_cert(Fraction(1) - eps5, Fraction(1) - eps5, 5, 5)
+    certs_v4b2[d6_ids[1]] = _mk_cert(Fraction(1) - 2*eps5, Fraction(1) - 2*eps5, 0, 0)
+    certs_v4b2[unc_ids[0]] = _mk_cert(Fraction(1) - eps5 / 2, Fraction(1) - eps5 / 2, 5, 5)
+    assert evaluate_gate_24b(req24b, True, d6_ids, unc_ids, certs_v4b2)["verdict"].startswith("INCONCLUSIVE_Arm24B")
+    # 6b: Single-witness Branch 3 (must be full Vstress, n_d2 == 0!)
+    certs_b3 = {uid: _mk_cert(Fraction(1) - 3*eps5, Fraction(1) - 3*eps5, 5, 5) for uid in d6_ids}
+    certs_b3[d6_ids[0]] = _mk_cert(Fraction(1), Fraction(1), 0, 0, n_d2=0)
+    certs_b3[unc_ids[0]] = _mk_cert(Fraction(1), Fraction(1), 5, 5)
+    assert evaluate_gate_24b(req24b, True, d6_ids, unc_ids, certs_b3)["verdict"].startswith("D6_SingleWitness_FullLabelledNearCore")
     # 6c: Porous lead Branch 4
     certs_b4 = {uid: _mk_cert(Fraction(1) - 3*eps5, Fraction(1) - 3*eps5, 5, 5) for uid in d6_ids}
     certs_b4[d6_ids[0]] = _mk_cert(Fraction(1), Fraction(1), 6, 6)
@@ -4278,7 +4823,7 @@ def run_smoke_tests() -> None:
     certs_str[unc_ids[0]] = _mk_cert(Fraction(1), Fraction(1) + 2*eps5, 5, 5)
     assert evaluate_gate_24b(req24b, True, d6_ids, unc_ids, certs_str)["verdict"].startswith("UNRESOLVED_Arm24B")
 
-    # Gate 24A planted tests
+    # Gate 24A planted tests (including Branch Ia 1483 baseline + improving buckled witness!)
     certs_24a_base = {"24A_cert_506_c22win": _mk_cert(Fraction(3, 10), Fraction(3, 10), 6, 6)}
     bkl_runs_base: Dict[str, Dict[str, Any]] = {}
     u24a_base: List[str] = []
@@ -4293,14 +4838,19 @@ def run_smoke_tests() -> None:
     open_c = {t: 2 for t in T_24A}
     # Branch 4 (Support H24-1/H24-5)
     assert evaluate_gate_24a(certs_24a_base, bkl_runs_base, u24a_base, bkl_certs_base, open_c)["verdict"].startswith("SUPPORT_H24_1_and_H24_5")
-    # Branch 2 (FullLabelledNearCore)
+    # Branch 2 (FullLabelledNearCore even when 1483 baseline & ctrl are Branch Ia!)
+    certs_ia1483 = dict(certs_24a_base)
+    certs_ia1483["24A_cert_1483_d6_c22win"] = _mk_cert(Fraction(3, 10), Fraction(3, 10), 24, 24, s6="unverified_arch_or_rank_def")
     bkl_b2 = dict(bkl_certs_base)
-    bkl_b2["24A_bkl_506_freshwin_top1_2e3"] = _mk_cert(Fraction(3, 10) + 2*eps5, Fraction(3, 10) + 2*eps5, 0, 0)
-    assert evaluate_gate_24a(certs_24a_base, bkl_runs_base, u24a_base, bkl_b2, open_c)["verdict"].startswith("SUPPORT_H24_4_BucklingImproves_FullLabelledNearCore")
+    bkl_b2["24A_bkl_1483_d6_c22win_ctrl_nokick"] = _mk_cert(Fraction(3, 10), Fraction(3, 10), 24, 24, s6="unverified_arch_or_rank_def")
+    bkl_b2["24A_bkl_1483_d6_c22win_top1_2e3"] = _mk_cert(Fraction(3, 10) + 2*eps5, Fraction(3, 10) + 2*eps5, 0, 0, n_d2=0)
+    assert evaluate_gate_24a(certs_ia1483, bkl_runs_base, u24a_base, bkl_b2, open_c)["verdict"].startswith("SUPPORT_H24_4_BucklingImproves_FullLabelledNearCore")
     # Branch 3 (VerifiedPorous improvement)
     bkl_b3 = dict(bkl_certs_base)
     bkl_b3["24A_bkl_506_freshwin_top1_2e3"] = _mk_cert(Fraction(3, 10) + 2*eps5, Fraction(3, 10) + 2*eps5, 4, 4)
-    assert evaluate_gate_24a(certs_24a_base, bkl_runs_base, u24a_base, bkl_b3, open_c)["verdict"].startswith("PARTIAL_H24_4")
+    assert evaluate_gate_24a(certs_ia1483, bkl_runs_base, u24a_base, bkl_b3, open_c)["verdict"].startswith("PARTIAL_H24_4")
+    # Branch 5 (INCONCLUSIVE when 1483 baseline is Branch Ia and no kick improves)
+    assert evaluate_gate_24a(certs_ia1483, bkl_runs_base, u24a_base, bkl_certs_base, open_c)["verdict"].startswith("INCONCLUSIVE_Arm24A")
     # Branch 1 (UNRESOLVED straddle)
     bkl_b1 = dict(bkl_certs_base)
     bkl_b1["24A_bkl_506_freshwin_top1_2e3"] = _mk_cert(Fraction(3, 10), Fraction(3, 10) + 2*eps5, 6, 6)
@@ -4350,7 +4900,11 @@ def _git_head_sha() -> str:
 def _strip_cert_for_json(cert: Dict[str, Any]) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     for k, v in cert.items():
-        if k in ("cert_payload", "omega_rat", "xs85", "ys85", "v_stress", "R_stress", "struts_stress", "cables_stress"):
+        if k in (
+            "cert_payload", "omega_rat", "xs85", "ys85",
+            "v_stress", "R_stress", "struts_stress", "cables_stress",
+            "v_stress_0", "struts_stress_0", "cables_stress_0", "w_stress_0",
+        ):
             continue
         if k == "oracle_q85":
             out[k] = strip_frac_fields(v)
@@ -4439,12 +4993,12 @@ def run_full_sealed(workers: int = 8) -> None:
             total_highs_warnings += int(r.get("highs_warnings_captured", 0))
             lbl = r["run_label"]
             certs_24a[lbl] = r
-            if r.get("step6_status") == "certified":
+            if r.get("oracle85_valid"):
                 coords_store[lbl] = r["cert_payload"]
             print(
-                f"  [24A-Cert] {lbl}: step6={r['step6_status']}, step7={r['step7_status']}, "
-                f"|R|={r.get('n_outside_core')}, mob={r.get('n_certified_mobile')}, "
-                f"c85_lo={r.get('oracle_q85', {}).get('c_lo_str', 'N/A')[:14]} ({r['elapsed_sec']:.1f}s)"
+                f"  [24A-Cert] {lbl}: step6={r['step6_status']}, kind={r.get('core_kind')}, "
+                f"step7={r['step7_status']}, |R|={r.get('n_outside_core')} (d2={r.get('n_d2_peeled')}), "
+                f"mob={r.get('n_certified_mobile')}, c85_lo={r.get('oracle_q85', {}).get('c_lo_str', 'N/A')[:14]} ({r['elapsed_sec']:.1f}s)"
             )
 
         # -------------------------------------------------------------------
@@ -4466,15 +5020,26 @@ def run_full_sealed(workers: int = 8) -> None:
 
         for t in T_24A:
             ct = certs_24a[f"24A_cert_{t}"]
-            if ct.get("step6_status") == "certified":
+            # S2-B5: Run buckling classifier on PRE-D2-PEEL (V_stress_0, E_stress_0, w_stress_0)
+            # directly on baseline P_b regardless of Step 6 Weyl status (fixes Trap 3!)
+            if ct.get("oracle85_valid"):
                 P_b = ints_to_norm_f64(ct["xs85"], ct["ys85"], int(ct["oracle_q85"]["min_d2_int"]))
                 D_b = float(ct["oracle_q85"]["D_lo_f64"])
-                cands = classify_unilateral_buckling_candidates(
-                    P_b, D_b, ct["v_stress"], ct["struts_stress"], ct["cables_stress"], ct["omega_rat"]
-                )
             else:
                 xs_b, ys_b, or_b = base_inputs_t24a[t]
                 P_b = ints_to_norm_f64(xs_b, ys_b, int(or_b["min_d2_int"]))
+                D_b = float(or_b["D_lo_f64"])
+            if len(ct.get("v_stress_0", [])) > 0 and len(ct.get("w_stress_0", [])) == (
+                len(ct.get("struts_stress_0", [])) + len(ct.get("cables_stress_0", []))
+            ):
+                # Convert baseline Q40 P0 for classifier geometry when Branch Ib nudged R_rigid
+                xs_b0, ys_b0, or_b0 = base_inputs_t24a[t]
+                P_cls = ints_to_norm_f64(xs_b0, ys_b0, int(or_b0["min_d2_int"]))
+                D_cls = float(or_b0["D_lo_f64"])
+                cands = classify_unilateral_buckling_candidates(
+                    P_cls, D_cls, ct["v_stress_0"], ct["struts_stress_0"], ct["cables_stress_0"], ct["w_stress_0"]
+                )
+            else:
                 cands = []
             open_cands_24a[t] = cands
             open_counts_24a[t] = len(cands)
@@ -4679,7 +5244,7 @@ def run_full_sealed(workers: int = 8) -> None:
         for t in T_24A:
             u_24a_ids.append(f"24A_bkl_{t}_ctrl_nokick")
             ct = certs_24a[f"24A_cert_{t}"]
-            base_lo = ct["oracle_q85"]["c_lo_frac"] if ct.get("step6_status") == "certified" else base_inputs_t24a[t][2]["c_lo_frac"]
+            base_lo = ct["oracle_q85"]["c_lo_frac"] if ct.get("oracle85_valid") else base_inputs_t24a[t][2]["c_lo_frac"]
             thresh_a = base_lo - Fraction(1, 10**4) - delta_2
             for sname in ("top1_2e3", "top2_2e3", "all_1e3", "all_4e3"):
                 rid = f"24A_bkl_{t}_{sname}"
@@ -4733,12 +5298,12 @@ def run_full_sealed(workers: int = 8) -> None:
                 buckle_certs[uid] = r
             else:
                 certs_24b[uid] = r
-            if r.get("step6_status") == "certified":
+            if r.get("oracle85_valid"):
                 coords_store[uid] = r["cert_payload"]
             print(
-                f"  [Stage2 {done_c2}/{len(stage2_futs)}] {uid}: step6={r['step6_status']}, step7={r['step7_status']}, "
-                f"|R|={r.get('n_outside_core')}, mob={r.get('n_certified_mobile')}, "
-                f"c85_lo={r.get('oracle_q85', {}).get('c_lo_str', 'N/A')[:14]} ({r['elapsed_sec']:.1f}s)"
+                f"  [Stage2 {done_c2}/{len(stage2_futs)}] {uid}: step6={r['step6_status']}, kind={r.get('core_kind')}, "
+                f"step7={r['step7_status']}, |R|={r.get('n_outside_core')} (d2={r.get('n_d2_peeled')}), "
+                f"mob={r.get('n_certified_mobile')}, c85_lo={r.get('oracle_q85', {}).get('c_lo_str', 'N/A')[:14]} ({r['elapsed_sec']:.1f}s)"
             )
 
     # -----------------------------------------------------------------------
@@ -4791,7 +5356,7 @@ def run_full_sealed(workers: int = 8) -> None:
     arm24d_1: List[Dict[str, Any]] = []
     for lbl in ["24A_cert_506_c22win", "24A_cert_506_freshwin", "24A_cert_697_c22win", "24A_cert_1261_uncon_win", "24A_cert_1483_d6_c22win"]:
         cr = certs_24a[lbl]
-        if cr.get("step6_status") == "certified":
+        if cr.get("oracle85_valid"):
             arm24d_1.append(run_arm24d_1_eta_spectrum(
                 lbl, cr["xs85"], cr["ys85"],
                 int(cr["oracle_q85"]["min_d2_int"]), int(cr["oracle_q85"]["max_d2_int"]),
@@ -4845,6 +5410,7 @@ def run_full_sealed(workers: int = 8) -> None:
         "meta": {
             "sealed": {
                 "spec_id": SPEC_ID,
+                "supersedes": SUPERSEDES_SPEC,
                 "git_head_sha": git_head,
                 "script_sha256": script_sha,
                 "spec_sha256": spec_sha,
@@ -4856,6 +5422,7 @@ def run_full_sealed(workers: int = 8) -> None:
                 "wall_time_sec": wall_sec,
                 "workers": workers,
                 "confirm_peeks": 1,
+                "highs_crossover_off_opt": str(_get_highs_crossover_off()),
                 "highs_known_opt_warnings_captured": total_highs_warnings,
                 "python_version": platform.python_version(),
                 "numpy_version": np.__version__,
