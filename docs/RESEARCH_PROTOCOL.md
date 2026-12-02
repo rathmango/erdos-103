@@ -20,10 +20,10 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_20157a21e3a5` *(Cycle 21 complete; spawn fresh uncontaminated session for Cycle 22)* | Cycle 21 complete |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_1b1968b1959e` *(Cycle 22 complete; spawn fresh uncontaminated session for Cycle 23)* | Cycle 22 complete |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(Cycle 21 Phase 1 + Phase 2A & 2B PASS; currently running Paper 2 preflight audit)* | active (`keep-open`, reuse for Cycle 22+) |
-| Paper 2 Isolated Author/Packager | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0ad5ace3b264` *(isolated worktree `release-paper2-c20` @ `6808fcd`, awaiting Opus preflight audit)* | active (`keep-open`) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(latest follow-up `ctx_d6fa5e35683e`; Cycle 22 Phase 1, 2A PASS & 2B PASS WITH CAVEATS + Paper 2 final re-audit PASS)* | active (`keep-open`, reuse for Cycle 23+) |
+| Paper 2 Isolated Author/Packager | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0ad5ace3b264` *(isolated worktree `release-paper2-c20` @ `e293d70`, GitHub `paper2-v2.0.0` + Zenodo `10.5281/zenodo.24742542` live; Palomar 6-kernel PASS awaiting API credits)* | idle (`keep-open`) |
 
 ## 3. Debate, Verification Logs & Formal Cross-References
 
