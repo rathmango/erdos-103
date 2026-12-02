@@ -20,10 +20,10 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_97c52c5ac6d5` *(follow-up `ctx_2dcfd0af66c5`; Cycle 24 Stage 1 + Stage 2 converged)* | idle (`keep-open`) |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | *(Cycle 24 `ctx_dcb13e288efb` released; fresh uncontaminated Cycle 25 session launching)* | transitioning to Cycle 25 |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
 | Independent Data/Number Verifier (Tier-1 Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(weekly usage limit reached on `ctx_7befe6c2c675`, resets Dec 4 01:00 KST)* | quota exhausted (stopped) |
-| Independent Data/Number Verifier (Tier-2 Fallback) | `codex` (Codex CLI) | `gpt-6.2-sol` | `xhigh` | English | `ctx_11dffa68c30f` *(Cycle 24 Phase 1 audit complete; active Tier-2 verifier)* | active (`keep-open`, reuse across Cycle 24) |
+| Independent Data/Number Verifier (Tier-2 Fallback) | `codex` (Codex CLI) | `gpt-6.2-sol` | `xhigh` | English | `ctx_d160162ea040` *(Cycle 24 Phase 2A Lean PASS + Phase 2B Track 2 PASS WITH CAVEATS complete; active Tier-2 verifier)* | active (`keep-open`, reuse across Cycle 25) |
 | Paper 2 Isolated Author/Packager | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0ad5ace3b264` *(isolated worktree `release-paper2-c20` @ `e293d70`, GitHub `paper2-v2.0.0` + Zenodo `10.5281/zenodo.24742542` live; Palomar explicitly paused per user)* | idle (`keep-open`) |
 
 ## 3. Debate, Verification Logs & Formal Cross-References
