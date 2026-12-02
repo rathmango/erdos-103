@@ -87,8 +87,9 @@ end Erdos103
 ```lean
 namespace Erdos103
 
-/-- Cardinality of the ambient planar-isometry symmetry group of a finite point set `E`,
-represented via `Equiv.Perm E` (`1 ≤ hullIsoCard E` always). -/
+/-- Cardinality of the ambient planar-isometry permutation group induced on a finite point set `E`,
+represented via `Equiv.Perm E` (`1 ≤ hullIsoCard E` always; equals the ambient stabilizer order
+whenever `E` is non-collinear). -/
 noncomputable def hullIsoCard (E : Finset Plane) : ℕ :=
   (Finset.univ.filter (fun σ : Equiv.Perm E =>
     ∃ f : Plane ≃ᵢ Plane, ∀ x : E, (σ x : Plane) = f x.1)).card
