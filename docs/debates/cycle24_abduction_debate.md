@@ -319,4 +319,4 @@ theorem h_eq_top_of_infinite_interior_pocket {n sz : ℕ} (hn : 3 ≤ n)
 
 ## 5. Converged Track 2 Specification
 
-Detailed pre-registered experimental protocol, exact oracles, seeds, run matrix, runtime budgets, and decision gates are locked in `docs/specs/cycle24_stiemke_buckle_cap_spec.md` (`cycle24-stiemke-buckle-cap-v2`, resolving Phase 1 blockers `B-B1`–`B-B7`, pins `B-P1`–`B-P6`, and reporting notes `B-N1`–`B-N2`).
+Detailed pre-registered experimental protocol, exact oracles, seeds, run matrix, runtime budgets, and decision gates are locked in `docs/specs/cycle24_stiemke_buckle_cap_spec.md` (`cycle24-stiemke-buckle-cap-v3`, resolving all Phase 1 blockers `B-B1`–`B-B7`, delta blockers `V3-B1`–`V3-B3`, pins `B-P1`–`B-P6`, and reporting notes `B-N1`–`B-N2`).
