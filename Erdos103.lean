@@ -37,3 +37,6 @@ public import Erdos103.CurvedHexComplete
 public import Erdos103.UnitContactAndDegreeBounds
 public import Erdos103.UnconditionalCablesAndHullConstants
 public import Erdos103.WeylEquidistributionAndCavities
+public import Erdos103.K3DomainsAndCrystallinity
+public import Erdos103.UnitGraphConnectivityAndRotation
+public import Erdos103.InfinitesimalRigidityAndSharpMaxwell
