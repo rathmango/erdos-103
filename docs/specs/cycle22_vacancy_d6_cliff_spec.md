@@ -1,111 +1,141 @@
-# Cycle 22 Track 2 Pre-Registered Specification (`cycle22-vacancy-d6-cliff-v1`)
+# Cycle 22 Track 2 Pre-Registered Specification (`cycle22-vacancy-d6-cliff-v2`)
 
-- **Spec ID:** `cycle22-vacancy-d6-cliff-v1`
-- **Status:** Draft v1 for Phase 1 Independent Pre-Seal Audit (to be co-sealed in git with `experiments/audit_c22_vacancy_d6_cliff.py` prior to any sealed execution per `assay I4.a`)
+- **Spec ID:** `cycle22-vacancy-d6-cliff-v2` (resolves all 7 blockers `T2-B1`–`T2-B7` and 14 pins `T2-N1`–`T2-N14` from `docs/verifications/cycle22_phase1_opus_audit.md`)
+- **Status:** Spec v2 for Opus `xhigh` pre-seal re-audit (to be co-sealed in git with `experiments/audit_c22_vacancy_d6_cliff.py` prior to any sealed execution per `assay I4.a`)
 - **Primary Script:** `experiments/audit_c22_vacancy_d6_cliff.py`
 - **Result Outputs (post-seal only):**
   - `experiments/results/cycle22_vacancy_d6_cliff.json`
   - `experiments/results/cycle22_vacancy_d6_cliff_coords.json.gz`
-- **Holdout Isolation (`assay I5.c`, `I9.d`):**
-  - `N_confirm = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}` is strictly off-limits (`confirm_peeks = 1` preserved).
-  - Every file read in `audit_c22_vacancy_d6_cliff.py` MUST go through a single tracked helper `open_tracked(path)` that asserts `"cycle19"` is absent from `os.path.abspath(path)`, asserts every target integer satisfies `n not in N_CONFIRM`, and logs `{path, bytes, sha256}` dynamically into `meta.opened_inputs`.
-  - Permitted inputs only:
-    - Sealed mode: `experiments/results/cycle20_u8_highprec_coords.json.gz` (Arm A targets `217 c0` and `697 c2` only).
-    - Pre-seal `--smoke-test` mode: `experiments/results/cycle15_sltp_pilot.json` (exposed `n = 127, a2_disk_0`) + synthetic `n = 151` (`1 + 6·25`), writing **zero** files.
+
+---
+
+## 0. Hard Pre-Seal & Holdout Isolation Rules (`T2-N1`, `T2-N11`, `assay I4.a`, `I5.c`)
+
+1. **Strict Pre-Seal Execution Ban (`T2-N1`):** Before the git co-seal commit containing both this spec (`v2`) and `experiments/audit_c22_vacancy_d6_cliff.py`, **ZERO** runs may execute on `217 c0`, `697 c2`, or any integer in `[1100, 1600]` (including target enumeration of `[1100, 1600]`, which runs strictly inside the sealed execution!). Pre-seal verification is restricted exclusively to `--smoke-test` (which runs on exposed `C15 n = 127 a2_disk_0` and synthetic `n = 151` and writes **zero** files).
+2. **Strict File & Key Allowlist (`T2-N11`):** Every file open inside `audit_c22_vacancy_d6_cliff.py` MUST go through `open_tracked(path)`, which enforces a strict resolved-basename allowlist:
+   - Sealed mode allowlist: `{"cycle20_u8_highprec_coords.json.gz", "cycle16_h5_scaling.json"}` (where `cycle20_u8_highprec_coords.json.gz` is read strictly for keys `{"C15_n217_a2_reul3_1", "C16_n697_a2_disk_02"}`, and `cycle16_h5_scaling.json` is read strictly for exposed non-`N_confirm` calibration references `n ∈ {506, 697}` — asserting `n ∉ N_CONFIRM` on every target!).
+   - Smoke-test allowlist: `{"cycle15_sltp_pilot.json"}` (key `127` / `a2_disk_0` only).
+   - `N_CONFIRM = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}` is banned by runtime assertion on every input key and every target integer (`confirm_peeks = 1` preserved; logged as an explicit static guard constant alongside start UTC timestamp relative to the seal commit per `T2-N14`).
+   - Every opened input logs `{path, basename, bytes, sha256, keys_accessed}` dynamically into `meta.opened_inputs`.
+3. **Determinism (`T2-N6`):** Pin `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, and HiGHS `threads=1` inside each worker process. Gate-feeding LP calls use fixed deterministic iteration limits (no wall-clock `time_limit` truncation on gate-feeding runs; any non-optimal LP status is logged explicitly).
 
 ---
 
 ## 1. Scientific Questions & Competing Hypotheses
 
-This pre-registered empirical audit cleanly separates three open empirical questions identified in Cycle 22's Two-Stage Abduction Debate (`docs/debates/cycle22_abduction_debate.md`):
-
 1. **Arm A (`H_C22-7` Artifact vs `H_C22-1` / `H_C22-3` Intrinsic Rattlers):**
-   Are the 9 rattlers on Cycle 20's `217 c0` (6 extreme-hull + 3 interior) and the 13 rattlers on Cycle 20–21's `697 c2` merely an SLTP continuous-solver basin-trapping artifact (`H_C22-7`), or do rattlers persist / resist discrete vacancy-relocation surgery (`H_C22-1` / `H_C22-3`)?
+   On Cycle 20's `217 c0` (`|S_1| = 208`, `9` rattlers) and Cycle 20–21's `697 c2` (`|S_1| = 684`, `13` rattlers), does deterministic discrete rattler-relocation surgery eliminate all rattlers (`n_stage1_rattlers == 0`) while strictly improving `c_n` by `≥ 1e-5` (`H_C22-7`), or do rattlers persist / resist relocation (`H_C22-1` / `H_C22-3`)?
 2. **Arm B1 (`H_C22-8` Sparse $D_6$ Closed-Shell Uniqueness vs Spontaneous Symmetry Breaking):**
-   At steelman $D_6$-compatible integers $n = 1 + 6m \in [1100, 1600]$ (the top-2 origin-$D_6$ peaks and bottom-2 origin-$D_6$ cliffs in `[1100, 1600]`), can a 0-rattler rigid $D_6$-symmetric shell survive unconstrained symmetry-breaking optimization (`H_C22-8`), or do asymmetric ($C_1/C_2$) or rattler-bearing configurations strictly beat every $D_6$-equivariant optimum?
-3. **Arm B2 (`H_C22-4` Post-Gauss Decay vs `H_C22-5` Sustained $\ge 0.22$ Cliff Floor):**
-   On the 4 deepest **true all-shift $A_2$ cliffs** in `[1100, 1600]` (eliminating Cycle 19 Caveat `K1`'s single-origin baseline artifact), does the best certified second-order defect $c_n$ decay below `0.220` (`H_C22-4`, tracking $O(n^{-1/6})$ Gauss-circle shrinkage) or remain $\ge 0.250$ mean / $\ge 0.220$ min (`H_C22-5`)?
+   Restricted strictly to integers `n ∈ [1100, 1600]` that admit an **exact `D_6`-invariant origin $A_2$ shell cut** (`T2-B4`), can a 0-rattler rigid $D_6$-symmetric packing survive matched-budget (`6` vs `6`) unconstrained optimization on the top-2 $D_6$ peaks or bottom-2 $D_6$ cliffs?
+3. **Arm B2 (`H_C22-4` Post-Gauss Decay vs `H_C22-5` Sustained Cliff Floor — Calibration-Anchored):**
+   On the 4 deepest discretized all-shift $A_2$ cliffs in `[1100, 1600]`, does the best certified lower bound `c_exact` (`[V]`) sustain a high cliff floor (`mean ≥ 0.250` and `min ≥ 0.220`), or remain `< 0.220` (`[E]` best-found observation, calibrated against an identical-budget control on exposed non-`N_confirm` references per `T2-B6`)?
 
 ---
 
-## 2. Exact Certification Oracles (`assay I5.d`)
+## 2. Exact Oracles, Rattler Semantics, & Diagnostic Specifications (`T2-B1`, `T2-B3`, `T2-N3`, `T2-N4`, `T2-N10`)
 
-Every final reported configuration `P` in Arm A and Arm B MUST be certified by an **independent exact dyadic-integer all-pairs oracle** (`Q = 2^40`):
-1. Quantize `P_int = round(P * 2^40)` as exact Python integers; compute exact all-pairs `min_d2_int = min_{i < j} ((x_i - x_j)^2 + (y_i - y_j)^2)` and `max_d2_int = max_{i < j} ((x_i - x_j)^2 + (y_i - y_j)^2)` (exact integer brute force over all $\binom{n}{2}$ pairs — fast via chunked int64/object-array or exact 2-word split verified to match `Fraction`!).
-2. Require `min_d2_int > 0`; define exact scale-invariant ratio diameter $D_{\text{ratio}} := \sqrt{\text{max\_d2\_int} / \text{min\_d2\_int}}$ (evaluated via exact `Decimal`/`mpmath` at 50 digits) and exact defect $c_{\text{exact}} := \sqrt{\frac{2\sqrt{3}}{\pi} n} - D_{\text{ratio}}$. Also verify strict unit separation on rescaled `P_norm = P_int / sqrt(min_d2_int)` (and store `P_int`, `Q = 2^40`, `min_d2_int`, `max_d2_int` for audited best/improving configurations in `_coords.json.gz`).
-3. **Rattler & Rigidity Classification (`[E]`):**
-   - Active contact tolerance on normalized coordinates `P_norm`: struts `d <= 1 + 1e-7`, cables `d >= D_ratio - 1e-7` (sensitivity cross-check also logged at `1e-8` and `1e-6`, with exact minimum inactive core gaps reported!).
-   - **Stage-1 Rattler Peeling:** Iteratively remove any vertex `p` whose active unit-strut + diametral-cable contact vectors fail positive 2D spanning (`deg_active < 3` or strict open half-plane escape via HiGHS LP) until fixed-point core `S_1` stabilizes. Record `n_stage1_rattlers = n - |S_1|`.
-   - **Exact Convex-Hull Rattler Partition:** Compute exact strict extreme vertices `ext(A)` on integer `P_int` (2D Andrew monotone chain with exact integer cross product — zero floating-point degeneracy!) and classify every Stage-1 rattler into:
-     * `n_rattlers_extreme_hull` (`p ∈ ext(A)`),
-     * `n_rattlers_frontier_non_extreme` (`p ∈ ∂conv(A) \ ext(A)`, exact collinear boundary test),
-     * `n_rattlers_strict_interior` (`p ∈ A \ ∂conv(A)`).
-   - **Stage-2 Core Rigidity Diagnostic (on improving / 0-rattler / $D_6$ winners):** Bilateral rigidity rank `rank(M_core)` vs `2|S_1| - 3`, HiGHS `E+` unilateral flex check (`box = 1.0`, matching Cycle 19 B3), and exact `O(2)` symmetry-group order `|G(A)|` (within distance tolerance `1e-5` on pairwise-distance / centroid-radius signatures).
+### 2.1 Overflow-Free Exact Dyadic-Integer All-Pairs Oracle (`Q = 2^40`, `T2-B1`, `T2-N10`)
+- **`int64` is STRICTLY BANNED** for squared distances (since `n = 1600, D ≈ 42 ⇒ Δx² + Δy² ≈ 2^91.8 > 2^63`).
+- Quantize every candidate `P` to exact Python big integers `P_int = [(round(x * 2^40), round(y * 2^40)) for x, y in P]`.
+- Compute **exact** `min_d2_int = min_{i < j} ((x_i - x_j)^2 + (y_i - y_j)^2)` and `max_d2_int = max_{i < j} ((x_i - x_j)^2 + (y_i - y_j)^2)` using **3-limb base-`2^20` exact split with explicit runtime bound assertion `max(|Δx|, |Δy|) < 2^52` and exact Python big-int final evaluation** (or direct chunked Python big-int arithmetic verified to match exact `Fraction`!).
+  - **Mandatory `Fraction` Cross-Check (`T2-B1`):** For every certified configuration, independently re-verify exact `(x_i - x_j)^2 + (y_i - y_j)^2` via Python `Fraction` on a deterministic sample of `200` pairs (including the argmin pair, the argmax pair, and `198` deterministic stride pairs), asserting exact equality `0` discrepancy!
+- The certified finite-witness object (`[V]`) is `(P_int, Q = 2^40, min_d2_int, max_d2_int)` with `min_d2_int > 0` (`T2-N10`). Evaluate exact ratio diameter `D_ratio = sqrt(max_d2_int / min_d2_int)` and `c_exact = sqrt(2*sqrt(3)/pi * n) - D_ratio` using `mpmath` at `dps = 50`. Persist `(P_int, Q, min_d2_int, max_d2_int)` for all baselines, Arm A winners/best-per-family, Arm B1 winners (`D_6` and unconstrained), Arm B2 winners, and calibration controls in `cycle22_vacancy_d6_cliff_coords.json.gz`.
 
----
+### 2.2 Stage-1 Rattler Semantics Aligned With Cycle 19/20 (`T2-B3`)
+- **Pinned Stage-1 Rule (Matching Sealed Cycle 19 `run_stage1_v4`):**
+  On scale-normalized coordinates `P_norm = P_int / sqrt(min_d2_int)` with diameter `D = D_ratio`, active struts are `{(i, j) : d_ij ≤ 1 + tol}` and active cables are `{(i, j) : d_ij ≥ D - tol}`. Iteratively peel any vertex `p` that admits a **strict open half-plane unilateral escape** (`max_{‖v‖_∞ ≤ 1} δ` subject to `⟨p - q, v⟩ ≥ δ` on active struts and `⟨q - p, v⟩ ≥ δ` on active cables yields `δ* > 1e-9` via HiGHS LP) until fixed-point core `S_1` stabilizes! (We do NOT additionally peel `deg_active < 3` if two opposed contacts block strict escape, maintaining 100% comparability with Cycle 19/20!)
+- **Primary Tolerance & Multi-Tolerance Robustness (`T2-B3`):**
+  - Primary tolerance for new SLTP float64 outputs: `tol_primary = 1e-7`.
+  - Sensitivity cross-check: re-run Stage-1 peeling at **all three tolerances** `tol ∈ {1e-8, 1e-7, 1e-6}` on every improving run, every Arm B1 `D_6` winner, and every 0-rattler candidate, reporting `(n_rat_1e8, n_rat_1e7, n_rat_1e6)` and exact minimum inactive core strut/cable gaps!
+  - **Strict PASS Robustness Requirement (`T2-B3`):** A run qualifies as `0-rattler` for `PASS_H_C22_7_ZeroRattlerImprovement` or `SUPPORT_H_C22_8_D6PeakSurvives` **ONLY IF `n_stage1_rattlers == 0` simultaneously at ALL THREE tolerances `1e-8`, `1e-7`, and `1e-6`** (and HiGHS LP status is `optimal` on every peeling check!).
+- **Baseline Anatomy & Regression Assertions (`T2-B3`, `T2-N12`, `T2-N13`):**
+  - On `217 c0` and `697 c2`, DO NOT infer the active set with float tolerance `1e-7` (which would erroneously include `697 c2`'s four genuine `4.438e-8` micro-gaps!). Instead, load the **persisted exact `core_active_struts`, `core_active_cables`, and `s1_verts`** directly from `cycle20_u8_highprec_coords.json.gz`, run `run_stage1_v4` directly on those exact active sets, and assert exact regression match:
+    * `217 c0`: `|S_1| == 208`, `n_rattlers == 9`, exact rattler indices match complement of persisted `s1_verts`, and exact integer hull on `Q = 10^85` integers yields `6` strict extreme-hull rattlers (`{186, 188, 190, 195, 196, 197}`), `0` frontier non-extreme, `3` strict interior (`{126, 130, 131}`).
+    * `697 c2`: `|S_1| == 684`, `n_rattlers == 13`, exact rattler indices match complement of persisted `s1_verts`, and exact integer hull on `Q = 10^85` integers includes vertex `680` among strict extreme-hull rattlers (`T2-N13`).
+- **Exact Integer Convex-Hull Rattler Partition (`T2-N12`):**
+  Compute strict extreme vertices `ext(A)` via exact Python big-int 2D Andrew monotone chain (zero floating-point cross products), testing strict collinearity on hull edges via exact integer cross-product `== 0` and bounding-box inclusion to partition every Stage-1 rattler into `(extreme_hull, frontier_non_extreme, strict_interior)`.
 
-## 3. Arm A — Vacancy-Relocation Surgery on `217 c0` and `697 c2`
-
-### 3.1 Inputs & Exact Baseline Anatomy
-- Load exact integer coordinates `(P_int, Q = 10^85)` from `experiments/results/cycle20_u8_highprec_coords.json.gz` for:
-  - `217 c0` (`C15_n217_a2_reul3_1`): baseline `c_217_base = 0.36919551451036866` (`|S_1| = 208`, `9` rattlers).
-  - `697 c2` (`C16_n697_a2_disk_02`): baseline `c_697_base = 0.28967495341391931` (`|S_1| = 684`, `13` rattlers).
-- First compute and log the **exact integer convex-hull rattler partition** (`extreme_hull`, `frontier_non_extreme`, `strict_interior`) for both `217 c0` and `697 c2` (expecting `6 extreme_hull + 0 frontier + 3 strict_interior` on `217 c0`, matching Opus's independent Paper 2 check!).
-
-### 3.2 Deterministic Surgery Protocol (`16` Seeds per Target, Fixed RNG Seeds `0..15`)
-Starting from the isolated rigid core `S_1` (`|S_1| = n - r`, deleting all `r` Stage-1 rattlers):
-1. **Candidate Pocket Generation:**
-   - Compute exact Voronoi/Delaunay vertices of `S_1` inside `diamHull(S_1)` plus dense angular boundary pockets along `∂conv(S_1)` (midpoints & outward sagitta sites of hull edges of length `> 1.05`) ranked by clearance `min_{q ∈ S_1} dist(z, q)` subject to `max_{q ∈ S_1} dist(z, q) ≤ D_base * 1.02`.
-2. **16 Deterministic Surgical Families per Target (`n = 217` and `n = 697`):**
-   - **Seeds 0–3 (Pure Boundary-Pocket Re-insertion):** Re-insert all `r` deleted rattlers sequentially into top maximum-clearance exterior boundary indentations around `∂conv(S_1)` (with deterministic angular diversity penalties `0.0, 0.3, 0.6, 1.0`).
-   - **Seeds 4–7 (Hybrid Interior-Delaunay + Boundary Re-insertion):** Place `floor(r/2)` points into highest-clearance interior Delaunay voids and `ceil(r/2)` into exterior boundary pockets, with deterministic jitter `σ ∈ {0.0, 0.02, 0.05, 0.08}`.
-   - **Seeds 8–11 (Core-Relaxed Global Annealing):** Delete all `r` rattlers, apply radial inward compression + tangential shear kick (`0.03–0.08`) to `S_1`, re-insert `r` points in greedy max-clearance sites of the relaxed core, then run multi-stage SLTP.
-   - **Seeds 12–15 (Sequential Delete-1 / Insert-1 + Armchair-Shift Surgery):** Iteratively relocate rattlers one by one (with intermediate 15-step SLTP relaxations) plus two fresh non-`c0`/`c2` armchair-shifted `A_2` controls (no inheritance from `S_1`).
-3. **Optimization & Polish per Seed:**
-   - Deterministic SLTP loop (smooth log-sum-exp warm-start + trust-region linear-programming diameter minimization with HiGHS `highs-ds` / IPM fallback, `time_limit = 5s` per LP call, up to `120` SLTP iterations for `n = 217` and `80` for `n = 697`) + final active-set L-BFGS-B polish + exact `Q = 2^40` oracle certification + Stage-1/Stage-2 audit.
-
-### 3.3 Ordered Pre-Registered Decision Gates (Arm A)
-Let `c_base(217) = 0.36919551451036866`, `c_base(697) = 0.28967495341391931`, improvement threshold `Δ_imp = 1e-5`, strict-tie guard `Δ_guard = 1e-7`. Evaluate in strict order:
-1. **`PASS_H_C22_7_ZeroRattlerImprovement`:** For at least one target `n ∈ {217, 697}`, some surgical run achieves `c_exact ≥ c_base(n) + 1e-5` **AND** `n_stage1_rattlers == 0` (`|S_1| = n`).
-2. **`KILL_H_C22_7_RattlersPersistOnImprovement`:** At least one surgical run achieves `c_exact ≥ c_base(n) + 1e-5`, **AND every** improving run (`c_exact > c_base(n) + 1e-7`) across both targets retains `n_stage1_rattlers ≥ 1`.
-3. **`KILL_H_C22_7_CoreUnbeaten`:** Zero surgical runs achieve `c_exact ≥ c_base(n) + 1e-5` on either `217` or `697`.
+### 2.3 Stage-2 Rigidity & Symmetry Diagnostics (`[E]`, `T2-N3`, `T2-N4`)
+- **Stage-2 Rigidity Diagnostic (`[E]`):** Evaluated on every Arm A improving/0-rattler run and every Arm B1 winner (`D_6` and unconstrained) at `tol_primary = 1e-7` (and `1e-8` cross-check):
+  - Bilateral core rigidity matrix `M_core` SVD rank computed via Cycle 20's spectral-gap rule (`gap = σ_{2|S_1|-3} / σ_{2|S_1|-2} ≥ 10^6`, logging exact `σ_{2|S_1|-3}`, `σ_{2|S_1|-2}`, and gap).
+  - Unilateral `E+` check via HiGHS LP at `box = 1.0` (`highs-ds` + `highs-ipm` cross-check). Any `solver_unknown` or LP failure explicitly marks `stage2_status = "solver_unknown"` and **causes `SUPPORT_H_C22_8_D6PeakSurvives` to FAIL** (`T2-N4`).
+- **Approximate `O(2)` Symmetry Order (`[E]`, `T2-N3`):**
+  Centroid-radius signature + candidate rigid-map verification (`|G_tol(A)|` at tolerance `1e-5` on normalized coordinates): compute centroid `μ`, sort vertices by `‖p - μ‖`, take the smallest non-degenerate radius shell `R_0` (`‖p - μ‖ > 1e-4`), test every candidate rotation and reflection mapping `p_0 ∈ R_0` onto `q ∈ R_0` by nearest-neighbor bijection check within `1e-5`, and count passing isometries. Tagged strictly `[E]`.
 
 ---
 
-## 4. Arm B — $D_6$ Closed-Shell Symmetry Breaking (`H_C22-8`) & All-Shift $A_2$ Deep-Cliff Scaling (`H_C22-4` vs `H_C22-5`) on `[1100, 1600]`
+## 3. Arm A — Vacancy-Relocation Surgery on `217 c0` and `697 c2` (`T2-B2`, `T2-B5`, `T2-B7`, `T2-N7`)
 
-### 4.1 Deterministic Target Selection Inside `[1100, 1600]` (Zero Cherry-Picking)
-1. **Origin-$D_6$ Shell Spectrum (`n ∈ [1100, 1600], n ≡ 1 mod 6`):**
-   - Enumerate all `A_2` lattice points ordered by exact integer norm-squared `q(a, b) = a² + a b + b²`, grouping into complete `D_6`-orbits (sizes `1`, `6`, `12` — splitting `12`-orbits into two exact `C_6`-orbits by `b mod` parity only when needed to hit `n ≡ 1 mod 6`, prioritizing complete `D_6`-symmetric shells where possible!). Compute exact `c_n^{D6_origin}` for every `n ≡ 1 mod 6` in `[1100, 1600]`.
-   - Select **4 `B1` integers** deterministically (greedy selection with pairwise spacing `|n_i - n_j| ≥ 50`):
-     * Top **2** highest-`c_n^{D6_origin}` integers (`B1_peaks` — steelman $D_6$ closed shells),
-     * Bottom **2** lowest-`c_n^{D6_origin}` integers (`B1_cliffs` — $D_6$ cliffs).
-2. **True All-Shift $A_2$ Fundamental-Domain Baseline (`n ∈ [1100, 1600]`):**
-   - For every integer `n ∈ [1100, 1600]`, evaluate `c_n^{A2_allshift}` over a `15 × 15` shift grid in the $A_2$ fundamental cell (plus the 3 Wyckoff centers: vertex `(0,0)`, edge midpoint `(1/2,0)`, triangle centroid `(1/2, 1/(2√3))`), taking the minimum-diameter `n`-point disk cut + exact diameter-peel refinement (eliminating Cycle 19 Caveat `K1`!).
-   - Select **4 `B2` integers** deterministically: the **4** lowest-`c_n^{A2_allshift}` integers in `[1100, 1600]` subject to pairwise spacing `|n_i - n_j| ≥ 50`.
+### 3.1 Targets & Fixed Baselines
+- `217 c0` (`C15_n217_a2_reul3_1`): `c_base(217) = 0.36919551451036866` (`|S_1| = 208`, `9` rattlers).
+- `697 c2` (`C16_n697_a2_disk_02`): `c_base(697) = 0.28967495341391931` (`|S_1| = 684`, `13` rattlers).
 
-### 4.2 Matched-Budget Optimization Protocol (Arm B)
-- **Sub-arm B1 (`4` integers × `12` seeds = `48` runs):**
-  - **`4` Strict $D_6$-Equivariant Seeds per Integer:** Parameterize the packing strictly on the fixed origin `(0, 0)` plus `k_axis` points on the `0°`/`30°` symmetry rays (`1` DOF each) and `k_gen` general points in the open `30°` fundamental wedge (`2` DOFs each), lifted to all `n` points by the exact 12-element dihedral group `D_6` (`rot60` + reflection across x-axis). Optimize strictly inside the `D_6`-invariant subspace (reduced dimension `≈ n/6`, giving fast high-accuracy convergence!) from 4 deterministic seeds (pure origin $A_2$ shell, radially compressed shell, armchair-perturbed wedge, and multi-row wedge jitter), then certify full `n` points via exact `Q = 2^40` oracle + Stage-1/Stage-2 audit!
-  - **`8` Unconstrained Symmetry-Breaking Seeds per Integer:** Same wall-clock / iteration cap per run, starting from: 2 optimal all-shift $A_2$ cuts (non-origin), 2 perturbed $D_6$ shells (tiny symmetry-breaking kick `σ = 0.02, 0.05`), 2 belt-hole / armchair-shifted $A_2$ disks (`T2`), and 2 shear-band / Reuleaux-3 cuts (`T3`), optimized via unconstrained SLTP + exact `Q = 2^40` oracle + exact `O(2)` symmetry order & Stage-1 rattler audit.
-- **Sub-arm B2 (`4` true all-shift cliff integers × `8` unconstrained seeds = `32` runs):**
-  - Same 8 unconstrained seed families (`T1` all-shift $A_2$, `T2` belt-hole / armchair, `T3` shear-band / Reuleaux-3, perturbed $A_2$ disks) + SLTP + exact `Q = 2^40` oracle + Stage-1 rattler audit.
+### 3.2 Exact 1-to-1 Seed Mapping (`16` Surgical Seeds + `2` Separate Non-Surgical Controls per Target, `T2-B7`)
+Delete all `r` persisted Stage-1 rattlers (`r = 9` on `217`, `r = 13` on `697`) to isolate `S_1`. Generate candidate insertion sites from Voronoi/Delaunay vertices of `S_1` inside `diamHull(S_1)` and dense exterior boundary pockets along `∂conv(S_1)` (midpoints + outward sagitta sites of hull edges of length `> 1.05`) ranked by clearance `min_{q ∈ S_1} dist(z, q)` subject to `max_{q ∈ S_1} dist(z, q) ≤ D_base * 1.02`.
 
-### 4.3 Ordered Pre-Registered Decision Gates (Arm B)
+- **Gate-Eligible Surgical Seeds (`16` per target, fixed RNG seeds `0..15`):**
+  - `0..3` (**Pure Boundary-Pocket Re-insertion**): Re-insert all `r` points sequentially into top max-clearance exterior boundary pockets with deterministic angular diversity penalties `λ ∈ {0.0, 0.3, 0.6, 1.0}`.
+  - `4..7` (**Hybrid Interior-Delaunay + Boundary Re-insertion**): Place `floor(r/2)` points into highest-clearance interior Delaunay voids and `ceil(r/2)` into exterior boundary pockets, with deterministic Gaussian jitter `σ ∈ {0.0, 0.02, 0.05, 0.08}`.
+  - `8..11` (**Core-Relaxed Radial/Shear Annealing**): Apply radial inward compression `(0.995, 0.990, 0.985, 0.980)` + deterministic tangential shear kick `σ ∈ {0.02, 0.04, 0.06, 0.08}` to `S_1`, greedily re-insert `r` max-clearance points, then optimize.
+  - `12..15` (**Sequential Delete-1 / Insert-1 + Intermediate Relax**): Relocate the `r` rattlers sequentially one-by-one into top max-clearance pockets (4 deterministic ordering permutations: hull-first, interior-first, max-clearance-first, reverse-index), with `5` SLTP steps between insertions.
+- **Separate Non-Surgical Controls (`2` per target, EXCLUDED from `H_C22-7` gates and logged in `arm_a_controls`, `T2-B7`):**
+  - `ctrl_0`, `ctrl_1`: Fresh shifted-`A_2` armchair / belt-hole seeds at `n = 217` and `n = 697` with zero inheritance from `S_1`.
+- **Pinned Per-Run Iteration Budget (`T2-B5`):**
+  - `n = 217`: `60` SLTP trust-region LP iterations + `100`-eval L-BFGS-B active-set polish.
+  - `n = 697`: `40` SLTP trust-region LP iterations + `80`-eval L-BFGS-B active-set polish.
+
+### 3.3 Exhaustive Ordered Pre-Registered Decision Gates (Arm A, Surgical Seeds `0..15` Only — `T2-B2`, `T2-N7`)
+Evaluate **both per-target (`217`, `697`) AND pooled** over the `16` surgical seeds per target (excluding `ctrl_0`, `ctrl_1`), with `Δ_imp = 1e-5`, `Δ_guard = 1e-7`, and `zero_rattler_robust := (n_rat_1e8 == 0 ∧ n_rat_1e7 == 0 ∧ n_rat_1e6 == 0)`:
+1. **`PASS_H_C22_7_ZeroRattlerImprovement [E]`:** Some surgical run achieves `c_exact ≥ c_base(n) + 1e-5` **AND** `zero_rattler_robust == True`.
+2. **`KILL_H_C22_7_RattlersPersistOnImprovement [E]`:** At least one surgical run achieves `c_exact ≥ c_base(n) + 1e-5`, **AND every** surgical run with `c_exact > c_base(n) + 1e-7` has `n_rat_1e7 ≥ 1` (or fails `zero_rattler_robust`).
+3. **`KILL_H_C22_7_NoImprovementFound [E]`:** Zero surgical runs achieve `c_exact ≥ c_base(n) + 1e-5` (phrased strictly as "no improvement found across 32 surgical runs `[E]`", NOT a proof of local optimality per `T2-N7`).
+4. **`INCONCLUSIVE_H_C22_7_SubthresholdZeroRattler [E]`:** Otherwise (e.g., an improving `≥ +1e-5` run keeps rattlers while a separate `zero_rattler_robust` run improves only in `(1e-7, 1e-5)`).
+
+---
+
+## 4. Arm B — Exact $D_6$ Closed-Shell Symmetry Breaking (`H_C22-8`) & Calibrated All-Shift Cliff Scaling (`H_C22-4` vs `H_C22-5`) on `[1100, 1600]` (`T2-B4`, `T2-B5`, `T2-B6`, `T2-N2`, `T2-N5`)
+
+### 4.1 Exact Reachable $D_6$ Origin-Shell Enumeration (`T2-B4`, `T2-N2`)
+- Enumerate all `A_2` lattice sites `(a, b) ∈ ℤ²` ordered by **exact integer norm-squared** `q(a, b) = a² + a b + b²`.
+- Partition each shell `S(q) = {(a, b) : q(a, b) = q}` into exact **`D_6` orbits**:
+  - `(0, 0)` (`q = 0`): orbit size `1`.
+  - Axis orbits (`b = 0`, `a = b`, or `a = -2b`, i.e., `q = k²` or `q = 3k²` with `k > 0`): exact `D_6` orbit size **`6`**.
+  - Generic off-axis orbits (all other `(a, b)` with `0 < b < a`, paired with its reflection `(a + b, -b)` under `D_6`!): exact `D_6` orbit size **`12`**.
+- **Exact `D_6`-Reachable Pool Definition (`T2-B4`):**
+  An integer `n ∈ [1100, 1600]` is **`D_6`-minimal-shell reachable** iff, taking the unique minimal `q_max` whose cumulative disk `N(q_max) = ∑_{q ≤ q_max} |S(q)| ≥ n` (`rem := n - N(q_max - 1) ∈ [1, |S(q_max)|]`), `rem` can be formed as a sum of **complete `D_6` orbits** inside the outer shell `S(q_max)` (i.e., `rem ≡ 0 mod 6`, and if `rem ≡ 6 mod 12` then `S(q_max)` contains at least one size-`6` axis orbit!).
+  - When multiple subsets of `D_6` orbits inside `S(q_max)` sum to `rem`, choose deterministically by exact integer tuple `(orbit_size_asc, min_abs_angle_rank)` using **pure integer arithmetic** (selecting the axis orbit first when `rem ≡ 6 mod 12`, then generic `12`-orbits ordered by exact integer `b / a` cross-product comparison — ZERO float `atan2` tie-breaks per `T2-N2`!).
+  - Because every `D_6`-invariant set is centrally symmetric (`-x ∈ A`), the exact diameter of any `D_6`-reachable minimal-shell cut equals `2 * sqrt(q_max)`, so `c_n^{D6_origin} = sqrt(2*sqrt(3)/pi * n) - 2*sqrt(q_max)` is **uniquely and unambiguously defined**!
+- **Deterministic B1 Target Selection (`4` integers from the `D_6`-reachable pool in `[1100, 1600]`):**
+  - Greedy selection with pairwise spacing `|n_i - n_j| ≥ 50` (ties broken by smaller `n`):
+    * **Top 2** highest `c_n^{D6_origin}` (`B1_peaks` — steelman $D_6$ closed shells),
+    * **Bottom 2** lowest `c_n^{D6_origin}` (`B1_cliffs` — $D_6$ cliffs).
+
+### 4.2 Exact Discretized All-Shift $A_2$ Baseline & B2 Selection (`T2-N2`, `T2-N9`)
+- For every integer `n ∈ [1100, 1600]`, evaluate a deterministic **`15 × 15` rational shift grid** `{(i/15, j/15) : 0 ≤ i, j < 15}` in the $A_2$ fundamental cell `(e₁, e₂)` union the remaining Wyckoff centers `{(1/2, 0), (0, 1/2), (1/2, 1/2)}` (note `(0, 0)` and `(1/3, 1/3)` are already on the `15 × 15` grid, giving `228` exact rational centers; disclosed as a finite discretization of the continuum shift optimum per `T2-N9`!).
+- For each rational center `(u, v)`, rank `A_2` sites by **exact integer scaled squared distance** `900 * ((a - u) + (b - v)/2)^2 + 675 * (b - v)^2` with deterministic lexicographic integer tie-break `(a, b)` (**zero float `atan2` keys**, `T2-N2`!), take the `n`-point disk cut, and apply **Cycle 16's exact diameter-peel refinement** (iteratively remove one extreme diametral point and insert the closest unused `A_2` point if exact squared diameter strictly decreases, up to `10` steps). Define `c_n^{A2_grid228}` as the best exact defect over all `228` centers.
+- Select **4 `B2` cliff integers** deterministically: the **4** lowest-`c_n^{A2_grid228}` integers in `[1100, 1600]` subject to pairwise spacing `|n_i - n_j| ≥ 50` (ties broken by smaller `n`).
+
+### 4.3 Matched-Budget Optimization (`1:1` Seed Parity in B1 + Calibration Controls in B2 — `T2-B5`, `T2-B6`, `T2-N5`)
+- **Sub-arm B1 (`4` `D_6`-reachable integers × (`6` strict `D_6` + `6` unconstrained) = `48` runs, exact `1:1` matched budget per `T2-N5`):**
+  - **`6` Strict `D_6`-Equivariant Seeds per Integer:** Exact `D_6` fundamental-wedge parameterization (`(0,0)` fixed, `k_axis` 1-DOF points on the `0°`/`30°` rays, `k_gen` 2-DOF points in the open `30°` wedge, lifted via the exact 12-element dihedral group `D_6`), starting from: (0) exact origin `D_6` shell, (1) radially compressed shell `0.995`, (2) wedge-armchair boundary shift, (3–5) 3 deterministic wedge perturbations `σ ∈ {0.015, 0.03, 0.05}`. Each runs **`35` `D_6`-equivariant SLTP iterations** + active-set polish.
+  - **`6` Unconstrained Symmetry-Breaking Seeds per Integer:** Starting from: (0) best `grid228` shifted $A_2$ cut, (1–2) symmetry-breaking kicks on the `D_6` shell `σ ∈ {0.02, 0.05}`, (3–4) belt-hole / armchair-shifted $A_2$ disks (`T2`), (5) Reuleaux-3 / shear-band cut (`T3`). Each runs **`35` unconstrained SLTP iterations** + active-set polish.
+- **Sub-arm B2 (`4` deepest `grid228` cliff integers × `6` unconstrained seeds = `24` runs) + Mandatory Calibration Control (`2` exposed non-`N_confirm` references × `6` seeds = `12` runs, `T2-B6`):**
+  - Identical `6` unconstrained seed families × `35` SLTP iterations + active-set polish on the 4 B2 cliff integers AND on **2 exposed non-`N_confirm` calibration references** (`n = 506` and `n = 697`, comparing our `6`-seed × `35`-iter budget directly against the archived Cycle 16/18/20 references `c_506 = 0.2485` and `c_697 = 0.2897` to quantify any finite-budget shortfall!).
+
+### 4.4 Ordered Pre-Registered Decision Gates (Arm B — `T2-B6`, `T2-N4`)
 - **Sub-arm B1 (`H_C22-8`):**
-  1. **`FALSIFY_H_C22_8_SymmetryBrokenAll4`:** On all `4 / 4` B1 integers (including both $D_6$ steelman peaks), `c_best_unconstrained - c_best_D6 ≥ +1e-4`, AND each unconstrained winner has symmetry order `|G| ≤ 2` or `n_stage1_rattlers ≥ 1`.
-  2. **`SUPPORT_H_C22_8_D6PeakSurvives`:** On at least `1` of the 2 $D_6$ steelman peaks, the best $D_6$-equivariant packing is unbeaten within `1e-4` by all unconstrained runs (`c_best_unconstrained - c_best_D6 < 1e-4`), **AND** has `n_stage1_rattlers == 0` **AND** exact Stage-2 rigidity (`E+ = ∅`, bilateral core rank `2n - 3`).
-  3. **`INCONCLUSIVE_D6_RattlerOrTie`:** Otherwise (e.g., $D_6$ ties within `1e-4` while carrying rattlers or `E+ ≠ ∅`, or mixed peak/cliff outcomes).
-- **Sub-arm B2 (`H_C22-4` vs `H_C22-5`):**
-  Let `c_bar_cliff = mean(c_best(n_j) for j in 1..4)` and `c_min_cliff = min(c_best(n_j) for j in 1..4)`.
-  1. **`PASS_H_C22_4_CliffDecay`:** `c_bar_cliff < 0.220` (confirming clear decay below Cycle 19's `0.2779` cliff mean at `[264, 928]`).
-  2. **`PASS_H_C22_5_CliffFloorSustained`:** `c_bar_cliff ≥ 0.250` **AND** `c_min_cliff ≥ 0.220`.
-  3. **`INCONCLUSIVE_IntermediateDrift`:** Otherwise (`c_bar_cliff ∈ [0.220, 0.250)` or `c_min_cliff < 0.220` with `c_bar_cliff ≥ 0.250`).
+  1. **`FALSIFY_H_C22_8_SymmetryBrokenAll4 [E]`:** On all `4 / 4` B1 integers, `c_best_unconstrained - c_best_D6 ≥ +1e-4`, AND each unconstrained winner has approximate symmetry order `|G_tol| ≤ 2` (`[E]`) or `n_rat_1e7 ≥ 1`.
+  2. **`SUPPORT_H_C22_8_D6PeakSurvives [E]`:** On at least `1` of the 2 `B1_peaks`, `c_best_unconstrained - c_best_D6 < 1e-4`, **AND** the `D_6` winner satisfies `zero_rattler_robust == True` (`1e-8`, `1e-7`, `1e-6`), **AND** Stage-2 float diagnostic returns `stage2_status == "ok"` with `E+ = ∅` and SVD rank `2n - 3` (spectral gap `≥ 10^6`). *(Any `solver_unknown` causes SUPPORT to fail per `T2-N4`!)*
+  3. **`INCONCLUSIVE_D6_RattlerOrTie [E]`:** Otherwise.
+- **Sub-arm B2 (`H_C22-4` vs `H_C22-5`, Calibration-Anchored per `T2-B6`):**
+  Let `c_bar_cliff = mean(c_best(n_j))`, `c_min_cliff = min(c_best(n_j))`, and `Δ_above_A2 = mean(c_best(n_j) - c^{A2_grid228}(n_j))`.
+  1. **`CERTIFIED_HIGH_CLIFF_FLOOR_H_C22_5 [V/E]`:** `c_bar_cliff ≥ 0.250` **AND** `c_min_cliff ≥ 0.220` (genuine certified `[V]` lower bounds supporting `H_C22-5`).
+  2. **`BEST_FOUND_BELOW_0220_E [E]`:** `c_bar_cliff < 0.220` (explicitly reported as a budget-calibrated `[E]` best-found observation alongside the `n = 506 / 697` calibration shortfall and `Δ_above_A2`, NOT a deductive proof that `c_n < 0.220`!).
+  3. **`INCONCLUSIVE_IntermediateBand [E]`:** Otherwise (`c_bar_cliff ∈ [0.220, 0.250)` or `c_min_cliff < 0.220` with `c_bar_cliff ≥ 0.250`).
 
 ---
 
-## 5. Runtime, Epistemic Tagging, & Provenance Rules
+## 5. Runtime Budget & Provenance
 
-- **Compute budget:** Parallelized across local CPU workers; target wall-clock `≤ 180s` total (`--smoke-test` `≤ 5s`).
-- **Epistemic tagging (`assay I1.a`):** Every exact dyadic-integer separation/diameter certificate `c_exact` on a concrete finite configuration is tagged `[V]`; optimizer superiority, jamming/rigidity LP classifications, and gate verdicts are tagged `[E]` (never claimed as global optimality proofs for `n ≥ 9`).
-- **Seal provenance (`assay I4.a`):** `audit_c22_vacancy_d6_cliff.py` records `git_head_sha`, `spec_sha256`, `script_sha256`, `opened_inputs` (with SHA-256), `confirm_peeks = 1`, `smoke_test = false`, and wall-clock timestamps inside `meta`.
+- **Non-binding expected runtime (`T2-B5`):** ~3–7 minutes wall-clock across local CPU workers (total: `36` Arm A runs + `48` Arm B1 runs + `36` Arm B2+calibration runs = `120` deterministic runs; `--smoke-test` `< 5s`).
+- **Provenance metadata (`meta`):** `spec_id = "cycle22-vacancy-d6-cliff-v2"`, `git_head_sha`, `spec_sha256`, `script_sha256`, `opened_inputs`, `confirm_peeks = 1`, `start_utc`, `end_utc`, `elapsed_sec`, `smoke_test = false`.
