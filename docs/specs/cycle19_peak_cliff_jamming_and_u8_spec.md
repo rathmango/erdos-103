@@ -1,95 +1,146 @@
-# Cycle 19 — Pre-Registered Specification: Paired Peak-vs-Cliff Topology Audit (`H2` vs `H3`), Jammed-Ceiling Stress Test (`H1` vs `H4`), and `F1`/`F3`/`[U]` #8 Closure
+# Cycle 19 — Pre-Registered Specification (`v2`): Paired Peak-vs-Cliff Topology Audit (`H2` vs `H3`), Jammed-Ceiling Stress Test (`H1` vs `H4`), and `F1`/`F3`/`[U]` #8 Closure
 
-- **Spec ID:** `cycle19-peak-cliff-jamming-u8-v1`
+- **Spec ID:** `cycle19-peak-cliff-jamming-u8-v2` (resolves all Phase 1 audit blockers `B1–B3` and clarifications `C1–C9` from `docs/verifications/cycle19_phase1_opus_audit.md`)
 - **Branch:** `research/cycle19`
-- **Status:** Draft pending Opus `xhigh` Phase 1 pre-seal audit (NO execution prior to Phase 1 PASS and git seal commit `I4.a`).
-- **Companion Lean 4 Tracks:**
-  - `Erdos103/SharpOffLatticeAndStability.lean` (unconditional uniform $\Omega(\sqrt{n})$ off-lattice defect + `SharpOler` $O(D)$ linear area stability & $\max \ell_i \le 5 D^{2/3}$ sublinear hull-edge theorem)
-  - `Erdos103/SixSectorBounds.lean` (6-sector uphill-shifted armchair packing + discrete $(\Z/N\Z)^2$ $C_6$-bijection giving $\forall^\infty n,\ 1/250 \le \operatorname{secondOrderDefect}(n)$)
+- **Status:** Pending Opus `xhigh` Phase 1 `v2` re-audit (NO execution prior to `v2` PASS and pre-execution git seal commit `assay I4.a`).
+- **Companion Lean 4 Tracks (both passed Phase 1):**
+  - `Erdos103/SharpOffLatticeAndStability.lean` (unconditional uniform `(3/2) δ √n` off-lattice defect + `SharpOler` $O(D)$ linear area stability & $\max \ell_i \le 5 D^{2/3}$ sublinear hull-edge theorem)
+  - `Erdos103/SixSectorBounds.lean` (5-band uphill-shifted 6-sector armchair packing + discrete $(\Z/N\Z)^2$ $C_6$-bijection at $R_0 = 200{,}000$, proving $\forall^\infty n,\ 1/250 \le \operatorname{secondOrderDefect}(n)$ and upgrading Track 1A to `(3/500) √n`)
 
 ---
 
-## 1. Strict Exposure Stratification (`assay I5.c`, `I5.e`)
+## 0. Mandatory Pre-Seal Exposure & Post-Hoc Re-Spec Disclosure (`B1`, `assay I4.a/b/c`)
 
-1. **Primary Unexposed Confirmatory Holdout `N_confirm` (`confirm_peeks = 0`):**
-   Five matched `(Loeschian Peak, Loeschian Cliff)` pairs (10 integers total), selected strictly from pure mathematical $A_2$ Wyckoff-disk shell norms with **zero** prior optimization exposure in Cycles 1–18:
-   - Pair 1: `(247, 264)` — $c_{247}(A_2) = 0.4097$, $c_{264}(A_2) = 0.0617$ ($\Delta_{A_2} = +0.3480$)
-   - Pair 2: `(384, 364)` — $c_{384}(A_2) = 0.3534$, $c_{364}(A_2) = 0.0592$ ($\Delta_{A_2} = +0.2942$)
-   - Pair 3: `(499, 517)` — $c_{499}(A_2) = 0.3918$, $c_{517}(A_2) = 0.0645$ ($\Delta_{A_2} = +0.3273$)
-   - Pair 4: `(690, 704)` — $c_{690}(A_2) = 0.3619$, $c_{704}(A_2) = 0.0228$ ($\Delta_{A_2} = +0.3391$)
-   - Pair 5: `(913, 928)` — $c_{913}(A_2) = 0.2965$, $c_{928}(A_2) = -0.0115$ ($\Delta_{A_2} = +0.3080$)
-   *(Note: Pure $A_2$ shell norms are deterministic lattice counts; none of these 10 integers was ever optimized in Cycles 1–18. Prior to sealing, Opus Phase 1 will independently verify zero committed-archive exposure across `experiments/results/*.json`, `experiments/*.py`, and `docs/`.)*
-2. **Disclosed Exposed Archive / Diagnostic Set `N_exposed` (NEVER pooled into Gate A):**
-   - Part B re-audits the committed Cycle 15–18 archives (`71` Tier-A KKT runs + archived `506 kick_2` polished JSON + `18` Part-3B winners), specifically closing `F1`, `F3`, `[U]` #8 (`C15 n=217 a2_reul3_1`, `C16 n=697 a2_disk_02`), and the two `n = 1057` HiGHS status-4 `[U]` runs (`a2_disk_06`, `a2_reul3_15`).
-   - Part C additionally evaluates symmetry-preserving origin seeds (`a2_disk_origin`, `a2_reul3_origin`) on disclosed exposed `[103, 127, 169, 217]` (reported in a separate descriptive table from `N_confirm`).
+1. **Part B is a Replication / Diagnostic with Prior Observed Outcomes:**
+   During Cycle 19 Stage 1 unanchored read-only auditing, Carbon High already observed the retrospective Part B outcomes on the committed Cycles 15–18 archives:
+   - `F1` Round-0 rattler certification: `17/17` non-91 Part-3B winners and `9/9` Tier-A winners (including polished `506 kick_2`) certify exact-integer full-$n$ releases.
+   - `F3` second-order LP (`all S₁ active edges`, `|a| ≤ 2`): on archived `C15 n=217 a2_reul3_1`, exact brute-force decrease reaches `-2.5337e-9` at `t = 1e-3`; on archived `C16 n=697 a2_disk_02`, inactive collision occurs at `t ≥ 1e-5`.
+   Accordingly, **Steps B1 and B2.1 are explicitly designated as pre-documented replications/diagnostics** (NEVER claimed as blinded confirmatory tests). Within Part B, **only Step B2.2** (the **post-collision true local-minimum** audit on `n = 217` and `n = 697` after closing the `4e-3` and `4.44e-8` gaps) and **Step B3** (`n = 1057` status-4 resolution) are previously unobserved outcomes.
+2. **Explicit Post-Hoc Re-Specs Relative to Cycle 18:**
+   - **Slack-floored $E^+_{\text{robust}}$ (`max_slack ≥ 1e-3`):** Post-hoc re-spec motivated by Opus's Cycle 18 Phase 2 Part B §3a verifier diagnostic showing spurious near-threshold $E^+$ edges (`slack ~ 2–40e-6` vs `τ_σ = 1e-6`).
+   - **All-$S_1$-edges bounded-$a$ (`[-2, 2]`) second-order LP (`F3`):** Post-hoc re-spec relative to Cycle 18's `w`-tight rows + `|a| ≤ 100`, motivated by Stage 1 `F3`.
+   - **Cycle 18's sealed verdicts remain unchanged and stand on their own record.** Both raw Cycle-18-compatible metrics (`E+_raw`, `jammed_raw`) and new robust metrics (`E+_robust`, `jammed_robust`) are reported side-by-side (`C7`).
+3. **`N_confirm` Read-Once Confirmatory Rule (`C5`, `assay I5.c`):**
+   - Independently verified by Opus Phase 1 (`exposure_scan.py`): **zero** prior optimization or archive exposure across all 10 integers in `N_confirm = {247, 264, 384, 364, 499, 517, 690, 704, 913, 928}` (pure mathematical $A_2$ shell norms were used at design time and are disclosed; `cycle16_a2_baselines.json` contains none of these 10 integers).
+   - **Read-once rule:** Zero pilot or tuning runs are permitted on `N_confirm`. `confirm_peeks` budget $= 1$. Any re-run on `N_confirm` after viewing results immediately demotes `N_confirm` to exploratory `[E]` data.
 
 ---
 
-## 2. Shared Exact Oracles, Solver Policy & Self-Contained Witness Persistence (`assay I2.b`)
+## 1. Strict Exposure Stratification & Equal-Budget Isolation (`B3`, `C8`)
+
+1. **Primary Unexposed Confirmatory Holdout `N_confirm` (5 Matched Peak/Cliff Pairs = 10 Integers, Identical 16-Run Budget Each):**
+   - Pair 1: `(peak=247, cliff=264)` — $c_{247}(A_2) = 0.4097$, $c_{264}(A_2) = 0.0617$ ($\Delta_{A_2} = +0.3480$)
+   - Pair 2: `(peak=384, cliff=364)` — $c_{384}(A_2) = 0.3534$, $c_{364}(A_2) = 0.0592$ ($\Delta_{A_2} = +0.2942$) *(Orientation note `C8`: Pair 2 has `cliff < peak` whereas Pairs 1, 3, 4, 5 have `cliff > peak`; size-drift impact is negligible relative to the `0.06`/`0.04` thresholds and is noted in the report.)*
+   - Pair 3: `(peak=499, cliff=517)` — $c_{499}(A_2) = 0.3918$, $c_{517}(A_2) = 0.0645$ ($\Delta_{A_2} = +0.3273$)
+   - Pair 4: `(peak=690, cliff=704)` — $c_{690}(A_2) = 0.3619$, $c_{704}(A_2) = 0.0228$ ($\Delta_{A_2} = +0.3391$)
+   - Pair 5: `(peak=913, cliff=928)` — $c_{913}(A_2) = 0.2965$, $c_{928}(A_2) = -0.0115$ ($\Delta_{A_2} = +0.3080$)
+2. **Equal-Budget Rule (`B3`, `assay I5.e`):**
+   Every integer $n \in N_{\text{confirm}}$ receives **identically 16 runs** (Seeds `0..15` enumerated in §3.1 — note `t1_a2_origin` and `t1_a2_reul3_origin` are already Seeds `0` and `3` for every $n \in N_{\text{confirm}}$!). **Zero** extra runs are added to `n = 247` or any other integer in `N_confirm`.
+3. **Disclosed Exposed Descriptive Strata (NEVER Pooled Into Gates A or C):**
+   - Part B re-audits committed Cycles 15–18 archives (`71` Tier-A KKT runs + archived `506 kick_2` JSON + `18` Part-3B winners).
+   - Part C additionally evaluates `a2_disk_origin` and `a2_reul3_origin` (`max_iter = 600`) on disclosed exposed `[103, 127, 169, 217]` ONLY, reported in a strictly separate descriptive table.
+
+---
+
+## 2. Shared Exact Oracles, KKT Criterion, Solver Policy & Self-Contained Persistence (`C2`, `C3`, `C7`, `C9`)
 
 1. **Exact Dyadic-Integer Separation & $c_n$ Oracle (`[V]`):**
-   - All final configurations are verified via common-denominator exact integer arithmetic (`Fraction(float(x))`). For $n \le 400$, full all-pairs brute force is mandatory; for $n > 400$, margin-rigorous screened exact arithmetic is used (and full all-pairs brute force is run on every certified witness and every per-$n$ winner!).
-2. **3-Step LP Fallback Chain (`solve_lp_fallback`):**
-   - Step 1: `highs-ds` (default tolerances, `time_limit = 10.0`), Step 2: `highs-ipm` (`time_limit = 10.0`), Step 3: `highs-ds` (`presolve = False`, `time_limit = 10.0`).
-   - Log `status2_retry_event` on **both** Step 1 and Step 2 (fixing Cycle 18 Part A note `n6.1`).
-   - Distinct terminal statuses: `ok`, `infeasible_all_solvers` (excluded from determinate rigidity counts and reported separately alongside `n_unknown`), `solver_unknown`.
-3. **Robust Slack-Floored Stage-2 $E^+$ Rule (Fixing Cycle 18 Spurious-$E^+$ Artifact):**
-   - On the Stage-1 core $S_1$, identify active struts (`tol_active = 1e-9`) and solve the $\sigma$-capped Stage-2 LP (`box = 10.0`, completion loop, $\tau_\sigma = 10^{-6}$) to obtain raw candidate set $E^+_{\text{raw}}$.
-   - **Mandatory Per-Edge Slack Floor:** For each candidate edge $e \in E^+_{\text{raw}}$, compute its maximum achievable unilateral slack $s_{\max}(e)$ on $S_1$ (`box = 10.0`, all struts $\ge 0$, all cables $\le 0$). Retain $e \in E^+_{\text{robust}}$ iff $s_{\max}(e) \ge 10^{-3}$. Report both $|E^+_{\text{raw}}|$ and $|E^+_{\text{robust}}|$.
-4. **`F1` Complete Full-$n$ Witness Extraction (Zero Blind-Spot on $E^+ = \emptyset$):**
-   - If $E^+_{\text{robust}} \neq \emptyset$, extract the full-$n$ rattler-lifted linear witness via the canonical-anchor L1 witness LP on $E^+_{\text{robust}}$.
-   - If $E^+_{\text{robust}} = \emptyset$ **and** Stage 1 found $\ge 1$ Round-0 strict single-vertex rattler, extract exact-integer certified single-vertex Round-0 release witnesses directly (testing up to all Round-0 rattlers against the full-$n$ exact dyadic-integer all-pairs + `sqSum` oracle at $\varepsilon \in \{10^{-2}, \dots, 10^{-8}\}$).
-   - Report both `certified_collective_release` ($E^+_{\text{robust}} > 0$) and `certified_any_full_n_release` (collective OR Round-0 rattler) separately so counts remain 100% comparable to Cycle 18!
-5. **Self-Contained Persistence (`assay I2.b`, `I7`):**
-   - For every per-$n$ winner, every jammed run, every polished configuration, and every Part B `[U]` #8 run, persist full `pts` (`float64` list) AND exact witness payloads (`anchor`, `v_rat` or `w_best`/`a_best`/`v_lift`, `eps_cert_max`, `sha256`) directly in `experiments/results/cycle19_peak_cliff_jamming_u8.json` (or companion gzipped JSON) so any verifier can check every `[V]` claim without re-running optimizers.
+   - Common-denominator exact integer arithmetic via `Fraction(float(x))`.
+   - Full all-pairs brute force for $n \le 400$ AND on **every** per-$n$ winner, **every** jammed run, and **every** certified witness regardless of $n$. Margin-rigorous screened exact oracle for non-winner $n > 400$ runs (disclosed explicitly).
+2. **Exact `kkt_certified` Definition (`C2`):**
+   A run is `kkt_certified = True` iff ALL four hold simultaneously:
+   - `strictly_unit_separated_exact == True` (`min_d2 ≥ 1` in exact dyadic integers),
+   - `stress_inf_res ≤ 1e-10` (minimum-residual nonnegative equilibrium self-stress on active graph at `tol_active = 1e-9`),
+   - `motzkin_ok == True` (`motzkin_delta ≤ 1e-10` on active graph at `tol_active = 1e-9`),
+   - active LP status is `ok` (not `solver_unknown`).
+3. **3-Step LP Fallback Chain (`solve_lp_fallback`):**
+   - Step 1: `highs-ds` (default tol, `time_limit = 10.0`); Step 2: `highs-ipm` (`time_limit = 10.0`); Step 3: `highs-ds` (`presolve = False`, `time_limit = 10.0`).
+   - Log `status2_retry_event` on **both** Step 1 and Step 2.
+   - Distinct statuses: `ok`, `infeasible_all_solvers` (reported alongside `n_unknown`, never counted as determinate rigidity), `solver_unknown`.
+4. **Robust vs Raw Stage-2 $E^+$ & Jamming Definitions (`C7`):**
+   - Raw Stage-2 candidate set $E^+_{\text{raw}}$: $\sigma$-capped LP on Stage-1 core $S_1$ (`box = 10.0`, completion loop, $\tau_\sigma = 10^{-6}$).
+   - Robust set $E^+_{\text{robust}} := \{e \in E^+_{\text{raw}} : s_{\max}(e) \ge 10^{-3}\}$, where $s_{\max}(e)$ is the maximum achievable unilateral slack of strut $e$ on $S_1$ (`box = 10.0`, all struts $\ge 0$, all cables $\le 0$).
+   - Report BOTH `jammed_raw` (`n_rattlers == 0 ∧ |E+_raw| == 0 ∧ nullity == 0 ∧ stage1/2/3 ok`) AND `jammed_robust` (`n_rattlers == 0 ∧ |E+_robust| == 0 ∧ nullity == 0 ∧ stage1/2/3 ok`). Primary Gate C uses `jammed_robust` and reports `jammed_raw` alongside it.
+5. **Complete `F1` Full-$n$ Witness Extraction (`C6`):**
+   - `certified_collective_release`: exact dyadic-integer all-pairs + `sqSum` certificate (`ε ∈ {10^-2..10^-8}`) from the full-$n$ rattler-lifted L1 witness LP on $E^+_{\text{robust}} \neq \emptyset$.
+   - `certified_round0_rattler_release`: exact dyadic-integer all-pairs + `sqSum` certificate from strict Round-0 single-vertex rattlers (tested whenever `n_round0_rattlers ≥ 1`).
+   - `certified_any_full_n_release := certified_collective_release ∨ certified_round0_rattler_release`. Both sub-flags are reported separately everywhere.
+6. **Runtime Planning & Non-Truncation Policy (`C3`):**
+   - Per-run SLTP cap: `max_iter = 600`, `r_init = 0.05`, `r_min = 1e-12`, per-LP `time_limit = 10.0` (3× Cycle 16's typical 140–214 termination step count).
+   - Planning target: ~12–25 min on 14 CPU workers (`OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1`). This planning estimate is **NOT** a stopping or truncation rule: all 160 runs on `N_confirm` and all Part B / Part C runs execute to their deterministic per-run termination condition. Any run failing to reach `kkt_certified = True` is counted in `n_unknown_runs` (`I4.b`).
+7. **Self-Contained Persistence (`C9`, `assay I2.b`):**
+   - Persist `pts_init` (exact initial seed coordinates passed to SLTP), `pts_final` (final float64 coordinates), AND exact rational witness payloads (`anchor`, `v_rat` or `w_best`/`a_best`/`v_lift`, `eps_cert_max`, `sha256`) for every per-$n$ winner, every jammed run, every Part B run, and every `N_confirm` run (in `experiments/results/cycle19_peak_cliff_jamming_u8.json` + gzipped coordinates/witness archive `experiments/results/cycle19_witnesses_and_coords.json.gz` with SHA-256 recorded in the main JSON!).
 
 ---
 
-## 3. Part A — Deciding `H2` vs `H3` on `N_confirm` (10 Unexposed Integers × 16 Runs = 160 Runs)
+## 3. Part A — Deciding `H2` vs `H3` on `N_confirm` (10 Unexposed Integers × 16 Deterministic Seeds = 160 Runs)
 
-### 3.1 Equal-Budget Multi-Topology Portfolio (`I5.e`)
-For every $n \in N_{\text{confirm}} = \{247, 264, 384, 364, 499, 517, 690, 704, 913, 928\}$, run exactly **16 deterministic runs** (4 seeds × 4 topologies, identical `max_iter = 1200`, `r_init = 0.05`, `r_min = 1e-12`, KKT polish to `stress_inf_res ≤ 1e-10`):
-1. **`T1_single_grain_a2` (4 seeds):** Best-Wyckoff disk (`origin`, `deep_hole`, `edge_mid`) + Reuleaux-3 cut (`seed = 100 + k`), testing pure step-cap unchoking (`1200` vs C16's `~150` steps).
-2. **`T2_armchair_belt_a2` (4 seeds):** Shifted $A_2$ core inside $B(0, R - h)$ ($h \in \{0.48, 0.52\}$) + deterministic unit-separated greedy circular outer ring on $\partial B(0, R)$, trimmed/padded to exact cardinality $n$, followed by SLTP polish.
-3. **`T3_vacancy_core_anneal` (4 seeds):** $A_2$ disk of $n + k_{\text{vac}}$ ($k_{\text{vac}} \in \{3, 6\}$) with deterministic interior/sub-boundary vacancy removal + smooth log-sum-exp diameter L-BFGS pre-relaxation (`200` iters) + SLTP polish.
-4. **`T4_multi_wedge_twin` (4 seeds):** 3-sector and 6-sector rotated-$A_2$ twin/polycrystal seeds (misorientation $\in \{10^\circ, 20^\circ, 30^\circ\}$) pre-relaxed via smooth-diameter L-BFGS (`200` iters) + SLTP polish.
+### 3.1 Complete Deterministic 16-Seed Enumeration (`B2`)
+For every $n \in N_{\text{confirm}}$, define deterministic per-run RNG `rng = np.random.default_rng(190000 + 100 * n + seed_id)` and target radius $R_n := \frac{1}{2}\sqrt{\frac{2\sqrt{3}}{\pi} n}$. All ties in lattice sorting use exact deterministic tuple `(key, atan2(y, x), x, y)`:
 
-For every run, record exact $c_n$ (`[V]`), KKT status (`stress_inf_res`, `motzkin_delta`), `a2_align_1deg`, `int_deg6_frac`, Stage-1/2/3 jamming audit, and exact full-$n$ release certificate.
+| `seed_id` | `seed_label` | Topology | Exact Parameters & Deterministic Cardinality Rule |
+|---:|---|---|---|
+| `0` | `t1_a2_origin` | `T1` | Center `(0, 0)`, exact $n$ closest $A_2$ points by `r²`, jitter `0.0` |
+| `1` | `t1_a2_deep_hole` | `T1` | Center `(1/2, √3/6)`, exact $n$ closest $A_2$ points by `r²`, jitter `1e-3` |
+| `2` | `t1_a2_edge_mid` | `T1` | Center `(1/2, 0)`, exact $n$ closest $A_2$ points by `r²`, jitter `1e-3` |
+| `3` | `t1_a2_reul3_origin` | `T1` | Center `(0, 0)`, exact $n$ smallest Reuleaux-3 score `r / r_reul3(θ)`, jitter `1e-3` |
+| `4` | `t2_belt_origin_h48` | `T2` | Center `(0, 0)`, carve $h = 0.48$, greedy ring on $\partial B(0, R_n)$ + trim/pad |
+| `5` | `t2_belt_origin_h52` | `T2` | Center `(0, 0)`, carve $h = 0.52$, greedy ring on $\partial B(0, R_n)$ + trim/pad |
+| `6` | `t2_belt_hole_h48` | `T2` | Center `(1/2, √3/6)`, carve $h = 0.48$, greedy ring on $\partial B(0, R_n)$ + trim/pad |
+| `7` | `t2_belt_hole_h52` | `T2` | Center `(1/2, √3/6)`, carve $h = 0.52$, greedy ring on $\partial B(0, R_n)$ + trim/pad |
+| `8` | `t3_vac3_origin` | `T3` | Center `(0, 0)`, $n + 3$ closest $A_2$, remove `k_vac = 3` in `[0.35, 0.85] R_n`, L-BFGS (`200`) |
+| `9` | `t3_vac6_origin` | `T3` | Center `(0, 0)`, $n + 6$ closest $A_2$, remove `k_vac = 6` in `[0.35, 0.85] R_n`, L-BFGS (`200`) |
+| `10` | `t3_vac3_hole` | `T3` | Center `(1/2, √3/6)`, $n + 3$ closest $A_2$, remove `k_vac = 3` in `[0.35, 0.85] R_n`, L-BFGS (`200`) |
+| `11` | `t3_vac6_hole` | `T3` | Center `(1/2, √3/6)`, $n + 6$ closest $A_2$, remove `k_vac = 6` in `[0.35, 0.85] R_n`, L-BFGS (`200`) |
+| `12` | `t4_wedge3_10deg` | `T4` | `M = 3` radial wedges, alternating `±5°` (misorientation `10°`), clash-resolve + L-BFGS (`200`) |
+| `13` | `t4_wedge3_20deg` | `T4` | `M = 3` radial wedges, alternating `±10°` (misorientation `20°`), clash-resolve + L-BFGS (`200`) |
+| `14` | `t4_wedge6_15deg` | `T4` | `M = 6` radial wedges, alternating `±7.5°` (misorientation `15°`), clash-resolve + L-BFGS (`200`) |
+| `15` | `t4_wedge6_30deg` | `T4` | `M = 6` radial wedges, alternating `±15°` (misorientation `30°`), clash-resolve + L-BFGS (`200`) |
 
-### 3.2 Pre-Registered Gate A Decision Rules (Mutually Exclusive & Exhaustive)
-Let $c^{\max}(n)$ be the maximum exact $c_n$ among strictly unit-separated, KKT-certified (`stress_inf_res ≤ 1e-10`) runs at $n \in N_{\text{confirm}}$ (require all 10 integers evaluable with $\ge 1$ KKT run; otherwise `Gate A-Inconclusive`). Define:
+- **Exact `T2` Trim/Pad Rule:** Take core $C = (A_2 - c) \cap B(0, R_n - h)$. Scan $\theta \in [0, 2\pi)$ in steps $\Delta\theta = 2\arcsin(1/(2 R_n)) + 10^{-9}$ from $\theta_0 = 0$, adding $R_n(\cos\theta, \sin\theta)$ whenever `dist ≥ 1` from all points in $C$ and all previously added ring points. If $|C \cup \text{ring}| > n$, remove excess ring points with largest index (or smallest nearest-neighbor gap, tie-break by angle) until cardinality $= n$; if $|C \cup \text{ring}| < n$, add closest remaining $A_2 - c$ points sorted by `(r², atan2, x, y)` until cardinality $= n$. Finally add jitter `1e-3` and rescale by `1 / min_dist` if `min_dist < 1`.
+- **Exact `T3` & `T4` Smooth Pre-Relaxation:** 200 iterations of SciPy `L-BFGS-B` minimizing $J(X) = \frac{1}{\beta}\log\sum_{i<j} e^{\beta \|x_i - x_j\|^2} + 50\sum_{i<j}\max(0, 1.02^2 - \|x_i - x_j\|^2)^2$ ($\beta = 20 / R_n^2$), rescaling by `1 / min_dist` if `min_dist < 1` before SLTP polish (`max_iter = 600`).
+
+### 3.2 Pre-Registered Gate A Decision Rules & Sensitivity Decomposition (`C1`)
+Let $c^{\max}(n)$ be the maximum exact $c_n$ among `kkt_certified = True` runs at $n \in N_{\text{confirm}}$ (require all 10 integers to have $\ge 1$ `kkt_certified` run; else `Gate A-Inconclusive`). Define:
 - $\overline{c}_{\text{cliff,hi}} := \frac{1}{3}\bigl(c^{\max}(517) + c^{\max}(704) + c^{\max}(928)\bigr)$,
 - $\overline{c}_{\text{hi}} := \frac{1}{4}\bigl(c^{\max}(690) + c^{\max}(704) + c^{\max}(913) + c^{\max}(928)\bigr)$,
 - $\overline{\Delta c}_{\text{pair}} := \frac{1}{5}\sum_{j=1}^5 \bigl(c^{\max}(\text{peak}_j) - c^{\max}(\text{cliff}_j)\bigr)$.
 
-Outcomes (evaluated in exact order, mutually exclusive & exhaustive):
-1. **`Gate A-H2 (Optimizer/Cliff Artifact Confirmed, [E]):`** $\overline{c}_{\text{cliff,hi}} \ge 0.28$ **OR** $\overline{\Delta c}_{\text{pair}} \ge +0.06$.
-2. **`Gate A-H3 (Genuine Asymptotic Decay / Belt Ceiling, [E]):`** NOT `Gate A-H2`, AND $|\overline{\Delta c}_{\text{pair}}| < 0.04$ AND $\overline{c}_{\text{hi}} < 0.32$.
-3. **`Gate A-Inconclusive ([E]):`** Otherwise (or if any $n \in N_{\text{confirm}}$ has zero KKT-certified runs).
+Mutually exclusive & exhaustive outcomes (evaluated in order):
+1. **`Gate A-H2-CliffBreak ([E]):`** $\overline{c}_{\text{cliff,hi}} \ge 0.28$ (multi-topology / unchoked optimization breaks C16's `0.205–0.221` cliff ceiling, directly supporting optimizer-artifact hypothesis `H2`).
+2. **`Gate A-ShellPersist ([E]):`** NOT `Gate A-H2-CliffBreak`, AND $\overline{\Delta c}_{\text{pair}} \ge +0.06$ (Loeschian lattice-shell structure persists among best-found packings — confirming cliff-selection bias in C16's $c_n$ drop without by itself proving non-T1 optimizer escape; report mandatory descriptive sensitivity $\overline{\Delta c}_{\text{pair}}^{\text{no-T1}}$ and ratio $\overline{\Delta c}_{\text{pair}} / \overline{\Delta c}_{A_2}$ per `C1`).
+3. **`Gate A-H3 ([E]):`** Neither of the above, AND $|\overline{\Delta c}_{\text{pair}}| < 0.04$ AND $\overline{c}_{\text{hi}} < 0.32$ (multi-topology search lifts cliffs to match peaks and the shared high-$n$ envelope remains strictly bounded inside a modest boundary-belt ceiling).
+4. **`Gate A-Inconclusive ([E]):`** Otherwise (including any $n \in N_{\text{confirm}}$ with zero `kkt_certified` runs).
 
 ---
 
-## 4. Part B — Closing `F1`, `F3`, `[U]` #8, and `n = 1057` Status-4 Cleanly
+## 4. Part B — Replication (`F1`/`F3`) + Unobserved Post-Collision `[U]` #8 Closure & `1057` Status-4 (`B1`, `C4`)
 
-1. **Retrospective `F1` + Robust-$E^+$ Re-Audit (Disclosed Exposed Archives):**
-   - Re-audit all `71` Tier-A runs + `cycle18_c16_506_kick2_polished.json` + all `18` Part-3B winners with both `E+_robust` (`max_slack ≥ 1e-3`) and Round-0 rattler exact certification, reporting separate counts for collective vs Round-0 releases.
-2. **`F3` All-$S_1$-Edges Bounded-$a$ Second-Order Audit & Post-Collision Local-Minimum Closure of `[U]` #8 (`C15 n=217 a2_reul3_1`, `C16 n=697 a2_disk_02`):**
-   - **Step B2.1 (Archived Rational Saddle Check):** Re-run the second-order LP on `217` and `697` including **all** $S_1$ active struts (`tol = 1e-9`) with `|a| ≤ 2`, checking exact-integer brute-force strict $\rho^2$ decrease across $t \in \{10^{-2}, 10^{-3}, \dots, 10^{-7}\}$.
-   - **Step B2.2 (Post-Collision True Local-Minimum Test — Decides `[U]` #8!):**
-     - On `n = 217`: step along the exact-certified $t = 10^{-3}$ quadratic-arc direction (and `t = 2e-3, 5e-3`), then run high-precision SLTP polish (`r_min = 1e-14`, `max_iter = 600`) to close the `4e-3` inactive strut cleanly until `stress_inf_res < 1e-13` and zero near-active gaps lie in $(10^{-10}, 10^{-6})$.
-     - On `n = 697`: polish from archived coords (and small step along its kernel direction) with `r_min = 1e-14` to close the four `4.44e-8` near-active struts until `stress_inf_res < 1e-13` and zero gaps lie in $(10^{-10}, 10^{-6})$.
-     - Re-run Stage 1, Stage 2 (`E+_robust`), Stage 3 (SVD kernel), and the all-$S_1$-edges bounded-$a$ second-order LP on the **post-collision true local minima** to determine whether `[U]` #8's quadratic descent persists at the true local optimum, converts to a first-order flex, or terminates in a second-order-rigid / jammed minimum.
-3. **`n = 1057` Status-4 Resolution (`C16 n=1057 a2_disk_06` & `a2_reul3_15`):**
-   - Test rescaled box (`box = 1.0`, `box = 5.0`, `box = 10.0`) and `scipy.optimize.linprog` dual/IPM + exact-Fraction stress verification on both `[U]` runs; record cleanly as `[V]`/`[E]` if resolved or `[U]` if still numerically ill-conditioned.
+1. **Step B1 (Pre-Documented Replication — Disclosed Exposed Archives):**
+   Re-audit all `71` Tier-A KKT runs + `cycle18_c16_506_kick2_polished.json` + all `18` Part-3B winners with both `E+_raw`/`E+_robust` and separate `certified_collective_release` vs `certified_round0_rattler_release` flags.
+2. **Step B2.1 (Pre-Documented Replication — Archived Rational Saddle Check):**
+   Re-run the all-$S_1$-active-edges bounded-$a$ (`[-2, 2]`) second-order LP on archived `C15 n=217 a2_reul3_1` and `C16 n=697 a2_disk_02`, checking exact-integer brute-force ladders across $t \in \{10^{-2}, \dots, 10^{-7}\}$.
+3. **Step B2.2 (Unobserved Confirmatory Local-Minimum Audit — Decides `[U]` #8, `C4`):**
+   - **On `C15 n=217 a2_reul3_1`:** Starting from archived coords shifted along the Step B2.1 exact quadratic arc at each pinned step $t_{\text{init}} \in \{10^{-3}, 2\times 10^{-3}, 5\times 10^{-3}\}$ (rescaled to exact unit separation if needed), run high-precision SLTP polish (`r_init = 1e-3`, `r_min = 1e-14`, `max_iter = 600`). Select the best strictly unit-separated post-collision configuration with `stress_inf_res < 1e-13` and zero inactive gaps in $(10^{-10}, 10^{-6})$.
+   - **On `C16 n=697 a2_disk_02`:** Starting from archived coords (`t_init = 0`) and shifted `t_init = 1e-5` along its Step B2.1 kernel mode, run the same high-precision SLTP polish (`r_init = 1e-4`, `r_min = 1e-14`, `max_iter = 600`) to close its four `4.44e-8` near-active struts, selecting the best strictly unit-separated point with `stress_inf_res < 1e-13` and zero inactive gaps in $(10^{-10}, 10^{-6})$.
+   - **Pre-Registered Mutually Exclusive & Exhaustive Classification (evaluated on each post-collision point in exact order):**
+     1. `polish_failed_target`: failed to achieve `stress_inf_res < 1e-13` or zero gaps in $(10^{-10}, 10^{-6})$;
+     2. `converted_to_first_order_flex`: Stage-2 `|E+_robust| > 0` (with exact full-$n$ release certificate checked);
+     3. `second_order_descent_persists`: `|E+_robust| == 0`, Stage-3 `nullity > 0`, AND all-$S_1$-edges bounded-$a$ (`[-2, 2]`) LP yields a qualifying consecutive pair $(t_k, t_{k+1})$ with exact-integer strict $\rho^2$ decrease, $|\Delta\rho^2/\rho^2| \ge 10^{-8}$, $\kappa^* > 10^{-7}$, and $q(t_k), q(t_{k+1}) \in [0.5, 2.0]\,\kappa^*(1 + 1/D^2)$;
+     4. `second_order_rigid_or_jammed`: `|E+_robust| == 0` AND (`nullity == 0` OR $\kappa^* \le 10^{-7}$);
+     5. `inconclusive_sub_threshold`: otherwise (e.g. $\kappa^* > 10^{-7}$ with $|\Delta\rho^2/\rho^2| < 10^{-8}$ or no qualifying consecutive pair).
+4. **Step B3 (Unobserved Diagnostic — `n = 1057` Status-4 Resolution):**
+   Test rescaled Stage-2 boxes (`box ∈ {1.0, 5.0, 10.0}`) with `highs-ds`, `highs-ipm`, and `presolve=False` on `C16 n=1057 a2_disk_06` and `a2_reul3_15`, recording exact dual/primal residuals and reporting cleanly as `[E]`/`[V]` if certified or `[U]` if all boxes return status 4.
 
 ---
 
-## 5. Part C — Stress-Testing `H1` vs `H4` (Jammed-Packing Ceiling at $n > 91$)
+## 5. Part C — Stress-Testing `H1` vs `H4` (Jammed-Packing Ceiling Above $n = 91$, `B3`, `C6`, `C7`)
 
-- Audit jamming (`n_stage1_rattlers == 0`, `E+_robust == 0`, `nullity == 0`, KKT-certified) across:
-  1. All `160` unexposed runs on `N_confirm` (`247..928`), AND
-  2. Dedicated symmetry-preserving origin runs (`a2_disk_origin`, `a2_reul3_origin`, `max_iter = 1200`) on `[103, 127, 169, 217, 247]` (reported separately for exposed `[103, 127, 169, 217]` vs unexposed `247`).
-- **Pre-Registered Gate C Outcomes (on `N_confirm`, mutually exclusive & exhaustive):**
-  1. **`Gate C-H1-Alert (Competitive Jamming Above 91, [E]):`** At least one KKT-certified `completely_unilaterally_jammed` run on `N_confirm` achieves $c_{\text{jam}}(n) \ge c^{\max}(n) - 10^{-5}$ (tying or beating all flexible runs at the same $n$).
-  2. **`Gate C-H4-Penalty (Quantitative Jamming Penalty Confirmed, [E]):`** Zero `Gate C-H1-Alert` events, all 10 `N_confirm` winners have exact-certified full-$n$ releases (`certified_any_full_n_release = True`), AND every jammed run found on `N_confirm` trails $c^{\max}(n)$ by at least $+0.08$ (including the case of zero jammed runs).
-  3. **`Gate C-Inconclusive ([E]):`** Otherwise (e.g., jammed run trails by $(10^{-5}, 0.08)$, or a winner fails exact release certification / has `solver_unknown`).
+- **Primary Confirmatory Stratum (`N_confirm`, 160 Equal-Budget Runs, Zero Extra Runs):**
+  Evaluate both `jammed_robust` and `jammed_raw` across all `160` runs on `N_confirm`.
+- **Separate Exposed Descriptive Stratum (NEVER Pooled Into Gate C):**
+  Run `a2_disk_origin` and `a2_reul3_origin` (`max_iter = 600`) on disclosed exposed `[103, 127, 169, 217]` (8 runs total) and report in a separate descriptive table.
+- **Pre-Registered Gate C Outcomes (on `N_confirm` using `jammed_robust`, mutually exclusive & exhaustive):**
+  1. **`Gate C-H1-Alert (Competitive Jamming Above 91, [E]):`** At least one `kkt_certified` AND `jammed_robust` run on `N_confirm` achieves $c_{\text{jam}}(n) \ge c^{\max}(n) - 10^{-5}$.
+  2. **`Gate C-H4-Penalty (Quantitative Jamming Penalty Confirmed, [E]):`** Zero `Gate C-H1-Alert` events, all 10 `N_confirm` winners have `certified_any_full_n_release == True` (with `n_collective_certified_winners` reported separately per `C6`), AND every `jammed_robust` run found on `N_confirm` trails $c^{\max}(n)$ by at least $+0.08$ (including the case of zero jammed runs).
+  3. **`Gate C-Inconclusive ([E]):`** Otherwise (e.g., a jammed run trails by $(10^{-5}, 0.08)$, any winner fails exact release certification, or any `N_confirm` integer has zero `kkt_certified` runs).

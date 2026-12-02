@@ -61,3 +61,11 @@
 3. **Track 2 — Pre-Sealed Cycle 19 Empirical Audit (`docs/specs/cycle19_peak_cliff_jamming_and_u8_spec.md` + `experiments/audit_c19_peak_cliff_jamming_u8.py`):**
    - Part A (`H2` vs `H3` on 5 unexposed peak/cliff pairs × 4 topologies), Part B (`F1`+`F3`+`[U]` #8 post-collision closure + `1057` status-4 + persisted exact witnesses), Part C (`H1` vs `H4` jammed-ceiling stress-test).
 4. **Killed / Deferred:** `H5` and `H7(a)` killed; Lean proofs of $\limsup c_n < \frac{\sqrt{3}}{2}$ and `H4` deferred beyond Cycle 19.
+
+---
+
+## Addendum (Phase 1 Opus `xhigh` Audit Note `N1-2` & `N2-1`)
+- Per `docs/verifications/cycle19_phase1_opus_audit.md`:
+  1. **Constant correction (`N1-2`):** Instantiating Track 1A's `(3/2) * δ * √n` off-lattice defect theorem with Track 1B's `δ = 1/250` yields the sharper constant **`(3 / 500) * √n`** (`0.006 √n`), superseding the looser "`1/300 √n`" estimate in §§2–3 above. "Optimal exponent `1/2`" is scoped strictly as *optimal for this method* (armchair packings achieve `O(√n)` off-lattice points, though they are not proved minimisers).
+  2. **Radius floor (`N2-1`):** In Track 1B (`SixSectorBounds.lean`), guard-strip carving costs `37.5 / R` in `c_*`, so achieving `c_* ≥ 1/250` requires **`R₀ = 200,000`** (`c_* ≈ 0.004133 > 0.004`), rather than `R₀ = 50,000`.
+  3. **Spec superseding note:** `docs/specs/cycle19_peak_cliff_jamming_and_u8_spec.md` (`v2`) supersedes the draft parameters in §2.1.4 above (fixing `B1–B3` and `C1–C9`, including equal-budget `16` runs across all `10` integers of `N_confirm` with zero extra runs on `247`, and `max_iter = 600`).
