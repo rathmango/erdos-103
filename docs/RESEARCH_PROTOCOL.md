@@ -20,9 +20,10 @@ This document is the operational runbook for [AGENTS.md](../AGENTS.md).
 
 | Role | Agent | Model | Effort | Language | Dispatch ID | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_6b41bc08925e` *(Cycle 20 complete; spawn fresh uncontaminated session for Cycle 21)* | Cycle 20 complete |
+| Abduction Debate Partner | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_20157a21e3a5` *(Cycle 21 complete; spawn fresh uncontaminated session for Cycle 22)* | Cycle 21 complete |
 | Independent Data/Number Verifier (Primary) | `antigravity` (`agy`) | `claude-opus-5-5` | `high` *(max available in `agy`; `xhigh` is unsupported in `agy` CLI)* | English | `ctx_d708be1f8343` | quota cooldown (`keep-open`) |
-| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_3ae36d4e3a4a` *(Cycle 20 Phase 1 + Phase 2A & 2B complete)* | active (`keep-open`, reuse for Cycle 21+) |
+| Independent Data/Number Verifier (Fallback) | `claude` (Claude Code) | `opus` | `xhigh` | English | `ctx_aecf8072cc16` *(Cycle 21 Phase 1 + Phase 2A & 2B PASS; currently running Paper 2 preflight audit)* | active (`keep-open`, reuse for Cycle 22+) |
+| Paper 2 Isolated Author/Packager | `antigravity` (`agy`) | `gemini-4-carbon` | `high` | English | `ctx_0ad5ace3b264` *(isolated worktree `release-paper2-c20` @ `6808fcd`, awaiting Opus preflight audit)* | active (`keep-open`) |
 
 ## 3. Debate, Verification Logs & Formal Cross-References
 
