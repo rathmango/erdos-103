@@ -29,3 +29,5 @@ public import Erdos103.SecondOrderBounds
 public import Erdos103.Tensegrity2
 public import Erdos103.Tensegrity2Local
 public import Erdos103.SharpOler
+public import Erdos103.SharpOffLatticeAndStability
+public import Erdos103.SixSectorBounds
