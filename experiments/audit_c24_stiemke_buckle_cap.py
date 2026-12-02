@@ -4241,10 +4241,12 @@ def evaluate_gate_24a(
     buckle_runs: Dict[str, Dict[str, Any]],
     u_24a_ids: Sequence[str],
     buckle_certs: Dict[str, Dict[str, Any]],
-    open_counts: Dict[str, int],
+    open_counts: Dict[str, Optional[int]],
 ) -> Dict[str, Any]:
     """
     Mutually exclusive, exhaustive Spec v6 Gate 24A evaluator (exact Fraction, zero threshold loosening).
+    Distinguishes unavailable classifiers (open_counts[t] is None / skipped_classifier_unavailable)
+    from observed zero open candidates so incomplete classifier coverage can never claim Branch 4 support.
     """
     eps_1e5 = Fraction(1, 10**5)
     eps_1e6 = Fraction(1, 10**6)
@@ -4267,7 +4269,7 @@ def evaluate_gate_24a(
             ds = b.get("dispatch_status", "dispatched")
             if ds == "dispatched" and not b.get("exact_valid", False):
                 unresolved_reasons.append(f"invalid_q40:{bid}")
-            elif ds not in ("dispatched", "skipped_zero_open", "skipped_lt2_open"):
+            elif ds not in ("dispatched", "skipped_zero_open", "skipped_lt2_open", "skipped_classifier_unavailable"):
                 unresolved_reasons.append(f"unknown_dispatch_status:{bid}:{ds}")
 
     for t in T_24A:
@@ -4320,6 +4322,15 @@ def evaluate_gate_24a(
                 }
             cmp_cache[uid] = (c_base, c_ctrl)
 
+    classifier_incomplete_targets: List[str] = []
+    for t in T_24A:
+        t_has_unavail_slot = any(
+            buckle_runs[f"24A_bkl_{t}_{slot}"].get("dispatch_status") == "skipped_classifier_unavailable"
+            for slot in ("top1_2e3", "top2_2e3", "all_1e3", "all_4e3")
+        )
+        if open_counts.get(t) is None or t_has_unavail_slot:
+            classifier_incomplete_targets.append(t)
+
     # Branch 2: SUPPORT_H24_4_BucklingImproves_FullLabelledNearCore [V/E-hp]
     for t in T_24A:
         for uid in kicked_by_t[t]:
@@ -4338,6 +4349,7 @@ def evaluate_gate_24a(
                     "witness_run_id": uid,
                     "target": t,
                     "core_kind": cert_u.get("core_kind"),
+                    "classifier_incomplete_targets": classifier_incomplete_targets,
                 }
 
     # Branch 3: PARTIAL_H24_4_BucklingImprovesDefect_VerifiedPorous [V/E]
@@ -4357,10 +4369,13 @@ def evaluate_gate_24a(
                     "target": t,
                     "core_kind": cert_u.get("core_kind"),
                     "step6_status": cert_u.get("step6_status"),
+                    "classifier_incomplete_targets": classifier_incomplete_targets,
                 }
 
     # Branch 4: SUPPORT_H24_1_and_H24_5_CertifiedPorousRigidSubcores [V/E-hp]
     b4_failures: List[str] = []
+    for t in classifier_incomplete_targets:
+        b4_failures.append(f"classifier_unavailable:{t}")
     for t in T_24A:
         ct = certs_24a[f"24A_cert_{t}"]
         if not _is_rigid_cert_ok(ct):
@@ -4370,7 +4385,7 @@ def evaluate_gate_24a(
         max_rho_lo = ct["step7"]["max_rho_lo_frac"]
         if max_rho_lo < eps_1e6:
             b4_failures.append(f"cert_rho_lt_1e6:{t}:{ct['step7']['max_rho_lo_str']}")
-    if not any(int(open_counts.get(t, 0)) >= 1 for t in T_24A):
+    if not any(open_counts.get(t) is not None and int(open_counts[t]) >= 1 for t in T_24A):
         b4_failures.append("zero_unilateral_open_across_all_T24A")
     for t in T_24A:
         for uid in kicked_by_t[t]:
@@ -4389,11 +4404,13 @@ def evaluate_gate_24a(
         return {
             "verdict": "SUPPORT_H24_1_and_H24_5_CertifiedPorousRigidSubcores [V/E-hp]",
             "open_counts": dict(open_counts),
+            "classifier_incomplete_targets": [],
         }
 
     # Branch 5: Exact complement
     return {
         "verdict": "INCONCLUSIVE_Arm24A_MixedOrRankDeficientOrControlMatched [E]",
+        "classifier_incomplete_targets": classifier_incomplete_targets,
         "sub_reasons": b4_failures,
     }
 
@@ -4983,6 +5000,19 @@ def run_smoke_tests() -> None:
     open_c = {t: 2 for t in T_24A}
     # Branch 4 (Support H24-1/H24-5)
     assert evaluate_gate_24a(certs_24a_base, bkl_runs_base, u24a_base, bkl_certs_base, open_c)["verdict"].startswith("SUPPORT_H24_1_and_H24_5")
+    # Incomplete classifier coverage (1 target unavailable, 3 valid) -> MUST NOT claim Branch 4 support!
+    bkl_runs_unavail = dict(bkl_runs_base)
+    u24a_unavail = [uid for uid in u24a_base if not (uid.startswith("24A_bkl_697_c22win_") and not uid.endswith("_ctrl_nokick"))]
+    for slot in ("top1_2e3", "top2_2e3", "all_1e3", "all_4e3"):
+        bkl_runs_unavail[f"24A_bkl_697_c22win_{slot}"] = {
+            "dispatch_status": "skipped_classifier_unavailable",
+            "classifier_stress_source": "uncapped_lp_failed",
+            "n_unilateral_open": None,
+            "exact_valid": False,
+        }
+    open_c_unavail: Dict[str, Optional[int]] = {t: (None if t == "697_c22win" else 2) for t in T_24A}
+    g24a_unavail = evaluate_gate_24a(certs_24a_base, bkl_runs_unavail, u24a_unavail, bkl_certs_base, open_c_unavail)
+    assert g24a_unavail["verdict"].startswith("INCONCLUSIVE_Arm24A") and g24a_unavail["classifier_incomplete_targets"] == ["697_c22win"], g24a_unavail
     # Branch 2 (FullLabelledNearCore even when 1483 baseline & ctrl are Branch Ia!)
     certs_ia1483 = dict(certs_24a_base)
     certs_ia1483["24A_cert_1483_d6_c22win"] = _mk_cert(Fraction(3, 10), Fraction(3, 10), 24, 24, s6="unverified_arch_or_rank_def")
@@ -5166,7 +5196,7 @@ def run_full_sealed(workers: int = 8) -> None:
             "1483_d6_c22win": (xs_1483, ys_1483, or_1483),
         }
         open_cands_24a: Dict[str, List[Dict[str, Any]]] = {}
-        open_counts_24a: Dict[str, int] = {}
+        open_counts_24a: Dict[str, Optional[int]] = {}
         classifier_stress_sources: Dict[str, str] = {}
         buckle_runs: Dict[str, Dict[str, Any]] = {}
         uncon_futs: Dict[concurrent.futures.Future, Tuple[str, str]] = {}  # fut -> (arm, run_id)
@@ -5176,7 +5206,8 @@ def run_full_sealed(workers: int = 8) -> None:
             ct = certs_24a[f"24A_cert_{t}"]
             # S2-B5 + V6-B5: Run buckling classifier strictly on PRE-D2-PEEL (V_stress_0, E_stress_0, w_stress_0)
             # ONLY when w_stress_0_source == "uncapped_eplus_lp" (never silently substituting pool weights!),
-            # regardless of Step 6 Weyl status (fixes Trap 3!)
+            # regardless of Step 6 Weyl status (fixes Trap 3!). When unavailable, record open_counts=None
+            # and tag kicked slots skipped_classifier_unavailable (never conflating missing with observed zero).
             if ct.get("oracle85_valid"):
                 P_b = ints_to_norm_f64(ct["xs85"], ct["ys85"], int(ct["oracle_q85"]["min_d2_int"]))
                 D_b = float(ct["oracle_q85"]["D_lo_f64"])
@@ -5186,13 +5217,14 @@ def run_full_sealed(workers: int = 8) -> None:
                 D_b = float(or_b["D_lo_f64"])
             src_w0 = str(ct.get("w_stress_0_source", "missing"))
             classifier_stress_sources[t] = src_w0
-            if (
+            classifier_ok = (
                 src_w0 == "uncapped_eplus_lp"
                 and len(ct.get("v_stress_0", [])) > 0
                 and len(ct.get("w_stress_0", [])) == (
                     len(ct.get("struts_stress_0", [])) + len(ct.get("cables_stress_0", []))
                 )
-            ):
+            )
+            if classifier_ok:
                 # Convert baseline Q40 P0 for classifier geometry when Branch Ib nudged R_rigid
                 xs_b0, ys_b0, or_b0 = base_inputs_t24a[t]
                 P_cls = ints_to_norm_f64(xs_b0, ys_b0, int(or_b0["min_d2_int"]))
@@ -5200,11 +5232,13 @@ def run_full_sealed(workers: int = 8) -> None:
                 cands = classify_unilateral_buckling_candidates(
                     P_cls, D_cls, ct["v_stress_0"], ct["struts_stress_0"], ct["cables_stress_0"], ct["w_stress_0"]
                 )
+                open_cands_24a[t] = cands
+                open_counts_24a[t] = len(cands)
             else:
                 cands = []
-            open_cands_24a[t] = cands
-            open_counts_24a[t] = len(cands)
-            print(f"  [24A-Classifier] {t}: stress_source={src_w0}, n_unilateral_open = {len(cands)}")
+                open_cands_24a[t] = []
+                open_counts_24a[t] = None
+            print(f"  [24A-Classifier] {t}: stress_source={src_w0}, n_unilateral_open = {open_counts_24a[t]}")
 
             # Slot 1: ctrl_nokick (ALWAYS dispatched)
             rid_ctrl = f"24A_bkl_{t}_ctrl_nokick"
@@ -5221,6 +5255,15 @@ def run_full_sealed(workers: int = 8) -> None:
             ]
             for sname, k_take, amp, skip_tag in slot_specs:
                 rid = f"24A_bkl_{t}_{sname}"
+                if not classifier_ok:
+                    buckle_runs[rid] = {
+                        "run_id": rid,
+                        "dispatch_status": "skipped_classifier_unavailable",
+                        "classifier_stress_source": src_w0,
+                        "n_unilateral_open": None,
+                        "exact_valid": False,
+                    }
+                    continue
                 min_req = 1 if k_take != 2 else 2
                 if len(cands) < min_req:
                     buckle_runs[rid] = {
