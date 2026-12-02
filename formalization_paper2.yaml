@@ -92,20 +92,24 @@ sources:
     relationship: "background"
     note: >-
       Proves non-lattice structure of minimal-diameter packings for large n (see also Schürmann,
-      Doc. Math. 11 (2006), 393-406). Formalized uniformly across all unit-separated planar
-      lattices in Erdos103/SecondOrderBounds.lean via our explicit armchair defect floor and
-      LatticeSecondOrder.lean.
+      On packing spheres into containers (about Kepler's finite sphere packing problem),
+      Doc. Math. 11 (2006), 393-406, arXiv:math/0506200). Formalized uniformly across all
+      unit-separated planar lattices in Erdos103/SecondOrderBounds.lean via our explicit
+      armchair defect floor and LatticeSecondOrder.lean.
   - title: "Minimal N-point diameters and f-best-packing constants in R^d"
     authors:
-      - "Sergiy V. Borodachov"
+      - "Andriy V. Bondarenko"
       - "Douglas P. Hardin"
       - "Edward B. Saff"
     type: "paper"
-    location: "Proceedings of the American Mathematical Society 142 (2014), arXiv:1204.4403"
+    location: "Proceedings of the American Mathematical Society 142(3), 981-988 (2014), arXiv:1204.4403"
     relationship: "background"
     note: >-
-      Establishes 0 <= secondOrderDefect n <= 2; sharpened here in Lean 4 to
+      Establishes N^(1/d) Delta_d^(-1/d) - 2 <= D_d(N) <= N^(1/d) Delta_d^(-1/d) (for d = 2,
+      0 <= secondOrderDefect n <= 2); sharpened here in Lean 4 to
       10^-5 <= liminf secondOrderDefect n <= limsup secondOrderDefect n <= sqrt(3)/2.
+      (Erratum note: docstrings in frozen Erdos103/SecondOrderBounds.lean misspell the first
+      author as Borodachov; the primary-source AMS/arXiv first author is Andriy V. Bondarenko.)
   - title: "Second-order rigidity and prestress stability for tensegrity frameworks"
     authors:
       - "Robert Connelly"
@@ -165,9 +169,13 @@ status:
     naming collisions inside the single-file Mathlib-only ChallengePaper2.lean while leaving
     all prior Erdos103/*.lean modules strictly untouched). Erdős Problem #103 itself
     (h(n) -> infinity) remains open.
-    Theorems carrying the hypothesis h n < top are unconditionally non-vacuous at n in {3..7}
+    Theorems carrying the hypothesis h n < top (at fixed n, excluding the eventual statement
+    eventually_lattice_defect_gt_pow_five) are unconditionally non-vacuous at n in {3..7}
     (by Paper 1's h n = 1 for n <= 7) and characterize structural obstructions in the open
-    finite-multiplicity regime for larger n. Pre-sealed empirical audits (Cycles 15-18) live
+    finite-multiplicity regime for larger n. The compared statement Paper2.card_le_sharp_oler
+    carries the always-satisfiable Reinhardt perimeter hypothesis perim_le inherited from
+    CyclicPoly (discharged for the canonical convex-hull enumeration by
+    Erdos103.BezdekFodor8.exists_cyclicPoly). Pre-sealed empirical audits (Cycles 15-18) live
     in experiments/ and are documented separately from the Lean kernel certificates.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -356,16 +364,19 @@ fidelity:
     Core definitions match FormalConjectures/ErdosProblems/103.lean and Paper 1
     (PALOMAR-2026-11-30-000030) verbatim while remaining self-contained over Mathlib in
     ChallengePaper2.lean. Zero set_option maxHeartbeats, zero native_decide, zero sorry, and
-    zero non-standard axioms appear anywhere in the 12 new Solution modules. Pillar 1 (all 9
-    theorems, including Oler 1961, limsup <= sqrt(3)/2, liminf >= 10^-5, universal lattice
-    collapse, and unconditional planar lattice exclusion), Pillar 2's plateau sharpness,
+    zero non-standard axioms appear anywhere in the 12 new Solution modules. Pillar 1's 8
+    asymptotic/defect/lattice theorems are 100% unconditional; Paper2.card_le_sharp_oler
+    carries the always-satisfiable Reinhardt perimeter hypothesis perim_le inherited from
+    CyclicPoly (discharged for the canonical convex-hull enumeration of any non-collinear
+    finite set by Erdos103.BezdekFodor8.exists_cyclicPoly). Pillar 2's plateau sharpness,
     Omega(n^{1/4}) extreme-point growth, and n = 11 bounds, Pillar 3's extreme-vertex degree
     bound and first-order equilibrium self-stress, and Pillar 4's second-order blocking-stress
-    duality and rattler-lifted non-optimality theorem are 100% unconditional. Theorems carrying
-    the hypothesis h n < top are unconditionally non-vacuous at n in {3..7} (by Paper 1's
-    h_eq_one_of_le_seven) and express structural obstructions in the open finite-multiplicity
-    regime for larger n. The empirical jamming/release census (Cycles 15-18) is clearly
-    separated from formal Lean theorems in paper2/erdos103_paper2.tex.
+    duality and rattler-lifted non-optimality theorem are 100% unconditional. Fixed-n theorems
+    carrying the hypothesis h n < top (excluding the eventual statement
+    eventually_lattice_defect_gt_pow_five) are unconditionally non-vacuous at n in {3..7} (by
+    Paper 1's h_eq_one_of_le_seven) and express structural obstructions in the open
+    finite-multiplicity regime for larger n. The empirical jamming/release census (Cycles 15-18)
+    is clearly separated from formal Lean theorems in paper2/erdos103_paper2.tex.
 
 review:
   status: "agent-reviewed"

@@ -74,20 +74,20 @@ Throughout, for any finite set $A \subset \R^2$, write $E := \ext(A)$ for its ex
 
 \begin{theorem}[Sharp Oler / Folkman--Graham packing and asymptotic defect ceiling; \texttt{SharpOler.lean}]
 \label{thm:sharp-oler}
-Let $A \subset \R^2$ be a finite unit-separated set whose extreme points form a convex $m$-gon $P$ ($m \ge 3$) of area $\operatorname{Area}(P)$ and perimeter $\operatorname{Perim}(P)$. Then unconditionally:
+Let $A \subset \R^2$ be a finite unit-separated set whose extreme points form a convex $m$-gon $P$ ($m \ge 3$) of area $\operatorname{Area}(P)$ and perimeter $\operatorname{Perim}(P)$. Then:
 \begin{equation}
   |A| \le \frac{2}{\sqrt{3}}\,\operatorname{Area}(P) + \frac{1}{2}\,\operatorname{Perim}(P) + 1.
   \label{eq:oler}
 \end{equation}
-Consequently, for every $n \ge 3$,
+Consequently, unconditionally for every $n \ge 3$,
 \[
   0 \le c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)},
 \]
 with global bound $c_n \le \frac{11}{10}$ for all $n \in \N$ and sharp asymptotic ceiling $\limsup_{n\to\infty} c_n \le \frac{\sqrt{3}}{2} \approx 0.8660254$.
 \end{theorem}
 
-\begin{remark}[Attribution]
-Inequality~\eqref{eq:oler} is the classical sharp packing theorem of Oler~\cite{Oler1961} (settling Zassenhaus's conjecture; simplified by Folkman and Graham~\cite{FolkmanGraham1969}; cf.\ Groemer~\cite{Groemer1960}). Combined with the isodiametric and Barbier inequalities, it sharpens the Borodachov--Hardin--Saff~\cite{BHS2014} bound $0 \le c_n \le 2$ (and our intermediate \texttt{VoronoiPacking.lean} bound $\limsup c_n \le 1$) to the exact classical constant $\sqrt{3}/2$. Our formal proof is self-contained and measure-theoretic via the $\frac{\sqrt{3}}{4}$-parallel body, requiring no triangulation of the point set (Section~\ref{sec:oler}).
+\begin{remark}[Attribution and formalization note]
+Inequality~\eqref{eq:oler} is the classical sharp packing theorem of Oler~\cite{Oler1961} (settling Zassenhaus's conjecture; simplified by Folkman and Graham~\cite{FolkmanGraham1969}; cf.\ Groemer~\cite{Groemer1960}). Combined with the isodiametric and Barbier inequalities, it sharpens the Bondarenko--Hardin--Saff~\cite{BondarenkoHardinSaff2014} bound $0 \le c_n \le 2$ (and our intermediate \texttt{VoronoiPacking.lean} bound $\limsup c_n \le 1$) to the exact classical constant $\sqrt{3}/2$. In the self-contained Comparator specification \texttt{ChallengePaper2.lean}, \texttt{Paper2.card\_le\_sharp\_oler} carries the always-satisfiable Reinhardt perimeter bound \texttt{perim\_le} inherited from \texttt{CyclicPoly} (discharged for the canonical convex-hull enumeration of every non-collinear finite set by \texttt{BezdekFodor8.exists\_cyclicPoly}, and eliminated in the resulting unconditional bounds on $c_n$). Our formal proof is self-contained and measure-theoretic via the $\frac{\sqrt{3}}{4}$-parallel body, requiring no triangulation of the point set (Section~\ref{sec:oler}).
 \end{remark}
 
 \begin{theorem}[Explicit positive asymptotic defect floor and unconditional planar lattice exclusion; \texttt{LatticeSecondOrder.lean}, \texttt{SecondOrderBounds.lean}]
@@ -104,7 +104,7 @@ Inequality~\eqref{eq:oler} is the classical sharp packing theorem of Oler~\cite{
 \end{theorem}
 
 \begin{remark}[Relation to prior work]
-Non-lattice optimality of large-$n$ planar circle packings was proved by Sch\"urmann~\cite{Schurmann2002,Schurmann2006}, answering a question of Erd\H{o}s. To our knowledge, an explicit uniform positive asymptotic lower bound on $c_n = \sqrt{\frac{2\sqrt{3}}{\pi}n} - D(n)$ had not previously been formalized or stated with an explicit constant (cf.~\cite{BHS2014}, which gives $0 \le c_n \le 2$); part~(1) establishes $10^{-5} \le \liminf c_n$ via a completely closed-form mod-4 armchair boundary modification of $A_2$, and part~(3) removes the $h(n) < \infty$ condition from the lattice dichotomy of~\cite{JeongPaper1} uniformly over all planar lattices.
+Non-lattice optimality of large-$n$ planar circle packings was proved by Sch\"urmann~\cite{Schurmann2002} (see also~\cite{Schurmann2006}), answering a question of Erd\H{o}s. To our knowledge, an explicit uniform positive asymptotic lower bound on $c_n = \sqrt{\frac{2\sqrt{3}}{\pi}n} - D(n)$ had not previously been formalized or stated with an explicit constant (cf.\ Bondarenko--Hardin--Saff~\cite{BondarenkoHardinSaff2014}, which proves $N^{1/d}\Delta_d^{-1/d} - 2 \le D_d(N) \le N^{1/d}\Delta_d^{-1/d}$, i.e.\ $0 \le c_n \le 2$ for $d = 2$); part~(1) establishes $10^{-5} \le \liminf c_n$ via a completely closed-form mod-4 armchair boundary modification of $A_2$, and part~(3) removes the $h(n) < \infty$ condition from the lattice dichotomy of~\cite{JeongPaper1} uniformly over all planar lattices.
 \end{remark}
 
 \subsection{Pillar 2: Sharp Plateau Elimination, Hull/Defect Scaling, and $n = 11$ Geometry}
@@ -219,7 +219,7 @@ Alongside the formal proofs above, we executed pre-registered sequential linear 
     C15 & 217 & \texttt{a2\_reul3\_1} & 0.369195 & 208 / 4 & \textbf{Certified} & $10^{-3}$ / yes \\
     C15 & 331 & \texttt{a2\_disk\_1} & 0.347062 & 321 / 2 & \textbf{Certified} & $10^{-2}$ / yes \\
     C16 & 331 & \texttt{a2\_disk\_04} & 0.330820 & $E^+ = 0$ & (not run: $E^+=0$) & --- \\
-    C16 & 506 & \texttt{a2\_disk\_06} & 0.240725$^\dagger$ & \texttt{unknown}$^*$ & \texttt{solver\_unknown}$^*$ & (post-hoc $10^{-7}$)$^*$ \\
+    C16 & 506 & \texttt{a2\_disk\_06} & 0.240725$^\dagger$ & 491 / 19$^*$ & \texttt{solver\_unknown}$^*$ & (post-hoc $10^{-7}$)$^*$ \\
     C16 & 697 & \texttt{a2\_disk\_02} & 0.289675 & 684 / 3 & \textbf{Certified} & $10^{-4}$ / yes \\
     C16 & 902 & \texttt{a2\_disk\_06} & 0.204763 & 881 / 4 & \textbf{Certified} & $10^{-3}$ / yes \\
     C16 & 1057 & \texttt{a2\_disk\_04} & 0.221397 & 1035 / 18 & \textbf{Certified} & $10^{-7}$ / no \\
@@ -230,9 +230,9 @@ Alongside the formal proofs above, we executed pre-registered sequential linear 
 \end{table}
 
 \begin{itemize}
-  \item \textbf{Tier-A large-$n$ full-$n$ rattler-lifted release audit (71 KKT-certified runs, $n \in [127, 1057]$):} Stage~1 succeeded on $71/71$ runs ($[E]$; $3$ zero-rattler \texttt{curved\_hex\_0} controls are completely unilaterally jammed), Stage~2 succeeded on $63/71$ ($8$ HiGHS status-4 \texttt{solver\_unknown}, all at $n \ge 506$; $|E^+|$ is LP-tolerance-sensitive at $\pm 1$ edge for $n \ge 506$), and $39$ runs had $|E^+| > 0$. Exact dyadic-integer all-pairs verification certified \textbf{$32/71$ full-$n$ non-congruent equal/smaller-diameter releases} ($[V]$; $23$ contact-monotone robust), including $5/6$ $E^+ > 0$ per-file winners (Table~\ref{tab:tierA}). Run-level \texttt{n\_unknown} $= 11$ ($8$ Stage-2 $+$ $3$ witness), alongside $3$ \texttt{infeasible\_all\_solvers} (infeasible under the pre-registered $E^+$ rule, not determinate rigidity). The supplemental non-KKT run \texttt{C16 902 a2\_reul3\_09} was kept outside Tier~A ($[E]$, Stage~2 \texttt{solver\_unknown}).
-  \item \textbf{Second-order strict decrease test ($[U]$):} Under the pre-registered \texttt{thr\_kkt} $= 10^{-8}$ gate, $0/9$ winners yielded \texttt{certificate\_found} (leaving strict second-order descent at true local optima formally open). On the archived rational coordinates, exact-integer ladders exhibited sub-threshold quadratic scaling ($[E]$) matching $q(t) = \kappa^*(1 + 1/D^2)$ to 7 significant digits at $n = 697$ ($|\Delta\rho^2/\rho^2| = 1.70 \times 10^{-15}$) and at $n = 217$ ($2.54 \times 10^{-13}$).
-  \item \textbf{Medium-$n$ jamming crossover audit ($n \in [63, 136]$, 18 integers $\times$ 6 fixed seeds $= 108$ runs):} Independently re-verified by Opus \texttt{xhigh} with $108/108$ strictly unit-separated ($[V]$), $108/108$ KKT-certified ($\le 2.2\times 10^{-13}$), and $0/108$ stage mismatches. On the pre-registered 100\%-unexposed primary gate $N_{\mathrm{gate}} = \{97, 103, 115, 121\}$ (committed-archive exposure $[V]$), \textbf{0/4 winners were jammed} ($n = 97$: 8 rattlers, $c = 0.4276$; $n = 103$: 3 rattlers, $c = 0.4341$; $n = 115$: 9 rattlers, $c = 0.4601$; $n = 121$: 6 rattlers, $E^+ = 2$, nullity~1, certified full-$n$ release, $c = 0.4283$), firing \texttt{Gate H4-Death} ($[E]$: no recurring rigid jamming among best-of-6 SLTP KKT winners on $N_{\mathrm{gate}}$, without claiming global minimality). Across all 18 integers, only the known $k = 5$ Lubachevsky--Graham magic number $n = 91$ ($c_{91} = 0.450306$, $0$ rattlers, $E^+ = 0$, nullity~$0$) had a jammed winner, alongside two descriptive jammed non-winners ($n = 73$, $c = 0.3237$; $n = 97$, $c = 0.2379$).
+  \item \textbf{Tier-A large-$n$ full-$n$ rattler-lifted release audit (71 KKT-certified runs, $n \in [127, 1057]$):} Stage~1 succeeded on $71/71$ runs ($[E]$; the $3$ zero-rattler C15 \texttt{curved\_hex\_0} runs at $n = 127, 217, 331$ are completely unilaterally jammed), Stage~2 succeeded on $63/71$ ($8$ HiGHS status-4 \texttt{solver\_unknown}, all at $n \ge 506$; $|E^+|$ is LP-tolerance-sensitive at $\pm 1$ edge for $n \ge 506$), and $39$ runs had $|E^+| > 0$. Exact dyadic-integer all-pairs verification certified \textbf{$32/71$ full-$n$ non-congruent equal/smaller-diameter releases} ($[V]$; $23$ contact-monotone robust), including $5/6$ $E^+ > 0$ per-file winners (Table~\ref{tab:tierA}). For $n > 220$, the sealed script used float pre-screening with rigorous margins for exact $c_n$, and the independent verifier re-checked all 5 certified winners, the reproduced $n = 506$ polish, and all 108 Part~3B runs by full all-pairs exact-integer brute force; individual certificate vectors are deterministically reproducible via the sealed script (with SHA-256 hashes logged in the JSON) rather than persisted inline. Run-level \texttt{n\_unknown} $= 11$ ($8$ Stage-2 $+$ $3$ witness), alongside $3$ \texttt{infeasible\_all\_solvers} (infeasible under the pre-registered $E^+$ rule, not determinate rigidity). The supplemental non-KKT run \texttt{C16 902 a2\_reul3\_09} was kept outside Tier~A ($[E]$, Stage~2 \texttt{solver\_unknown}).
+  \item \textbf{Second-order strict decrease test ($[U]$):} Under the pre-registered \texttt{thr\_kkt} $= 10^{-8}$ gate, $0/9$ winners yielded \texttt{certificate\_found} (leaving strict second-order descent at true local optima formally open). On the archived rational coordinates, exact-integer ladders exhibited sub-threshold quadratic scaling ($[E]$) matching $q(t) = \kappa^*(1 + 1/D^2)$ to 7 significant digits at $n = 697$ (under the verifier's refined $\kappa^* = 0.0017014$, $|\Delta\rho^2/\rho^2| = 1.70 \times 10^{-15}$) and within $0.2\%$ at $n = 217$ ($2.54 \times 10^{-13}$).
+  \item \textbf{Medium-$n$ jamming crossover audit ($n \in [63, 136]$, 18 integers $\times$ 6 fixed seeds $= 108$ runs):} Independently re-verified by Opus \texttt{xhigh} with $108/108$ strictly unit-separated ($[V]$), $108/108$ KKT-certified ($\le 2.2\times 10^{-13}$), and $0/108$ stage mismatches. On the pre-registered 100\%-unexposed primary gate $N_{\mathrm{gate}} = \{97, 103, 115, 121\}$ (committed-archive exposure $[V]$), \textbf{0/4 winners were jammed} ($n = 97$: 8 rattlers, $c = 0.4276$; $n = 103$: 3 rattlers, $c = 0.4341$; $n = 115$: 9 rattlers, $c = 0.4601$; $n = 121$: 6 rattlers, $E^+ = 2$, nullity~1, certified full-$n$ release, $c = 0.4283$), firing \texttt{Gate H4-Death} ($[E]$: no recurring rigid jamming among best-of-6 SLTP KKT winners on $N_{\mathrm{gate}}$, without claiming global minimality). Across all 18 integers, only the known $k = 5$ Lubachevsky--Graham magic number $n = 91$ (in the disclosed prior-exposure stratum $N_{\mathrm{exp}}$; both \texttt{a2\_disk\_origin} winner and \texttt{curved\_hex\_ctrl} control at $c_{91} = 0.450306$, $0$ rattlers, $E^+ = 0$, nullity~$0$) had a jammed winner, alongside two descriptive jammed non-winners ($n = 73$, $c = 0.3237$; $n = 97$, $c = 0.2379$).
 \end{itemize}
 
 \section{Machine Verification}
@@ -241,10 +241,10 @@ All 31 theorems (Theorems~\ref{thm:sharp-oler}--\ref{thm:rattler-lift}) are chec
 
 \begin{thebibliography}{10}
 
-\bibitem{BHS2014}
-S.~V.~Borodachov, D.~P.~Hardin, and E.~B.~Saff,
+\bibitem{BondarenkoHardinSaff2014}
+A.~V.~Bondarenko, D.~P.~Hardin, and E.~B.~Saff,
 \emph{Minimal $N$-point diameters and $f$-best-packing constants in $\R^d$},
-Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), arXiv:1204.4403.
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), no.~3, 981--988, arXiv:1204.4403.
 
 \bibitem{ConnellyWhiteley1996}
 R.~Connelly and W.~Whiteley,
@@ -288,8 +288,8 @@ Discrete Comput.\ Geom.\ \textbf{28} (2002), 389--403.
 
 \bibitem{Schurmann2006}
 A.~Sch\"urmann,
-\emph{Parametric density of finite circle packings},
-Doc.\ Math.\ \textbf{11} (2006), 393--406.
+\emph{On packing spheres into containers (about Kepler's finite sphere packing problem)},
+Doc.\ Math.\ \textbf{11} (2006), 393--406, arXiv:math/0506200.
 
 \bibitem{TorquatoStillinger2001}
 S.~Torquato and F.~H.~Stillinger,

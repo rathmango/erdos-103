@@ -29,7 +29,7 @@
    *(Alternative if a completely separate Zenodo Concept DOI is desired: push `release/paper2-c18` to a dedicated repo `rathmango/erdos-103-paper2`.)*
 2. **Palomar Registry Submission (NEW entry — do NOT pass `existing_id`!):**
    - **Repository:** `https://github.com/rathmango/erdos-103`
-   - **Commit SHA:** `<exact 40-char SHA of frozen release/paper2-c18>`
+   - **Commit SHA:** exact 40-character HEAD SHA of `release/paper2-c18` (obtain via `git rev-parse release/paper2-c18` after pushing; verify it matches the preflight-verified commit reported in the release summary)
    - **Options JSON:**
      ```json
      {

@@ -36,7 +36,9 @@ Erdős Problem #103 itself (`h(n) → ∞` as `n → ∞`) remains open.
    `HullDefectScaling`; 9 theorems):**
    - `Erdos103.Paper2.card_le_sharp_oler`: Oler (1961) / Folkman–Graham (1969) sharp packing
      inequality `|A| ≤ (2/√3) Area(v) + (1/2) Perim(v) + 1` (proved via `Q_{√3/4}(K)` without
-     point-set triangulation).
+     point-set triangulation; the compared statement carries the always-satisfiable Reinhardt
+     perimeter hypothesis `perim_le` inherited from `CyclicPoly` and discharged for the canonical
+     convex-hull enumeration by `Erdos103.BezdekFodor8.exists_cyclicPoly`).
    - `Erdos103.Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv`,
      `Erdos103.Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add`:
      `∀ n ≥ 3, secondOrderDefect n ≤ √3/2 + 3/(16 * minDiam n)` and `limsup secondOrderDefect n ≤ √3/2`.

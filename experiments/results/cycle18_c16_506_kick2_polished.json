@@ -1,9 +1,9 @@
 {
   "description": "Independently reproduced and exact-integer brute-force verified SLTP2 kick_2 polished coordinates for C16 n=506 a2_disk_06 (Cycle 18 Phase 2 Part B \u00a73c).",
   "provenance": {
-    "source_base_config": "experiments/results/cycle16_large_n_results.json :: n=506 a2_disk_06 (c_506 = 0.240724...)",
+    "source_base_config": "experiments/results/cycle16_h5_scaling.json :: n=506 a2_disk_06 (c_506 = 0.240724...)",
     "reproduction_script": "experiments/audit_c18_rattler_lifted_and_crossover.py (dbd0855, sha256=845d4f52...35be) :: run_sltp kick_2",
-    "verifier_reproduction": "Cycle 18 Phase 2 Part B independent verifier (Opus xhigh) repro_sltp2_506.py",
+    "verifier_reproduction": "Independently reproduced and brute-force exact-integer verified by Claude Opus xhigh (Cycle 18 Phase 2 Part B)",
     "source_npy_sha256": "1e23ce08706242fa70a86693f5f7d20a2751ce5cd571f34218479ef5b8aad8d5",
     "evidence_tag": "[V] exact-integer all-pairs brute force on these archived float64 coordinates"
   },
