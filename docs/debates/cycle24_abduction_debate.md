@@ -254,6 +254,7 @@ noncomputable def pocketConfig (B : Finset Plane) {k : ℕ} {F : Fin k → Finse
 def IsPocketSwitchFamily (A B : Finset Plane) {k : ℕ}
     (sz : Fin k → ℕ) (F : Fin k → Finset (Finset Plane)) : Prop :=
   BezdekFodor8.extremePts A ⊆ B ∧
+  (B : Set Plane) ⊆ convexHull ℝ ((BezdekFodor8.extremePts A : Finset Plane) : Set Plane) ∧
   IsSeparated' 1 (B : Set Plane) ∧
   B.card + ∑ i : Fin k, sz i = A.card ∧
   (∀ i : Fin k, ∀ P ∈ F i,
@@ -301,6 +302,7 @@ theorem two_pow_le_two_pi_minDiam_mul_h_of_pocketSwitchFamily {n k : ℕ}
 theorem h_eq_top_of_infinite_interior_pocket {n sz : ℕ} (hn : 3 ≤ n)
     {A B : Finset Plane} {𝒞 : Set (Finset Plane)}
     (hA : IsMinimiser n A) (hEB : BezdekFodor8.extremePts A ⊆ B)
+    (hB_hull : (B : Set Plane) ⊆ convexHull ℝ ((BezdekFodor8.extremePts A : Finset Plane) : Set Plane))
     (hsepB : IsSeparated' 1 (B : Set Plane)) (hcard : B.card + sz = n)
     (h𝒞_inf : 𝒞.Infinite)
     (h𝒞_valid : ∀ P ∈ 𝒞,
@@ -311,8 +313,10 @@ theorem h_eq_top_of_infinite_interior_pocket {n sz : ℕ} (hn : 3 ≤ n)
     h n = ⊤
 ```
 
+> **Phase 1 `A-B1` Addendum (Resolved before Implementation):** The independent Phase 1 audit (`docs/verifications/cycle24_phase1_codex_audit.md`) caught a missing fixed-shell hull containment hypothesis `(B : Set Plane) ⊆ convexHull ℝ ((BezdekFodor8.extremePts A : Finset Plane) : Set Plane)` in `IsPocketSwitchFamily` and `h_eq_top_of_infinite_interior_pocket` (refuted via the centered 7-point unit hexagon with `B = H ∪ {(10, 0)}`, `k = 0`). Both declarations above are re-locked with the missing containment hypothesis restored prior to Lean implementation and Phase 1 re-audit.
+
 ---
 
 ## 5. Converged Track 2 Specification
 
-Detailed pre-registered experimental protocol, exact oracles, seeds, run matrix, runtime budgets, and decision gates are locked in `docs/specs/cycle24_stiemke_buckle_cap_spec.md` (`cycle24-stiemke-buckle-cap-v1`).
+Detailed pre-registered experimental protocol, exact oracles, seeds, run matrix, runtime budgets, and decision gates are locked in `docs/specs/cycle24_stiemke_buckle_cap_spec.md` (`cycle24-stiemke-buckle-cap-v2`, resolving Phase 1 blockers `B-B1`–`B-B7`, pins `B-P1`–`B-P6`, and reporting notes `B-N1`–`B-N2`).
