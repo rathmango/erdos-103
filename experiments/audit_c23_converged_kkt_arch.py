@@ -3842,8 +3842,8 @@ def run_sealed(n_workers: int = 8) -> None:
     # Extract persisted P_init coordinates
     def load_c20_pts(key: str) -> Tuple[np.ndarray, float]:
         rec = c20_data[key]
-        xs = [int(s) for s in rec["xs_int"]]
-        ys = [int(s) for s in rec["ys_int"]]
+        xs = [int(s) for s in rec["xs_int_str"]]
+        ys = [int(s) for s in rec["ys_int_str"]]
         ora = exact_c_from_bigints(xs, ys)
         return ora["P_norm"], ora["c_exact"]
 
