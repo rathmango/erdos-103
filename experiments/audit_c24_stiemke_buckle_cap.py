@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Erdos Problem #103 — Cycle 24 Track 2 Sealed Investigation
-Spec ID: cycle24-stiemke-buckle-cap-v5
+Spec ID: cycle24-stiemke-buckle-cap-v6
 
 Self-contained script (zero imports from audit_c19_* or any prior experiment script).
 Implements:
@@ -62,7 +62,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 N_CONFIRM: Set[int] = {247, 264, 364, 384, 499, 517, 690, 704, 913, 928}
 TARGET_NS: Set[int] = {217, 506, 697, 1165, 1261, 1395, 1483, 1573}
-SMOKE_ALLOWED_NS: Set[int] = {4, 7, 91, 92, 151}
+SMOKE_ALLOWED_NS: Set[int] = {4, 7, 91, 151}
 
 PINNED_ALLOWLIST: Dict[str, str] = {
     "experiments/results/cycle20_u8_highprec_coords.json.gz":
@@ -475,17 +475,33 @@ _HIGHS_CROSSOVER_OFF_CACHED: Any = None
 def _probe_highs_crossover_off() -> Any:
     """
     Auto-probe SciPy/HiGHS `run_crossover` disable option ("off" on SciPy >= 1.14 / 1.18.1,
-    False on older HiGHS) on a 2x2 bounded toy LP (S2-B1).
+    False on older HiGHS) on a 5-variable interior-face LP (Spec v6 §1.3, V6-B3):
+      min -u  s.t.  w1+w2+w3+w4 = 2,  u - w_i <= 0 (i=1..4),  0 <= w_i <= 10,  0 <= u <= 0.25.
+    Enabled crossover snaps to a vertex (e.g. [0.25, 0.25, 0.25, 1.25]); disabled crossover
+    returns the analytic center [0.5, 0.5, 0.5, 0.5] with explicit crossover_nit == 0.
+    Raises RuntimeError if neither option produces verified interior telemetry (zero fail-open).
     """
     global _HIGHS_OPT_WARNINGS_CAPTURED
-    c_t = np.array([-1.0, -1.0], dtype=np.float64)
-    A_t = np.array([[1.0, 1.0]], dtype=np.float64)
-    b_t = np.array([1.0], dtype=np.float64)
+    c_t = np.array([0.0, 0.0, 0.0, 0.0, -1.0], dtype=np.float64)
+    A_eq_t = np.array([[1.0, 1.0, 1.0, 1.0, 0.0]], dtype=np.float64)
+    b_eq_t = np.array([2.0], dtype=np.float64)
+    A_ub_t = np.array(
+        [
+            [-1.0, 0.0, 0.0, 0.0, 1.0],
+            [0.0, -1.0, 0.0, 0.0, 1.0],
+            [0.0, 0.0, -1.0, 0.0, 1.0],
+            [0.0, 0.0, 0.0, -1.0, 1.0],
+        ],
+        dtype=np.float64,
+    )
+    b_ub_t = np.zeros(4, dtype=np.float64)
+    bounds_t = [(0.0, 10.0)] * 4 + [(0.0, 0.25)]
+    probe_errors: List[str] = []
     for val in ("off", False):
         opts = {
             "presolve": False,
             "run_crossover": val,
-            "maxiter": 20,
+            "maxiter": 50,
             "time_limit": 2.0,
             "threads": 1,
         }
@@ -493,10 +509,17 @@ def _probe_highs_crossover_off() -> Any:
             warnings.simplefilter("always")
             try:
                 res = optimize.linprog(
-                    c=c_t, A_ub=A_t, b_ub=b_t, bounds=[(0.0, 1.0), (0.0, 1.0)],
-                    method="highs-ipm", options=opts,
+                    c=c_t,
+                    A_ub=A_ub_t,
+                    b_ub=b_ub_t,
+                    A_eq=A_eq_t,
+                    b_eq=b_eq_t,
+                    bounds=bounds_t,
+                    method="highs-ipm",
+                    options=opts,
                 )
-            except Exception:
+            except Exception as exc:
+                probe_errors.append(f"{val!r}:exc={type(exc).__name__}:{exc}")
                 continue
         bad_warn = False
         for w in caught:
@@ -507,9 +530,22 @@ def _probe_highs_crossover_off() -> Any:
                 _HIGHS_OPT_WARNINGS_CAPTURED += 1
             else:
                 bad_warn = True
-        if not bad_warn and res.success and getattr(res, "crossover_nit", 0) == 0:
+        co_nit = getattr(res, "crossover_nit", None)
+        if (
+            not bad_warn
+            and res.success
+            and res.x is not None
+            and co_nit is not None
+            and int(co_nit) == 0
+            and 0.40 < float(np.min(res.x[:4])) <= float(np.max(res.x[:4])) < 0.60
+        ):
             return val
-    return "off"
+        probe_errors.append(
+            f"{val!r}:ok={res.success},bad_warn={bad_warn},co_nit={co_nit},w={None if res.x is None else np.round(res.x[:4], 4).tolist()}"
+        )
+    raise RuntimeError(
+        "HiGHS crossover-disable probe failed (no fail-open permitted, V6-B3): " + "; ".join(probe_errors)
+    )
 
 
 def _get_highs_crossover_off() -> Any:
@@ -953,7 +989,7 @@ def _lbfgs_ratio_obj_grad_cartesian(
     beta: float = 200.0,
 ) -> Tuple[float, np.ndarray]:
     """
-    Scale-invariant smooth ratio objective (Spec v6 §2.2, S2-B7):
+    Fixed-temperature smooth-ratio surrogate objective (Spec v6 §2.2, S2-B7):
       Phi_ratio(P) = smax_beta(d_C^2) / max(smin_beta(d_S^2), 1e-6)
     where smax_beta(x) = (1/beta) log sum exp(beta x), smin_beta(x) = -(1/beta) log sum exp(-beta x).
     """
@@ -1724,6 +1760,9 @@ def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
         v_sup = sorted({v for e in sup_s + sup_c for v in e})
         if len(v_sup) >= 3 and len(sup_c) > 0 and len(sup_s) > 0:
             ep0 = _iterative_eplus_strip(P, v_sup, sup_s, sup_c, max_passes=20)
+    res2_co_raw = getattr(res2, "crossover_nit", None)
+    res2_co_nit = int(res2_co_raw) if res2_co_raw is not None else None
+
     if not ep0["ok"]:
         return {
             "ok": True,
@@ -1731,14 +1770,14 @@ def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
             "eplus0_ok": False,
             "t_sum": t_sum,
             "eps_sum": eps_sum,
-            "res2_crossover_nit": int(getattr(res2, "crossover_nit", 0) or 0),
-            "v_stress_0": v_init,
-            "struts_stress_0": init_struts,
-            "cables_stress_0": init_cables,
-            "w_stress_0": [edge_w_pool.get(("s", i, j), 0.0) for i, j in init_struts]
-            + [edge_w_pool.get(("c", i, j), 0.0) for i, j in init_cables],
+            "res2_crossover_nit": res2_co_nit,
+            "v_stress_0": [],
+            "struts_stress_0": [],
+            "cables_stress_0": [],
+            "w_stress_0": [],
+            "w_stress_0_source": "eplus_failed",
             "edge_w_pool": edge_w_pool,
-            "n_rat_stiemke_f64": n - len(v_init),
+            "n_rat_stiemke_f64": n,
             "n_rat_peel_strict": n_peel,
             "n_struts_pool": len(struts),
             "n_cables_pool": len(cables),
@@ -1750,10 +1789,10 @@ def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
     w_lp0 = _solve_uncapped_stress_lp_f64(P, vs0, ss0, cs0)
     if w_lp0 is not None:
         w_stress_0 = [float(x) for x in w_lp0]
+        w_stress_0_source = "uncapped_eplus_lp"
     else:
-        w_stress_0 = [edge_w_pool.get(("s", i, j), 0.0) for i, j in ss0] + [
-            edge_w_pool.get(("c", i, j), 0.0) for i, j in cs0
-        ]
+        w_stress_0 = []
+        w_stress_0_source = "uncapped_lp_failed"
 
     return {
         "ok": True,
@@ -1761,11 +1800,12 @@ def step1_stiemke_heuristic_f64(P: np.ndarray, D: float) -> Dict[str, Any]:
         "eplus0_ok": True,
         "t_sum": t_sum,
         "eps_sum": eps_sum,
-        "res2_crossover_nit": int(getattr(res2, "crossover_nit", 0) or 0),
+        "res2_crossover_nit": res2_co_nit,
         "v_stress_0": vs0,
         "struts_stress_0": ss0,
         "cables_stress_0": cs0,
         "w_stress_0": w_stress_0,
+        "w_stress_0_source": w_stress_0_source,
         "edge_w_pool": edge_w_pool,
         "n_rat_stiemke_f64": n - len(vs0),
         "n_rat_peel_strict": n_peel,
@@ -1783,16 +1823,21 @@ def _peel_deg_le_two_and_eplus_fixpoint(
 ) -> Dict[str, Any]:
     """
     Step 1B [E]: Alternating (deg <= 2 peel <-> E+ strip) fixed-point decomposition
-    (Spec v6 §2.3 Step 1B, Trap 1 resolution).
+    with explicit vertex lineage tracking (Spec v6 §2.3 Step 1B, Trap 1 & V6-B2).
     """
-    v_cur = list(verts)
+    v_init_set = set(verts)
+    v_cur = sorted(v_init_set)
     s_cur = list(struts)
     c_cur = list(cables)
     d2_peeled: List[int] = []
     d2_set: Set[int] = set()
+    non_peel_lost: List[int] = []
+    non_peel_set: Set[int] = set()
 
     for rnd in range(max_rounds):
-        # Inner loop: iteratively peel all vertices with total degree <= 2 in (s_cur U c_cur)
+        # Inner loop: iteratively peel all vertices with total degree <= 2 in (s_cur U c_cur).
+        # Keep v_cur explicitly (never rebuild from edge endpoints!) so newly isolated deg-0
+        # vertices are captured in d2_peeled on the next inner pass (V6-B2).
         while True:
             deg: Dict[int, int] = {v: 0 for v in v_cur}
             for i, j in s_cur:
@@ -1806,38 +1851,64 @@ def _peel_deg_le_two_and_eplus_fixpoint(
                 break
             low_set = set(low)
             for v in low:
-                if v not in d2_set:
+                if v not in d2_set and v not in non_peel_set:
                     d2_peeled.append(v)
                     d2_set.add(v)
             s_cur = [(i, j) for (i, j) in s_cur if i not in low_set and j not in low_set]
             c_cur = [(i, j) for (i, j) in c_cur if i not in low_set and j not in low_set]
-            v_cur = sorted({v for e in s_cur + c_cur for v in e})
+            v_cur = [v for v in v_cur if v not in low_set]
             if len(v_cur) < 3 or len(c_cur) == 0 or len(s_cur) == 0:
-                return {"ok": False, "reason": "peel_collapsed", "d2_peeled": sorted(d2_peeled)}
+                return {
+                    "ok": False,
+                    "reason": "peel_collapsed",
+                    "d2_peeled": sorted(d2_peeled),
+                    "non_peel_lost": sorted(non_peel_lost),
+                }
 
         ep = _iterative_eplus_strip(P_f64, v_cur, s_cur, c_cur, max_passes=20)
         if not ep["ok"]:
-            return {"ok": False, "reason": f"eplus_{ep['status']}", "d2_peeled": sorted(d2_peeled)}
+            return {
+                "ok": False,
+                "reason": f"eplus_{ep['status']}",
+                "d2_peeled": sorted(d2_peeled),
+                "non_peel_lost": sorted(non_peel_lost),
+            }
         dropped = ep["n_dropped_struts"] + ep["n_dropped_cables"]
-        v_cur = ep["v_stress"]
+        v_after_ep = sorted(ep["v_stress"])
+        ep_lost = set(v_cur) - set(v_after_ep)
+        for v in sorted(ep_lost):
+            if v not in d2_set and v not in non_peel_set:
+                non_peel_lost.append(v)
+                non_peel_set.add(v)
+        v_cur = v_after_ep
         s_cur = ep["struts"]
         c_cur = ep["cables"]
         if dropped == 0:
-            # Verify min_deg >= 3 holds simultaneously with E+ == empty!
+            # Verify min_deg >= 3 holds simultaneously with E+ == empty and exact vertex partition!
             deg_chk: Dict[int, int] = {v: 0 for v in v_cur}
             for i, j in s_cur + c_cur:
                 deg_chk[i] += 1
                 deg_chk[j] += 1
             if min(deg_chk.values()) >= 3:
+                v_cur_set = set(v_cur)
+                assert v_cur_set.issubset(v_init_set)
+                assert d2_set.isdisjoint(non_peel_set)
+                assert (v_init_set - v_cur_set) == (d2_set | non_peel_set)
                 return {
                     "ok": True,
                     "v_rigid": v_cur,
                     "struts": s_cur,
                     "cables": c_cur,
                     "d2_peeled": sorted(d2_peeled),
+                    "non_peel_lost": sorted(non_peel_lost),
                     "rounds": rnd + 1,
                 }
-    return {"ok": False, "reason": "fixpoint_cap", "d2_peeled": sorted(d2_peeled)}
+    return {
+        "ok": False,
+        "reason": "fixpoint_cap",
+        "d2_peeled": sorted(d2_peeled),
+        "non_peel_lost": sorted(non_peel_lost),
+    }
 
 
 def _select_nondegenerate_gauge(
@@ -2724,10 +2795,18 @@ def run_stage2_q85_certification(
     s_stress_0: List[Tuple[int, int]] = list(st1.get("struts_stress_0", []))
     c_stress_0: List[Tuple[int, int]] = list(st1.get("cables_stress_0", []))
     w_stress_0: List[float] = list(st1.get("w_stress_0", []))
-    n_outside_vstress0 = n - len(v_stress_0) if st1.get("ok") else n
+    w_stress_0_source: str = str(st1.get("w_stress_0_source", "step1_failed"))
+    n_outside_vstress0 = n - len(v_stress_0) if (st1.get("ok") and st1.get("eplus0_ok", False)) else n
 
-    def _finish_branch_ia(reason: str, d2_peeled_list: List[int], diag: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def _finish_branch_ia(
+        reason: str,
+        d2_peeled_list: List[int],
+        non_peel_lost_list: Optional[List[int]] = None,
+        diag: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
         """Step 6B [V]: Clean Branch Ia Q=10^85 coordinates on untouched P0_mp + Step 7 rho_indiv."""
+        npl_sorted = sorted(set(non_peel_lost_list or []))
+        d2_sorted = sorted(set(d2_peeled_list))
         with mp.workdps(120):
             xs85_b = [int(mp.nint(P0_mp[i][0] * Q85)) for i in range(n)]
             ys85_b = [int(mp.nint(P0_mp[i][1] * Q85)) for i in range(n)]
@@ -2741,18 +2820,18 @@ def run_stage2_q85_certification(
         else:
             ret_d = Fraction(999)
             or85_ok = False
-        # Non-core set R_rigid for Step 7: (A \ V_stress_0) U d2_peeled
-        if st1.get("ok") and len(v_stress_0) > 0:
+        # Explicitly named Branch Ia mobility probe set (NOT a certified core complement, V6-B2!)
+        if st1.get("ok") and st1.get("eplus0_ok", False) and len(v_stress_0) > 0:
             vs0_set = set(v_stress_0)
-            r_ia = sorted((set(range(n)) - vs0_set) | set(d2_peeled_list))
+            probe_ia = sorted((set(range(n)) - vs0_set) | set(d2_sorted))
         else:
-            r_ia = []
+            probe_ia = []
         if or85_ok:
-            st7_b = step7_certify_rho_indiv(xs85_b, ys85_b, int(or85_b["min_d2_int"]), int(or85_b["max_d2_int"]), r_ia)
+            st7_b = step7_certify_rho_indiv(xs85_b, ys85_b, int(or85_b["min_d2_int"]), int(or85_b["max_d2_int"]), probe_ia)
         else:
             st7_b = {
                 "step7_status": "failed_step7",
-                "n_outside_core": len(r_ia),
+                "n_outside_core": len(probe_ia),
                 "n_certified_mobile": 0,
                 "max_rho_lo_frac": Fraction(0),
                 "max_rho_hi_frac": Fraction(0),
@@ -2768,13 +2847,17 @@ def run_stage2_q85_certification(
             "oracle85_valid": or85_ok,
             "step7_status": st7_b["step7_status"],
             "n_v_stress_0": len(v_stress_0),
-            "n_v_rigid": len(v_stress_0) - len(d2_peeled_list) if len(v_stress_0) >= len(d2_peeled_list) else 0,
+            "n_v_rigid": 0,
             "n_outside_vstress0": n_outside_vstress0,
-            "n_d2_peeled": len(d2_peeled_list),
-            "n_outside_core": len(r_ia),
+            "n_d2_peeled": len(d2_sorted),
+            "n_non_peel_lost": len(npl_sorted),
+            "n_outside_core": len(probe_ia),
+            "n_branch_ia_mobility_probe_set": len(probe_ia),
             "n_certified_mobile": st7_b["n_certified_mobile"],
             "n_rat_stiemke_f64_step1": int(st1.get("n_rat_stiemke_f64", n)),
             "n_rat_peel_strict_step1": int(st1.get("n_rat_peel_strict", n)),
+            "w_stress_0_source": w_stress_0_source,
+            "res2_crossover_nit": st1.get("res2_crossover_nit"),
             "retention_drift_str": frac_to_dec_directed(ret_d, "u", 20),
             "labelled_eplus_empty_V": False,
             "first_order_rigid_core_algebraic_E_hp": False,
@@ -2789,8 +2872,9 @@ def run_stage2_q85_certification(
                 "ys_int_str": [str(y) for y in ys85_b],
                 "min_d2_int_str": or85_b.get("min_d2_int_str", "0"),
                 "max_d2_int_str": or85_b.get("max_d2_int_str", "0"),
-                "R_rigid": r_ia,
-                "d2_peeled": sorted(d2_peeled_list),
+                "branch_ia_mobility_probe_set": probe_ia,
+                "d2_peeled": d2_sorted,
+                "non_peel_lost": npl_sorted,
             },
             "v_stress_0": v_stress_0,
             "struts_stress_0": s_stress_0,
@@ -2807,8 +2891,9 @@ def run_stage2_q85_certification(
     # Step 1B [E]: Alternating (D_2 peel <-> E+ strip) fixed-point decomposition
     fp = _peel_deg_le_two_and_eplus_fixpoint(P0_f64, v_stress_0, s_stress_0, c_stress_0, max_rounds=10)
     d2_peeled: List[int] = list(fp.get("d2_peeled", []))
+    non_peel_lost: List[int] = list(fp.get("non_peel_lost", []))
     if not fp["ok"]:
-        return _finish_branch_ia(f"step1b:{fp.get('reason')}", d2_peeled)
+        return _finish_branch_ia(f"step1b:{fp.get('reason')}", d2_peeled, non_peel_lost)
 
     cand_verts = list(fp["v_rigid"])
     cand_struts = list(fp["struts"])
@@ -2822,66 +2907,73 @@ def run_stage2_q85_certification(
     gn = _chord_gn_polish_100d(P_mp, D_mp, cand_verts, cand_struts, cand_cables, max_steps=18)
     while not gn["converged"] and gn_drops < 15:
         m_s = len(cand_struts)
-        # Candidate outlier edges: |F_e| > 1e-50, prefer lowest w_pool then largest |F_e|
+        # Candidate outlier edges: |F_e| > 1e-50, ordered by lowest w_pool then largest |F_e| (Spec v6 §2.3 Step 2)
         drop_cands: List[Tuple[float, float, str, int]] = []
         for idx_s, e in enumerate(cand_struts):
             rf = float(gn["edge_res"][idx_s])
             if rf > 1e-50:
                 wp = w_pool.get(("s", e[0], e[1]), 0.0)
-                if wp < 1e-4:
-                    drop_cands.append((wp, -rf, "s", idx_s))
+                drop_cands.append((wp, -rf, "s", idx_s))
         for idx_c, e in enumerate(cand_cables):
             rf = float(gn["edge_res"][m_s + idx_c])
             if rf > 1e-50:
                 wp = w_pool.get(("c", e[0], e[1]), 0.0)
-                if wp < 1e-4:
-                    drop_cands.append((wp, -rf, "c", idx_c))
+                drop_cands.append((wp, -rf, "c", idx_c))
         if not drop_cands:
             break
         drop_cands.sort()
         _wp, _nrf, dkind, didx = drop_cands[0]
+        prev_cand_verts = set(cand_verts)
         if dkind == "s":
             cand_struts.pop(didx)
         else:
             cand_cables.pop(didx)
-        cand_verts = sorted({v for e in cand_struts + cand_cables for v in e})
         gn_drops += 1
-        # Re-enforce (D_2 <-> E+) fixed-point after any drop
-        fp_sub = _peel_deg_le_two_and_eplus_fixpoint(P0_f64, cand_verts, cand_struts, cand_cables, max_rounds=6)
-        d2_peeled = sorted(set(d2_peeled) | set(fp_sub.get("d2_peeled", [])))
+        # Re-enforce (D_2 <-> E+) fixed-point after GN drop; ANY vertex lost due to GN drop goes to non_peel_lost (V6-B2)
+        fp_sub = _peel_deg_le_two_and_eplus_fixpoint(P0_f64, cand_verts, cand_struts, cand_cables, max_rounds=10)
         if not fp_sub["ok"]:
-            return _finish_branch_ia(f"step2_re_peel:{fp_sub.get('reason')}", d2_peeled)
+            sub_lost = set(fp_sub.get("d2_peeled", [])) | set(fp_sub.get("non_peel_lost", []))
+            non_peel_lost = sorted((set(non_peel_lost) | sub_lost) - set(d2_peeled))
+            return _finish_branch_ia(f"step2_re_peel:{fp_sub.get('reason')}", d2_peeled, non_peel_lost)
         cand_verts = list(fp_sub["v_rigid"])
         cand_struts = list(fp_sub["struts"])
         cand_cables = list(fp_sub["cables"])
+        non_peel_lost = sorted((set(non_peel_lost) | (prev_cand_verts - set(cand_verts))) - set(d2_peeled))
         gn = _chord_gn_polish_100d(P0_mp, D0_mp, cand_verts, cand_struts, cand_cables, max_steps=18)
 
     if not gn["converged"]:
-        return _finish_branch_ia("failed_gn", d2_peeled, {"gn_max_res": str(gn["max_res"]), "gn_drops": gn_drops})
+        return _finish_branch_ia(
+            "failed_gn", d2_peeled, non_peel_lost, {"gn_max_res": str(gn["max_res"]), "gn_drops": gn_drops}
+        )
 
     P_mp = gn["P_mp"]
     D_mp = gn["D_mp"]
     P_pol_f64 = np.array([[float(P_mp[i][0]), float(P_mp[i][1])] for i in range(n)], dtype=np.float64)
 
     # Step 3 [E]: Post-GN E+ & min_deg >= 3 confirmation (with 1 retry if any edge drops)
-    ep_post = _iterative_eplus_strip(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=10)
+    ep_post = _iterative_eplus_strip(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=20)
     if not ep_post["ok"]:
-        return _finish_branch_ia(f"step3:{ep_post['status']}", d2_peeled)
+        return _finish_branch_ia(f"step3:{ep_post['status']}", d2_peeled, non_peel_lost)
     if ep_post["n_dropped_struts"] > 0 or ep_post["n_dropped_cables"] > 0:
-        fp2 = _peel_deg_le_two_and_eplus_fixpoint(P_pol_f64, ep_post["v_stress"], ep_post["struts"], ep_post["cables"], max_rounds=6)
-        d2_peeled = sorted(set(d2_peeled) | set(fp2.get("d2_peeled", [])))
+        prev_post_verts = set(cand_verts)
+        fp2 = _peel_deg_le_two_and_eplus_fixpoint(
+            P_pol_f64, ep_post["v_stress"], ep_post["struts"], ep_post["cables"], max_rounds=10
+        )
         if not fp2["ok"]:
-            return _finish_branch_ia(f"step3_re_peel:{fp2.get('reason')}", d2_peeled)
+            post_lost = (prev_post_verts - set(ep_post["v_stress"])) | set(fp2.get("d2_peeled", [])) | set(fp2.get("non_peel_lost", []))
+            non_peel_lost = sorted((set(non_peel_lost) | post_lost) - set(d2_peeled))
+            return _finish_branch_ia(f"step3_re_peel:{fp2.get('reason')}", d2_peeled, non_peel_lost)
         cand_verts, cand_struts, cand_cables = list(fp2["v_rigid"]), list(fp2["struts"]), list(fp2["cables"])
-        gn2 = _chord_gn_polish_100d(P_mp, D_mp, cand_verts, cand_struts, cand_cables, max_steps=15)
+        non_peel_lost = sorted((set(non_peel_lost) | (prev_post_verts - set(cand_verts))) - set(d2_peeled))
+        gn2 = _chord_gn_polish_100d(P_mp, D_mp, cand_verts, cand_struts, cand_cables, max_steps=18)
         if not gn2["converged"]:
-            return _finish_branch_ia("failed_gn_repolish", d2_peeled)
+            return _finish_branch_ia("failed_gn_repolish", d2_peeled, non_peel_lost)
         P_mp = gn2["P_mp"]
         D_mp = gn2["D_mp"]
         P_pol_f64 = np.array([[float(P_mp[i][0]), float(P_mp[i][1])] for i in range(n)], dtype=np.float64)
         ep_chk = _iterative_eplus_strip(P_pol_f64, cand_verts, cand_struts, cand_cables, max_passes=1)
         if not ep_chk["ok"] or ep_chk["n_dropped_struts"] > 0 or ep_chk["n_dropped_cables"] > 0:
-            return _finish_branch_ia("failed_eplus_confirm", d2_peeled)
+            return _finish_branch_ia("failed_eplus_confirm", d2_peeled, non_peel_lost)
 
     v_rigid = cand_verts
     s_rigid = cand_struts
@@ -2889,10 +2981,10 @@ def run_stage2_q85_certification(
     v_rigid_set = set(v_rigid)
     R_rigid = [i for i in range(n) if i not in v_rigid_set]
 
-    # Step 4 [E]: Uncapped interior self-stress LP + 120-digit M_pinv refinement with MANDATORY r_norm2 < 1e-80 guard
+    # Step 4 [E]: Uncapped interior self-stress LP + 120-digit M_pinv refinement with MANDATORY final-iterate r_norm2 < 1e-80 guard (V6-B4)
     w_f64 = _solve_uncapped_stress_lp_f64(P_pol_f64, v_rigid, s_rigid, c_rigid)
     if w_f64 is None:
-        return _finish_branch_ia("failed_stress_lp", d2_peeled)
+        return _finish_branch_ia("failed_stress_lp", d2_peeled, non_peel_lost)
     M_core_f64 = build_unit_eq_matrix_f64(P_pol_f64, v_rigid, s_rigid, c_rigid)
     nv = len(v_rigid)
     m_s = len(s_rigid)
@@ -2902,21 +2994,19 @@ def run_stage2_q85_certification(
     vmap = {v: idx for idx, v in enumerate(v_rigid)}
 
     with mp.workdps(120):
-        w_mp = [mp.mpf(float(x)) for x in w_f64]
-        r_norm2 = mp.mpf("inf")
-        for _ in range(15):
-            r_mp = [mp.mpf(0) for _ in range(2 * nv)]
+        def _eval_stress_residual_mp(w_vec_mp: Sequence[Any]) -> Tuple[List[Any], Any, Any]:
+            r_vec = [mp.mpf(0) for _ in range(2 * nv)]
             for col, (i, j) in enumerate(s_rigid):
                 vi, vj = vmap[i], vmap[j]
                 dx = P_mp[i][0] - P_mp[j][0]
                 dy = P_mp[i][1] - P_mp[j][1]
                 inv_d = mp.mpf(1) / mp.sqrt(dx * dx + dy * dy)
                 ux, uy = dx * inv_d, dy * inv_d
-                wc = w_mp[col]
-                r_mp[2 * vi] += ux * wc
-                r_mp[2 * vi + 1] += uy * wc
-                r_mp[2 * vj] -= ux * wc
-                r_mp[2 * vj + 1] -= uy * wc
+                wc = w_vec_mp[col]
+                r_vec[2 * vi] += ux * wc
+                r_vec[2 * vi + 1] += uy * wc
+                r_vec[2 * vj] -= ux * wc
+                r_vec[2 * vj + 1] -= uy * wc
             for k_c, (i, j) in enumerate(c_rigid):
                 col = m_s + k_c
                 vi, vj = vmap[i], vmap[j]
@@ -2924,13 +3014,18 @@ def run_stage2_q85_certification(
                 dy = P_mp[i][1] - P_mp[j][1]
                 inv_d = mp.mpf(1) / mp.sqrt(dx * dx + dy * dy)
                 ux, uy = dx * inv_d, dy * inv_d
-                wc = w_mp[col]
-                r_mp[2 * vi] -= ux * wc
-                r_mp[2 * vi + 1] -= uy * wc
-                r_mp[2 * vj] += ux * wc
-                r_mp[2 * vj + 1] += uy * wc
-            s_res = max(abs(x) for x in r_mp)
-            r_norm2 = mp.mpf(0) if s_res == 0 else mp.sqrt(sum(x * x for x in r_mp))
+                wc = w_vec_mp[col]
+                r_vec[2 * vi] -= ux * wc
+                r_vec[2 * vi + 1] -= uy * wc
+                r_vec[2 * vj] += ux * wc
+                r_vec[2 * vj + 1] += uy * wc
+            s_max = max(abs(x) for x in r_vec)
+            rn2 = mp.mpf(0) if s_max == 0 else mp.sqrt(sum(x * x for x in r_vec))
+            return r_vec, s_max, rn2
+
+        w_mp = [mp.mpf(float(x)) for x in w_f64]
+        for _ in range(15):
+            r_mp, s_res, r_norm2 = _eval_stress_residual_mp(w_mp)
             if r_norm2 < mp.mpf("1e-90"):
                 break
             r_scaled = np.array([float(x / s_res) for x in r_mp], dtype=np.float64)
@@ -2938,13 +3033,14 @@ def run_stage2_q85_certification(
             for idx_w in range(m):
                 w_mp[idx_w] = w_mp[idx_w] - s_res * mp.mpf(float(dw[idx_w]))
 
-        # Mandatory post-loop residual & positivity guard (Spec v6 §2.3 Step 4)
+        # V6-B4: Recompute residual explicitly on the FINAL returned w_mp AFTER loop exit!
+        _, _, r_norm2 = _eval_stress_residual_mp(w_mp)
         if r_norm2 >= mp.mpf("1e-80") or min(w_mp) <= 0:
-            return _finish_branch_ia("failed_stress_refine_guard", d2_peeled, {"r_norm2": str(r_norm2)})
+            return _finish_branch_ia("failed_stress_refine_guard", d2_peeled, non_peel_lost, {"r_norm2": str(r_norm2)})
         W_SCALE = 10 ** 100
         omega_rat = [Fraction(int(mp.nint(w * W_SCALE)), W_SCALE) for w in w_mp]
         if any(w <= 0 for w in omega_rat):
-            return _finish_branch_ia("failed_stress_quant", d2_peeled)
+            return _finish_branch_ia("failed_stress_quant", d2_peeled, non_peel_lost)
 
     # Step 5 [E]: Explicit 120-digit Second-Order Perpendicular/Open-Ray Nudge + Joint Multi-Rattler LP (S2-B4)
     rattler_lp_status = "skipped_empty_R"
@@ -2967,10 +3063,11 @@ def run_stage2_q85_certification(
                     min_m = mv
             return min_m
 
-        # 5a. Explicit second-order midpoint + perpendicular/open-ray nudge for tight/pinched R_rigid vertices
+        # 5a. Explicit second-order midpoint + chord-perpendicular / open-ray nudge for tight/pinched R_rigid vertices
         nudged_any = False
         with mp.workdps(120):
             D2_mp = D_mp * D_mp
+            midpoint_d2_thresh = (mp.mpf(2) - mp.mpf("1e-9")) ** 2
             for r_v in R_rigid:
                 cur_m = _vertex_margin_mp(r_v, P_mp[r_v][0], P_mp[r_v][1], P_mp, D2_mp)
                 if cur_m > mp.mpf("1e-11"):
@@ -2987,13 +3084,13 @@ def run_stage2_q85_certification(
                         rays_r.append((math.atan2(float(diff[1]), float(diff[0])), q, diff / max(dq, 1e-12), "s"))
                     elif dq >= D_pol_f64 - 1e-5:
                         rays_r.append((math.atan2(float(-diff[1]), float(-diff[0])), q, -diff / max(dq, 1e-12), "c"))
-                cand_starts: List[Tuple[Any, Any]] = [(P_mp[r_v][0], P_mp[r_v][1])]
-                esc_dirs: List[Tuple[float, float]] = []
+                cand_start_dirs: List[Tuple[Tuple[Any, Any], List[Tuple[Any, Any]]]] = []
+                esc_dirs: List[Tuple[Any, Any]] = []
                 if len(rays_r) == 0:
-                    esc_dirs = [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)]
+                    esc_dirs = [(mp.mpf(1), mp.mpf(0)), (mp.mpf(-1), mp.mpf(0)), (mp.mpf(0), mp.mpf(1)), (mp.mpf(0), mp.mpf(-1))]
                 elif len(rays_r) == 1:
                     u = rays_r[0][2]
-                    esc_dirs = [(float(u[0]), float(u[1]))]
+                    esc_dirs = [(mp.mpf(float(u[0])), mp.mpf(float(u[1])))]
                 else:
                     rays_r.sort(key=lambda t: (t[0], t[1]))
                     best_g = -1.0
@@ -3006,31 +3103,39 @@ def run_stage2_q85_certification(
                             best_i = k
                     j_next = (best_i + 1) % len(rays_r)
                     if abs(best_g - math.pi) <= 1e-2:
-                        # Antipodal pinch: try midpoint of (q1, q2) first if both are struts at dist >= 2 - 1e-9
+                        # Antipodal pinch: try midpoint of (q1, q2) first with exact chord perpendicular (Spec v6 §2.3 Step 5)
                         qa, qb = rays_r[best_i][1], rays_r[j_next][1]
                         if rays_r[best_i][3] == "s" and rays_r[j_next][3] == "s":
-                            dqab2 = (P_mp[qa][0] - P_mp[qb][0]) ** 2 + (P_mp[qa][1] - P_mp[qb][1]) ** 2
-                            if dqab2 >= mp.mpf("4") - mp.mpf("1e-8"):
-                                cand_starts.insert(0, (
-                                    (P_mp[qa][0] + P_mp[qb][0]) / mp.mpf(2),
-                                    (P_mp[qa][1] + P_mp[qb][1]) / mp.mpf(2),
+                            cdx = P_mp[qb][0] - P_mp[qa][0]
+                            cdy = P_mp[qb][1] - P_mp[qa][1]
+                            dqab2 = cdx * cdx + cdy * cdy
+                            if dqab2 >= midpoint_d2_thresh:
+                                clen = mp.sqrt(dqab2)
+                                chord_perps = [(-cdy / clen, cdx / clen), (cdy / clen, -cdx / clen)]
+                                cand_start_dirs.append((
+                                    ((P_mp[qa][0] + P_mp[qb][0]) / mp.mpf(2), (P_mp[qa][1] + P_mp[qb][1]) / mp.mpf(2)),
+                                    chord_perps,
                                 ))
                         u_ref = rays_r[best_i][2]
-                        esc_dirs = [(-float(u_ref[1]), float(u_ref[0])), (float(u_ref[1]), -float(u_ref[0]))]
+                        esc_dirs = [
+                            (mp.mpf(-float(u_ref[1])), mp.mpf(float(u_ref[0]))),
+                            (mp.mpf(float(u_ref[1])), mp.mpf(-float(u_ref[0]))),
+                        ]
                     elif best_g > math.pi - 1e-2:
                         th_esc = rays_r[best_i][0] + 0.5 * best_g + math.pi
-                        esc_dirs = [(math.cos(th_esc), math.sin(th_esc))]
+                        esc_dirs = [(mp.mpf(math.cos(th_esc)), mp.mpf(math.sin(th_esc)))]
+                cand_start_dirs.append(((P_mp[r_v][0], P_mp[r_v][1]), esc_dirs))
                 best_pos = (P_mp[r_v][0], P_mp[r_v][1])
                 best_m = cur_m
-                for sx, sy in cand_starts:
+                for (sx, sy), dirs_for_s in cand_start_dirs:
                     m_base = _vertex_margin_mp(r_v, sx, sy, P_mp, D2_mp)
                     if m_base > best_m:
                         best_m = m_base
                         best_pos = (sx, sy)
-                    for ux, uy in esc_dirs:
+                    for ux, uy in dirs_for_s:
                         for tau in (1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6):
-                            nx = sx + mp.mpf(tau) * mp.mpf(ux)
-                            ny = sy + mp.mpf(tau) * mp.mpf(uy)
+                            nx = sx + mp.mpf(tau) * ux
+                            ny = sy + mp.mpf(tau) * uy
                             mv = _vertex_margin_mp(r_v, nx, ny, P_mp, D2_mp)
                             if mv > best_m:
                                 best_m = mv
@@ -3142,14 +3247,14 @@ def run_stage2_q85_certification(
         ys85 = [int(mp.nint(P_mp[i][1] * Q85)) for i in range(n)]
     or85 = eval_exact_oracle_from_ints(xs85, ys85, Q85)
     if not or85["exact_valid"]:
-        return _finish_branch_ia("failed_q85_oracle", d2_peeled)
+        return _finish_branch_ia("failed_q85_oracle", d2_peeled, non_peel_lost)
 
     ret_drift = max(
         or85["c_hi_frac"] - oracle_q40["c_lo_frac"],
         oracle_q40["c_hi_frac"] - or85["c_lo_frac"],
     )
     if ret_drift > Fraction(1, 10**7):
-        return _finish_branch_ia("failed_retention", d2_peeled, {"ret_drift": frac_to_dec_directed(ret_drift, "u", 20)})
+        return _finish_branch_ia("failed_retention", d2_peeled, non_peel_lost, {"ret_drift": frac_to_dec_directed(ret_drift, "u", 20)})
 
     s85 = int(or85["min_d2_int"])
     b85 = int(or85["max_d2_int"])
@@ -3158,7 +3263,7 @@ def run_stage2_q85_certification(
     for i, j in s_rigid:
         d2 = (xs85[i] - xs85[j]) ** 2 + (ys85[i] - ys85[j]) ** 2
         if (d2 - s85) * scale70 > s85:
-            return _finish_branch_ia("failed_activity_res_strut", d2_peeled, {"edge": [i, j]})
+            return _finish_branch_ia("failed_activity_res_strut", d2_peeled, non_peel_lost, {"edge": [i, j]})
         rf = Fraction(d2 - s85, s85)
         if rf > max_s_res_frac:
             max_s_res_frac = rf
@@ -3166,24 +3271,39 @@ def run_stage2_q85_certification(
     for i, j in c_rigid:
         d2 = (xs85[i] - xs85[j]) ** 2 + (ys85[i] - ys85[j]) ** 2
         if (b85 - d2) * scale70 > s85:
-            return _finish_branch_ia("failed_activity_res_cable", d2_peeled, {"edge": [i, j]})
+            return _finish_branch_ia("failed_activity_res_cable", d2_peeled, non_peel_lost, {"edge": [i, j]})
         rf = Fraction(b85 - d2, s85)
         if rf > max_c_res_frac:
             max_c_res_frac = rf
 
     modp = modp_rank_unrounded_m_raw(xs85, ys85, v_rigid, s_rigid, c_rigid)
     if not modp["ok"]:
-        return _finish_branch_ia("failed_modp_rank", d2_peeled, {"modp": modp})
+        return _finish_branch_ia("failed_modp_rank", d2_peeled, non_peel_lost, {"modp": modp})
 
     wf = certify_weyl_rank_and_farkas(xs85, ys85, v_rigid, s_rigid, c_rigid, omega_rat)
     if not wf["ok"]:
-        return _finish_branch_ia(wf["status"], d2_peeled, {"modp": modp, "weyl_float_s_r": wf.get("weyl", {}).get("float_s_r")})
+        return _finish_branch_ia(wf["status"], d2_peeled, non_peel_lost, {"modp": modp, "weyl_float_s_r": wf.get("weyl", {}).get("float_s_r")})
 
-    # Step 7 [V]: Exact Fraction full-segment rho_indiv on ALL of R_rigid (including D_2_peeled!)
+    # Step 7 [V]: Exact Fraction full-segment rho_indiv on ALL of R_rigid (including D_2_peeled & non_peel_lost!)
     st7 = step7_certify_rho_indiv(xs85, ys85, s85, b85, R_rigid)
-    core_kind = (
-        "first_order_rigid_full_Vstress" if len(d2_peeled) == 0 else "first_order_rigid_subcore_after_D2_peel"
+
+    # V6-B2: Derive core_kind strictly from exact set lineage against V_stress_0
+    vs0_set = set(v_stress_0)
+    vr_set = set(v_rigid)
+    d2_set_final = set(d2_peeled)
+    npl_set_final = set(non_peel_lost)
+    assert vr_set.issubset(vs0_set), f"Lineage violation: V_rigid not subset of V_stress_0 ({run_label})"
+    assert d2_set_final.isdisjoint(npl_set_final), f"Lineage violation: d2_peeled overlaps non_peel_lost ({run_label})"
+    assert (vs0_set - vr_set) == (d2_set_final | npl_set_final), (
+        f"Lineage violation ({run_label}): |V_stress_0 \\ V_rigid|={len(vs0_set - vr_set)} "
+        f"!= |d2|+|non_peel|={len(d2_set_final)}+{len(npl_set_final)}"
     )
+    if vr_set == vs0_set:
+        core_kind = "first_order_rigid_full_Vstress"
+    elif len(npl_set_final) == 0 and (vs0_set - vr_set) == d2_set_final:
+        core_kind = "first_order_rigid_subcore_after_D2_peel"
+    else:
+        core_kind = "first_order_rigid_subcore_reduced"
 
     return {
         "run_label": run_label,
@@ -3196,12 +3316,15 @@ def run_stage2_q85_certification(
         "n_v_rigid": len(v_rigid),
         "n_outside_vstress0": n_outside_vstress0,
         "n_d2_peeled": len(d2_peeled),
+        "n_non_peel_lost": len(non_peel_lost),
         "n_outside_core": len(R_rigid),
         "n_certified_mobile": st7["n_certified_mobile"],
         "n_struts_stress": len(s_rigid),
         "n_cables_stress": len(c_rigid),
         "n_rat_stiemke_f64_step1": st1["n_rat_stiemke_f64"],
         "n_rat_peel_strict_step1": st1["n_rat_peel_strict"],
+        "w_stress_0_source": w_stress_0_source,
+        "res2_crossover_nit": st1.get("res2_crossover_nit"),
         "gn_drops": gn_drops,
         "rattler_lp_status": rattler_lp_status,
         "retention_drift_str": frac_to_dec_directed(ret_drift, "u", 20),
@@ -3224,6 +3347,7 @@ def run_stage2_q85_certification(
             "v_stress": v_rigid,
             "R_stress": R_rigid,
             "d2_peeled": sorted(d2_peeled),
+            "non_peel_lost": sorted(non_peel_lost),
             "struts_stress": s_rigid,
             "cables_stress": c_rigid,
             "omega_rat_num_str": [str(w.numerator) for w in omega_rat],
@@ -3236,6 +3360,7 @@ def run_stage2_q85_certification(
         "v_stress": v_rigid,
         "R_stress": R_rigid,
         "d2_peeled": sorted(d2_peeled),
+        "non_peel_lost": sorted(non_peel_lost),
         "struts_stress": s_rigid,
         "cables_stress": c_rigid,
         "omega_rat": omega_rat,
@@ -3344,12 +3469,8 @@ def exact_a2_diameter_peel(center_uv30: Sequence[int], n: int, max_steps: int = 
 
     def _diam_and_counts(pts: List[Tuple[int, int]]) -> Tuple[int, List[int]]:
         m_pts = len(pts)
-        # Only hull-like outer points can realize max; use exact integer max across top-200 norm points or all
-        arr = np.array([[a + 0.5 * b, SQRT3_HALF * b] for a, b in pts], dtype=np.float64)
-        try:
-            hv = list(spatial.ConvexHull(arr).vertices)
-        except Exception:
-            hv = list(range(m_pts))
+        # Exact integer convex hull via linear map (2*a + b, b) (det = +2 > 0 preserves all extreme vertices!)
+        hv, _ = exact_integer_convex_hull_ccw([2 * a + b for a, b in pts], [b for a, b in pts])
         b_max = 0
         for i_h in range(len(hv)):
             pa = pts[hv[i_h]]
@@ -4653,19 +4774,30 @@ def run_smoke_tests() -> None:
     cert91 = run_stage2_q85_certification(res91_brk["xs_q40"], res91_brk["ys_q40"], res91_brk["oracle_q40"], "smoke_n91_uncon")
     assert cert91["step6_status"] == "certified" and _is_rigid_cert_ok(cert91), f"Smoke n=91 Branch Ib failed: {cert91.get('step6_status')}"
 
-    # (b) unbowed D6 n=91 -> Branch Ia (second_order_arch_or_rank_deficient, oracle85_valid=True)
+    # (b) unbowed D6 n=91 -> Branch Ia (second_order_arch_or_rank_deficient, oracle85_valid=True, n_v_rigid==0, explicit probe set)
     cert91_ia = run_stage2_q85_certification(res91_d6["xs_q40"], res91_d6["ys_q40"], res91_d6["oracle_q40"], "smoke_n91_d6_ia")
     assert cert91_ia["step6_status"] == "unverified_arch_or_rank_def" and cert91_ia["core_kind"] == "second_order_arch_or_rank_deficient"
+    assert cert91_ia["n_v_rigid"] == 0, cert91_ia
+    assert "branch_ia_mobility_probe_set" in cert91_ia["cert_payload"] and "R_rigid" not in cert91_ia["cert_payload"]
     assert _is_oracle85_ok(cert91_ia), f"Smoke n=91 Branch Ia oracle85 failed: {cert91_ia.get('branch_ia_reason')}"
 
-    # (c) n=92 multi-rattler s0(92) -> Branch Ib with R >= 1, Step-5 nudge & Step-7 exact mobility
-    rng92 = np.random.default_rng(2490)
-    P92_s, _ = build_seed_s0_a2disk_concentric_rings(92, rng92)
-    res92 = run_sltp_and_polish_uncon(P92_s, r0=0.08, max_iter=120, polish_maxfun=120)
-    assert res92["exact_valid"]
-    cert92 = run_stage2_q85_certification(res92["xs_q40"], res92["ys_q40"], res92["oracle_q40"], "smoke_n92_nudge")
-    assert cert92["step6_status"] == "certified" and _is_rigid_cert_ok(cert92), f"Smoke n=92 failed: {cert92.get('step6_status')}"
-    assert cert92["n_outside_core"] >= 1 and cert92["n_certified_mobile"] >= 1, cert92["step7"]
+    # (c) End-to-end Branch Ib peeled-core fixture: n=151 s2_grid228_peel_1e3 (Spec v6 §1.2, V6-B1)
+    # Verifies real D_2 peel -> Step-5 perpendicular nudge prevents s85 theft -> <1e-70 core activity ->
+    # certified first_order_rigid_subcore_after_D2_peel -> exact Step-7 rho_lo > 0 on EVERY peeled D_2 vertex!
+    P151_peel, _ = build_arm24c_seed(151, "s2_grid228_peel_1e3", [0, 0])
+    res151_peel = run_sltp_and_polish_uncon(P151_peel, r0=0.08, max_iter=120, polish_maxfun=120)
+    assert res151_peel["exact_valid"]
+    cert151_p = run_stage2_q85_certification(res151_peel["xs_q40"], res151_peel["ys_q40"], res151_peel["oracle_q40"], "smoke_n151_d2peel")
+    assert cert151_p["step6_status"] == "certified" and _is_rigid_cert_ok(cert151_p), f"Smoke n=151 peeled core failed: {cert151_p.get('step6_status')}"
+    assert cert151_p["core_kind"] == "first_order_rigid_subcore_after_D2_peel", cert151_p["core_kind"]
+    assert cert151_p["n_d2_peeled"] >= 1 and cert151_p["n_non_peel_lost"] == 0, (cert151_p["n_d2_peeled"], cert151_p["n_non_peel_lost"])
+    assert Fraction(cert151_p["max_core_strut_res_str"]) <= Fraction(1, 10**70)
+    assert Fraction(cert151_p["max_core_cable_res_str"]) <= Fraction(1, 10**70)
+    w_by_v_151 = {int(w["vertex"]): w for w in cert151_p["step7"]["witnesses"]}
+    for v_d2 in cert151_p["d2_peeled"]:
+        assert v_d2 in w_by_v_151 and Fraction(w_by_v_151[v_d2]["rho_lo_str"]) > 0, (
+            f"Peeled D_2 vertex {v_d2} failed exact Step-7 positive mobility: {w_by_v_151.get(v_d2)}"
+        )
 
     # (d) n=7 unbalanced bowtie -> tests clean Step-1 fallback into Step 6B Branch Ia (oracle85_valid=True)
     P7_bow = np.array([
@@ -4681,15 +4813,28 @@ def run_smoke_tests() -> None:
     assert or7b["exact_valid"]
     cert7_arch = run_stage2_q85_certification(xs7b, ys7b, or7b, "smoke_n7_bowtie_arch")
     assert cert7_arch["step6_status"] == "unverified_arch_or_rank_def" and cert7_arch["core_kind"] == "second_order_arch_or_rank_deficient"
-    assert _is_oracle85_ok(cert7_arch)
+    assert cert7_arch["n_v_rigid"] == 0 and _is_oracle85_ok(cert7_arch)
 
-    # (e) Direct unit test of alternating (D_2 peel <-> E+ strip) fixed-point decomposition (Step 1B)
+    # (e) Direct unit tests of Step 1B alternating (D_2 peel <-> E+ strip) lineage (V6-B2):
+    # (e1) Appended deg-2 vertex on n=91 core
     P91_f = ints_to_norm_f64(cert91["xs85"], cert91["ys85"], int(cert91["oracle_q85"]["min_d2_int"]))
     P92_syn = np.vstack([P91_f, np.array([[0.0, 0.0]])])
     syn_v = list(cert91["v_stress"]) + [91]
     syn_s = list(cert91["struts_stress"]) + [(91, cert91["v_stress"][0]), (91, cert91["v_stress"][1])]
     fp_syn = _peel_deg_le_two_and_eplus_fixpoint(P92_syn, syn_v, syn_s, list(cert91["cables_stress"]))
-    assert fp_syn["ok"] and fp_syn["d2_peeled"] == [91] and len(fp_syn["v_rigid"]) == len(cert91["v_stress"]), fp_syn
+    assert fp_syn["ok"] and fp_syn["d2_peeled"] == [91] and fp_syn["non_peel_lost"] == [] and len(fp_syn["v_rigid"]) == len(cert91["v_stress"]), fp_syn
+    # (e2) 8-vertex surviving 4-clique + 3-leaf star (star center 4 becomes deg-0 after leaves 5,6,7 peel -> MUST appear in d2_peeled!)
+    P8_star = np.array([
+        [0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0],
+        [5.0, 0.0], [6.0, 0.0], [4.5, SQRT3_HALF], [4.5, -SQRT3_HALF],
+    ], dtype=np.float64)
+    fp_star = _peel_deg_le_two_and_eplus_fixpoint(
+        P8_star,
+        [0, 1, 2, 3, 4, 5, 6, 7],
+        [(0, 1), (0, 2), (1, 3), (2, 3), (4, 5), (4, 6), (4, 7)],
+        [(0, 3), (1, 2)],
+    )
+    assert fp_star["ok"] and fp_star["v_rigid"] == [0, 1, 2, 3] and fp_star["d2_peeled"] == [4, 5, 6, 7] and fp_star["non_peel_lost"] == [], fp_star
 
     # Test D6 warm-fit recovery on rotated n=91 P_shared, D6 multi-step compression on n=151,
     # unilateral buckling classifier, and Arm 24D-1/24D-2 on n=91
@@ -4845,6 +4990,12 @@ def run_smoke_tests() -> None:
     bkl_b2["24A_bkl_1483_d6_c22win_ctrl_nokick"] = _mk_cert(Fraction(3, 10), Fraction(3, 10), 24, 24, s6="unverified_arch_or_rank_def")
     bkl_b2["24A_bkl_1483_d6_c22win_top1_2e3"] = _mk_cert(Fraction(3, 10) + 2*eps5, Fraction(3, 10) + 2*eps5, 0, 0, n_d2=0)
     assert evaluate_gate_24a(certs_ia1483, bkl_runs_base, u24a_base, bkl_b2, open_c)["verdict"].startswith("SUPPORT_H24_4_BucklingImproves_FullLabelledNearCore")
+    # Ensure reduced subcore (non_peel_lost > 0) cannot masquerade as full V_stress in Gate 24A Branch 2
+    bkl_b2_red = dict(bkl_b2)
+    bkl_b2_red["24A_bkl_1483_d6_c22win_top1_2e3"] = _mk_cert(
+        Fraction(3, 10) + 2*eps5, Fraction(3, 10) + 2*eps5, 0, 0, n_d2=0, core_kind="first_order_rigid_subcore_reduced"
+    )
+    assert not evaluate_gate_24a(certs_ia1483, bkl_runs_base, u24a_base, bkl_b2_red, open_c)["verdict"].startswith("SUPPORT_H24_4_BucklingImproves_FullLabelledNearCore")
     # Branch 3 (VerifiedPorous improvement)
     bkl_b3 = dict(bkl_certs_base)
     bkl_b3["24A_bkl_506_freshwin_top1_2e3"] = _mk_cert(Fraction(3, 10) + 2*eps5, Fraction(3, 10) + 2*eps5, 4, 4)
@@ -4879,8 +5030,10 @@ def run_smoke_tests() -> None:
     assert len(_TRACKED_INPUTS_READ) == 0, "Smoke mode read allowlisted files!"
     print(
         f"[SMOKE 6/6] n=91 end-to-end (D6/uncon paired SHA-256 exact match, Stage-2 cert={cert91['step6_status']}, "
-        f"R={cert91['n_outside_core']}, b_bits={cert91['weyl_farkas']['b_bits']}, zero non-HiGHS warnings, "
-        f"HiGHS option warnings narrowly captured={_HIGHS_OPT_WARNINGS_CAPTURED}) & all Gate 24A/24B/24C tests: PASS"
+        f"R={cert91['n_outside_core']}, b_bits={cert91['weyl_farkas']['b_bits']}), n=151 peeled Branch Ib "
+        f"(kind={cert151_p['core_kind']}, d2={cert151_p['n_d2_peeled']}, R={cert151_p['n_outside_core']}, "
+        f"mob={cert151_p['n_certified_mobile']}, nudge={cert151_p['rattler_lp_status']}), 8-vert star lineage, "
+        f"zero non-HiGHS warnings (HiGHS option warnings narrowly captured={_HIGHS_OPT_WARNINGS_CAPTURED}) & all Gate 24A/24B/24C tests: PASS"
     )
     print(f"[SMOKE] ALL 6 GROUPS PASSED in {time.perf_counter() - t0:.2f}s (0 files read, 0 files written).")
 
@@ -5014,14 +5167,16 @@ def run_full_sealed(workers: int = 8) -> None:
         }
         open_cands_24a: Dict[str, List[Dict[str, Any]]] = {}
         open_counts_24a: Dict[str, int] = {}
+        classifier_stress_sources: Dict[str, str] = {}
         buckle_runs: Dict[str, Dict[str, Any]] = {}
         uncon_futs: Dict[concurrent.futures.Future, Tuple[str, str]] = {}  # fut -> (arm, run_id)
         d6_futs: Dict[concurrent.futures.Future, str] = {}
 
         for t in T_24A:
             ct = certs_24a[f"24A_cert_{t}"]
-            # S2-B5: Run buckling classifier on PRE-D2-PEEL (V_stress_0, E_stress_0, w_stress_0)
-            # directly on baseline P_b regardless of Step 6 Weyl status (fixes Trap 3!)
+            # S2-B5 + V6-B5: Run buckling classifier strictly on PRE-D2-PEEL (V_stress_0, E_stress_0, w_stress_0)
+            # ONLY when w_stress_0_source == "uncapped_eplus_lp" (never silently substituting pool weights!),
+            # regardless of Step 6 Weyl status (fixes Trap 3!)
             if ct.get("oracle85_valid"):
                 P_b = ints_to_norm_f64(ct["xs85"], ct["ys85"], int(ct["oracle_q85"]["min_d2_int"]))
                 D_b = float(ct["oracle_q85"]["D_lo_f64"])
@@ -5029,8 +5184,14 @@ def run_full_sealed(workers: int = 8) -> None:
                 xs_b, ys_b, or_b = base_inputs_t24a[t]
                 P_b = ints_to_norm_f64(xs_b, ys_b, int(or_b["min_d2_int"]))
                 D_b = float(or_b["D_lo_f64"])
-            if len(ct.get("v_stress_0", [])) > 0 and len(ct.get("w_stress_0", [])) == (
-                len(ct.get("struts_stress_0", [])) + len(ct.get("cables_stress_0", []))
+            src_w0 = str(ct.get("w_stress_0_source", "missing"))
+            classifier_stress_sources[t] = src_w0
+            if (
+                src_w0 == "uncapped_eplus_lp"
+                and len(ct.get("v_stress_0", [])) > 0
+                and len(ct.get("w_stress_0", [])) == (
+                    len(ct.get("struts_stress_0", [])) + len(ct.get("cables_stress_0", []))
+                )
             ):
                 # Convert baseline Q40 P0 for classifier geometry when Branch Ib nudged R_rigid
                 xs_b0, ys_b0, or_b0 = base_inputs_t24a[t]
@@ -5043,7 +5204,7 @@ def run_full_sealed(workers: int = 8) -> None:
                 cands = []
             open_cands_24a[t] = cands
             open_counts_24a[t] = len(cands)
-            print(f"  [24A-Classifier] {t}: n_unilateral_open = {len(cands)}")
+            print(f"  [24A-Classifier] {t}: stress_source={src_w0}, n_unilateral_open = {len(cands)}")
 
             # Slot 1: ctrl_nokick (ALWAYS dispatched)
             rid_ctrl = f"24A_bkl_{t}_ctrl_nokick"
@@ -5437,6 +5598,7 @@ def run_full_sealed(workers: int = 8) -> None:
         },
         "arm_24a": {
             "certs": {k: _strip_cert_for_json(v) for k, v in certs_24a.items()},
+            "classifier_stress_sources": classifier_stress_sources,
             "unilateral_open_candidates": open_cands_24a,
             "unilateral_open_counts": open_counts_24a,
             "buckle_runs": {k: _strip_opt_for_json(v) for k, v in buckle_runs.items()},
