@@ -46,3 +46,6 @@ public import Erdos103.ApproximateHexagonStability
 public import Erdos103.NearPlanarityAndHarborthStability
 public import Erdos103.TriangleConservationAndStraightChains
 public import Erdos103.PocketSwitchMultiplicity
+public import Erdos103.BulkCrystallinityAndDefectScaling
+public import Erdos103.AntipodalReleaseAndArchObstructions
+public import Erdos103.ChiralWidthAndSymmetryObstruction

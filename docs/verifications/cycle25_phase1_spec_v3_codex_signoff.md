@@ -1,0 +1,11 @@
+# Cycle 25 Phase 1 Track 2 spec v3 sign-off
+
+**Verdict — READY TO IMPLEMENT.** Both blockers from the v2 delta audit are resolved at the specification level.
+
+Scope `172fab2..e7ce9a4` on `research/cycle25`, as of 2026-12-02 UTC. HEAD matched `e7ce9a4a5ac4ca5d0cc76dcc10545240bb2b8f41`. Only the spec and the archived v2 audit changed. The Lean freeze, result inputs, and worktree were unchanged. No held-out data was opened.
+
+- **B1/B2 — verified.** Lines 4 and 39–43 inherit and restate the sealed equality-form balance LPs, including `u_e−w_e≤0`, and inherit the exact oracle and interval comparison policies. Lines 59–60 require all five records and bind the nullable rank and vertex count to the same post-drop matrix. Line 135 requires an attempted post probe and either an observed peel collapse or a present low-rank comparison on that matrix. Standalone tests covered all three terminal LP failure fields, an unreached probe, a missing rank, and an observed collapse with no rank. Rank 7 on five vertices correctly fails the low-rank predicate even if an earlier graph had six vertices. [V]
+- **B3 — verified.** Lines 64–71 define the start frame, the pair/side and vertex order, and a single survivor count for dispatch and the gate. The single-site screen checks separation from every other point. The other kicks are expressly exploratory starts, with entry scaling and both normalization fields recorded. In the prior exact two-row example, each individual `0.002` move passes, while the simultaneous kick and the one-site `0.004` kick have `d_min=0.999`. The specified factor `1000/999` restores minimum separation to one. [V]
+- **Winner tie rule — verified.** Line 92 maximizes `(c40_lo_frac, c40_hi_frac, run_id)` among eligible runs. A standalone tie test selected the larger upper endpoint first and the lexically larger identifier on an exact interval tie. Gate thresholds are unchanged. [V]
+
+Carry the five-record schema into Gate 25A-Diag validation. Its Branch 1 list on line 133 omits `peel_pre`, although line 59 already requires the record even when unattempted. Use the existing consistently oriented unit normal for the signed-side tie-break. These are implementation pins for the sealed definitions.
