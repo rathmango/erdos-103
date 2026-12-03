@@ -2532,7 +2532,11 @@ def certify_weyl_rank_and_farkas_branch_ib(
             lam_lo = Fraction(gersh_min, 2 * (q**3))
             _, u_hi = mpi_to_frac_pair(mp.iv.sqrt(mp.iv.mpf(max_GU) / mp.iv.mpf(q * q)))
             _, v_hi = mpi_to_frac_pair(mp.iv.sqrt(mp.iv.mpf(max_GV) / mp.iv.mpf(q * q)))
-            sigma_low = max(Fraction(0), lam_lo / (u_hi * v_hi) - e_hi) if lam_lo > 0 else Fraction(0)
+            sigma_low = (
+                max(Fraction(0), lam_lo / (u_hi * v_hi) - e_hi)
+                if (lam_lo > 0 and u_hi > 0 and v_hi > 0)
+                else Fraction(0)
+            )
             b_used = b_bits
             if sigma_low > 0:
                 weyl_ok = True
@@ -2545,7 +2549,8 @@ def certify_weyl_rank_and_farkas_branch_ib(
             wc = om_iv[col]
             for row_i, val_iv in col_entries_iv[col]:
                 res_v[row_i] += val_iv * wc
-        _, R_hi = mpi_to_frac_pair(mp.iv.sqrt(sum((rv * rv for rv in res_v), mp.iv.mpf(0))))
+        # Use outward interval squaring (rv ** 2 >= 0 even when 0 in rv!), NEVER rv * rv!
+        _, R_hi = mpi_to_frac_pair(mp.iv.sqrt(sum((rv ** 2 for rv in res_v), mp.iv.mpf(0))))
     delta_cert = min(omega_rat) - R_hi / sigma_low
     return {
         "ok": bool(delta_cert > 0),
@@ -3610,6 +3615,151 @@ _NOTCH_GRID: Tuple[Tuple[float, float], ...] = (
     (1.0, math.pi / 12.0),
 )
 
+# Exact algebraic representation matching _NOTCH_GRID 1-for-1:
+# (rho4, d_step) with rho = rho4 / 4 and delta_theta = d_step * pi / 12.
+_NOTCH_GRID_EXACT: Tuple[Tuple[int, int], ...] = (
+    (2, 0),
+    (3, 0),
+    (4, 0),
+    (2, -1),
+    (2, 1),
+    (3, -1),
+    (3, 1),
+    (4, -1),
+    (4, 1),
+)
+
+
+def _build_trig_pi12_exact_table() -> Dict[int, Tuple[int, int, int, int, int]]:
+    """
+    Exact Q(sqrt(2), sqrt(3)) table for m * pi / 12 (m = 0..23):
+      cos(m*pi/12) = sqrt(mult_K) * (cx0_4 + cx3_4 * sqrt(3)) / 4
+      sin(m*pi/12) = sqrt(mult_K) * (sy0_4 + sy3_4 * sqrt(3)) / 4
+    where mult_K in {1, 2} and cx0_4, cx3_4, sy0_4, sy3_4 are exact integers.
+    """
+    base = {
+        0: (1, 4, 0, 0, 0),
+        1: (2, 1, 1, -1, 1),
+        2: (1, 0, 2, 2, 0),
+        3: (2, 2, 0, 2, 0),
+        4: (1, 2, 0, 0, 2),
+        5: (2, -1, 1, 1, 1),
+    }
+    tbl: Dict[int, Tuple[int, int, int, int, int]] = {}
+    for m in range(24):
+        q_rot, rem = divmod(m, 6)
+        mk, c0, c3, s0, s3 = base[rem]
+        for _ in range(q_rot):
+            c0, c3, s0, s3 = -s0, -s3, c0, c3
+        tbl[m] = (mk, c0, c3, s0, s3)
+    return tbl
+
+
+_TRIG_PI12_EXACT: Dict[int, Tuple[int, int, int, int, int]] = _build_trig_pi12_exact_table()
+
+
+def _exact_sign_p_plus_q_sqrt3_int(p: int, q: int) -> int:
+    """Exact sign in {-1, 0, +1} of p + q * sqrt(3) for pure Python integers p, q."""
+    if q == 0:
+        return 1 if p > 0 else (-1 if p < 0 else 0)
+    if p == 0:
+        return 1 if q > 0 else -1
+    sp = 1 if p > 0 else -1
+    sq = 1 if q > 0 else -1
+    if sp == sq:
+        return sp
+    diff = p * p - 3 * q * q
+    return sp if diff > 0 else sq
+
+
+def _exact_sign_a_plus_sqrtk_pq_int(A: int, K: int, p: int, q: int) -> int:
+    """
+    Exact sign in {-1, 0, +1} of A + sqrt(K) * (p + q * sqrt(3))
+    for pure Python integers A, K > 0, p, q. Zero floating-point error!
+    """
+    su = _exact_sign_p_plus_q_sqrt3_int(p, q)
+    if su == 0:
+        return 1 if A > 0 else (-1 if A < 0 else 0)
+    if A == 0:
+        return su
+    sa = 1 if A > 0 else -1
+    if sa == su:
+        return sa
+    # Opposite signs: compare A^2 vs K * (p + q*sqrt(3))^2 = K*(p^2 + 3*q^2) + (2*K*p*q)*sqrt(3)
+    sd = _exact_sign_p_plus_q_sqrt3_int(A * A - K * (p * p + 3 * q * q), -2 * K * p * q)
+    if sd == 0:
+        return 0
+    return sa if sd > 0 else su
+
+
+def _certify_notch_candidate_exact(
+    xs_base: List[int],
+    ys_base: List[int],
+    s_base: int,
+    b_base_int: int,
+    hull_ccw_base: List[int],
+    v_rat: int,
+    v_end: int,
+    ri: int,
+    rho4: int,
+    d_step: int,
+) -> Tuple[bool, int]:
+    """
+    Exact algebraic certification (pure Python int over Q(sqrt(3), sqrt(K)), zero float/mpf rounding!)
+    of all three Spec v6 §4.1 notch predicates for z = P_base[v_end] + (rho4/4)*(cos(ang), sin(ang)):
+      1. Strict CCW hull containment: det2(P[eb] - P[ea], z - P[ea]) > 0 on every hull edge.
+      2. Dispatch non-self exclusion: ||z - P_base[v_rat]||^2 >= 1.
+      3. Retained diameter containment: ||z - P_base[q]||^2 <= b_base / s_base for all q != v_end.
+    Returns (passes_all_three, exact_sign_dist_orig2_minus_1).
+    """
+    n = len(xs_base)
+    m_hull = len(hull_ccw_base)
+    if m_hull < 3:
+        return False, -1
+    m_ang = (4 * ri + d_step) % 24
+    mult_K, cx0_4, cx3_4, sy0_4, sy3_4 = _TRIG_PI12_EXACT[m_ang]
+    K_rad = mult_K * s_base
+    x_end, y_end = xs_base[v_end], ys_base[v_end]
+
+    # 1. Exact strict CCW hull containment (exact boundary det == 0 is REJECTED!)
+    for r_h in range(m_hull):
+        ea = hull_ccw_base[r_h]
+        eb = hull_ccw_base[(r_h + 1) % m_hull]
+        ux = xs_base[eb] - xs_base[ea]
+        uy = ys_base[eb] - ys_base[ea]
+        vx = x_end - xs_base[ea]
+        vy = y_end - ys_base[ea]
+        A_det = 16 * (ux * vy - uy * vx)
+        p_det = rho4 * (ux * sy0_4 - uy * cx0_4)
+        q_det = rho4 * (ux * sy3_4 - uy * cx3_4)
+        if _exact_sign_a_plus_sqrtk_pq_int(A_det, K_rad, p_det, q_det) != 1:
+            return False, -1
+
+    # 2. Exact non-self exclusion: ||z - P_base[v_rat]||^2 >= 1
+    dx_o = x_end - xs_base[v_rat]
+    dy_o = y_end - ys_base[v_rat]
+    A_orig = 16 * (dx_o * dx_o + dy_o * dy_o) + s_base * (rho4 * rho4 - 16)
+    p_orig = 2 * rho4 * (dx_o * cx0_4 + dy_o * sy0_4)
+    q_orig = 2 * rho4 * (dx_o * cx3_4 + dy_o * sy3_4)
+    sgn_orig = _exact_sign_a_plus_sqrtk_pq_int(A_orig, K_rad, p_orig, q_orig)
+    if sgn_orig < 0:
+        return False, sgn_orig
+
+    # 3. Exact retained diameter containment: ||z - P_base[q]||^2 <= b_base / s_base for all q != v_end
+    s_rho4_sq = s_base * (rho4 * rho4)
+    for q_idx in range(n):
+        if q_idx == v_end:
+            continue
+        dx_q = x_end - xs_base[q_idx]
+        dy_q = y_end - ys_base[q_idx]
+        A_q = 16 * (dx_q * dx_q + dy_q * dy_q - b_base_int) + s_rho4_sq
+        p_q = 2 * rho4 * (dx_q * cx0_4 + dy_q * sy0_4)
+        q_q = 2 * rho4 * (dx_q * cx3_4 + dy_q * sy3_4)
+        if _exact_sign_a_plus_sqrtk_pq_int(A_q, K_rad, p_q, q_q) > 0:
+            return False, sgn_orig
+
+    return True, sgn_orig
+
 
 def _exact_raw_f64_d2_extrema_frac(P_f64: np.ndarray) -> Tuple[Fraction, Fraction]:
     """
@@ -3875,79 +4025,64 @@ def run_arm27c_glide_slot(
         base_rec["elapsed_sec"] = float(time.perf_counter() - t0)
         return base_rec
 
-    # 2. Deterministic 9-point notch grid around v_end = chain[-1] evaluated strictly in 100-digit mpmath
+    # 2. Deterministic 9-point notch grid around v_end = chain[-1] with 100% exact algebraic filtering
     b_base_int = int(or_base["max_d2_int"]) if (isinstance(or_base, dict) and "max_d2_int" in or_base) else (
         int(or_base["max_d2_int_str"]) if (isinstance(or_base, dict) and "max_d2_int_str" in or_base) else exact_all_pairs_extrema_bigint(xs_base, ys_base)[1]
     )
     v_end = chain[-1]
+    valid_cands: List[Tuple[int, int, int, int]] = []
+    for cand_idx, (rho4, d_step) in enumerate(_NOTCH_GRID_EXACT):
+        ok_exact, sgn_orig = _certify_notch_candidate_exact(
+            xs_base, ys_base, s_base, b_base_int, hull_ccw_base, v_rat, v_end, ri, rho4, d_step
+        )
+        if ok_exact:
+            valid_cands.append((cand_idx, rho4, d_step, sgn_orig))
+
     best_cand: Optional[Tuple[Any, int, np.ndarray, np.ndarray, float]] = None
-    with mp.workdps(100):
-        inv_sqrt_sb = mp.mpf(1) / mp.sqrt(mp.mpf(s_base))
-        x0_i, y0_i = xs_base[0], ys_base[0]
-        P_mp_raw = [
-            (mp.mpf(xs_base[i] - x0_i) * inv_sqrt_sb, mp.mpf(ys_base[i] - y0_i) * inv_sqrt_sb)
-            for i in range(n)
-        ]
-        mean_mx = sum((p[0] for p in P_mp_raw), mp.mpf(0)) / mp.mpf(n)
-        mean_my = sum((p[1] for p in P_mp_raw), mp.mpf(0)) / mp.mpf(n)
-        P_base_mp = [(p[0] - mean_mx, p[1] - mean_my) for p in P_mp_raw]
-        D2_base_mp = mp.mpf(b_base_int) / mp.mpf(s_base)
-        theta_r_mp = mp.mpf(ri) * mp.pi / mp.mpf(3)
-        m_hull = len(hull_ccw_base)
+    if valid_cands:
+        with mp.workdps(100):
+            inv_sqrt_sb = mp.mpf(1) / mp.sqrt(mp.mpf(s_base))
+            x0_i, y0_i = xs_base[0], ys_base[0]
+            P_mp_raw = [
+                (mp.mpf(xs_base[i] - x0_i) * inv_sqrt_sb, mp.mpf(ys_base[i] - y0_i) * inv_sqrt_sb)
+                for i in range(n)
+            ]
+            mean_mx = sum((p[0] for p in P_mp_raw), mp.mpf(0)) / mp.mpf(n)
+            mean_my = sum((p[1] for p in P_mp_raw), mp.mpf(0)) / mp.mpf(n)
+            P_base_mp = [(p[0] - mean_mx, p[1] - mean_my) for p in P_mp_raw]
+            rt3_mp = mp.sqrt(mp.mpf(3))
 
-        for cand_idx, (rho_n, dth) in enumerate(_NOTCH_GRID):
-            rho_mp = mp.mpf(str(rho_n))
-            dth_mp = (
-                mp.mpf(0)
-                if dth == 0.0
-                else (-mp.pi / mp.mpf(12) if dth < 0.0 else mp.pi / mp.mpf(12))
-            )
-            ang_mp = theta_r_mp + dth_mp
-            zx_mp = P_base_mp[v_end][0] + rho_mp * mp.cos(ang_mp)
-            zy_mp = P_base_mp[v_end][1] + rho_mp * mp.sin(ang_mp)
+            for cand_idx, rho4, d_step, sgn_orig in valid_cands:
+                m_ang = (4 * ri + d_step) % 24
+                mult_K, cx0_4, cx3_4, sy0_4, sy3_4 = _TRIG_PI12_EXACT[m_ang]
+                rtK_mp = mp.mpf(1) if mult_K == 1 else mp.sqrt(mp.mpf(2))
+                cos_mp = rtK_mp * (mp.mpf(cx0_4) + mp.mpf(cx3_4) * rt3_mp) / mp.mpf(4)
+                sin_mp = rtK_mp * (mp.mpf(sy0_4) + mp.mpf(sy3_4) * rt3_mp) / mp.mpf(4)
+                rho_mp = mp.mpf(rho4) / mp.mpf(4)
+                zx_mp = P_base_mp[v_end][0] + rho_mp * cos_mp
+                zy_mp = P_base_mp[v_end][1] + rho_mp * sin_mp
 
-            # Strict CCW hull containment: exact det2 > 0 on all hull edges (zero float epsilon!)
-            strict_in = m_hull >= 3
-            for r_h in range(m_hull):
-                ea = hull_ccw_base[r_h]
-                eb = hull_ccw_base[(r_h + 1) % m_hull]
-                det_mp = (P_base_mp[eb][0] - P_base_mp[ea][0]) * (zy_mp - P_base_mp[ea][1]) - (
-                    P_base_mp[eb][1] - P_base_mp[ea][1]
-                ) * (zx_mp - P_base_mp[ea][0])
-                if det_mp <= 0:
-                    strict_in = False
-                    break
-            if not strict_in:
-                continue
+                dx_o = zx_mp - P_base_mp[v_rat][0]
+                dy_o = zy_mp - P_base_mp[v_rat][1]
+                dist_orig_f = 1.0 if sgn_orig == 0 else max(1.0, float(mp.sqrt(dx_o * dx_o + dy_o * dy_o)))
 
-            # Dispatch non-self exclusion: ||z - P_base[v_rat]||^2 >= 1.0
-            dx_o = zx_mp - P_base_mp[v_rat][0]
-            dy_o = zy_mp - P_base_mp[v_rat][1]
-            dist_orig2_mp = dx_o * dx_o + dy_o * dy_o
-            if dist_orig2_mp < mp.mpf(1):
-                continue
-
-            # Actual post-shift retained n-1 sites (excluding vacated P_base[v_end], containing P_base[v_rat] at chain[1])
-            d2_max_ret_mp = mp.mpf(0)
-            d2_min_ret_mp: Optional[Any] = None
-            for q_idx in range(n):
-                if q_idx == v_end:
+                d2_min_ret_mp: Optional[Any] = None
+                for q_idx in range(n):
+                    if q_idx == v_end:
+                        continue
+                    dqx = zx_mp - P_base_mp[q_idx][0]
+                    dqy = zy_mp - P_base_mp[q_idx][1]
+                    d2q = dqx * dqx + dqy * dqy
+                    if d2_min_ret_mp is None or d2q < d2_min_ret_mp:
+                        d2_min_ret_mp = d2q
+                if d2_min_ret_mp is None:
                     continue
-                dqx = zx_mp - P_base_mp[q_idx][0]
-                dqy = zy_mp - P_base_mp[q_idx][1]
-                d2q = dqx * dqx + dqy * dqy
-                if d2q > d2_max_ret_mp:
-                    d2_max_ret_mp = d2q
-                if d2_min_ret_mp is None or d2q < d2_min_ret_mp:
-                    d2_min_ret_mp = d2q
-            if d2_max_ret_mp > D2_base_mp or d2_min_ret_mp is None:
-                continue
 
-            z_f64 = np.array([float(zx_mp), float(zy_mp)], dtype=np.float64)
-            P_new, _ins_idx = apply_chain_glide_transfer(P_base, chain, z_f64)
-            cand_key = (-d2_min_ret_mp, cand_idx)
-            if best_cand is None or cand_key < (best_cand[0], best_cand[1]):
-                best_cand = (-d2_min_ret_mp, cand_idx, z_f64, P_new, float(mp.sqrt(dist_orig2_mp)))
+                z_f64 = np.array([float(zx_mp), float(zy_mp)], dtype=np.float64)
+                P_new, _ins_idx = apply_chain_glide_transfer(P_base, chain, z_f64)
+                cand_key = (-d2_min_ret_mp, cand_idx)
+                if best_cand is None or cand_key < (best_cand[0], best_cand[1]):
+                    best_cand = (-d2_min_ret_mp, cand_idx, z_f64, P_new, dist_orig_f)
 
     if best_cand is None:
         base_rec["dispatch_status"] = "no_valid_ray_target"
@@ -4753,6 +4888,22 @@ def _safe_check_n_and_guard(val: Any, ctx: str, integrity_errors: List[str]) -> 
     return val
 
 
+def _in_str_set(val: Any, allowed: Set[str]) -> bool:
+    """Total set membership check for string enums (never raises TypeError on unhashable inputs)."""
+    return isinstance(val, str) and (val in allowed)
+
+
+def _safe_finite_float(val: Any) -> Optional[float]:
+    """Convert non-bool numeric value to finite float cleanly (never raises OverflowError/TypeError)."""
+    if not isinstance(val, (int, float)) or isinstance(val, bool):
+        return None
+    try:
+        fv = float(val)
+    except (OverflowError, ValueError, TypeError):
+        return None
+    return fv if math.isfinite(fv) else None
+
+
 def evaluate_gate_27a(
     arm27a_recs: Sequence[Dict[str, Any]],
     persisted_coord_keys: Set[str],
@@ -4762,10 +4913,21 @@ def evaluate_gate_27a(
     expected_set = set(expected_cids)
     integrity_errors: List[str] = []
 
-    if len(arm27a_recs) != len(expected_cids):
-        integrity_errors.append(f"Expected {len(expected_cids)} targets, got {len(arm27a_recs)}")
+    if not isinstance(arm27a_recs, (list, tuple)):
+        integrity_errors.append(f"arm27a_recs must be sequence, got {type(arm27a_recs).__name__}")
+        recs_iter: Sequence[Any] = []
+    else:
+        recs_iter = arm27a_recs
+        if len(arm27a_recs) != len(expected_cids):
+            integrity_errors.append(f"Expected {len(expected_cids)} targets, got {len(arm27a_recs)}")
+    if not isinstance(persisted_coord_keys, (set, frozenset)):
+        integrity_errors.append(f"persisted_coord_keys must be set, got {type(persisted_coord_keys).__name__}")
+        pkeys_safe: Set[str] = set()
+    else:
+        pkeys_safe = set(k for k in persisted_coord_keys if isinstance(k, str))
+
     by_cid: Dict[str, Dict[str, Any]] = {}
-    for rec in arm27a_recs:
+    for rec in recs_iter:
         if not isinstance(rec, dict):
             integrity_errors.append(f"Non-dict Arm 27A record: {type(rec).__name__}")
             continue
@@ -4801,10 +4963,10 @@ def evaluate_gate_27a(
             gn_st = rec.get("gn_status")
             gn_conv = rec.get("gn_converged")
             conf_st = rec.get("confirm_status")
-            if gn_st not in ALLOWED_GN_STATUSES:
+            if not _in_str_set(gn_st, ALLOWED_GN_STATUSES):
                 integrity_errors.append(f"{cid}: disallowed gn_status={gn_st!r}")
                 continue
-            if conf_st not in ALLOWED_CONFIRM_STATUSES:
+            if not _in_str_set(conf_st, ALLOWED_CONFIRM_STATUSES):
                 integrity_errors.append(f"{cid}: disallowed confirm_status={conf_st!r}")
                 continue
             if type(gn_conv) is not bool or gn_conv != (conf_st != "skipped_gn_not_converged"):
@@ -4813,7 +4975,7 @@ def evaluate_gate_27a(
 
             if gn_conv:
                 gn_key = f"27A_gn85_{cid}"
-                if gn_key not in persisted_coord_keys:
+                if gn_key not in pkeys_safe:
                     integrity_errors.append(f"{cid}: missing persisted {gn_key}")
                     continue
                 c_gn = _extract_valid_c_iv(rec.get("gn_oracle"))
@@ -4822,7 +4984,7 @@ def evaluate_gate_27a(
                     continue
 
             if role == "neg_stationarity_control":
-                if not gn_conv or conf_st not in ({"ok_below_1e7"} | MEASURED_CONFIRM_FAILS):
+                if not gn_conv or not _in_str_set(conf_st, {"ok_below_1e7"} | MEASURED_CONFIRM_FAILS):
                     integrity_errors.append(f"control {cid}: invalid gn_conv/confirm_status ({gn_conv}, {conf_st})")
                 continue
 
@@ -4846,39 +5008,35 @@ def evaluate_gate_27a(
                 elif schema == "soft_mode":
                     om_m = rec.get("omega_method_status")
                     om_s = rec.get("omega_status")
-                    vrot = rec.get("vrot_err")
+                    vrot_f = _safe_finite_float(rec.get("vrot_err"))
                     ps_s = rec.get("prestress_status")
-                    bstar = rec.get("beta_star")
+                    bstar_f = _safe_finite_float(rec.get("beta_star"))
                     acc_s = rec.get("accel_status")
                     kt = rec.get("kick_triggered")
                     if not (
                         type(d_f) is int
                         and d_f >= 1
-                        and om_m in ("exact", "slack")
+                        and _in_str_set(om_m, {"exact", "slack"})
                         and om_s == "ok"
-                        and isinstance(vrot, (int, float))
-                        and not isinstance(vrot, bool)
-                        and math.isfinite(float(vrot))
-                        and float(vrot) <= 1e-10
-                        and ps_s in ("exact", "slack")
-                        and isinstance(bstar, (int, float))
-                        and not isinstance(bstar, bool)
-                        and math.isfinite(float(bstar))
+                        and vrot_f is not None
+                        and vrot_f <= 1e-10
+                        and _in_str_set(ps_s, {"exact", "slack"})
+                        and bstar_f is not None
                         and type(kt) is bool
                     ):
                         integrity_errors.append(f"{cid}: malformed soft_mode prestress fields")
                         continue
-                    expected_kt = bool(float(bstar) < -1e-7)
+                    expected_kt = bool(bstar_f < -1e-7)
                     if expected_kt:
                         if acc_s != "ok" or kt is not True:
                             integrity_errors.append(
-                                f"{cid}: beta_star={bstar} < -1e-7 requires accel_status='ok' & kick_triggered=True"
+                                f"{cid}: beta_star={bstar_f} < -1e-7 requires accel_status='ok' & kick_triggered=True"
                             )
                             continue
                     else:
                         if acc_s != "not_needed_nonneg_beta" or kt is not False:
                             integrity_errors.append(
-                                f"{cid}: beta_star={bstar} >= -1e-7 requires accel_status='not_needed_nonneg_beta' & kick_triggered=False"
+                                f"{cid}: beta_star={bstar_f} >= -1e-7 requires accel_status='not_needed_nonneg_beta' & kick_triggered=False"
                             )
                             continue
                 else:
@@ -4898,9 +5056,9 @@ def evaluate_gate_27a(
                         "norm_match_r1_pos_rel",
                         "norm_match_r1_neg_rel",
                     ):
-                        rv = ke.get(rk)
-                        if not (isinstance(rv, (int, float)) and not isinstance(rv, bool) and math.isfinite(float(rv)) and float(rv) <= 1e-12):
-                            integrity_errors.append(f"{cid}: kick norm mismatch {rk}={rv!r}")
+                        rv_f = _safe_finite_float(ke.get(rk))
+                        if rv_f is None or rv_f > 1e-12:
+                            integrity_errors.append(f"{cid}: kick norm mismatch {rk}={ke.get(rk)!r}")
                     frames = ke["frames"]
                     frame_ivs: Dict[str, Tuple[Fraction, Fraction]] = {}
                     for fname, expected_key in (
@@ -4913,7 +5071,7 @@ def evaluate_gate_27a(
                         if not isinstance(fr_rec, dict) or fr_rec.get("cert_key") != expected_key:
                             integrity_errors.append(f"{cid}: missing frame {fname}")
                             continue
-                        if expected_key not in persisted_coord_keys:
+                        if expected_key not in pkeys_safe:
                             integrity_errors.append(f"{cid}: unpersisted kick cert {expected_key}")
                             continue
                         c_iv = _extract_valid_c_iv(fr_rec.get("oracle_q40"))
@@ -4996,8 +5154,19 @@ def evaluate_gate_27b(
     exp_prim, exp_gent, exp_spec = required_arm27b_ids()
     integrity_errors: List[str] = []
 
+    if not isinstance(primary_runs, (list, tuple)):
+        integrity_errors.append(f"primary_runs must be sequence, got {type(primary_runs).__name__}")
+        prim_iter: Sequence[Any] = []
+    else:
+        prim_iter = primary_runs
+    if not isinstance(gentle_runs, (list, tuple)):
+        integrity_errors.append(f"gentle_runs must be sequence, got {type(gentle_runs).__name__}")
+        gent_iter: Sequence[Any] = []
+    else:
+        gent_iter = gentle_runs
+
     p_map: Dict[str, Dict[str, Any]] = {}
-    for r in primary_runs:
+    for r in prim_iter:
         if not isinstance(r, dict):
             integrity_errors.append(f"Non-dict primary run: {type(r).__name__}")
             continue
@@ -5010,7 +5179,7 @@ def evaluate_gate_27b(
             continue
         p_map[rid] = r
     g_map: Dict[str, Dict[str, Any]] = {}
-    for r in gentle_runs:
+    for r in gent_iter:
         if not isinstance(r, dict):
             integrity_errors.append(f"Non-dict gentle run: {type(r).__name__}")
             continue
@@ -5023,11 +5192,15 @@ def evaluate_gate_27b(
             continue
         g_map[rid] = r
 
-    if set(p_map.keys()) != set(exp_prim) or len(primary_runs) != len(exp_prim):
-        integrity_errors.append(f"Primary run ID mismatch ({len(primary_runs)} vs {len(exp_prim)})")
-    if set(g_map.keys()) != set(exp_gent) or len(gentle_runs) != len(exp_gent):
-        integrity_errors.append(f"Gentle run ID mismatch ({len(gentle_runs)} vs {len(exp_gent)})")
-    if not isinstance(spectra_32, dict) or set(spectra_32.keys()) != set(exp_spec):
+    if set(p_map.keys()) != set(exp_prim) or len(prim_iter) != len(exp_prim):
+        integrity_errors.append(f"Primary run ID mismatch ({len(prim_iter)} vs {len(exp_prim)})")
+    if set(g_map.keys()) != set(exp_gent) or len(gent_iter) != len(exp_gent):
+        integrity_errors.append(f"Gentle run ID mismatch ({len(gent_iter)} vs {len(exp_gent)})")
+    if (
+        not isinstance(spectra_32, dict)
+        or not all(isinstance(k, str) and isinstance(v, dict) for k, v in spectra_32.items())
+        or set(spectra_32.keys()) != set(exp_spec)
+    ):
         integrity_errors.append("Missing or mismatched 32 primary spectra")
 
     c_prim: Dict[str, Tuple[Fraction, Fraction]] = {}
@@ -5153,6 +5326,26 @@ def evaluate_gate_27c(
     base_c_ivs: Dict[str, Tuple[Fraction, Fraction]] = {}
     base_mob: Dict[str, int] = {}
 
+    if not isinstance(baselines, dict):
+        integrity_errors.append(f"baselines must be dict, got {type(baselines).__name__}")
+    if not isinstance(slots_42, (list, tuple)):
+        integrity_errors.append(f"slots_42 must be sequence, got {type(slots_42).__name__}")
+        slots_iter: Sequence[Any] = []
+    else:
+        slots_iter = slots_42
+    if not isinstance(pocket_recs, dict):
+        integrity_errors.append(f"pocket_recs must be dict, got {type(pocket_recs).__name__}")
+    if not isinstance(confirmed_candidate_cids, (list, tuple, set, frozenset)):
+        integrity_errors.append(f"confirmed_candidate_cids must be sequence, got {type(confirmed_candidate_cids).__name__}")
+        conf_iter: Sequence[Any] = []
+    else:
+        conf_iter = list(confirmed_candidate_cids)
+    if not isinstance(persisted_coord_keys, (set, frozenset)):
+        integrity_errors.append(f"persisted_coord_keys must be set, got {type(persisted_coord_keys).__name__}")
+        pkeys_safe: Set[str] = set()
+    else:
+        pkeys_safe = set(k for k in persisted_coord_keys if isinstance(k, str))
+
     for b in ARM27C_BASES:
         bn = b["bname"]
         rec = baselines.get(bn) if isinstance(baselines, dict) else None
@@ -5183,7 +5376,7 @@ def evaluate_gate_27c(
                 expected_slot_base[f"27C_glide_{b['bname']}_s{si}_r{ri}"] = b["bname"]
 
     s_map: Dict[str, Dict[str, Any]] = {}
-    for sl in slots_42:
+    for sl in slots_iter:
         if not isinstance(sl, dict):
             integrity_errors.append(f"Non-dict slot record: {type(sl).__name__}")
             continue
@@ -5195,8 +5388,8 @@ def evaluate_gate_27c(
             integrity_errors.append(f"Duplicate slot_id={sid}")
             continue
         s_map[sid] = sl
-    if set(s_map.keys()) != set(exp_slots) or len(slots_42) != len(exp_slots):
-        integrity_errors.append(f"Slot ID mismatch ({len(slots_42)} vs {len(exp_slots)})")
+    if set(s_map.keys()) != set(exp_slots) or len(slots_iter) != len(exp_slots):
+        integrity_errors.append(f"Slot ID mismatch ({len(slots_iter)} vs {len(exp_slots)})")
 
     allowed_dispatch = {"no_valid_ray_target", "infeasible_local_glide", "lp_failed", "qualified"}
     R_expulsion_success = False
@@ -5215,22 +5408,22 @@ def evaluate_gate_27c(
             if "n" in sl and _safe_check_n_and_guard(sl.get("n"), f"gate27c_slot:{sid}", integrity_errors) is None:
                 continue
             ds = sl.get("dispatch_status")
-            if ds not in allowed_dispatch:
+            if not _in_str_set(ds, allowed_dispatch):
                 integrity_errors.append(f"{sid}: invalid dispatch_status={ds!r}")
                 continue
             if ds != "qualified":
                 continue
             n_qualified += 1
-            do = sl.get("dist_orig")
-            if not (isinstance(do, (int, float)) and not isinstance(do, bool) and float(do) >= 1.0):
-                integrity_errors.append(f"{sid}: qualified slot dist_orig={do!r} < 1.0")
+            do_f = _safe_finite_float(sl.get("dist_orig"))
+            if do_f is None or do_f < 1.0:
+                integrity_errors.append(f"{sid}: qualified slot dist_orig={sl.get('dist_orig')!r} < 1.0")
                 continue
             civ_sl = _extract_valid_c_iv(sl.get("oracle_q40"))
             if civ_sl is None or sl.get("exact_ratio_valid") is not True:
                 integrity_errors.append(f"{sid}: invalid qualified oracle_q40")
                 continue
             ck = sl.get("cert_key")
-            if not isinstance(ck, str) or ck not in persisted_coord_keys:
+            if not isinstance(ck, str) or ck not in pkeys_safe:
                 integrity_errors.append(f"{sid}: unpersisted qualified cert_key={ck!r}")
                 continue
             if sl.get("post_step7_status") != "ok":
@@ -5243,10 +5436,16 @@ def evaluate_gate_27c(
             if sl.get("align_status") != "ok":
                 integrity_errors.append(f"{sid}: align_status={sl.get('align_status')!r}")
                 continue
+            nl_s = sl.get("norm_lo_frac_str")
+            dl_s = sl.get("d2_final_lo_frac_str")
+            dh_s = sl.get("d2_final_hi_frac_str")
+            if not (isinstance(nl_s, str) and isinstance(dl_s, str) and isinstance(dh_s, str)):
+                integrity_errors.append(f"{sid}: non-string alignment/d2 Fraction strings")
+                continue
             try:
-                norm_lo = Fraction(str(sl.get("norm_lo_frac_str")))
-                d2_lo = Fraction(str(sl.get("d2_final_lo_frac_str")))
-                d2_hi = Fraction(str(sl.get("d2_final_hi_frac_str")))
+                norm_lo = Fraction(nl_s)
+                d2_lo = Fraction(dl_s)
+                d2_hi = Fraction(dh_s)
             except Exception:
                 integrity_errors.append(f"{sid}: invalid alignment/d2 Fraction strings")
                 continue
@@ -5292,7 +5491,7 @@ def evaluate_gate_27c(
     has_k6_64 = False
     seen_cids: Set[str] = set()
 
-    for cid in confirmed_candidate_cids:
+    for cid in conf_iter:
         if not isinstance(cid, str):
             integrity_errors.append(f"Non-string confirmed candidate cid={cid!r}")
             continue
@@ -5308,7 +5507,7 @@ def evaluate_gate_27c(
         if n_val is None:
             continue
         pst = pr.get("pocket_status")
-        if pst not in ("ok", "ok_zero_pockets"):
+        if not _in_str_set(pst, {"ok", "ok_zero_pockets"}):
             integrity_errors.append(f"{cid}: invalid pocket_status={pst!r}")
             continue
         if pst == "ok" and pr.get("family_exact_valid") is not True:
@@ -5316,7 +5515,7 @@ def evaluate_gate_27c(
             continue
         gst = pr.get("g_cov_rel_status")
         gval = pr.get("g_cov_rel_approx")
-        if gst not in ("covered", "unreachable", "empty_triangles"):
+        if not _in_str_set(gst, {"covered", "unreachable", "empty_triangles"}):
             integrity_errors.append(f"{cid}: invalid g_cov_rel_status={gst!r}")
             continue
         if gst == "covered":
@@ -5327,7 +5526,18 @@ def evaluate_gate_27c(
             if gval is not None:
                 integrity_errors.append(f"{cid}: g_cov_rel_status={gst!r} requires None, got {gval!r}")
                 continue
-        n_grains = pr.get("grains", {}).get("n_grains", 0) if isinstance(pr.get("grains"), dict) else 0
+        grains_obj = pr.get("grains")
+        if grains_obj is not None:
+            if not isinstance(grains_obj, dict):
+                integrity_errors.append(f"{cid}: malformed grains field ({type(grains_obj).__name__})")
+                continue
+            n_grains_raw = grains_obj.get("n_grains", 0)
+            if type(n_grains_raw) is not int or n_grains_raw < 0:
+                integrity_errors.append(f"{cid}: malformed grains.n_grains={n_grains_raw!r}")
+                continue
+            n_grains = n_grains_raw
+        else:
+            n_grains = 0
         if n_grains > 0 and pr.get("approx_a2_grain_ok") is not True:
             integrity_errors.append(f"{cid}: approx_a2_grain_ok != True on non-empty grains")
             continue
@@ -5344,7 +5554,7 @@ def evaluate_gate_27c(
         ):
             pocket_scaled_targets.add(cid)
             pocket_scaled_ns.add(n_val)
-            if k_cert == 6 and n_nc == 64:
+            if k_cert == 6 and type(n_nc) is int and n_nc == 64:
                 has_k6_64 = True
 
         if gst == "covered" and type(gval) is int and gval >= 1:
@@ -5627,6 +5837,17 @@ def _run_st3() -> None:
     ib_sq = certify_weyl_rank_and_farkas_branch_ib(xs_sq, ys_sq, [0, 1, 2, 3], s_sq, c_sq, om_sq, M_eq_f64=M_sq, rcond=1e-9)
     assert ib_sq["ok"] is True and ib_sq["rcond_used"] == 1e-9
 
+    # Exact-equilibrium regression (0 in res_v intervals!) on 3-4-5 rectangle with exact stress [3,4,3,4,5,5]
+    xs_345 = [0, 3, 3, 0]
+    ys_345 = [0, 0, 4, 4]
+    P_345 = np.array([[0.0, 0.0], [3.0, 0.0], [3.0, 4.0], [0.0, 4.0]], dtype=np.float64)
+    M_345 = build_unit_eq_matrix_f64(P_345, [0, 1, 2, 3], s_sq, c_sq)
+    om_345_exact = np.array([3.0, 4.0, 3.0, 4.0, 5.0, 5.0], dtype=np.float64)
+    ib_345 = certify_weyl_rank_and_farkas_branch_ib(
+        xs_345, ys_345, [0, 1, 2, 3], s_sq, c_sq, om_345_exact, M_eq_f64=M_345, rcond=1e-9
+    )
+    assert ib_345["ok"] is True, f"ST-3 exact-equilibrium outward interval squaring failed: {ib_345}"
+
     # Verify blocking LP slack fallback is NOT triggered on non-infeasible solver failure (status == 1)
     orig_lp = linprog_highs
     def _mock_status1(*args: Any, **kwargs: Any) -> optimize.OptimizeResult:
@@ -5764,6 +5985,24 @@ def _run_st5() -> None:
     P_coinc[0] = P_coinc[1]
     st_lp, _, _, _ = _run_local_frozen_hull_min_sep_lp(P_coinc, 6.0, set(hull37), [v_ctr, 0], P_coinc[0])
     assert st_lp == "lp_failed"
+
+    # (5) Exact hull-boundary notch rejection regression:
+    # s_base = 12, horizontal top hull edge y = 3 -> v_end at y = 0, rho = 1, ri = 1 (theta = pi/3):
+    # z_y = 0 + 1*sqrt(3)/2 = 3/sqrt(12) lies EXACTLY on hull edge y = 3/sqrt(12)!
+    # (100-digit mpf falsely rounds det to +7.14e-102 > 0; exact Q(sqrt(3),sqrt(K)) MUST reject!)
+    xs_bnd = [0, 20, 20, 0, 6, 4]
+    ys_bnd = [-12, -12, 3, 3, 0, -4]
+    hull_bnd = [0, 1, 2, 3]  # exact CCW rectangle; top edge is (2)->(3) at y=3
+    ok_bnd, _ = _certify_notch_candidate_exact(
+        xs_bnd, ys_bnd, 12, 1000, hull_bnd, v_rat=5, v_end=4, ri=1, rho4=4, d_step=0
+    )
+    assert ok_bnd is False, "ST-5 MUST reject exact hull-boundary notch (det == 0)!"
+    # Shift top edge up by 1 integer unit (y = 4) -> strictly interior, MUST accept!
+    ys_in = [-12, -12, 4, 4, 0, -4]
+    ok_in, _ = _certify_notch_candidate_exact(
+        xs_bnd, ys_in, 12, 1000, hull_bnd, v_rat=5, v_end=4, ri=1, rho4=4, d_step=0
+    )
+    assert ok_in is True, "ST-5 MUST accept strictly interior notch (y_top=4 > 3)!"
 
     # 4. Exact Python int/Fraction segment check including N = 10^85 near-boundary obstruction!
     N85 = 10**85
@@ -6119,16 +6358,59 @@ def _run_st7() -> None:
     assert mk_27c("straddle_d2", 5, 5)["branch"] == 3
     assert mk_27c("none", 5, 5, bad="bool_g")["branch"] == 3
 
-    # Totalization regressions: unhashable IDs, duplicate confirmed CIDs, mismatched slot bname -> Branch 3 (no TypeError!)
+    # Totalization regressions: unhashable IDs, nested malformed fields, duplicate confirmed CIDs, mismatched bname -> Branch 3!
     assert evaluate_gate_27a([{"cid": ["unhashable"], "n": 217}], set())["branch"] == 3
     assert evaluate_gate_27b([{"run_id": ["unhashable"], "n": 697}], [], {})["branch"] == 3
     assert evaluate_gate_27c({}, [{"slot_id": ["unhashable"]}], {}, [], set())["branch"] == 3
+    # Nested unhashable gn_status / confirm_status / huge int beta_star -> Branch 3 (no TypeError/OverflowError!)
+    bad_27a_nested: List[Dict[str, Any]] = []
+    for idx_t, t in enumerate(ARM27A_TARGETS):
+        rec_t: Dict[str, Any] = {
+            "cid": t["cid"], "role": t["role"], "n": t["n"],
+            "base_oracle": _mk_or(Fraction(200, 1000)),
+            "gn_status": ["unhashable"] if idx_t == 0 else "converged",
+            "gn_converged": True,
+            "gn_oracle": _mk_or(Fraction(200, 1000)),
+            "confirm_status": {"bad": 1} if idx_t == 1 else "ok_below_1e7",
+            "prestress_schema": "soft_mode", "d_f": 1, "omega_method_status": "exact",
+            "omega_status": "ok", "vrot_err": 1e-13, "prestress_status": "exact",
+            "beta_star": 10**400 if idx_t == 2 else 0.0,
+            "accel_status": "not_needed_nonneg_beta", "kick_triggered": False,
+        }
+        bad_27a_nested.append(rec_t)
+    assert evaluate_gate_27a(bad_27a_nested, {f"27A_gn85_{t['cid']}" for t in ARM27A_TARGETS})["branch"] == 3
+
+    # Nested unhashable dispatch_status & malformed grains.n_grains=None/"3" & grains=[] -> Branch 3 (no TypeError!)
+    good_bases_27c = {
+        "217_c0": {"n": 217, "base_oracle": _mk_or(Fraction(240, 1000)), "base_step7_status": "ok", "n_int_mob_base": 3},
+        "506_freshwin": {"n": 506, "base_oracle": _mk_or(Fraction(250, 1000)), "base_step7_status": "ok", "n_int_mob_base": 4},
+    }
+    bad_slots_ds = [
+        {
+            "slot_id": sid,
+            "bname": "217_c0" if "217_c0" in sid else "506_freshwin",
+            "dispatch_status": ["unhashable"] if idx_s == 0 else "no_valid_ray_target",
+        }
+        for idx_s, sid in enumerate(required_arm27c_slot_ids())
+    ]
+    assert evaluate_gate_27c(good_bases_27c, bad_slots_ds, {}, [], set())["branch"] == 3
+    good_slots_27c = [
+        {"slot_id": sid, "bname": "217_c0" if "217_c0" in sid else "506_freshwin", "dispatch_status": "no_valid_ray_target"}
+        for sid in required_arm27c_slot_ids()
+    ]
+    for bad_grains in ({"n_grains": None}, {"n_grains": "3"}, {"n_grains": True}, {"n_grains": []}, ["not_a_dict"]):
+        bad_precs = {
+            "217_c0": {
+                "cid": "217_c0", "n": 217, "pocket_status": "ok_zero_pockets",
+                "k_cert": 0, "family_exact_valid": True, "hull_iso_card": 1, "n_noncongruent_certified": 1,
+                "g_cov_rel_status": "unreachable", "g_cov_rel_approx": None,
+                "approx_a2_grain_ok": True, "grains": bad_grains,
+            }
+        }
+        assert evaluate_gate_27c(good_bases_27c, good_slots_27c, bad_precs, ["217_c0"], set())["branch"] == 3
     # Duplicate confirmed_candidate_cids & mismatched bname -> Branch 3
     g27c_dup = evaluate_gate_27c(
-        {
-            "217_c0": {"n": 217, "base_oracle": _mk_or(Fraction(240, 1000)), "base_step7_status": "ok", "n_int_mob_base": 3},
-            "506_freshwin": {"n": 506, "base_oracle": _mk_or(Fraction(250, 1000)), "base_step7_status": "ok", "n_int_mob_base": 4},
-        },
+        good_bases_27c,
         [{"slot_id": sid, "bname": "WRONG_BASE", "dispatch_status": "no_valid_ray_target"} for sid in required_arm27c_slot_ids()],
         {},
         ["217_c0", "217_c0"],
