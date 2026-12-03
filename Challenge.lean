@@ -33,39 +33,46 @@ remain open. This Challenge states 25 machine-checked theorems organized into fo
 
 1. **Exact Small-`n` Classification & Sharp Onset Threshold (`n = 0..8`, 9 unconditional theorems):**
    - `minDiam_four`, `minDiam_five`, `minDiam_six`, `minDiam_seven`, `minDiam_eight`:
-     exact minimal diameters for all `n ≤ 8` (Bateman–Erdős 1951 for `n = 5, 6, 7`;
-     Bezdek–Fodor 1999 for `n = 8`).
+     exact minimal diameters for `4 ≤ n ≤ 8` (classical unit square for `n = 4`;
+     Bateman–Erdős 1951 for `n = 5, 6, 7`; Bezdek–Fodor 1999 for `n = 8`; `n ≤ 3` also proved
+     in `Erdos103/SmallN.lean`).
    - `h_eq_one_of_le_seven`: `∀ n ≤ 7, h n = 1` (unique minimiser up to congruence).
-   - `h_eight`: `h 8 = ⊤` (unconditional continuum of incongruent diameter minimisers at `n = 8`).
+   - `h_eight`: `h 8 = ⊤` (infinitely many pairwise incongruent diameter minimisers at `n = 8`,
+     proved unconditionally).
    - `least_n_two_le_h`, `least_n_h_eq_top`: `n = 8` is simultaneously the exact least integer
      with `2 ≤ h n` and with `h n = ⊤`.
 2. **Original `v1.0.0` Flagships (`PALOMAR-2026-11-30-000030`, 4 theorems — preserved verbatim):**
    - `exists_noncongruent_48_equal_diam_and_two_le_h`: exact algebraic `n = 48` non-congruent
-     equal-diameter pair isolating the largest real root `≈ 44.9816882247` of the irreducible
-     sextic `x⁶ - 74 x⁵ + 1453 x⁴ - 6944 x³ + 13760 x² - 12288 x + 4096 = 0`.
+     equal-diameter pair with `44.97 < D² < 44.99` satisfying the degree-6 polynomial
+     `x⁶ - 74 x⁵ + 1453 x⁴ - 6944 x³ + 13760 x² - 12288 x + 4096 = 0`.
    - `eventually_not_isMinimiser_of_covolume_gt`: strict covolume `> √3 / 2` lattice exclusion.
    - `eventually_h_eq_top_of_triangularLattice_minimiser`: `A₂`-minimiser bridge theorem.
    - `eventually_h_eq_top_of_lattice_minimiser`: general unit-separated planar lattice dichotomy.
 3. **Uniform Covolume Exclusion, Quantitative Lattice Defects & Interior Caging (5 theorems):**
    - `eventually_uniform_not_isMinimiser_of_covolume_ge`: uniform covolume-gap `≥ √3 / 2 + η`
-     exclusion with `N(η)` independent of the lattice basis `(v₁, v₂)`.
+     exclusion across unit-separated planar lattices with `N(η)` independent of `(v₁, v₂)`.
    - `eventually_lattice_defect_linear_of_covolume_gt`: unconditional `Ω(n)` off-lattice defect
      lower bound for any planar lattice of covolume `> √3 / 2`.
    - `eventually_lattice_defect_gt_pow`: quantitative `> n^{1/m}` (`∀ m ≥ 9`) off-lattice defect
      lower bound for every unit-separated planar lattice whenever `h n < ⊤`.
    - `three_le_unitNeighbor_card_of_interior`, `h_eq_top_of_interior_deg_le_two`: every interior
-     point of a minimiser with `h n < ⊤` has unit-distance degree at least `3` (contrapositively,
-     any interior point of degree `≤ 2` forces `h n = ⊤`).
+     point of a minimiser (`n ≥ 2`) with `h n < ⊤` has unit-distance degree at least `3`
+     (contrapositively, any interior point of degree `≤ 2` forces `h n = ⊤`).
 4. **Constructive Multiplicity Families & CurvedHex `6k`-gon Refutation (7 theorems):**
-   - `h_55_eq_top_of_minDiam_eq`: conditional continuum `h 55 = ⊤` at `D(55) = 2√13`.
+   - `h_55_eq_top_of_minDiam_eq`: conditional `h 55 = ⊤` (infinitely many pairwise incongruent
+     diameter minimisers) if `minDiam 55 = 2√13`.
    - `exists_three_noncongruent_61_equal_diam`, `three_le_h_61_of_minDiam_eq`: three pairwise
-     incongruent 61-point Lubachevsky–Graham `24`-gon configurations (including a `sqSum`-iso-spectral
-     non-congruent pair) at exact diameter `1 / sin(π / 24)`.
+     incongruent 61-point configurations adapted from the Lubachevsky–Graham `24`-gon family
+     (including a `sqSum`-equal non-congruent pair) at exact diameter `1 / sin(π / 24)`.
    - `exists_curvedHex_family`, `curvedHex_h_lower_bound`, `twelve_le_h_91_of_minDiam_eq`:
-     general `max 1 ((k - 1)! / 2)` pairwise incongruent `6k`-gon family at `n = 1 + 3k(k + 1)`
-     and exact diameter `1 / sin(π / (6k))` (giving `12 ≤ h 91` conditionally at `k = 5`).
-   - `minDiam_curvedHex_lt_of_eight_le`: unconditional refutation of `6k`-gon optimality for
-     every `k ≥ 8` (`n ≥ 217`) via rational-centre `A₂` disk cuts.
+     general `max 1 ((k - 1)! / 2)` pairwise incongruent `6k`-gon family adapted from
+     Lubachevsky–Graham (1997) at `n = 1 + 3k(k + 1)` and exact diameter `1 / sin(π / (6k))`
+     (giving `12 ≤ h 91` conditionally at `k = 5`).
+   - `minDiam_curvedHex_lt_of_eight_le`: unconditional refutation of `6k`-gon diameter optimality
+     for every `k ≥ 8` (`n ≥ 217`), proved via explicit rational-centre `A₂` disk cuts for
+     `k = 8, 9` (`n = 217, 271`) and the asymptotic lattice-averaging bound
+     `(π / 4) * minDiam n ^ 2 ≤ (√3 / 2) * n` with elementary trigonometric bounds for `k ≥ 10`
+     (`n ≥ 331`).
 -/
 
 open scoped BigOperators ENNReal Classical
@@ -176,8 +183,8 @@ For every `n ≤ 7`, the minimal-diameter unit-separated `n`-point set is unique
 theorem h_eq_one_of_le_seven {n : ℕ} (hn : n ≤ 7) : h n = 1 := by
   sorry
 
-/-- **Unconditional Continuum of Minimisers at `n = 8` (Bezdek–Fodor 1999 + Free-Point Release):**
-`Erdos103.h 8 = ⊤`. -/
+/-- **Unconditional Infinitely Many Minimisers at `n = 8` (Bezdek–Fodor 1999 + Free-Point Release):**
+There are infinitely many pairwise incongruent diameter minimisers at `n = 8` (`Erdos103.h 8 = ⊤`). -/
 theorem h_eight : h 8 = ⊤ := by
   sorry
 
@@ -194,11 +201,10 @@ theorem least_n_h_eq_top : IsLeast {n : ℕ | h n = ⊤} 8 := by
 /-! ### Pillar 2: Original `v1.0.0` Flagships (`PALOMAR-2026-11-30-000030`) -/
 
 /-- **Unconditional Exact Algebraic `n = 48` Non-Congruent Twins & Conditional Multiplicity:**
-There exists an exact diameter `D > 0` with `44.97 < D² < 44.99` (isolating the largest real
-root `≈ 44.9816882247` of the irreducible sextic
-`x⁶ - 74 x⁵ + 1453 x⁴ - 6944 x³ + 13760 x² - 12288 x + 4096 = 0`) such that `minDiam 48 ≤ D`,
-there exist two pairwise incongruent unit-separated 48-point configurations both of diameter `D`,
-and if `minDiam 48 = D` then `2 ≤ Erdos103.h 48`. -/
+There exists an exact diameter `D > 0` with `44.97 < D² < 44.99` satisfying the degree-6 polynomial
+`x⁶ - 74 x⁵ + 1453 x⁴ - 6944 x³ + 13760 x² - 12288 x + 4096 = 0` at `x = D²` such that
+`minDiam 48 ≤ D`, there exist two pairwise incongruent unit-separated 48-point configurations both
+of diameter `D`, and if `minDiam 48 = D` then `2 ≤ Erdos103.h 48`. -/
 theorem exists_noncongruent_48_equal_diam_and_two_le_h :
     ∃ D : ℝ,
       0 < D ∧
@@ -303,14 +309,15 @@ theorem h_eq_top_of_interior_deg_le_two {n : ℕ} (hn : 2 ≤ n)
 
 /-! ### Pillar 4: Constructive Multiplicity Families & CurvedHex `6k`-gon Refutation -/
 
-/-- **Conditional Continuum at `n = 55`:** If `minDiam 55 = 2√13`, then `h 55 = ⊤`. -/
+/-- **Conditional Infinitely Many Minimisers at `n = 55`:**
+If `minDiam 55 = 2√13`, then `h 55 = ⊤` (infinitely many pairwise incongruent diameter minimisers). -/
 theorem h_55_eq_top_of_minDiam_eq (hmin : minDiam 55 = 2 * Real.sqrt 13) :
     h 55 = ⊤ := by
   sorry
 
 /-- **Unconditional `n = 61` Non-Congruent Triplet (`24`-gon Lubachevsky–Graham Family):**
 Three pairwise incongruent unit-separated 61-point configurations sharing the exact diameter
-`1 / sin(π / 24)`, with `sqSum A = sqSum C` (iso-spectral non-congruent pair) and
+`1 / sin(π / 24)`, with `sqSum A = sqSum C` (`sqSum`-equal non-congruent pair) and
 `sqSum A ≠ sqSum B`. -/
 theorem exists_three_noncongruent_61_equal_diam :
     ∃ A B C : Finset Plane,
@@ -345,7 +352,8 @@ theorem exists_curvedHex_family {k : ℕ} (hk : 1 ≤ k) :
   sorry
 
 /-- **Conditional Curved-Hexagon Multiplicity Lower Bound (`∀ k ≥ 1`):**
-If `minDiam (1 + 3k(k + 1)) = 1 / sin(π / (6k))`, then `max 1 ((k - 1)! / 2) ≤ h (1 + 3k(k + 1))`. -/
+If `minDiam (1 + 3k(k + 1)) = 1 / sin(π / (6k))`, then `max 1 ((k - 1)! / 2) ≤ h (1 + 3k(k + 1))`
+(note: the optimality hypothesis is provably false for `k ≥ 8` by `minDiam_curvedHex_lt_of_eight_le`). -/
 theorem curvedHex_h_lower_bound {k : ℕ} (hk : 1 ≤ k)
     (hmin : minDiam (1 + 3 * k * (k + 1)) = 1 / Real.sin (Real.pi / (6 * (k : ℝ)))) :
     ((max 1 ((k - 1).factorial / 2) : ℕ) : ℕ∞) ≤ h (1 + 3 * k * (k + 1)) := by
@@ -360,7 +368,9 @@ theorem twelve_le_h_91_of_minDiam_eq
 
 /-- **Unconditional Curved-Hexagon `6k`-gon Refutation (`∀ k ≥ 8`, `n ≥ 217`):**
 For every `k ≥ 8`, the Lubachevsky–Graham `6k`-gon diameter `1 / sin(π / (6k))` is strictly
-suboptimal at `n = 1 + 3k(k + 1)`. -/
+suboptimal at `n = 1 + 3k(k + 1)` (proved via explicit rational-centre `A₂` disk cuts for
+`k = 8, 9` and via the lattice-averaging bound `(π / 4) * minDiam n ^ 2 ≤ (√3 / 2) * n` with
+elementary trigonometric inequalities for `k ≥ 10`). -/
 theorem minDiam_curvedHex_lt_of_eight_le {k : ℕ} (hk : 8 ≤ k) :
     minDiam (1 + 3 * k * (k + 1)) < 1 / Real.sin (Real.pi / (6 * (k : ℝ))) := by
   sorry
