@@ -43,7 +43,7 @@ project:
     an O(D^{1/2}) annulus with constants 3 pi / 8 and C_in = 3);
     (3) Complete unconditional refutation of global diameter optimality for every
     Lubachevsky-Graham 6k-gon polytype at k >= 6 (extending Paper 1's k >= 8 refutation
-    CurvedHex.minDiam_curvedHex_lt_of_eight_le at CurvedHex.lean:2503, invoked directly on 8 <= k
+    Erdos103.minDiam_curvedHex_lt_of_eight_le at CurvedHex.lean:2503, invoked directly on 8 <= k
     at CurvedHexComplete.lean:817, via rigorous zero-native_decide integer Cramer fan-triangle
     minimum-diameter certificates at k = 6, n = 127 and k = 7, n = 169 in CurvedHexComplete.lean;
     cf. earlier circular-container numerical packings for 127, 169, 217 disks in
@@ -296,7 +296,7 @@ related_formalizations:
       comparator targets from Cycles 13-20 (17 new modules, 39,317 lines) with no repeated
       comparator targets from Paper 1 (minDiam_curvedHex_lt_of_six_le and
       Paper2.not_isMinimiser_curvedHex_of_six_le extend Paper 1's k >= 8 refutation by calling
-      CurvedHex.minDiam_curvedHex_lt_of_eight_le at CurvedHexComplete.lean:817 alongside new
+      Erdos103.minDiam_curvedHex_lt_of_eight_le at CurvedHexComplete.lean:817 alongside new
       rigorous k = 6, 7 minimum-diameter certificates) while preserving Paper 1's core
       Mathlib-only definitions verbatim.
   - id: "google-deepmind/formal-conjectures"

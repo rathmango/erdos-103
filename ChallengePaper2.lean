@@ -28,7 +28,7 @@ covering **54 machine-checked flagship theorems** across 17 `sorry`-free Lean 4 
 (39,317 lines added since Paper 1) with **no repeated comparator targets** from Paper 1's 25
 theorems (`PALOMAR-2026-11-30-000030`, `v1.2.0`; `minDiam_curvedHex_lt_of_six_le` and
 `Paper2.not_isMinimiser_curvedHex_of_six_le` extend Paper 1's `k ≥ 8` refutation by invoking
-`CurvedHex.minDiam_curvedHex_lt_of_eight_le` on `k ≥ 8` alongside new `k = 6, 7` certificates).
+`Erdos103.minDiam_curvedHex_lt_of_eight_le` on `k ≥ 8` alongside new `k = 6, 7` certificates).
 
 Core problem definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Congruent`,
 `h`, `diamImage`, `minDiam`, `a2Vec`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`,
@@ -552,7 +552,7 @@ theorem minDiam_169_lt_curvedHex_seven : minDiam 169 < 1 / Real.sin (Real.pi / 4
   sorry
 
 /-- **Complete Formal Refutation of Lubachevsky–Graham `6k`-Gon Optimality (`∀ k ≥ 6`):**
-Extends Paper 1's `k ≥ 8` refutation (`CurvedHex.minDiam_curvedHex_lt_of_eight_le` at
+Extends Paper 1's `k ≥ 8` refutation (`Erdos103.minDiam_curvedHex_lt_of_eight_le` at
 `CurvedHex.lean:2503`, invoked directly on `8 ≤ k` at `CurvedHexComplete.lean:817`) with rigorous
 zero-`native_decide` integer Cramer fan-triangle minimum-diameter certificates at `k = 6` (`n = 127`)
 and `k = 7` (`n = 169`) in `CurvedHexComplete.lean` (cf. earlier numerical circular-container
