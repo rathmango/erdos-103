@@ -1,16 +1,19 @@
-# Cycle 27 Track 27-1 — Formal Lean 4 Blueprint (`research/cycle27`)
+# Cycle 27 Track 27-1 — Formal Lean 4 Blueprint (`research/cycle27`, v2)
 
 **Base Frozen Commit:** `179491f3828ab3668994a08aaeb0c3dc2c1d84af` (`52` `sorry`-free modules in `Erdos103/`, `Solution.lean` frozen)  
 **Frozen-Boundary Rule:** Zero modifications to any existing file in `Erdos103/` or to `Solution.lean`. Only the 4 brand-new modules below are added, plus 4 `public import` lines appended to `Erdos103.lean`.  
+**Namespace & Dependency Convention:** All project declarations reside in namespace `Erdos103` (with `SharpOler.card_le_sharp_oler` and `BezdekFodor8.CyclicPoly` as compiled). Private helpers in frozen `Erdos103/HullStabilizerAndCrystalQuotient.lean` (`a2BasisPairs`, `card_a2BasisPairs`, `linear_maps_e1_e2_to_a2BasisPairs`, basis-uniqueness/centroid helpers, `unitTriangles_mono`, `image_unitTriangle_mem`, `prod_pocket_card_le_of_class_bound`) are **never** imported from the frozen file; instead, Module 1 provides self-contained shared lattice/quotient helpers and Module 2 imports Module 1 one-way (`public import Erdos103.RelativeCrystalQuotientAndPocketLocalization`).  
 **Axiom & Build Policy:** Strictly `0` `sorry`, `0` warnings on `lake build Erdos103 Solution`, `0` `native_decide`, and `#print axioms` strictly within `[propext, Classical.choice, Quot.sound]` for all 17 new public theorems.
 
 ---
 
 ## Module 1: `Erdos103/RelativeCrystalQuotientAndPocketLocalization.lean`
 
-- **Estimated size:** ~520 lines
+- **Estimated size:** ~600 lines (including shared self-contained `A₂` basis/quotient helpers exported cleanly for Module 2)
 - **Imports:**
   `Erdos103.Defs`, `Erdos103.Minimiser`, `Erdos103.BezdekFodor8`, `Erdos103.Plateau`, `Erdos103.PlateauCollapse`, `Erdos103.Tensegrity2`, `Erdos103.K3DomainsAndCrystallinity`, `Erdos103.PocketSwitchMultiplicity`, `Erdos103.HullStabilizerAndCrystalQuotient`, `Mathlib.Tactic`.
+- **Shared Helper Plan (Replacing Frozen Private Helpers of `HullStabilizerAndCrystalQuotient.lean`):**
+  Define self-contained helpers inside Module 1 (with `rcq` suffix / clean internal names) for: `a2BasisPairs_rcq` (`card = 12`), `linear_maps_e1_e2_to_a2BasisPairs_rcq`, `isometry_eq_of_linear_and_fixed_point_rcq`, `isometry_fixes_centroid_rcq`, `unitTriangles_mono_rcq`, `image_unitTriangle_mem_rcq`, and `prod_pocket_card_le_of_class_bound_rcq`. Module 2 imports Module 1 one-way to reuse `a2BasisPairs_rcq`, `linear_maps_e1_e2_to_a2BasisPairs_rcq`, `isometry_eq_of_linear_and_fixed_point_rcq`, `isometry_fixes_centroid_rcq`, and `image_unitTriangle_mem_rcq` with zero edits to any frozen module.
 - **Public Declarations (5 theorems):**
   1. `card_unitTriangles_sdiff_le_six_mul_sdiff`:
      ```lean
@@ -18,7 +21,7 @@
          (hsep : IsSeparated' 1 (D : Set Plane)) :
          (unitTriangles D \ unitTriangles B).card ≤ 6 * (D \ B).card
      ```
-     *Proof strategy:* Every `T ∈ unitTriangles D \ unitTriangles B` meets `D \ B`. For any `p ∈ D`, `N := unitNeighbors D p` has `N.card ≤ 6` (`PlateauCollapse.unitNeighbor_card_le_six`). For each `q ∈ N`, any `r ∈ (N.erase q).filter (dist q · = 1)` satisfies `⟪r - p, q - p⟫ = 1/2` and `⟪r - p, (q - p)⊥⟫² = 3/4`, so the sign of `⟪r - p, (q - p)⊥⟫` injects into `Bool` (`card ≤ 2`), yielding `≤ 12` ordered unit pairs in `N ×ˢ N` and hence `≤ 6` unit triangles containing `p` (zero trigonometry).
+     *Proof strategy:* Every `T ∈ unitTriangles D \ unitTriangles B` meets `D \ B`. For any `p ∈ D`, `N := unitNeighbors D p` has `N.card ≤ 6` (`Erdos103.unitNeighbor_card_le_six hsep`, from `Erdos103.PlateauCollapse`). For each `q ∈ N`, any `r ∈ (N.erase q).filter (dist q · = 1)` satisfies `⟪r - p, q - p⟫ = 1/2` and `⟪r - p, (q - p)⊥⟫² = 3/4`, so `decide (0 ≤ ⟪r - p, (q - p)⊥⟫)` injects into `Bool` (`card ≤ 2`), yielding `≤ 12` ordered unit pairs in `N ×ˢ N` and hence `≤ 6` unit triangles containing `p` (zero trigonometry).
   2. `prod_pocket_card_le_twelve_mul_grains_of_shell_defect`:
      ```lean
      theorem prod_pocket_card_le_twelve_mul_grains_of_shell_defect {n k g : ℕ} (hn : 3 ≤ n)
@@ -32,7 +35,7 @@
              6 * ∑ i : Fin k, sz i < (unitTriangles K₀).card) :
          (∏ i : Fin k, ((F i).card : ℕ∞)) ≤ ((12 * g : ℕ) : ℕ∞) * h n
      ```
-     *Proof strategy:* Replaces `HullStabilizerAndCrystalQuotient`'s global `2n - 3` cap on `unitTriangles D` with `(unitTriangles D \ U).card ≤ (unitTriangles D \ unitTriangles B).card + (unitTriangles B \ U).card ≤ 6 * ∑ sz_i + (unitTriangles B \ U).card < (unitTriangles K₀).card`, forcing `(imgT₀ ∩ U).Nonempty` (exact factor-of-1) and injecting every `D ∈ clsC` into `Fin g × a2BasisPairs` (`card = 12 * g`).
+     *Proof strategy:* For each assembled `D ∈ clsC`, `B ⊆ D` and `(D \ B).card = ∑ i, sz i`. Bounding `(unitTriangles D \ U).card ≤ (unitTriangles D \ unitTriangles B).card + (unitTriangles B \ U).card ≤ 6 * ∑ sz_i + (unitTriangles B \ U).card < (unitTriangles K₀).card` forces `(imgT₀ ∩ U).Nonempty` (exact factor-of-1), injecting `clsC` into `Fin g × a2BasisPairs_rcq` (`card = 12 * g`) via the shared extreme-point centroid.
   3. `prod_pocket_card_le_twelve_of_shell_defect`:
      ```lean
      theorem prod_pocket_card_le_twelve_of_shell_defect {n k : ℕ} (hn : 3 ≤ n)
@@ -52,7 +55,7 @@
          (hsep_z : ∀ q ∈ A.erase p, (1 : ℝ) ≤ dist z q) :
          dist z p < 1
      ```
-     *Proof strategy:* If `1 ≤ dist z p`, then `∀ q ∈ A, 1 ≤ dist z q`, contradicting `Tensegrity2.isUnitSaturated_of_isMinimiser_of_h_lt_top hn hh hA`.
+     *Proof strategy:* Contradicts `Erdos103.isUnitSaturated_of_isMinimiser_of_h_lt_top hn hh hA` if `1 ≤ dist z p`.
   5. `no_single_vertex_switch_of_five_le_unitDeg_of_h_lt_top`:
      ```lean
      theorem no_single_vertex_switch_of_five_le_unitDeg_of_h_lt_top {n : ℕ} (hn : 3 ≤ n)
@@ -62,15 +65,17 @@
          (hsep_z : ∀ q ∈ A.erase p, (1 : ℝ) ≤ dist z q) :
          False
      ```
-     *Proof strategy:* By Theorem 4, `0 < t := dist z p < 1`. Partitioning the complementary `240°` arc of `S¹` opposite `u := t⁻¹ • (z - p)` into four `60°` closed/half-open buckets (each holding at most one `1`-separated unit neighbor, mirroring `UnitContactAndDegreeBounds`) forces at least one `q ∈ unitNeighbors A p` to satisfy `1 / 2 ≤ ⟪q - p, u⟫`, giving `dist z q ^ 2 = 1 + t² - 2 t ⟪q - p, u⟫ ≤ 1 + t² - t < 1`, contradicting `hsep_z q`.
+     *Proof strategy:* By Theorem 4, `0 < t := dist z p < 1`. If all unit neighbors had `⟪q - p, u⟫ < 1/2` (`u := t⁻¹ • (z - p)`), they would lie in the open `240°` arc `(π/3, 5π/3)`, which partitions into four `60°` half-open bins each holding at most one `1`-separated unit neighbor — contradicting `5 ≤ (unitNeighbors A p).card`. Hence some `q ∈ unitNeighbors A p` satisfies `1/2 ≤ ⟪q - p, u⟫`, giving `dist z q ^ 2 = 1 + t² - 2 t ⟪q - p, u⟫ ≤ 1 + t² - t < 1`, contradiction.
 
 ---
 
 ## Module 2: `Erdos103/RotationalCrystallographicObstructions.lean`
 
-- **Estimated size:** ~720 lines
+- **Estimated size:** ~680 lines
 - **Imports:**
-  `Erdos103.Defs`, `Erdos103.Minimiser`, `Erdos103.Plateau`, `Erdos103.HullDefectScaling`, `Erdos103.Tensegrity2`, `Erdos103.WeylEquidistributionAndCavities`, `Erdos103.K3DomainsAndCrystallinity`, `Erdos103.ChiralWidthAndSymmetryObstruction`, `Erdos103.HullStabilizerAndCrystalQuotient`, `Mathlib.Analysis.Real.Pi.Bounds`, `Mathlib.Tactic`.
+  `Erdos103.Defs`, `Erdos103.Minimiser`, `Erdos103.Plateau`, `Erdos103.PlateauCollapse`, `Erdos103.HullDefectScaling`, `Erdos103.Tensegrity2`, `Erdos103.WeylEquidistributionAndCavities`, `Erdos103.K3DomainsAndCrystallinity`, `Erdos103.ChiralWidthAndSymmetryObstruction`, `Erdos103.HullStabilizerAndCrystalQuotient`, `Erdos103.RelativeCrystalQuotientAndPocketLocalization`, `Mathlib.Analysis.Real.Pi.Bounds`, `Mathlib.Tactic`.
+- **Rotation-Algebra Reuse Plan:**
+  Define `rotVec` explicitly equal to `PlateauCollapse.rot2` (or via a `rfl`/component identification lemma `rotVec_eq_rot2`) so all rotation additivity, norm-preservation, and chord-length lemmas from `Erdos103.PlateauCollapse` apply cleanly without duplicating trig algebra. Reuse Module 1's `a2BasisPairs_rcq`, `linear_maps_e1_e2_to_a2BasisPairs_rcq`, `isometry_eq_of_linear_and_fixed_point_rcq`, `isometry_fixes_centroid_rcq`, and `image_unitTriangle_mem_rcq` via one-way import.
 - **Public Declarations (2 defs + 6 theorems):**
   1. `noncomputable def rotVec (θ : ℝ) (u : Plane) : Plane`:
      `!₂[Real.cos θ * u 0 - Real.sin θ * u 1, Real.sin θ * u 0 + Real.cos θ * u 1]`
@@ -82,7 +87,6 @@
          {c₀ : Plane} {A : Finset Plane} (hsym : IsCmSymmetric m c₀ A) :
          (c₀ ∈ A ↔ A.card % m = 1) ∧ (A.card % m = 0 ∨ A.card % m = 1)
      ```
-     *Proof strategy:* Exact free `ℤ / mℤ` orbit partition of `A.erase c₀` (`dist (R^k x) x = 2 ‖x - c₀‖ sin(π k / m) > 0` for `0 < k < m`, `x ≠ c₀`), yielding `m ∣ (A.erase c₀).card`.
   4. `not_isCmSymmetric_of_six_le_of_not_mod_one_of_h_lt_top`:
      ```lean
      theorem not_isCmSymmetric_of_six_le_of_not_mod_one_of_h_lt_top {n m : ℕ}
@@ -90,14 +94,12 @@
          {c₀ : Plane} {A : Finset Plane} (hA : IsMinimiser n A) :
          ¬ IsCmSymmetric m c₀ A
      ```
-     *Proof strategy:* `n % m ≠ 1` forces `c₀ ∉ A`. Rotation invariance fixes the centroid `c_A`, so `c₀ = c_A ∈ convexHull ℝ A ⊆ diamHull A` (`WeylEquidistributionAndCavities.convexHull_subset_diamHull`). For `m ≥ 6`, `2 sin(π/m) ≤ 1` gives `1 ≤ dist y (R y) ≤ ‖y - c₀‖` for all `y ∈ A`, contradicting `IsUnitSaturated A`.
   5. `not_isC6Symmetric_of_dvd_six_of_h_lt_top`:
      ```lean
      theorem not_isC6Symmetric_of_dvd_six_of_h_lt_top {n : ℕ} (hn : 6 ≤ n)
          (hdvd : 6 ∣ n) (hh : h n < ⊤) {A : Finset Plane} (hA : IsMinimiser n A) :
          ¬ IsC6Symmetric A
      ```
-     *Proof strategy:* Direct specialization of Theorem 4 (`m = 6, c₀ = 0`), identifying `rot60Vec = rotVec (2 * π / 6)` via `cos(π/3) = 1/2`, `sin(π/3) = √3/2`. Upgrades `ChiralWidthAndSymmetryObstruction` from `4/6` to `5/6` of all positive integers under `h n < ⊤`.
   6. `not_isCmSymmetric_of_twelve_le_of_h_lt_top`:
      ```lean
      theorem not_isCmSymmetric_of_twelve_le_of_h_lt_top {n m : ℕ}
@@ -105,15 +107,14 @@
          {c₀ : Plane} {A : Finset Plane} (hA : IsMinimiser n A) :
          ¬ IsCmSymmetric m c₀ A
      ```
-     *Proof strategy:* If `n % m ≠ 1`, apply Theorem 4. If `c₀ ∈ A`: for `m ≥ 13`, `2 sin(π/m) < 2π/13 < 1/2` forces `∀ y ∈ A.erase c₀, 2 < ‖y - c₀‖`, so `z = c₀ + r⁻¹ • (y₀ - c₀) ∈ [c₀, y₀] ⊆ diamHull A` violates `IsUnitSaturated A`. For sharp `m = 12`, let `y₀ ∈ A.erase c₀` minimize `r = ‖y₀ - c₀‖ ≥ r₀ = 1/(2 sin(π/12)) = 2 cos(π/12) = √(2 + √3)`. If `2 ≤ r`, same segment witness works; if `r₀ ≤ r < 2`, every `y ∈ A \ (insert c₀ O₁)` has `2 ≤ ‖y - c₀‖` (else rotating within `π/12` of `y₀` yields `dist² < (2 - r₀)² + 8(1 - cos(π/12)) < 0.285 < 1`), so `z = (1 - 2α) • c₀ + α • y₀ + α • R_{π/6}(y₀) ∈ convexHull ℝ A ⊆ diamHull A` (`α = 1 / (2 r cos(π/12))`) satisfies `dist z c₀ = 1`, `dist z y_k ^ 2 ≥ 1 + r(r - r₀) ≥ 1` on `O₁` (`fin_cases k`), and `dist z y ≥ 2 - 1 = 1` outside `insert c₀ O₁`, contradicting `IsUnitSaturated A`.
+     *Proof strategy:* Hollow case (`n % m ≠ 1`) by Theorem 4. Filled case (`c₀ ∈ A`): for `m ≥ 13`, `2 sin(π/m) ≤ 2π/13 < 1/2` forces `2 < ‖y - c₀‖` on `A.erase c₀`, yielding a unit-radius segment witness in `convexHull ℝ A ⊆ diamHull A`. For sharp `m = 12`, `c := cos(π/12)`, `r₀ := 1/(2 sin(π/12)) = 2c = √(2+√3) > 1.93`. If least radius `r ≥ 2`, use the segment witness; if `r₀ ≤ r < 2`, any other orbit point with radius `s < 2` rotates within `π/12` of `y₀` with `dist² ≤ (2 - r₀)² + 8(1 - c) < 0.285 < 1` (contradicting separation), so all outside points have radius `≥ 2`, and the unit bisector witness `z = (1 - 2α)•c₀ + α•y₀ + α•R_{π/6}(y₀) ∈ convexHull ℝ A ⊆ diamHull A` (`α = 1/(2rc)`) has `dist z c₀ = 1`, `dist z y_k ^ 2 ≥ 1 + r(r - r₀) ≥ 1` on `O₁` (`fin_cases k`), and `dist z y ≥ 2 - 1 = 1` outside `insert c₀ O₁`, contradicting `IsUnitSaturated A`.
   7. `hullIsoCard_minimiser_le_twenty_two_of_h_lt_top`:
      ```lean
      theorem hullIsoCard_minimiser_le_twenty_two_of_h_lt_top {n : ℕ} (hn : 3 ≤ n)
          (hh : h n < ⊤) {A : Finset Plane} (hA : IsMinimiser n A) :
          hullIsoCard A ≤ 22
      ```
-     *Scope note:* Bounds the full point-set ambient stabilizer `hullIsoCard A` (NOT `hullIsoCard (extremePts A)`).  
-     *Proof strategy:* `HullDefectScaling.not_collinear_of_isMinimiser_three` yields non-collinearity; every stabilizing isometry fixes centroid `c_A`; partitioning into orientation-preserving `G₊` and orientation-reversing `G₋` gives `|G| ≤ 2|G₊|`; minimal positive rotation angle `θ₀ ∈ (0, 2π)` shows `G₊` is generated by rotation by `2π / |G₊|`, giving `IsCmSymmetric |G₊| c_A A`, so Theorem 6 forces `|G₊| ≤ 11` and `hullIsoCard A ≤ 22`.
+     *Scope note:* Bounds the ambient stabilizer `hullIsoCard A` of the **full minimiser `A`** (not `hullIsoCard (extremePts A)`).
   8. `hullIsoCard_le_twelve_of_gt_half_unitTriangles`:
      ```lean
      theorem hullIsoCard_le_twelve_of_gt_half_unitTriangles {A K₀ : Finset Plane}
@@ -122,13 +123,13 @@
          (hgt : (unitTriangles A).card < 2 * (unitTriangles K₀).card) :
          hullIsoCard A ≤ 12
      ```
-     *Proof strategy:* Unconditional (zero `h n < ⊤` hypothesis): every `f ∈ Aut(A)` sends `unitTriangles K₀` into `unitTriangles A`, forcing `(f(unitTriangles K₀) ∩ unitTriangles K₀).Nonempty` by pigeonhole (`2|T₁(K₀)| > |T₁(A)|`), pinning `L_f` to the `12` elements of `a2BasisPairs` and `f` via non-collinearity + centroid preservation.
+     *Proof strategy:* Uses Module 1's shared `A₂` helpers (`a2BasisPairs_rcq`, `linear_maps_e1_e2_to_a2BasisPairs_rcq`, `isometry_eq_of_linear_and_fixed_point_rcq`, `isometry_fixes_centroid_rcq`, `image_unitTriangle_mem_rcq`) via pigeonhole on `unitTriangles A` (`|T₁(A)| < 2|T₁(K₀)|`).
 
 ---
 
 ## Module 3: `Erdos103/ConnellyPrestressAndBucklingEscape.lean`
 
-- **Estimated size:** ~600 lines
+- **Estimated size:** ~650 lines
 - **Imports:**
   `Erdos103.Defs`, `Erdos103.Minimiser`, `Erdos103.Tensegrity2Local`, `Erdos103.DegreeTwoContractionAndStressDuality`, `Mathlib.Analysis.LocallyConvex.Separation`, `Mathlib.Analysis.Convex.Topology`, `Mathlib.Tactic`.
 - **Public Declarations (1 def + 3 theorems):**
@@ -149,7 +150,7 @@
          (heq : IsSubEquilibriumStress V S C s (fun _ _ => 0)) :
          ∀ x y, s x y = 0
      ```
-     *Proof strategy:* 3-line scalar Virial identity `0 = ∑_{p∈V} ⟪p, ∑_{q∈V} s(p,q)•(p-q)⟫ = (1/2) ∑_{p∈V} ∑_{q∈V} s(p,q) ‖p-q‖²`; non-negativity + `e.1 ≠ e.2` on `S` forces `s x y = 0` everywhere.
+     *Proof strategy:* 3-line scalar Virial identity `0 = ∑_{p∈V} ⟪p, ∑_{q∈V} s(p,q)•(p-q)⟫ = (1/2) ∑_{p∈V} ∑_{q∈V} s(p,q) ‖p-q‖²`; non-negativity + loopless `S` forces `s ≡ 0`.
   3. `not_isMinimiser_of_sub_buckling_escape`:
      ```lean
      theorem not_isMinimiser_of_sub_buckling_escape
@@ -173,7 +174,6 @@
              ‖v e.1 - v e.2‖ ^ 2 + inner ℝ (e.1 - e.2) (a e.1 - a e.2) < 0)) :
          ¬ IsMinimiser A.card A
      ```
-     *Proof strategy:* Direct bridge to `Tensegrity2Local.not_isMinimiser_of_lift_rattlers_strict_diam_decrease` (`v e.1 = v e.2 ∧ a e.1 = a e.2` gives `b₁ = b₂ = b₃ = 0` cleanly, eliminating all `O(t³)` obstructions).
   4. `exists_sub_blocking_prestress_of_isMinimiser`:
      ```lean
      theorem exists_sub_blocking_prestress_of_isMinimiser {n : ℕ} (hn : 2 ≤ n)
@@ -201,7 +201,19 @@
            (∑ p ∈ V, ∑ q ∈ V, c p q = 2) ∧
            0 ≤ subPrestressForm V s c v
      ```
-     *Proof strategy:* Form the finite generator hull `K = convexHull ℝ (gen(S_tight ⊕ C_tight))` in `(V → Plane) × ℝ` with signed coordinates `(±(δ_p - δ_q) ⊗ (p - q), ∓‖v p - v q‖²)`. If `(0, 0) ∉ K`, `geometric_hahn_banach_point_closed` produces `(a, μ)` separating `(0, 0)` from `K`; checking `μ > 0` (via `no_nonzero_nonneg_pure_strut_subEquilibriumStress` if `C_tight` were empty, or rescaling `a / μ`) produces strict `b₂ > 0` on all `S_tight` and strict `b₂ < 0` on all `C_tight`, contradicting `hA` via Theorem 3! Hence `(0, 0) ∈ K`, giving non-negative convex weights `(s, c)` supported on `v`-tight edges with `IsSubEquilibriumStress V S C s c` and `0 ≤ subPrestressForm V s c v`; Theorem 2 rules out `∑ c = 0`, so rescaling by `2 / ∑ c` gives `∑ c = 2` cleanly (zero `h n < ⊤` hypothesis!).
+     *Repaired Complete Proof Plan (`[V]`):* Extend `v : V → Plane` to a total-plane velocity `v_tot : Plane → Plane` (`fun x => if hx : x ∈ V then v ⟨x, hx⟩ else 0`). Let `S_tight ⊆ S` and `C_tight ⊆ C` be the `v`-tight edge sets (`inner ℝ (e.1 - e.2) (v_tot e.1 - v_tot e.2) = 0`).
+     - **Case 1 (`C_tight = ∅`):** Every `e ∈ C` has strict first-order contraction `inner (e.1 - e.2) (Δv) < 0`. Set `a_tot := fun x => M • x` for `M := 1` (or `0` if `S_tight = ∅`), since `‖Δv‖² + inner (p - q) (M • (p - q)) = ‖Δv‖² + M * ‖p - q‖² > 0` for all `e ∈ S_tight` (`e.1 ≠ e.2` by `hvalid`). Applying Theorem 3 (`not_isMinimiser_of_sub_buckling_escape`) immediately contradicts `hA`.
+     - **Case 2 (`C_tight ≠ ∅`):** In the finite-dimensional inner-product space `E := (V → Plane) × ℝ`, define for each tight edge `e ∈ S_tight ⊕ C_tight` the generator `(g_e, b_e) ∈ E`:
+       * for `e = (p, q) ∈ S_tight`: `g_e := (fun x => (if x.1 = p then p - q else 0) + (if x.1 = q then -(p - q) else 0))`, `b_e := ‖v_tot p - v_tot q‖²` (so `⟪(a, μ), (g_e, b_e)⟫ = ⟪p - q, a p - a q⟫ + μ * ‖Δv‖²`),
+       * for `e = (p, q) ∈ C_tight`: `g_e := -((fun x => (if x.1 = p then p - q else 0) + (if x.1 = q then -(p - q) else 0)))`, `b_e := -‖v_tot p - v_tot q‖²` (so `⟪(a, μ), (g_e, b_e)⟫ = -(⟪p - q, a p - a q⟫ + μ * ‖Δv‖²)`).
+       Form the **closed convex cone-sum** `K_ray := convexHull ℝ (Set.range gen) + {w : E | w.1 = 0 ∧ 0 ≤ w.2}` (closed in finite dimension because the finite convex hull `K_0` is compact (`Set.Finite.isCompact_convexHull`) and the vertical ray `R_+` is closed, so `K_0.add_closed R_+` is closed!).
+       - Suppose `(0, 0) ∉ K_ray`. By `geometric_hahn_banach_point_closed`, there exists a continuous linear functional represented via Riesz as `(a, μ) ∈ E` and `δ > 0` such that `∀ z ∈ K_ray, δ ≤ ⟪(a, μ), z⟫`.
+         * Because `(g₀, b₀ + t) ∈ K_ray` for all `t ≥ 0`, letting `t → +∞` forces **`0 ≤ μ`** unconditionally!
+         * **Subcase `μ = 0`:** Then `δ ≤ ⟪a, g_e⟫` for every finitely many `e ∈ S_tight ⊕ C_tight`. Choosing `M > (max_e |b_e| + 1) / δ` and `a_tot := extend (M • a)` yields `⟪p - q, Δa_tot⟫ + ‖Δv‖² > 0` on all `S_tight` and `< 0` on all `C_tight`, contradicting `hA` via Theorem 3!
+         * **Subcase `0 < μ`:** Setting `a_tot := extend (μ⁻¹ • a)` yields `⟪p - q, Δa_tot⟫ + ‖Δv‖² ≥ δ / μ > 0` on all `S_tight` and `≤ -δ / μ < 0` on all `C_tight`, contradicting `hA` via Theorem 3!
+       - Therefore **`(0, 0) ∈ K_ray`**, yielding non-negative convex weights `λ_e ≥ 0` (`∑ λ_e = 1`) and `t ≥ 0` such that `∑ λ_e • g_e = 0` (vertex equilibrium of `s - c`!) and `∑ λ_e * b_e + t = 0`, i.e., `∑_{S_tight} λ_e ‖Δv‖² - ∑_{C_tight} λ_e ‖Δv‖² = -t ≤ 0`!
+       - Symmetrizing directed weights (`s_sym p q := (s_raw p q + s_raw q p) / 2`, `c_sym p q := (c_raw p q + c_raw q p) / 2`) preserves non-negativity, `v`-tight support, `IsSubEquilibriumStress V S C s_sym c_sym`, and `0 ≤ subPrestressForm V s_sym c_sym v`.
+       - Finally, `C_tot := ∑ p ∈ V, ∑ q ∈ V, c_sym p q > 0`: if `C_tot = 0`, then `c_sym ≡ 0`, so Theorem 2 (`no_nonzero_nonneg_pure_strut_subEquilibriumStress`) forces `s_sym ≡ 0`, contradicting `∑ λ_e = 1`. Rescaling `(s_sym, c_sym)` by `2 / C_tot > 0` yields `∑ p ∈ V, ∑ q ∈ V, c p q = 2` and `0 ≤ subPrestressForm V s c v`.
 
 ---
 
@@ -220,7 +232,6 @@
          ‖supportFourierCoeff P (2 * k)‖ ≤
            (Real.sqrt 3 / 2 - secondOrderDefect n) + Real.sqrt 3 / (Real.pi * minDiam n)
      ```
-     *Proof strategy:* Chains `two_mul_norm_supportFourier_even_le_barbier_deficit` (`2 ‖ĉ_P(2k)‖ ≤ D - L/π`) with `CircularityAndWidthStability.barbier_perim_deficit_le_const` (`π D - L ≤ 2π(√3/2 - c_n) + 2√3/D`), dividing by `2π`.
   2. `defect_le_sub_barbier_and_tsum_supportFourier`:
      ```lean
      theorem defect_le_sub_barbier_and_tsum_supportFourier {n m : ℕ} (hn : 3 ≤ n)
@@ -234,7 +245,6 @@
                ‖supportFourierCoeff P ((j + 2 : ℕ) : ℤ)‖ ^ 2) +
              Real.sqrt 3 / (Real.pi * D)
      ```
-     *Proof strategy:* Exact algebraic combination of `SharpOler.card_le_sharp_oler`, `hurwitz_blaschke_support_identity P` (`L²/(4π) - Area(P) = 2π ∑_{j≥0} ((j+2)² - 1) ‖ĉ(j+2)‖²`), and `L²/(4π) = (π/4) D² - (π/2) D ΔB + (π/4) ΔB²`, divided by `(π/2) D` using `√((2√3/π) n) - D ≤ (2√3/π · n - D²) / (2 D)`.
   3. `defect_le_sub_even_and_third_harmonic`:
      ```lean
      theorem defect_le_sub_even_and_third_harmonic {n m : ℕ} (hn : 3 ≤ n)
@@ -247,4 +257,3 @@
              32 * ‖supportFourierCoeff P 3‖ ^ 2 / D +
              Real.sqrt 3 / (Real.pi * D)
      ```
-     *Proof strategy:* From Theorem 2, extract the `j = 1` (`m = 3`) term `32 ‖ĉ(3)‖² / D` and bound `(1 - ΔB / (2 D)) * ΔB ≥ (2 / π) * ΔB ≥ (4 / π) * ‖ĉ(2k)‖` using `2 D ≤ polyPerim P ≤ π D` (`1 - ΔB / (2D) = 1/2 + L / (2π D) ≥ 1/2 + 1/π > 2/π` since `π > 2`).
