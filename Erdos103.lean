@@ -49,3 +49,6 @@ public import Erdos103.PocketSwitchMultiplicity
 public import Erdos103.BulkCrystallinityAndDefectScaling
 public import Erdos103.AntipodalReleaseAndArchObstructions
 public import Erdos103.ChiralWidthAndSymmetryObstruction
+public import Erdos103.SupportFourierAndConstantWidthObstruction
+public import Erdos103.HullStabilizerAndCrystalQuotient
+public import Erdos103.DegreeTwoContractionAndStressDuality
