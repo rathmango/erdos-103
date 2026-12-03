@@ -45,7 +45,10 @@ from scipy.optimize import OptimizeWarning
 # 0. Global Warning Policy, Constants, Holdout Firewall & Allowlist
 # ---------------------------------------------------------------------------
 
-_HIGHS_CROSSOVER_REGEX = r".*run_crossover.*"
+_HIGHS_CROSSOVER_REGEX = (
+    r"^Unrecognized options detected: \{'run_crossover': 'off'\}\. "
+    r"These will be passed to HiGHS verbatim\.$"
+)
 _UNEXPECTED_WARNINGS_CAPTURED = 0
 
 warnings.simplefilter("error")
@@ -278,26 +281,23 @@ def parse_exact_int_scale(q_raw: Any) -> int:
     raise ValueError(f"Unsupported scale type: {type(q_raw).__name__}")
 
 
-def open_tracked(
+def _validate_and_read_tracked_impl(
     rel_path: str,
-    *,
-    allowlist: Optional[Dict[str, str]] = None,
-    base_root: Optional[Path] = None,
-    smoke_flag: Optional[bool] = None,
+    allowlist: Dict[str, str],
+    base_root: Path,
+    smoke_flag: bool,
+    record_read: bool,
 ) -> bytes:
-    """Pre-open symlink-free allowlist firewall with exact SHA-256 verification."""
-    is_smoke = _SMOKE_MODE if smoke_flag is None else smoke_flag
-    if is_smoke:
+    """Private symlink-free allowlist validator used by strict production open_tracked and ST-1."""
+    if smoke_flag:
         raise PermissionError(f"SMOKE FIREWALL: open_tracked('{rel_path}') forbidden in --smoke-test")
-    al = PINNED_ALLOWLIST if allowlist is None else allowlist
-    root = REPO_ROOT if base_root is None else base_root
-    if rel_path not in al:
+    if rel_path not in allowlist:
         raise PermissionError(f"ALLOWLIST FIREWALL: '{rel_path}' is not in pinned allowlist")
-    full_path = root / rel_path
+    full_path = base_root / rel_path
     if full_path.is_symlink():
         raise PermissionError(f"SYMLINK FIREWALL: '{rel_path}' is a symlink")
     for parent in full_path.parents:
-        if parent == root:
+        if parent == base_root:
             break
         if parent.is_symlink():
             raise PermissionError(f"SYMLINK FIREWALL: ancestor '{parent}' is a symlink")
@@ -305,12 +305,23 @@ def open_tracked(
         raise PermissionError(f"CANONICAL PATH FIREWALL: '{full_path}' != resolve()")
     raw = full_path.read_bytes()
     digest = sha256_bytes(raw)
-    expected = al[rel_path]
+    expected = allowlist[rel_path]
     if digest != expected:
         raise ValueError(f"HASH MISMATCH for {rel_path}: got {digest}, expected {expected}")
-    if allowlist is None:
+    if record_read:
         _TRACKED_INPUTS_READ[rel_path] = digest
     return raw
+
+
+def open_tracked(rel_path: str) -> bytes:
+    """Strict production pre-open symlink-free allowlist firewall (non-injectable)."""
+    return _validate_and_read_tracked_impl(
+        rel_path=rel_path,
+        allowlist=PINNED_ALLOWLIST,
+        base_root=REPO_ROOT,
+        smoke_flag=_SMOKE_MODE,
+        record_read=True,
+    )
 
 
 def load_tracked_json(rel_path: str) -> Any:
@@ -478,12 +489,8 @@ def strip_frac_fields(d: Dict[str, Any]) -> Dict[str, Any]:
 # 2. Exact Big-Integer All-Pairs Oracle, Convex Hull & Strict Interior
 # ---------------------------------------------------------------------------
 
-def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, int]:
-    """
-    Rigorous all-pairs exact Python big-integer (min_d2_int, max_d2_int) with
-    (x_i - x_0, y_i - y_0) translation invariance and certified conservative coarse bounds
-    (zero uncertified float pruning).
-    """
+def _exact_all_pairs_extrema_bigint_raw(xs: List[int], ys: List[int]) -> Tuple[int, int]:
+    """Internal big-integer extrema helper for already-guarded cloud subsets (e.g., B_final)."""
     n = len(xs)
     if n != len(ys) or n < 2:
         raise ValueError(f"Invalid cloud size n={n}, len(ys)={len(ys)}")
@@ -587,6 +594,12 @@ def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, i
                     b_thresh = b_cand // Q_s2
 
     return s_cand, b_cand
+
+
+def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, int]:
+    """Public rigorous all-pairs exact Python big-integer (min_d2_int, max_d2_int)."""
+    guard_not_confirm(len(xs), "exact_all_pairs_extrema_bigint")
+    return _exact_all_pairs_extrema_bigint_raw(xs, ys)
 
 
 def eval_exact_oracle_from_ints(xs: List[int], ys: List[int], Q: int) -> Dict[str, Any]:
@@ -712,8 +725,8 @@ def ints_to_norm_f64(xs: List[int], ys: List[int], s: int, zero_mean: bool = Tru
     return np.ascontiguousarray(P, dtype="<f8")
 
 
-def exact_integer_convex_hull_ccw(xs: List[int], ys: List[int]) -> Tuple[List[int], Set[int]]:
-    """Exact integer Andrew's monotone chain. Returns (extreme_ccw_indices, all_frontier_indices)."""
+def _exact_integer_convex_hull_ccw_raw(xs: List[int], ys: List[int]) -> Tuple[List[int], Set[int]]:
+    """Internal exact integer Andrew's monotone chain for intermediate lattice peel subsets."""
     n = len(xs)
     pts = sorted(range(n), key=lambda i: (xs[i], ys[i], i))
     if n <= 2:
@@ -747,8 +760,15 @@ def exact_integer_convex_hull_ccw(xs: List[int], ys: List[int]) -> Tuple[List[in
     return hull, frontier
 
 
+def exact_integer_convex_hull_ccw(xs: List[int], ys: List[int]) -> Tuple[List[int], Set[int]]:
+    """Public exact integer Andrew's monotone chain. Returns (extreme_ccw_indices, all_frontier_indices)."""
+    guard_not_confirm(len(xs), "exact_integer_convex_hull_ccw")
+    return _exact_integer_convex_hull_ccw_raw(xs, ys)
+
+
 def is_strict_interior_point_int(xs: List[int], ys: List[int], hull_ccw: List[int], px: int, py: int) -> bool:
     """Exact integer strict-interior test: det2(E[(r+1)%m] - E[r], p - E[r]) > 0 on all hull edges."""
+    guard_not_confirm(len(xs), "is_strict_interior_point_int")
     m = len(hull_ccw)
     if m < 3:
         return False
@@ -766,6 +786,7 @@ def is_strict_interior_vertex_int(xs: List[int], ys: List[int], hull_ccw: List[i
 
 
 def is_strict_interior_point_f64(P: np.ndarray, hull_ccw: List[int], px: float, py: float, eps: float = 0.0) -> bool:
+    guard_not_confirm(len(P), "is_strict_interior_point_f64")
     m = len(hull_ccw)
     if m < 3:
         return False
@@ -1361,6 +1382,7 @@ def build_unit_eq_matrix_f64(
       cable column: -(p_i - p_j)/d_ij at i, +(p_i - p_j)/d_ij at j
     Equilibrium: M_eq @ omega = 0; rigidity map on displacements: M_eq.T @ v.
     """
+    guard_not_confirm(len(P), "build_unit_eq_matrix_f64")
     nv = len(verts)
     vmap = {v: idx for idx, v in enumerate(verts)}
     m_s, m_c = len(struts), len(cables)
@@ -1463,6 +1485,7 @@ def safe_chord_gn(
     step-norm divergence guard (max_abs_dz * max_res <= step_guard), and strict
     residual-descent step halving (up to max_halve=10).
     """
+    guard_not_confirm(len(P_mp_in), "safe_chord_gn")
     nv = len(verts)
     m_s = len(struts)
     m_c = len(cables)
@@ -1471,7 +1494,8 @@ def safe_chord_gn(
         return {
             "converged": False,
             "pass_stop": "empty_graph",
-            "max_res": float("inf"),
+            "max_res": None,
+            "max_res_mp_str": None,
             "edge_res": [],
             "P_mp": list(P_mp_in),
             "D_mp": D_mp_in,
@@ -1684,7 +1708,9 @@ def run_adaptive_batch_drop_gn(
             n_drops += len(to_drop_s) + len(to_drop_c)
             V_cur, S_cur, C_cur = peel_degree_lt_3(V_cur, S_cur, C_cur)
 
-        gn_converged = bool(gn_status == "converged" and last_res.get("max_res", float("inf")) < 1e-70)
+        raw_mr = last_res.get("max_res")
+        finite_mr = float(raw_mr) if (raw_mr is not None and math.isfinite(float(raw_mr))) else None
+        gn_converged = bool(gn_status == "converged" and finite_mr is not None and finite_mr < 1e-70)
         xs85: List[int] = []
         ys85: List[int] = []
         oracle_gn: Optional[Dict[str, Any]] = None
@@ -1713,13 +1739,14 @@ def run_adaptive_batch_drop_gn(
                     r = abs(mp.mpf(d2) / s85_mp - D2_norm_mp)
                     if r > mr_post:
                         mr_post = r
-                max_res_post_q85 = float(mr_post)
+                mr_post_f = float(mr_post)
+                max_res_post_q85 = mr_post_f if math.isfinite(mr_post_f) else None
 
     return {
         "gn_status": gn_status,
         "gn_converged": gn_converged,
-        "max_res_pre_q": float(last_res.get("max_res", float("inf"))),
-        "max_res_pre_q_str": str(last_res.get("max_res_mp_str", "inf")),
+        "max_res_pre_q": finite_mr,
+        "max_res_pre_q_str": last_res.get("max_res_mp_str") if finite_mr is not None else None,
         "max_res_post_q85": max_res_post_q85,
         "n_drops": int(n_drops),
         "n_batch_passes": int(n_batch_passes),
@@ -1905,6 +1932,7 @@ def modp_ranks_exact_lower_bounds(
     primes: Tuple[int, int] = MOD_PRIMES,
 ) -> Dict[str, Any]:
     """Compute exact modular ranks mod p1 and p2 as exact modular lower bounds on rational rank."""
+    guard_not_confirm(len(xs), "modp_ranks_exact_lower_bounds")
     nv = len(verts)
     target_rank = max(0, 2 * nv - 3)
     vmap = {v: idx for idx, v in enumerate(verts)}
@@ -2128,6 +2156,7 @@ def solve_blocking_and_accel_lp(
     and (when beta_star < -1e-7) the free-delta_2 second-order acceleration LP +
     double orthogonalization a_orth against se(2) and v_min.
     """
+    guard_not_confirm(len(P_f64), "solve_blocking_and_accel_lp")
     nv = len(verts)
     nrows = 2 * nv
     m_s, m_c = len(struts), len(cables)
@@ -2160,16 +2189,23 @@ def solve_blocking_and_accel_lp(
 
     prestress_status = "lp_failed"
     beta_star: Optional[float] = None
+    eq_statuses: List[int] = []
     for ps in (True, False):
         res_b = linprog_highs(
             c=-q_coeff, A_eq=A_eq_b, b_eq=b_eq_b, bounds=[(0.0, None)] * m, method="highs-ds", presolve=ps
         )
+        eq_statuses.append(int(getattr(res_b, "status", -1)))
         if res_b.success and res_b.x is not None and np.all(np.isfinite(res_b.x)):
             beta_star = float(np.dot(q_coeff, res_b.x[:m]))
             prestress_status = "exact"
             break
 
-    if prestress_status == "lp_failed":
+    # Sealed slack fallback is allowed ONLY when primary equality LP returned infeasibility (status == 2),
+    # NEVER after solver timeout / iteration limit / numerical failure (status != 2)!
+    primary_proven_infeasible = (
+        prestress_status == "lp_failed" and len(eq_statuses) > 0 and eq_statuses[-1] == 2
+    )
+    if primary_proven_infeasible:
         slack_cap = max(1e-8, 10.0 * float(t_sum_core))
         I_nr = sparse.eye(nrows, format="csc", dtype=np.float64)
         A_eq_bs = sparse.vstack([
@@ -2356,8 +2392,14 @@ def certify_weyl_rank_and_farkas_branch_ib(
     struts: List[Tuple[int, int]],
     cables: List[Tuple[int, int]],
     omega_f64: np.ndarray,
+    M_eq_f64: Optional[sparse.csc_matrix] = None,
+    rcond: float = 1e-9,
 ) -> Dict[str, Any]:
-    """Attempt Branch Ib uncontracted Weyl-Farkas certification on a d_f == 0 full-rank core."""
+    """
+    Attempt Branch Ib uncontracted Weyl-Farkas certification on a d_f == 0 full-rank core,
+    including iterative 100-digit rcond=1e-9 stress equilibrium refinement before rational quantization.
+    """
+    guard_not_confirm(len(xs), "certify_weyl_rank_and_farkas_branch_ib")
     nv = len(verts)
     r = 2 * nv - 3
     m_s, m_c = len(struts), len(cables)
@@ -2367,8 +2409,63 @@ def certify_weyl_rank_and_farkas_branch_ib(
     if r <= 0 or m < r or len(omega_f64) != m or float(np.min(omega_f64)) <= 1e-12:
         return {"ok": False, "status": "nonpositive_or_short_omega"}
 
-    q_om = 1 << 40
-    omega_rat = [Fraction(max(1, int(round(float(w) * q_om))), q_om) for w in omega_f64]
+    # 100-digit iterative rcond=1e-9 least-squares stress equilibrium refinement (M_eq @ omega = 0)
+    with mp.workdps(100):
+        col_entries_mp: List[List[Tuple[int, Any]]] = []
+        M_dense_f64 = np.zeros((nrows, m), dtype=np.float64) if M_eq_f64 is None else M_eq_f64.toarray()
+        for col, (i, j) in enumerate(struts):
+            vi, vj = vmap[i], vmap[j]
+            dx_i, dy_i = xs[i] - xs[j], ys[i] - ys[j]
+            inv_d = mp.mpf(1) / mp.sqrt(mp.mpf(dx_i * dx_i + dy_i * dy_i))
+            ux, uy = mp.mpf(dx_i) * inv_d, mp.mpf(dy_i) * inv_d
+            col_entries_mp.append([(2 * vi, ux), (2 * vi + 1, uy), (2 * vj, -ux), (2 * vj + 1, -uy)])
+            if M_eq_f64 is None:
+                M_dense_f64[2 * vi, col] = float(ux)
+                M_dense_f64[2 * vi + 1, col] = float(uy)
+                M_dense_f64[2 * vj, col] = float(-ux)
+                M_dense_f64[2 * vj + 1, col] = float(-uy)
+        for k_c, (i, j) in enumerate(cables):
+            col = m_s + k_c
+            vi, vj = vmap[i], vmap[j]
+            dx_i, dy_i = xs[i] - xs[j], ys[i] - ys[j]
+            inv_d = mp.mpf(1) / mp.sqrt(mp.mpf(dx_i * dx_i + dy_i * dy_i))
+            ux, uy = mp.mpf(dx_i) * inv_d, mp.mpf(dy_i) * inv_d
+            col_entries_mp.append([(2 * vi, -ux), (2 * vi + 1, -uy), (2 * vj, ux), (2 * vj + 1, uy)])
+            if M_eq_f64 is None:
+                M_dense_f64[2 * vi, col] = float(-ux)
+                M_dense_f64[2 * vi + 1, col] = float(-uy)
+                M_dense_f64[2 * vj, col] = float(ux)
+                M_dense_f64[2 * vj + 1, col] = float(uy)
+
+        M_pinv = np.linalg.pinv(M_dense_f64, rcond=rcond)
+        omega_mp = [mp.mpf(float(w)) for w in omega_f64]
+        refine_steps = 0
+        refine_res_mp = mp.mpf(1)
+        for _step in range(12):
+            res_mp = [mp.mpf(0) for _ in range(nrows)]
+            for col in range(m):
+                wc = omega_mp[col]
+                for row_i, val_mp in col_entries_mp[col]:
+                    res_mp[row_i] += val_mp * wc
+            max_r = max((abs(v) for v in res_mp), default=mp.mpf(0))
+            refine_res_mp = max_r
+            if max_r < mp.mpf("1e-65"):
+                break
+            r_scaled = np.array([float(v / max_r) for v in res_mp], dtype=np.float64)
+            d_om = -(M_pinv @ r_scaled)
+            if not np.all(np.isfinite(d_om)):
+                break
+            omega_try = [omega_mp[k] + mp.mpf(float(d_om[k])) * max_r for k in range(m)]
+            if min(omega_try) <= mp.mpf(0):
+                break
+            omega_mp = omega_try
+            refine_steps += 1
+
+        q_om = 1 << 200
+        q_om_mp = mp.mpf(q_om)
+        omega_rat = [Fraction(max(1, int(mp.nint(w * q_om_mp))), q_om) for w in omega_mp]
+        refine_res_f = float(refine_res_mp)
+
     with iv_workdps(100):
         col_entries_iv: List[List[Tuple[int, Any]]] = []
         for col, (i, j) in enumerate(struts):
@@ -2453,6 +2550,9 @@ def certify_weyl_rank_and_farkas_branch_ib(
     return {
         "ok": bool(delta_cert > 0),
         "status": "ok" if delta_cert > 0 else "failed_farkas",
+        "rcond_used": float(rcond),
+        "stress_refine_steps": int(refine_steps),
+        "stress_refine_max_res": refine_res_f if math.isfinite(refine_res_f) else None,
         "b_bits": b_used,
         "sigma_low_dec25": frac_to_dec_directed(sigma_low, "d", 25),
         "R_hi_dec25": frac_to_dec_directed(R_hi, "u", 25),
@@ -2630,7 +2730,7 @@ def run_arm27a_target(
         _ts_fr, om_fr, om_m_fr = _solve_res1_and_ipm_stress_on_graph(M_eq, m_s, m_c)
         if om_fr is not None and om_m_fr in ("exact", "slack"):
             rec["branch_ib_weyl_farkas"] = certify_weyl_rank_and_farkas_branch_ib(
-                xs85, ys85, v_core, s_core, c_core, om_fr
+                xs85, ys85, v_core, s_core, c_core, om_fr, M_eq_f64=M_eq, rcond=1e-9
             )
         else:
             rec["branch_ib_weyl_farkas"] = {"ok": False, "status": "omega_failed"}
@@ -2879,6 +2979,7 @@ def compute_normal_arc_fourier(
         amps_sq = np.abs(c_vec) ** 2
         hb_partial_f64 = float(np.sum((ks.astype(np.float64) ** 2 - 1.0) * amps_sq))
         hb_gap_f64 = hb_rhs_f64 - hb_partial_f64
+        mode_amps_1_K = [float(abs(h_hat[1]))] + [float(x) for x in np.abs(c_vec)]
 
     return {
         "label": label,
@@ -2888,6 +2989,7 @@ def compute_normal_arc_fourier(
         "area_norm": area_f64,
         "mode_amplitudes_1_12": mode_amp,
         "mode_powers_1_12": mode_pow,
+        "mode_amplitudes_1_400": mode_amps_1_K,
         "odd_power_3_11": float(odd_power),
         "even_power_2_12": float(even_power),
         "odd_fraction": odd_fraction,
@@ -3017,9 +3119,10 @@ def _select_constant_width_a2_lattice(
 
 def _peel_18_exact_hull(pts_lat_in: List[Tuple[int, int]], n_target: int) -> List[Tuple[int, int]]:
     guard_not_confirm(n_target, "_peel_18_exact_hull")
+    guard_not_confirm(len(pts_lat_in), "_peel_18_exact_hull_in")
     pts_lat = list(pts_lat_in)
     while len(pts_lat) > n_target:
-        hv, _ = exact_integer_convex_hull_ccw([2 * a + b for a, b in pts_lat], [b for a, b in pts_lat])
+        hv, _ = _exact_integer_convex_hull_ccw_raw([2 * a + b for a, b in pts_lat], [b for a, b in pts_lat])
         b_max = 0
         for i_h in range(len(hv)):
             pa = pts_lat[hv[i_h]]
@@ -3363,6 +3466,7 @@ def apply_chain_glide_transfer(
       Shift c_m -> P_base[c_{m-1}] for m = 1..L-1; write P_new[v_rat] = z_target.
       Returns (P_new, inserted_idx = v_rat).
     """
+    guard_not_confirm(len(P_base), "apply_chain_glide_transfer")
     if len(chain) < 2:
         raise ValueError("Chain transfer requires len(chain) >= 2")
     if len(set(chain)) != len(chain):
@@ -3507,6 +3611,34 @@ _NOTCH_GRID: Tuple[Tuple[float, float], ...] = (
 )
 
 
+def _exact_raw_f64_d2_extrema_frac(P_f64: np.ndarray) -> Tuple[Fraction, Fraction]:
+    """
+    Compute 100% exact raw nonlinear all-pairs squared distance extrema (d2_min, d2_max)
+    of a float64 cloud by converting exact dyadic IEEE-754 ratios to common-shift big integers.
+    """
+    n = len(P_f64)
+    guard_not_confirm(n, "_exact_raw_f64_d2_extrema_frac")
+    ratios_x: List[Tuple[int, int]] = []
+    ratios_y: List[Tuple[int, int]] = []
+    max_exp = 0
+    for i in range(n):
+        nx, dx = float(P_f64[i, 0]).as_integer_ratio()
+        ny, dy = float(P_f64[i, 1]).as_integer_ratio()
+        ex = dx.bit_length() - 1
+        ey = dy.bit_length() - 1
+        ratios_x.append((nx, ex))
+        ratios_y.append((ny, ey))
+        if ex > max_exp:
+            max_exp = ex
+        if ey > max_exp:
+            max_exp = ey
+    ix = [nx << (max_exp - ex) for (nx, ex) in ratios_x]
+    iy = [ny << (max_exp - ey) for (ny, ey) in ratios_y]
+    s_raw, b_raw = exact_all_pairs_extrema_bigint(ix, iy)
+    denom = 1 << (2 * max_exp)
+    return Fraction(s_raw, denom), Fraction(b_raw, denom)
+
+
 def _run_local_frozen_hull_min_sep_lp(
     P_start: np.ndarray,
     D_base: float,
@@ -3518,10 +3650,12 @@ def _run_local_frozen_hull_min_sep_lp(
 ) -> Tuple[str, np.ndarray, float, float]:
     """
     Up to 5 sequential local frozen-hull min-separation LPs (Spec v6 §4.1.3):
-    Hold E_base fixed; cumulative box bounds |dx|, |dy| <= 0.25 on chain + 1-ring
-    within 1.35 excluding E_base; maximize t s.t. linearized pairwise dist >= t
-    for all pairs within 1.6 (guard d_ij > 1e-12 else 'lp_failed') and active cables <= D_base.
+    Hold E_base fixed; strictly registered cumulative box bounds |dx|, |dy| <= 0.25
+    on chain + 1-ring within 1.35 excluding E_base; maximize t >= 0 (unbounded above)
+    s.t. linearized pairwise dist >= t for pairs within 1.6 (guard d_ij > 1e-12 else
+    'lp_failed') and active cables <= D_base.
     """
+    guard_not_confirm(len(P_start), "_run_local_frozen_hull_min_sep_lp")
     n = len(P_start)
     P_cur = np.array(P_start, dtype=np.float64, copy=True)
     P_orig = P_cur.copy()
@@ -3616,17 +3750,16 @@ def _run_local_frozen_hull_min_sep_lp(
         c_obj[2 * na] = -1.0  # maximize t
 
         bounds: List[Tuple[Optional[float], Optional[float]]] = []
-        step_cap = 0.08
         for v in active_verts:
             cx_off = float(P_cur[v, 0] - P_orig[v, 0])
             cy_off = float(P_cur[v, 1] - P_orig[v, 1])
-            lx = max(-step_cap, -box_lim - cx_off)
-            ux_b = min(step_cap, box_lim - cx_off)
-            ly = max(-step_cap, -box_lim - cy_off)
-            uy_b = min(step_cap, box_lim - cy_off)
+            lx = -box_lim - cx_off
+            ux_b = box_lim - cx_off
+            ly = -box_lim - cy_off
+            uy_b = box_lim - cy_off
             bounds.append((min(lx, ux_b), max(lx, ux_b)))
             bounds.append((min(ly, uy_b), max(ly, uy_b)))
-        bounds.append((0.0, 1.05))
+        bounds.append((0.0, None))
 
         res_lp = None
         for ps in (True, False):
@@ -3742,29 +3875,79 @@ def run_arm27c_glide_slot(
         base_rec["elapsed_sec"] = float(time.perf_counter() - t0)
         return base_rec
 
-    # 2. Deterministic 9-point notch grid around v_end = chain[-1]
+    # 2. Deterministic 9-point notch grid around v_end = chain[-1] evaluated strictly in 100-digit mpmath
+    b_base_int = int(or_base["max_d2_int"]) if (isinstance(or_base, dict) and "max_d2_int" in or_base) else (
+        int(or_base["max_d2_int_str"]) if (isinstance(or_base, dict) and "max_d2_int_str" in or_base) else exact_all_pairs_extrema_bigint(xs_base, ys_base)[1]
+    )
     v_end = chain[-1]
-    best_cand: Optional[Tuple[float, int, np.ndarray, np.ndarray, float]] = None
-    for cand_idx, (rho_n, dth) in enumerate(_NOTCH_GRID):
-        ang = theta_r + dth
-        z = P_base[v_end] + np.array([rho_n * math.cos(ang), rho_n * math.sin(ang)], dtype=np.float64)
-        if not is_strict_interior_point_f64(P_base, hull_ccw_base, float(z[0]), float(z[1]), eps=1e-12):
-            continue
-        dist_orig2 = float(np.sum((z - P_base[v_rat]) ** 2))
-        if dist_orig2 < 1.0:
-            continue
-        P_new, ins_idx = apply_chain_glide_transfer(P_base, chain, z)
-        # Retained n-1 sites = all j != v_rat
-        mask_ret = np.ones(n, dtype=bool)
-        mask_ret[ins_idx] = False
-        dists_ret = np.linalg.norm(P_new[mask_ret] - z[None, :], axis=1)
-        d_max_ret = float(np.max(dists_ret))
-        if d_max_ret > D_base:
-            continue
-        d_min_ret = float(np.min(dists_ret))
-        cand_key = (-d_min_ret, cand_idx)
-        if best_cand is None or cand_key < (best_cand[0], best_cand[1]):
-            best_cand = (-d_min_ret, cand_idx, z, P_new, math.sqrt(dist_orig2))
+    best_cand: Optional[Tuple[Any, int, np.ndarray, np.ndarray, float]] = None
+    with mp.workdps(100):
+        inv_sqrt_sb = mp.mpf(1) / mp.sqrt(mp.mpf(s_base))
+        x0_i, y0_i = xs_base[0], ys_base[0]
+        P_mp_raw = [
+            (mp.mpf(xs_base[i] - x0_i) * inv_sqrt_sb, mp.mpf(ys_base[i] - y0_i) * inv_sqrt_sb)
+            for i in range(n)
+        ]
+        mean_mx = sum((p[0] for p in P_mp_raw), mp.mpf(0)) / mp.mpf(n)
+        mean_my = sum((p[1] for p in P_mp_raw), mp.mpf(0)) / mp.mpf(n)
+        P_base_mp = [(p[0] - mean_mx, p[1] - mean_my) for p in P_mp_raw]
+        D2_base_mp = mp.mpf(b_base_int) / mp.mpf(s_base)
+        theta_r_mp = mp.mpf(ri) * mp.pi / mp.mpf(3)
+        m_hull = len(hull_ccw_base)
+
+        for cand_idx, (rho_n, dth) in enumerate(_NOTCH_GRID):
+            rho_mp = mp.mpf(str(rho_n))
+            dth_mp = (
+                mp.mpf(0)
+                if dth == 0.0
+                else (-mp.pi / mp.mpf(12) if dth < 0.0 else mp.pi / mp.mpf(12))
+            )
+            ang_mp = theta_r_mp + dth_mp
+            zx_mp = P_base_mp[v_end][0] + rho_mp * mp.cos(ang_mp)
+            zy_mp = P_base_mp[v_end][1] + rho_mp * mp.sin(ang_mp)
+
+            # Strict CCW hull containment: exact det2 > 0 on all hull edges (zero float epsilon!)
+            strict_in = m_hull >= 3
+            for r_h in range(m_hull):
+                ea = hull_ccw_base[r_h]
+                eb = hull_ccw_base[(r_h + 1) % m_hull]
+                det_mp = (P_base_mp[eb][0] - P_base_mp[ea][0]) * (zy_mp - P_base_mp[ea][1]) - (
+                    P_base_mp[eb][1] - P_base_mp[ea][1]
+                ) * (zx_mp - P_base_mp[ea][0])
+                if det_mp <= 0:
+                    strict_in = False
+                    break
+            if not strict_in:
+                continue
+
+            # Dispatch non-self exclusion: ||z - P_base[v_rat]||^2 >= 1.0
+            dx_o = zx_mp - P_base_mp[v_rat][0]
+            dy_o = zy_mp - P_base_mp[v_rat][1]
+            dist_orig2_mp = dx_o * dx_o + dy_o * dy_o
+            if dist_orig2_mp < mp.mpf(1):
+                continue
+
+            # Actual post-shift retained n-1 sites (excluding vacated P_base[v_end], containing P_base[v_rat] at chain[1])
+            d2_max_ret_mp = mp.mpf(0)
+            d2_min_ret_mp: Optional[Any] = None
+            for q_idx in range(n):
+                if q_idx == v_end:
+                    continue
+                dqx = zx_mp - P_base_mp[q_idx][0]
+                dqy = zy_mp - P_base_mp[q_idx][1]
+                d2q = dqx * dqx + dqy * dqy
+                if d2q > d2_max_ret_mp:
+                    d2_max_ret_mp = d2q
+                if d2_min_ret_mp is None or d2q < d2_min_ret_mp:
+                    d2_min_ret_mp = d2q
+            if d2_max_ret_mp > D2_base_mp or d2_min_ret_mp is None:
+                continue
+
+            z_f64 = np.array([float(zx_mp), float(zy_mp)], dtype=np.float64)
+            P_new, _ins_idx = apply_chain_glide_transfer(P_base, chain, z_f64)
+            cand_key = (-d2_min_ret_mp, cand_idx)
+            if best_cand is None or cand_key < (best_cand[0], best_cand[1]):
+                best_cand = (-d2_min_ret_mp, cand_idx, z_f64, P_new, float(mp.sqrt(dist_orig2_mp)))
 
     if best_cand is None:
         base_rec["dispatch_status"] = "no_valid_ray_target"
@@ -3776,18 +3959,27 @@ def run_arm27c_glide_slot(
     base_rec["dist_orig"] = float(dist_orig)
 
     # 3. Local frozen-hull min-separation LP (up to 5 steps)
-    lp_st, P_post_lp, dm_post_lp, dx_post_lp = _run_local_frozen_hull_min_sep_lp(
+    lp_st, P_post_lp, _dm_lp_f, _dx_lp_f = _run_local_frozen_hull_min_sep_lp(
         P_shifted, D_base, hull_set, chain, z_target, max_steps=5, box_lim=0.25
     )
-    base_rec["d_min_post_lp"] = float(dm_post_lp)
-    base_rec["d_max_post_lp"] = float(dx_post_lp)
 
     if lp_st != "ok":
+        base_rec["d_min_post_lp"] = float(_dm_lp_f) if math.isfinite(_dm_lp_f) else None
+        base_rec["d_max_post_lp"] = float(_dx_lp_f) if math.isfinite(_dx_lp_f) else None
         base_rec["dispatch_status"] = "lp_failed"
         base_rec["elapsed_sec"] = float(time.perf_counter() - t0)
         return base_rec
 
-    if dm_post_lp < 0.985 or dx_post_lp > D_base * 1.005:
+    # Exact raw nonlinear qualification on P_post_lp via exact dyadic integer extrema (zero pdist rounding!)
+    d2_min_post_frac, d2_max_post_frac = _exact_raw_f64_d2_extrema_frac(P_post_lp)
+    min_cut_d2 = Fraction(985, 1000) ** 2
+    max_cut_d2 = Fraction(b_base_int, s_base) * (Fraction(1005, 1000) ** 2)
+    base_rec["d_min_post_lp"] = math.sqrt(float(d2_min_post_frac))
+    base_rec["d_max_post_lp"] = math.sqrt(float(d2_max_post_frac))
+    base_rec["d2_min_post_lp_frac_str"] = frac_to_str(d2_min_post_frac)
+    base_rec["d2_max_post_lp_frac_str"] = frac_to_str(d2_max_post_frac)
+
+    if d2_min_post_frac < min_cut_d2 or d2_max_post_frac > max_cut_d2:
         base_rec["dispatch_status"] = "infeasible_local_glide"
         base_rec["elapsed_sec"] = float(time.perf_counter() - t0)
         return base_rec
@@ -3917,6 +4109,7 @@ def exact_segment_min_d2_frac(
 
 
 def exact_hull_automorphism_order(xs: List[int], ys: List[int], hull_ccw: List[int]) -> int:
+    guard_not_confirm(len(xs), "exact_hull_automorphism_order")
     m = len(hull_ccw)
     if m < 3:
         return 1
@@ -4107,7 +4300,7 @@ def verify_pocket_family_and_congruence_exact(
     # Verify B_final internal extrema ONCE (identical across all 2^k configurations!)
     xs_B = [xs[q] for q in B_final_idxs]
     ys_B = [ys[q] for q in B_final_idxs]
-    s_B, b_B = exact_all_pairs_extrema_bigint(xs_B, ys_B)
+    s_B, b_B = _exact_all_pairs_extrema_bigint_raw(xs_B, ys_B)
     if s_B < s_base:
         c4_all_sep_ok = False
     if b_B > b_base:
@@ -4219,31 +4412,85 @@ def compute_approx_relative_grain_quotient(
     guard_not_confirm(n_total, "compute_approx_relative_grain_quotient")
     B_list = sorted(int(v) for v in B_final_idxs)
     nb = len(B_list)
+    if nb < 3:
+        return {
+            "evidence_tag": "[E] approximate 1e-60 unit-triangle rooted A2 grains",
+            "n_t1_approx_B": 0,
+            "n_t1_f64_1e5_B": 0,
+            "n_grains": 0,
+            "k0_tri_count": 0,
+            "approx_a2_grain_ok": True,
+            "g_cov_global_approx": None,
+            "g_cov_global_status": "empty_triangles",
+            "g_cov_rel_approx": None,
+            "g_cov_rel_status": "empty_triangles",
+        }
 
-    # Exact integer unit edges on B_final (|d2_int - s_base| * 10^60 <= s_base)
-    # Plus float64 1e-5 diagnostic triangle count
+    # Translation-invariant exact integer candidate filter (provably complete under arbitrary integer shifts!):
+    # Center in the exact integer domain FIRST, then apply conservative bit-shifted integer bucket bound
+    # lo_h2 <= max_d2_cand // Q_s2 covering BOTH exact 1e-60 and 1e-5 unit edges with zero float loss!
     scale_60 = 10**60
-    P_f = ints_to_norm_f64(xs, ys, s_base, zero_mean=False)
-    P_B = P_f[B_list]
-    tree = spatial.cKDTree(P_B)
-    near_pairs = tree.query_pairs(r=1.01, output_type="ndarray")
+    scale_10 = 10**10
+    lo_1e5_mul = (10**5 - 1) ** 2
+    hi_1e5_mul = (10**5 + 1) ** 2
+
+    x0_B, y0_B = xs[B_list[0]], ys[B_list[0]]
+    xs_s = [xs[v] - x0_B for v in B_list]
+    ys_s = [ys[v] - y0_B for v in B_list]
 
     adj_exact60: Dict[int, Set[int]] = {v: set() for v in B_list}
     adj_f64_1e5: Dict[int, Set[int]] = {v: set() for v in B_list}
 
-    for a_loc, b_loc in near_pairs:
-        u = B_list[int(a_loc)]
-        v = B_list[int(b_loc)]
-        dx = xs[u] - xs[v]
-        dy = ys[u] - ys[v]
-        d2 = dx * dx + dy * dy
-        if abs(d2 - s_base) * scale_60 <= s_base:
-            adj_exact60[u].add(v)
-            adj_exact60[v].add(u)
-        d_f = math.hypot(float(P_f[u, 0] - P_f[v, 0]), float(P_f[u, 1] - P_f[v, 1]))
-        if abs(d_f - 1.0) <= 1e-5:
-            adj_f64_1e5[u].add(v)
-            adj_f64_1e5[v].add(u)
+    max_d2_cand = 2 * s_base  # strictly >= both (1 + 1e-60)*s_base and (1 + 1e-5)^2 * s_base
+    if nb <= 160:
+        for a_loc in range(nb):
+            u = B_list[a_loc]
+            xu, yu = xs_s[a_loc], ys_s[a_loc]
+            for b_loc in range(a_loc + 1, nb):
+                dx = xu - xs_s[b_loc]
+                dy = yu - ys_s[b_loc]
+                d2 = dx * dx + dy * dy
+                if d2 <= max_d2_cand:
+                    v = B_list[b_loc]
+                    if abs(d2 - s_base) * scale_60 <= s_base:
+                        adj_exact60[u].add(v)
+                        adj_exact60[v].add(u)
+                    d2_s10 = d2 * scale_10
+                    if lo_1e5_mul * s_base <= d2_s10 <= hi_1e5_mul * s_base:
+                        adj_f64_1e5[u].add(v)
+                        adj_f64_1e5[v].add(u)
+    else:
+        max_abs = max(max(abs(x) for x in xs_s), max(abs(y) for y in ys_s), 1)
+        bits = max_abs.bit_length()
+        k_sh = max(0, bits - 24)
+        Q_s2 = 1 << (2 * k_sh)
+        hx = np.array([x >> k_sh for x in xs_s], dtype=np.int64)
+        hy = np.array([y >> k_sh for y in ys_s], dtype=np.int64)
+        thresh_h2 = max_d2_cand // Q_s2
+        for a_loc in range(nb - 1):
+            adx = np.abs(hx[a_loc] - hx[a_loc + 1 :])
+            ady = np.abs(hy[a_loc] - hy[a_loc + 1 :])
+            lo_x = np.maximum(0, adx - 1)
+            lo_y = np.maximum(0, ady - 1)
+            lo_h2 = lo_x * lo_x + lo_y * lo_y
+            hits = np.nonzero(lo_h2 <= thresh_h2)[0]
+            if len(hits) > 0:
+                u = B_list[a_loc]
+                xu, yu = xs_s[a_loc], ys_s[a_loc]
+                for off in hits:
+                    b_loc = a_loc + 1 + int(off)
+                    dx = xu - xs_s[b_loc]
+                    dy = yu - ys_s[b_loc]
+                    d2 = dx * dx + dy * dy
+                    if abs(d2 - s_base) * scale_60 <= s_base:
+                        v = B_list[b_loc]
+                        adj_exact60[u].add(v)
+                        adj_exact60[v].add(u)
+                    d2_s10 = d2 * scale_10
+                    if lo_1e5_mul * s_base <= d2_s10 <= hi_1e5_mul * s_base:
+                        v = B_list[b_loc]
+                        adj_f64_1e5[u].add(v)
+                        adj_f64_1e5[v].add(u)
 
     def enum_triangles(adj: Dict[int, Set[int]]) -> List[Tuple[int, int, int]]:
         tris: List[Tuple[int, int, int]] = []
@@ -4287,8 +4534,9 @@ def compute_approx_relative_grain_quotient(
 
     with mp.workdps(100):
         inv_sqrt_s = mp.mpf(1) / mp.sqrt(mp.mpf(s_base))
+        # Center in exact integer domain BEFORE dividing by sqrt(s_base) so huge translations never lose precision!
         P_mp_cache: Dict[int, Tuple[Any, Any]] = {
-            v: (mp.mpf(xs[v]) * inv_sqrt_s, mp.mpf(ys[v]) * inv_sqrt_s) for v in B_list
+            v: (mp.mpf(xs[v] - x0_B) * inv_sqrt_s, mp.mpf(ys[v] - y0_B) * inv_sqrt_s) for v in B_list
         }
         half_mp = mp.mpf("0.5")
         rt3_half_mp = mp.sqrt(mp.mpf(3)) / mp.mpf(2)
@@ -4496,6 +4744,15 @@ def _extract_valid_c_iv(oracle_dict: Optional[Dict[str, Any]]) -> Optional[Tuple
     return (lo, hi)
 
 
+def _safe_check_n_and_guard(val: Any, ctx: str, integrity_errors: List[str]) -> Optional[int]:
+    """Validate integer n safely (malformed -> integrity_errors, N_CONFIRM -> unconditional RuntimeError)."""
+    if type(val) is not int or val < 2:
+        integrity_errors.append(f"{ctx}: invalid integer n={val!r}")
+        return None
+    guard_not_confirm(val, ctx)
+    return val
+
+
 def evaluate_gate_27a(
     arm27a_recs: Sequence[Dict[str, Any]],
     persisted_coord_keys: Set[str],
@@ -4509,11 +4766,17 @@ def evaluate_gate_27a(
         integrity_errors.append(f"Expected {len(expected_cids)} targets, got {len(arm27a_recs)}")
     by_cid: Dict[str, Dict[str, Any]] = {}
     for rec in arm27a_recs:
+        if not isinstance(rec, dict):
+            integrity_errors.append(f"Non-dict Arm 27A record: {type(rec).__name__}")
+            continue
         cid = rec.get("cid")
+        if not isinstance(cid, str):
+            integrity_errors.append(f"Non-string target cid={cid!r}")
+            continue
         if cid in by_cid:
             integrity_errors.append(f"Duplicate target cid={cid}")
-        if isinstance(cid, str):
-            by_cid[cid] = rec
+            continue
+        by_cid[cid] = rec
     if set(by_cid.keys()) != expected_set:
         integrity_errors.append(f"Target ID set mismatch: missing={sorted(expected_set - set(by_cid.keys()))}")
 
@@ -4527,7 +4790,8 @@ def evaluate_gate_27a(
             cid = t["cid"]
             role = t["role"]
             rec = by_cid[cid]
-            guard_not_confirm(int(rec.get("n", t["n"])), f"gate27a:{cid}")
+            if _safe_check_n_and_guard(rec.get("n"), f"gate27a:{cid}", integrity_errors) is None:
+                continue
 
             c_base = _extract_valid_c_iv(rec.get("base_oracle"))
             if c_base is None:
@@ -4734,18 +4998,30 @@ def evaluate_gate_27b(
 
     p_map: Dict[str, Dict[str, Any]] = {}
     for r in primary_runs:
+        if not isinstance(r, dict):
+            integrity_errors.append(f"Non-dict primary run: {type(r).__name__}")
+            continue
         rid = r.get("run_id")
+        if not isinstance(rid, str):
+            integrity_errors.append(f"Non-string primary run_id={rid!r}")
+            continue
         if rid in p_map:
             integrity_errors.append(f"Duplicate primary run_id={rid}")
-        if isinstance(rid, str):
-            p_map[rid] = r
+            continue
+        p_map[rid] = r
     g_map: Dict[str, Dict[str, Any]] = {}
     for r in gentle_runs:
+        if not isinstance(r, dict):
+            integrity_errors.append(f"Non-dict gentle run: {type(r).__name__}")
+            continue
         rid = r.get("run_id")
+        if not isinstance(rid, str):
+            integrity_errors.append(f"Non-string gentle run_id={rid!r}")
+            continue
         if rid in g_map:
             integrity_errors.append(f"Duplicate gentle run_id={rid}")
-        if isinstance(rid, str):
-            g_map[rid] = r
+            continue
+        g_map[rid] = r
 
     if set(p_map.keys()) != set(exp_prim) or len(primary_runs) != len(exp_prim):
         integrity_errors.append(f"Primary run ID mismatch ({len(primary_runs)} vs {len(exp_prim)})")
@@ -4758,7 +5034,8 @@ def evaluate_gate_27b(
     if not integrity_errors:
         for rid in exp_prim:
             r = p_map[rid]
-            guard_not_confirm(int(r.get("n", -1)), f"gate27b:{rid}")
+            if _safe_check_n_and_guard(r.get("n"), f"gate27b:{rid}", integrity_errors) is None:
+                continue
             civ = _extract_valid_c_iv(r.get("oracle_q40"))
             if civ is None or not isinstance(r.get("init_array_sha256"), str):
                 integrity_errors.append(f"Invalid primary run {rid}")
@@ -4770,6 +5047,8 @@ def evaluate_gate_27b(
                 pid = f"27B_D2_n{n}_{cell}_k0"
                 gr = g_map[gid]
                 pr = p_map[pid]
+                if _safe_check_n_and_guard(gr.get("n"), f"gate27b_gentle:{gid}", integrity_errors) is None:
+                    continue
                 civ = _extract_valid_c_iv(gr.get("oracle_q40"))
                 if civ is None:
                     integrity_errors.append(f"Invalid gentle run {gid}")
@@ -4876,11 +5155,12 @@ def evaluate_gate_27c(
 
     for b in ARM27C_BASES:
         bn = b["bname"]
-        rec = baselines.get(bn)
+        rec = baselines.get(bn) if isinstance(baselines, dict) else None
         if not isinstance(rec, dict):
             integrity_errors.append(f"Missing baseline {bn}")
             continue
-        guard_not_confirm(int(rec.get("n", b["n"])), f"gate27c_base:{bn}")
+        if _safe_check_n_and_guard(rec.get("n"), f"gate27c_base:{bn}", integrity_errors) is None:
+            continue
         civ = _extract_valid_c_iv(rec.get("base_oracle"))
         if civ is None:
             integrity_errors.append(f"Baseline {bn}: invalid exact_ratio_valid oracle")
@@ -4896,13 +5176,25 @@ def evaluate_gate_27c(
         base_mob[bn] = nm
 
     exp_slots = required_arm27c_slot_ids()
+    expected_slot_base: Dict[str, str] = {}
+    for b in ARM27C_BASES:
+        for si in range(b["n_sites"]):
+            for ri in range(6):
+                expected_slot_base[f"27C_glide_{b['bname']}_s{si}_r{ri}"] = b["bname"]
+
     s_map: Dict[str, Dict[str, Any]] = {}
     for sl in slots_42:
+        if not isinstance(sl, dict):
+            integrity_errors.append(f"Non-dict slot record: {type(sl).__name__}")
+            continue
         sid = sl.get("slot_id")
+        if not isinstance(sid, str):
+            integrity_errors.append(f"Non-string slot_id={sid!r}")
+            continue
         if sid in s_map:
             integrity_errors.append(f"Duplicate slot_id={sid}")
-        if isinstance(sid, str):
-            s_map[sid] = sl
+            continue
+        s_map[sid] = sl
     if set(s_map.keys()) != set(exp_slots) or len(slots_42) != len(exp_slots):
         integrity_errors.append(f"Slot ID mismatch ({len(slots_42)} vs {len(exp_slots)})")
 
@@ -4917,6 +5209,11 @@ def evaluate_gate_27c(
         for sid in exp_slots:
             sl = s_map[sid]
             bn = sl.get("bname")
+            if not isinstance(bn, str) or bn != expected_slot_base[sid] or bn not in base_mob or bn not in base_c_ivs:
+                integrity_errors.append(f"{sid}: invalid/mismatched bname={bn!r} (expected {expected_slot_base[sid]!r})")
+                continue
+            if "n" in sl and _safe_check_n_and_guard(sl.get("n"), f"gate27c_slot:{sid}", integrity_errors) is None:
+                continue
             ds = sl.get("dispatch_status")
             if ds not in allowed_dispatch:
                 integrity_errors.append(f"{sid}: invalid dispatch_status={ds!r}")
@@ -4980,7 +5277,7 @@ def evaluate_gate_27c(
             else:
                 n_final_returned += 1
 
-            if exp_v == "non_self" and bn in base_mob and na < base_mob[bn]:
+            if exp_v == "non_self" and na < base_mob[bn]:
                 cmp_c = iv_cmp_ge_minus(civ_sl, base_c_ivs[bn], Fraction(1, 10**5))
                 if cmp_c == "STRADDLE":
                     integrity_errors.append(f"{sid}: c_slot >= c_base - 1e-5 STRADDLE")
@@ -4988,16 +5285,27 @@ def evaluate_gate_27c(
                     R_expulsion_success = True
                     winning_slots.append(sid)
 
-    # Check pocket & approximate relative grain records for every confirmed candidate target
-    pocket_scaled_targets: List[str] = []
-    grain_covered_targets: List[str] = []
+    # Check pocket & approximate relative grain records for every distinct confirmed candidate target
+    pocket_scaled_targets: Set[str] = set()
+    grain_covered_targets: Set[str] = set()
     pocket_scaled_ns: Set[int] = set()
     has_k6_64 = False
+    seen_cids: Set[str] = set()
 
     for cid in confirmed_candidate_cids:
-        pr = pocket_recs.get(cid)
+        if not isinstance(cid, str):
+            integrity_errors.append(f"Non-string confirmed candidate cid={cid!r}")
+            continue
+        if cid in seen_cids:
+            integrity_errors.append(f"Duplicate confirmed candidate cid={cid}")
+            continue
+        seen_cids.add(cid)
+        pr = pocket_recs.get(cid) if isinstance(pocket_recs, dict) else None
         if not isinstance(pr, dict):
             integrity_errors.append(f"Missing pocket/grain record for confirmed candidate {cid}")
+            continue
+        n_val = _safe_check_n_and_guard(pr.get("n"), f"gate27c_pocket:{cid}", integrity_errors)
+        if n_val is None:
             continue
         pst = pr.get("pocket_status")
         if pst not in ("ok", "ok_zero_pockets"):
@@ -5027,7 +5335,6 @@ def evaluate_gate_27c(
         k_cert = pr.get("k_cert", 0)
         h_iso = pr.get("hull_iso_card", 0)
         n_nc = pr.get("n_noncongruent_certified", 0)
-        n_val = pr.get("n", 0)
         if (
             pr.get("family_exact_valid") is True
             and type(k_cert) is int
@@ -5035,13 +5342,13 @@ def evaluate_gate_27c(
             and type(h_iso) is int
             and h_iso == 1
         ):
-            pocket_scaled_targets.append(cid)
-            pocket_scaled_ns.add(int(n_val))
+            pocket_scaled_targets.add(cid)
+            pocket_scaled_ns.add(n_val)
             if k_cert == 6 and n_nc == 64:
                 has_k6_64 = True
 
         if gst == "covered" and type(gval) is int and gval >= 1:
-            grain_covered_targets.append(cid)
+            grain_covered_targets.add(cid)
 
     if integrity_errors:
         return {
@@ -5146,7 +5453,7 @@ def _run_st1() -> None:
             denied = True
         assert denied, f"ST-1 smoke firewall failed on {rel}"
 
-    # 4. In-memory allowlist & symlink rejection check using mock Path (zero disk I/O under results/)
+    # 4. Private validator symlink rejection check + strict non-injectable public open_tracked check
     class _FakePath:
         def __init__(self, symlink: bool):
             self._symlink = symlink
@@ -5159,15 +5466,22 @@ def _run_st1() -> None:
             return self
     sym_denied = False
     try:
-        open_tracked(
-            "mock.json",
+        _validate_and_read_tracked_impl(
+            rel_path="mock.json",
             allowlist={"mock.json": "0" * 64},
             base_root=_FakePath(symlink=True),  # type: ignore[arg-type]
             smoke_flag=False,
+            record_read=False,
         )
     except PermissionError:
         sym_denied = True
     assert sym_denied, "ST-1 failed to reject symlink"
+    inj_denied = False
+    try:
+        open_tracked("mock.json", allowlist={})  # type: ignore[call-arg]
+    except TypeError:
+        inj_denied = True
+    assert inj_denied, "ST-1 public open_tracked must reject injectable arguments"
     assert parse_exact_int_scale("1e85") == Q85
     assert parse_exact_int_scale(Q40) == Q40
     print("[ST-1] Holdout guard, _mpi_ finite/nonfinite decoding, smoke & symlink firewall: PASS")
@@ -5218,6 +5532,12 @@ def _run_st2() -> None:
         f"[ST-2] n=19 safe_chord_gn(rcond=1e-9) conv={res_gn['max_res_mp_str']} + "
         f"halving-trigger guard verified: PASS"
     )
+    # Empty GN core regression: must emit None (NOT float('inf')) and pass json.dumps(..., allow_nan=False)
+    xs4 = [0, 10**6, 0, 10**6]
+    ys4 = [0, 0, 2 * 10**6, 2 * 10**6]
+    rec_empty = run_arm27a_target("st2_empty4", "candidate", xs4, ys4, 10**6)
+    assert rec_empty["gn_status"] == "empty_core" and rec_empty["max_res_pre_q"] is None
+    _ = json.dumps(rec_empty, allow_nan=False)
 
 
 def _run_st3() -> None:
@@ -5294,7 +5614,30 @@ def _run_st3() -> None:
         blob4[kname] = {"xs": [str(x) for x in xs40], "ys": [str(y) for y in ys40], "c_lo": or40["c_lo_frac_str"]}
     rt4 = json.loads(json.dumps(blob4))
     assert len(rt4) == 4 and all(len(rt4[k]["xs"]) == 6 for k in ("pos", "neg", "r0", "r1"))
-    print(f"[ST-3] Virial, IPM mapping, tie rule, free delta_2={lp6['accel_delta2_opt']:.4f}, 2v2 kicks & round-trip: PASS")
+    # Full-rank d_f == 0 Branch Ib rcond=1e-9 stress refinement test on unit square (n=4, 4 struts + 2 cables)
+    Q_sq = 10**6
+    xs_sq = [0, Q_sq, Q_sq, 0]
+    ys_sq = [0, 0, Q_sq, Q_sq]
+    P_sq = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], dtype=np.float64)
+    s_sq = [(0, 1), (1, 2), (2, 3), (0, 3)]
+    c_sq = [(0, 2), (1, 3)]
+    M_sq = build_unit_eq_matrix_f64(P_sq, [0, 1, 2, 3], s_sq, c_sq)
+    _ts_sq, om_sq, _om_m_sq = _solve_res1_and_ipm_stress_on_graph(M_sq, 4, 2)
+    assert om_sq is not None
+    ib_sq = certify_weyl_rank_and_farkas_branch_ib(xs_sq, ys_sq, [0, 1, 2, 3], s_sq, c_sq, om_sq, M_eq_f64=M_sq, rcond=1e-9)
+    assert ib_sq["ok"] is True and ib_sq["rcond_used"] == 1e-9
+
+    # Verify blocking LP slack fallback is NOT triggered on non-infeasible solver failure (status == 1)
+    orig_lp = linprog_highs
+    def _mock_status1(*args: Any, **kwargs: Any) -> optimize.OptimizeResult:
+        return optimize.OptimizeResult(success=False, status=1, x=None, message="iteration limit")
+    globals()["linprog_highs"] = _mock_status1
+    try:
+        lp_fail_s1 = solve_blocking_and_accel_lp(P6, 2.0, list(range(6)), s6, c6, M6, v_min6, t_sum6, Q_rig6)
+        assert lp_fail_s1["prestress_status"] == "lp_failed" and lp_fail_s1["beta_star"] is None
+    finally:
+        globals()["linprog_highs"] = orig_lp
+    print(f"[ST-3] Virial, IPM mapping, tie rule, free delta_2={lp6['accel_delta2_opt']:.4f}, Branch Ib rcond, status=1 guard, 2v2 kicks: PASS")
 
 
 def _run_st4() -> None:
@@ -5322,7 +5665,12 @@ def _run_st4() -> None:
     ])
     med_ctrl = (Fraction(250, 1000), Fraction(250, 1000))
     assert iv_cmp_gt(med_odd, med_ctrl, Fraction(2, 1000)) == "FALSE"
-    print("[ST-4] n=37 peel18/phase, hash pairing, strict monotonic polish, median-vs-best regression: PASS")
+    # Verify full k=1..400 support Fourier spectrum persistence on n=37
+    xs37_f, ys37_f, or37_f = quantize_and_eval_q40(P0)
+    assert or37_f["exact_ratio_valid"] is True
+    spec37 = compute_normal_arc_fourier(xs37_f, ys37_f, int(or37_f["min_d2_int"]), label="st4_37", max_k_hb=400)
+    assert len(spec37["mode_amplitudes_1_400"]) == 400
+    print("[ST-4] n=37 peel18/phase, hash pairing, strict monotonic polish, 400-mode spectrum, median-vs-best: PASS")
 
 
 def _run_st5() -> None:
@@ -5468,6 +5816,13 @@ def _run_st6() -> None:
     assert gr["n_grains"] == 1 and gr["k0_tri_count"] == 31 and gr["approx_a2_grain_ok"] is True
     assert gr["g_cov_global_approx"] is None and gr["g_cov_global_status"] == "unreachable"
     assert type(gr["g_cov_rel_approx"]) is int and gr["g_cov_rel_approx"] == 1 and gr["g_cov_rel_status"] == "covered"
+
+    # Translation-invariance regression under huge (+10^100, -10^100) integer translation!
+    shift_big = 10**100
+    gr_tr = compute_approx_relative_grain_quotient(
+        [x + shift_big for x in xs], [y - shift_big for y in ys], s_b, B_idxs, 37, 2
+    )
+    assert gr_tr["n_t1_approx_B"] == 31 and gr_tr["g_cov_rel_approx"] == 1 and gr_tr["approx_a2_grain_ok"] is True
 
     # 6-point j* == 32 pocket-sampler edge fixture + j* == 0 + no-valid-candidate exclusion
     pts6 = [(-5, -4), (-5, 4), (5, -4), (5, 4), (0, 1), (0, 0)]
@@ -5764,14 +6119,33 @@ def _run_st7() -> None:
     assert mk_27c("straddle_d2", 5, 5)["branch"] == 3
     assert mk_27c("none", 5, 5, bad="bool_g")["branch"] == 3
 
-    # Verify warnings.simplefilter("error") rejects non-allowlisted OptimizeWarning
+    # Totalization regressions: unhashable IDs, duplicate confirmed CIDs, mismatched slot bname -> Branch 3 (no TypeError!)
+    assert evaluate_gate_27a([{"cid": ["unhashable"], "n": 217}], set())["branch"] == 3
+    assert evaluate_gate_27b([{"run_id": ["unhashable"], "n": 697}], [], {})["branch"] == 3
+    assert evaluate_gate_27c({}, [{"slot_id": ["unhashable"]}], {}, [], set())["branch"] == 3
+    # Duplicate confirmed_candidate_cids & mismatched bname -> Branch 3
+    g27c_dup = evaluate_gate_27c(
+        {
+            "217_c0": {"n": 217, "base_oracle": _mk_or(Fraction(240, 1000)), "base_step7_status": "ok", "n_int_mob_base": 3},
+            "506_freshwin": {"n": 506, "base_oracle": _mk_or(Fraction(250, 1000)), "base_step7_status": "ok", "n_int_mob_base": 4},
+        },
+        [{"slot_id": sid, "bname": "WRONG_BASE", "dispatch_status": "no_valid_ray_target"} for sid in required_arm27c_slot_ids()],
+        {},
+        ["217_c0", "217_c0"],
+        set(),
+    )
+    assert g27c_dup["branch"] == 3
+
+    # Verify warnings.simplefilter("error") rejects non-allowlisted OptimizeWarning even with "run_crossover" text!
     warn_raised = False
     try:
-        warnings.warn("unexpected solver warning", OptimizeWarning)
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=_HIGHS_CROSSOVER_REGEX, category=OptimizeWarning)
+            warnings.warn("unrelated diagnostic mentioning run_crossover failure", OptimizeWarning)
     except OptimizeWarning:
         warn_raised = True
-    assert warn_raised, "ST-7 failed to enforce warnings.simplefilter('error') on OptimizeWarning!"
-    print("[ST-7] Exhaustive truth tables (Gates 27A/27B/27C all 4 branches) & warning-error guard: PASS")
+    assert warn_raised, "ST-7 failed to reject unrelated OptimizeWarning containing 'run_crossover'!"
+    print("[ST-7] Exhaustive truth tables, totalization (unhashable/mismatched), & exact warning filter: PASS")
 
 
 def run_smoke_test() -> None:
@@ -5979,12 +6353,19 @@ def run_full_sealed(workers: int = 8) -> None:
                 print(f"  [27B] {done_b}/{len(tasks_27b)} runs completed ({time.perf_counter() - t_b:.1f}s)")
 
     # Compute 32 support Fourier spectra on best primary D2 replicate per (n, cell) + persist winners
+    # Never crash with IndexError/KeyError before Gate 27B; preserve missing/invalid entries for Branch 3!
     spectra_32: Dict[str, Any] = {}
     for n in ARM27B_SIZES:
         size_best: Optional[Tuple[Fraction, Fraction, str, Dict[str, Any]]] = None
         for cell in ARM27B_CELLS:
-            reps = [arm27b_prim_raw[f"27B_D2_n{n}_{cell}_k{k}"] for k in range(3)]
-            reps_valid = [r for r in reps if r["exact_ratio_valid"]]
+            reps = [
+                arm27b_prim_raw[f"27B_D2_n{n}_{cell}_k{k}"]
+                for k in range(3)
+                if f"27B_D2_n{n}_{cell}_k{k}" in arm27b_prim_raw
+            ]
+            reps_valid = [r for r in reps if r.get("exact_ratio_valid") is True]
+            if not reps_valid:
+                continue
             reps_valid.sort(
                 key=lambda r: (
                     -Fraction(r["oracle_q40"]["c_lo_frac_str"]),
@@ -6011,16 +6392,16 @@ def run_full_sealed(workers: int = 8) -> None:
             if size_best is None or (-clo, -chi, best_r["run_id"]) < (-size_best[0], -size_best[1], size_best[2]):
                 size_best = (clo, chi, best_r["run_id"], best_r)
 
-        assert size_best is not None
-        win_r = size_best[3]
-        or_w = win_r["oracle_q40"]
-        coords_store[f"27B_winner_n{n}_q40"] = {
-            "n": n, "Q": str(Q40), "source_run_id": win_r["run_id"],
-            "exact_ratio_valid": True, "raw_grid_unit_sep": bool(or_w["raw_grid_unit_sep"]),
-            "min_d2_int_str": str(or_w["min_d2_int"]), "max_d2_int_str": str(or_w["max_d2_int"]),
-            "c_lo_frac_str": or_w["c_lo_frac_str"], "c_hi_frac_str": or_w["c_hi_frac_str"],
-            "xs_int_str": [str(x) for x in win_r["xs40"]], "ys_int_str": [str(y) for y in win_r["ys40"]],
-        }
+        if size_best is not None:
+            win_r = size_best[3]
+            or_w = win_r["oracle_q40"]
+            coords_store[f"27B_winner_n{n}_q40"] = {
+                "n": n, "Q": str(Q40), "source_run_id": win_r["run_id"],
+                "exact_ratio_valid": True, "raw_grid_unit_sep": bool(or_w["raw_grid_unit_sep"]),
+                "min_d2_int_str": str(or_w["min_d2_int"]), "max_d2_int_str": str(or_w["max_d2_int"]),
+                "c_lo_frac_str": or_w["c_lo_frac_str"], "c_hi_frac_str": or_w["c_hi_frac_str"],
+                "xs_int_str": [str(x) for x in win_r["xs40"]], "ys_int_str": [str(y) for y in win_r["ys40"]],
+            }
 
     def strip_27b_run(r: Dict[str, Any]) -> Dict[str, Any]:
         return {
@@ -6040,8 +6421,8 @@ def run_full_sealed(workers: int = 8) -> None:
         }
 
     exp_prim_ids, exp_gent_ids, _ = required_arm27b_ids()
-    arm27b_primary_list = [strip_27b_run(arm27b_prim_raw[rid]) for rid in exp_prim_ids]
-    arm27b_gentle_list = [strip_27b_run(arm27b_gent_raw[rid]) for rid in exp_gent_ids]
+    arm27b_primary_list = [strip_27b_run(arm27b_prim_raw[rid]) for rid in exp_prim_ids if rid in arm27b_prim_raw]
+    arm27b_gentle_list = [strip_27b_run(arm27b_gent_raw[rid]) for rid in exp_gent_ids if rid in arm27b_gent_raw]
     gate_27b = evaluate_gate_27b(arm27b_primary_list, arm27b_gentle_list, spectra_32)
     print(f"[27B DONE] {gate_27b['verdict']} ({time.perf_counter() - t_b:.1f}s)")
 
@@ -6056,12 +6437,23 @@ def run_full_sealed(workers: int = 8) -> None:
         entry = fetch_entry(b["file"], b["path"])
         xs_b, ys_b, Q_b = _decode_allowlisted_entry(entry, b["n"], b["fmt"])
         or_b = eval_exact_oracle_from_ints(xs_b, ys_b, Q_b)
+        if not or_b.get("exact_ratio_valid"):
+            baselines_27c[bn] = {
+                "bname": bn,
+                "n": b["n"],
+                "base_oracle": strip_frac_fields(or_b),
+                "base_step7_status": "invalid_oracle",
+                "n_strict_int_base": 0,
+                "n_int_mob_base": 0,
+                "top_mobile_sites": [],
+            }
+            continue
         s_b = int(or_b["min_d2_int"])
         b_b = int(or_b["max_d2_int"])
         st7_b = compute_strict_interior_step7_mobility(xs_b, ys_b, s_b, b_b)
         top_sites = st7_b["mobile_sites"][: b["n_sites"]]
         coords_store[f"27C_base_step7_{bn}"] = {
-            "n": b["n"], "Q": str(Q_b), "exact_ratio_valid": bool(or_b["exact_ratio_valid"]),
+            "n": b["n"], "Q": str(Q_b), "exact_ratio_valid": True,
             "min_d2_int_str": str(s_b), "max_d2_int_str": str(b_b),
             "c_lo_frac_str": or_b["c_lo_frac_str"], "c_hi_frac_str": or_b["c_hi_frac_str"],
             "hull_ccw": st7_b["hull_ccw"],
@@ -6097,15 +6489,16 @@ def run_full_sealed(workers: int = 8) -> None:
                 })
 
     slots_map: Dict[str, Dict[str, Any]] = {}
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(_worker_arm27c_glide, tk) for tk in glide_tasks]
-        for fut in as_completed(futs):
-            res = fut.result()
-            total_unexpected_warnings += int(res.pop("unexpected_warnings_captured", 0))
-            ctp = res.pop("coords_to_persist", {})
-            coords_store.update(ctp)
-            slots_map[res["slot_id"]] = res
-    slots_42 = [slots_map[sid] for sid in required_arm27c_slot_ids()]
+    if glide_tasks:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(_worker_arm27c_glide, tk) for tk in glide_tasks]
+            for fut in as_completed(futs):
+                res = fut.result()
+                total_unexpected_warnings += int(res.pop("unexpected_warnings_captured", 0))
+                ctp = res.pop("coords_to_persist", {})
+                coords_store.update(ctp)
+                slots_map[res["slot_id"]] = res
+    slots_42 = [slots_map[sid] for sid in required_arm27c_slot_ids() if sid in slots_map]
 
     # Section 4.2 pockets + pure int segment check + rooted approximate relative grains on all confirmed candidates
     confirmed_cands = [
@@ -6113,7 +6506,9 @@ def run_full_sealed(workers: int = 8) -> None:
     ]
     pocket_tasks: List[Dict[str, Any]] = []
     for cid in confirmed_cands:
-        gn_c = coords_store[f"27A_gn85_{cid}"]
+        gn_c = coords_store.get(f"27A_gn85_{cid}")
+        if not isinstance(gn_c, dict) or not gn_c.get("exact_ratio_valid"):
+            continue
         pocket_tasks.append({
             "cid": cid,
             "xs85": [int(s) for s in gn_c["xs_int_str"]],
@@ -6123,18 +6518,19 @@ def run_full_sealed(workers: int = 8) -> None:
         })
 
     pocket_recs: Dict[str, Dict[str, Any]] = {}
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(_worker_arm27c_pockets, tk) for tk in pocket_tasks]
-        for fut in as_completed(futs):
-            res = fut.result()
-            total_unexpected_warnings += int(res.pop("unexpected_warnings_captured", 0))
-            pocket_recs[res["cid"]] = res
-            print(
-                f"  [27C-P] {res['cid']}: k={res['k_cert']} valid={res['family_exact_valid']} "
-                f"iso={res['hull_iso_card']} nc={res['n_noncongruent_certified']} "
-                f"seg_ok={res['all_straight_seg_feasible']} g_rel={res['g_cov_rel_approx']} "
-                f"g_glob={res['g_cov_global_approx']} ({res['elapsed_sec']:.1f}s)"
-            )
+    if pocket_tasks:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = [ex.submit(_worker_arm27c_pockets, tk) for tk in pocket_tasks]
+            for fut in as_completed(futs):
+                res = fut.result()
+                total_unexpected_warnings += int(res.pop("unexpected_warnings_captured", 0))
+                pocket_recs[res["cid"]] = res
+                print(
+                    f"  [27C-P] {res['cid']}: k={res['k_cert']} valid={res['family_exact_valid']} "
+                    f"iso={res['hull_iso_card']} nc={res['n_noncongruent_certified']} "
+                    f"seg_ok={res['all_straight_seg_feasible']} g_rel={res['g_cov_rel_approx']} "
+                    f"g_glob={res['g_cov_global_approx']} ({res['elapsed_sec']:.1f}s)"
+                )
 
     gate_27c = evaluate_gate_27c(baselines_27c, slots_42, pocket_recs, confirmed_cands, set(coords_store.keys()))
     print(f"[27C DONE] {gate_27c['verdict']} ({time.perf_counter() - t_c:.1f}s)")
@@ -6177,9 +6573,9 @@ def run_full_sealed(workers: int = 8) -> None:
     }
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(summary_payload, indent=2) + "\n", encoding="utf-8")
+    OUT_JSON.write_text(json.dumps(summary_payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     with gzip.open(OUT_COORDS_GZ, "wt", encoding="utf-8", compresslevel=6) as gz_f:
-        json.dump(coords_payload, gz_f)
+        json.dump(coords_payload, gz_f, allow_nan=False)
 
     print(
         f"[C27 COMPLETE] Wrote {OUT_JSON.name} & {OUT_COORDS_GZ.name} "
