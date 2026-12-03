@@ -1,0 +1,73 @@
+cff-version: 1.2.0
+title: "Macroscopic Circularity, Bulk Hexagonal Crystallinity, Tensegrity Rigidity, and Symmetry Obstructions for Erdős Problem #103"
+message: "If you use this manuscript, formalization, or software, please cite it as below."
+type: software
+version: "flagship-v1.0.0"
+date-released: "2026-12-03"
+authors:
+  - family-names: Jeong
+    given-names: Mingyu
+    affiliation: "Independent Researcher, South Korea"
+    email: "rathmango9@gmail.com"
+    orcid: "https://orcid.org/0009-0004-7781-2004"
+repository-code: "https://github.com/rathmango/erdos-103"
+license: Apache-2.0
+abstract: >-
+  Consolidated flagship paper and curated Lean 4 (v4.36.0 + Mathlib v4.36.0) formalization
+  (Cycles 13-27; 39 post-Paper-1 modules, 62,277 lines; 16 curated culminating theorems in
+  ChallengeFlagship.lean / SolutionFlagship.lean with 0/25 overlap with Companion Paper 1
+  PALOMAR-2026-11-30-000030) developing a large-n structural theory for planar unit-separated
+  minimum-diameter point sets (Erdős Problem #103). Across three arcs, we prove: (I) sharp
+  second-order packing asymptotics 1/250 <= liminf c_n <= limsup c_n <= sqrt(3)/2, Hurwitz-Blaschke
+  support-Fourier Sobolev stability, explicit O(sqrt(D)) Steiner annular circularity, extreme-point
+  growth |ext(A)| >= n^(1/4)/sqrt(6), uniform (3/500) sqrt(n) off-lattice defects across all
+  unit-separated planar lattices, and complete k >= 6 curved-hexagonal refutation; (II) unconditional
+  1 - O(n^(-1/2)) bulk hexagonal crystallinity via quantitative Fejes Tóth truncated Voronoi cells,
+  micro-gap-immune 3n - Theta(sqrt(n)) near-unit edge sandwiches, defect-sensitive and all-n O(sqrt(D))
+  diametral-hull covering bounds, and unit-graph connectivity under h(n) < infinity; and (III) sharp
+  one-step plateau elimination (D(n) = D(n+1) => h(n) = top for n >= 3), sharpened Maxwell-Harborth
+  unit-strut bounds, unconditional v-dependent Connelly second-order blocking prestress on peeled
+  sub-tensegrity cores, |Sym(A)| <= 22 under h(n) < infinity, and a conditional grain-orientation
+  pocket-switching multiplicity quotient. Erdős Problem #103 (h(n) -> infinity) and exact D(n) for
+  n >= 9 remain open.
+keywords:
+  - erdos-problems
+  - discrete-geometry
+  - minimum-diameter-point-sets
+  - hexagonal-crystallinity
+  - tensegrity-rigidity
+  - lean4
+references:
+  - type: software
+    title: "Sharp onset (n <= 7 vs. n = 8), planar lattice obstructions, and constructive multiplicity families for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "1.2.0"
+    date-released: "2026-11-30"
+    doi: "10.5281/zenodo.24679838"
+    notes: "Companion Paper 1 (Palomar Registry PALOMAR-2026-11-30-000030 v2)"
+  - type: software
+    title: "Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "paper2-v2.0.1"
+    date-released: "2026-12-03"
+    doi: "10.5281/zenodo.24768938"
+    notes: "Superseded milestone archive (Cycles 13-20)"
+  - type: software
+    title: "Two-sided bulk hexagonal crystallinity, micro-gap-immune contact planarity, symmetry and topological rigidity obstructions, and exponential pocket-switch multiplicity for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "paper3-v3.0.0"
+    date-released: "2026-12-03"
+    doi: "10.5281/zenodo.24767406"
+    notes: "Superseded milestone archive (Cycles 21-25)"

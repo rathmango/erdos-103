@@ -1,0 +1,28 @@
+{
+  "challenge_module": "ChallengeFlagship",
+  "solution_module": "SolutionFlagship",
+  "theorem_names": [
+    "Erdos103.Flagship.eventually_secondOrderDefect_ge_inv_250",
+    "Erdos103.Flagship.defect_le_sub_barbier_and_tsum_supportFourier",
+    "Erdos103.Flagship.steiner_annular_circularity_of_isMinimiser",
+    "Erdos103.card_extremePts_fourth_power_ge",
+    "Erdos103.eventually_uniform_offLattice_ge_three_div_500_sqrt",
+    "Erdos103.minDiam_curvedHex_lt_of_six_le",
+    "Erdos103.eventually_card_sdiff_k3Domain_ge_three_div_500_sqrt",
+    "Erdos103.Flagship.card_sdiff_nearDegSix_sandwich_of_isMinimiser",
+    "Erdos103.Flagship.card_nearUnitEdges_one_tenth_sandwich_of_isMinimiser",
+    "Erdos103.Flagship.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser",
+    "Erdos103.isConnected_unitGraph_of_h_lt_top",
+    "Erdos103.h_eq_top_of_minDiam_eq_succ",
+    "Erdos103.Flagship.card_unitEdges_sharp_sandwich_of_h_lt_top",
+    "Erdos103.exists_sub_blocking_prestress_of_isMinimiser",
+    "Erdos103.hullIsoCard_minimiser_le_twenty_two_of_h_lt_top",
+    "Erdos103.prod_pocket_card_le_twelve_mul_grains_of_shell_defect"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

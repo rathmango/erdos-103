@@ -1,0 +1,58 @@
+{
+  "metadata": {
+    "upload_type": "publication",
+    "publication_type": "workingpaper",
+    "publication_date": "2026-12-03",
+    "title": "Macroscopic Circularity, Bulk Hexagonal Crystallinity, Tensegrity Rigidity, and Symmetry Obstructions for Erdős Problem #103",
+    "creators": [
+      {
+        "name": "Jeong, Mingyu",
+        "affiliation": "Independent Researcher, South Korea",
+        "orcid": "0009-0004-7781-2004"
+      }
+    ],
+    "description": "Consolidated flagship manuscript (42 pages, 93 references) and curated Lean 4 (v4.36.0 + Mathlib v4.36.0) formalization for Erdős Problem #103 (Cycles 13-27; 39 post-Paper-1 modules, 62,277 lines; 56 sorry-free Erdos103/*.lean modules total; 16 curated culminating theorems in ChallengeFlagship.lean / SolutionFlagship.lean verified across 6 Lean kernels using strictly [propext, Quot.sound, Classical.choice], with 0/25 overlap with Companion Paper 1 PALOMAR-2026-11-30-000030). Consolidates, extends, and supersedes preliminary milestone archives paper2-v2.0.1 (doi:10.5281/zenodo.24768938) and paper3-v3.0.0 (doi:10.5281/zenodo.24767406). Erdős Problem #103 (h(n) -> infinity) and exact D(n) for n >= 9 remain open.",
+    "access_right": "open",
+    "license": "Apache-2.0",
+    "version": "flagship-v1.0.0",
+    "language": "eng",
+    "keywords": [
+      "Erdos Problem 103",
+      "discrete geometry",
+      "minimum diameter point sets",
+      "Steiner circularity",
+      "hexagonal crystallinity",
+      "Voronoi cells",
+      "tensegrity rigidity",
+      "Lean 4",
+      "Mathlib",
+      "formal verification"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.24679838",
+        "relation": "references",
+        "resource_type": "publication-workingpaper",
+        "scheme": "doi"
+      },
+      {
+        "identifier": "10.5281/zenodo.24768938",
+        "relation": "isNewVersionOf",
+        "resource_type": "publication-workingpaper",
+        "scheme": "doi"
+      },
+      {
+        "identifier": "10.5281/zenodo.24767406",
+        "relation": "isNewVersionOf",
+        "resource_type": "publication-workingpaper",
+        "scheme": "doi"
+      },
+      {
+        "identifier": "https://github.com/rathmango/erdos-103/tree/flagship-v1.0.0",
+        "relation": "isSupplementedBy",
+        "resource_type": "software",
+        "scheme": "url"
+      }
+    ]
+  }
+}

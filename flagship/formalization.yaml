@@ -1,0 +1,779 @@
+version: "v0.4"
+
+project:
+  name: "Second-order packing bounds, bulk hexagonal crystallinity, harmonic circularity, and tensegrity-symmetry obstructions for Erdős Problem #103"
+  description: >-
+    Curated Lean 4 (v4.36.0 + Mathlib) flagship formalization consolidating Cycles 13-27 of
+    Project 103 (39 sorry-free post-Paper-1 modules under Erdos103/, 62,277 lines, zero overlap
+    with Paper 1's 25 theorems at PALOMAR-2026-11-30-000030 v2 / v1.2.0) into 16 culminating
+    theorems exported in ChallengeFlagship.lean and discharged in SolutionFlagship.lean. Under
+    Palomar v0.4 source-based provenance, 6 targets are carried from archived milestone
+    paper2-v2.0.1 (doi:10.5281/zenodo.24768938; I.1, I.3 [repackaged existentially via
+    Flagship.HullPoly], I.4, I.5, I.6, III.1), 6 targets are carried from archived milestone
+    paper3-v3.0.0 (doi:10.5281/zenodo.24767406; II.1, II.2, II.3, II.4, II.5, III.2), and 4
+    targets are newly formalized in Cycles 26-27 (I.2, III.3, III.4, III.5). Erdős Problem #103
+    asks whether the number h(n) of pairwise incongruent (modulo planar isometries including
+    reflections) unit-separated n-point sets in R^2 minimizing Euclidean diameter tends to
+    infinity as n -> infinity. Both Erdős Problem #103 (h(n) -> infinity), its weaker variant
+    h(n) >= 2 for all large n, and the exact values of D(n) for all n >= 9 (including
+    curved-hexagonal optimality at k in {2, 3, 4, 5}) remain open; note that the raw rational Lean
+    witnesses at n = 11, 127, 169 satisfy min squared integer distance s > Q^2 and are therefore
+    strictly shrinkable (hence neither local nor global minimisers, while their unit-normalized
+    rescalings P_int / sqrt(s) supply strictly tighter upper bounds).
+    The 16 exported theorems are organized across three structural arcs using the exact scope
+    partition: 12 unconditional theorems with zero h(n) < infinity assumption (I.1-I.6, II.1-II.4,
+    III.1, III.3; each carrying only its stated ordinary geometric hypotheses), 3
+    finite-multiplicity obstructions under h(n) < infinity (II.5, III.2, III.4), and 1
+    transparently demarcated conditional pocket-switching reduction (III.5):
+    Arc I (Macroscopic Asymptotics, Second-Order Defect & Harmonic Circularity, 6 unconditional
+    theorems): (I.1) explicit positive second-order diameter defect floor liminf c_n >= 1/250 via
+    a 6-sector 5-band uphill-shifted armchair construction; (I.2, for noncollinear unit-separated
+    sets) unified Barbier-deficit and full Hurwitz-Blaschke H^1 support-Fourier Sobolev upper
+    bound yielding the asymptotic ceiling limsup c_n <= sqrt(3)/2 (improving both the
+    general-dimensional c_n <= 2 bound of Bondarenko-Hardin-Saff 2014 and Bezdek-Fodor's 1999
+    stronger planar bound c_n <= 1, without claiming that sqrt(3)/2 is the sharp value of
+    limsup c_n); (I.3) simultaneous outer and inner O(D^{1/2}) Hausdorff annular circularity
+    around the intrinsic Steiner centroid; (I.4) unconditional extreme-point scaling
+    n <= 36 |ext(A)|^4 (Omega(n^{1/4}) extreme points); (I.5) unconditional uniform
+    (3/500) sqrt(n) off-lattice defect lower bound across all isometric copies of every
+    unit-separated planar lattice (quantifying Schürmann 2002); and (I.6) complete point-set
+    diameter refutation minDiam(1 + 3k(k + 1)) < 1 / sin(pi / (6k)) for all k >= 6.
+    Arc II (Bulk Hexagonal Crystallinity, Covering & Connectivity, 4 unconditional + 1 finite-h
+    theorem): (II.1) mandatory (3/500) sqrt(n) off-K_3-domain defect ruling out single-K_3-domain
+    crystallization at large n; (II.2) unconditional two-sided Theta(sqrt(n)) non-hexagonal defect
+    sandwiches |A \ nearDegSix A eta| = Theta(D) for eta in {1/10, 1/7} via quantitative Fejes
+    Toth truncated-Voronoi area excess; (II.3) unconditional two-sided 3n - Theta(sqrt(n))
+    micro-gap-immune near-unit edge sandwich at eta = 1/10; (II.4) explicit defect-sensitive
+    O(D^{1/2}) boundary-inclusive covering upper bound on diamHull(A) under the explicit fit
+    inequality E_w + E_out + rho <= D / 2 (labeled "sharp" in the Lean identifier solely relative
+    to the coarser unselected < 8 sqrt(D) + 1 fallback theorem
+    Erdos103.exists_mem_dist_lt_of_mem_diamHull_of_isMinimiser in
+    Erdos103/WeylEquidistributionAndCavities.lean, not claiming optimal constants); and (II.5, h(n) < infinity) universal
+    connectivity of the exact unit-distance contact graph.
+    Arc III (Plateaus, Tensegrity Rigidity, Symmetry & Conditional Pocket Reductions, 2
+    unconditional + 2 finite-h + 1 conditional theorem): (III.1) unconditional sharp elimination
+    of finite-multiplicity diameter plateaus (minDiam n = minDiam (n + 1) implies h n = top for
+    all n >= 3; among positive sizes n >= 1, n = 2 is the unique finite-multiplicity plateau,
+    while n = 0 separately has D(0) = D(1) = 0, h(0) = 1); (III.2, h(n) < infinity) +3-upgraded
+    two-sided Maxwell-Harborth unit-strut sandwich; (III.3) unconditional sub-tensegrity Connelly
+    prestress blocking duality over multi-round rattler-peeled active cores; (III.4, h(n) <
+    infinity) universal constant ambient stabilizer bound hullIsoCard A <= 22; and (III.5,
+    conditional on IsPocketSwitchFamily and the strict relative shell-defect inequality)
+    polycrystalline quotient prod |F_i| <= 12 g h(n), where reducing Erdős #103 requires
+    exhibiting such witnesses on true global minimisers for all sufficiently large n with
+    (prod_{i=0}^{k-1} |F_i|) / (12 g) -> infinity (12 g is uniform in n only under uniformly
+    bounded grain count g; when each of the k counted pockets has |F_i| >= 2, the binary growth
+    condition 2^k / (12 g) -> infinity is sufficient to imply this divergence).
+  authors:
+    - "Mingyu Jeong (rathmango)"
+  responsible_maintainers:
+    - "Mingyu Jeong (rathmango)"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.OC"
+  msc2020:
+    - "52C15"
+    - "52C10"
+    - "52A40"
+    - "52C25"
+
+sources:
+  - title: "Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erdős Problem #103 (Paper 2, v2.0.1)"
+    authors:
+      - "Mingyu Jeong"
+    type: "preprint"
+    id: "doi:10.5281/zenodo.24768938"
+    location: "Zenodo archive (tag paper2-v2.0.1, commit eefae75d; updating paper2-v2.0.0, doi:10.5281/zenodo.24742542)"
+    relationship: "adapts"
+    note: >-
+      Primary archived milestone source from which 6 of the 16 compared Flagship declarations are
+      carried forward (from ChallengePaper2.lean at commit eefae75d):
+      (1) I.1 Erdos103.Flagship.eventually_secondOrderDefect_ge_inv_250 (carried from
+      ChallengePaper2.lean:379);
+      (2) I.3 Erdos103.Flagship.steiner_annular_circularity_of_isMinimiser (carried from
+      ChallengePaper2.lean:521 and repackaged existentially via Flagship.HullPoly);
+      (3) I.4 Erdos103.card_extremePts_fourth_power_ge (carried from ChallengePaper2.lean:537);
+      (4) I.5 Erdos103.eventually_uniform_offLattice_ge_three_div_500_sqrt (carried from
+      ChallengePaper2.lean:443);
+      (5) I.6 Erdos103.minDiam_curvedHex_lt_of_six_le (carried from ChallengePaper2.lean:560);
+      (6) III.1 Erdos103.h_eq_top_of_minDiam_eq_succ (carried from ChallengePaper2.lean:599).
+  - title: "Two-sided bulk hexagonal crystallinity, micro-gap-immune contact planarity, symmetry and topological rigidity obstructions, and exponential pocket-switch multiplicity for Erdős Problem #103 (Paper 3, v3.0.0)"
+    authors:
+      - "Mingyu Jeong"
+    type: "preprint"
+    id: "doi:10.5281/zenodo.24767406"
+    location: "Zenodo archive (tag paper3-v3.0.0, commit 67b30e84)"
+    relationship: "adapts"
+    note: >-
+      Primary archived milestone source from which 6 of the 16 compared Flagship declarations are
+      carried forward (from ChallengePaper3.lean at commit 67b30e84):
+      (7) II.1 Erdos103.eventually_card_sdiff_k3Domain_ge_three_div_500_sqrt (carried from
+      ChallengePaper3.lean:875);
+      (8) II.2 Erdos103.Flagship.card_sdiff_nearDegSix_sandwich_of_isMinimiser (carried from
+      ChallengePaper3.lean:592);
+      (9) II.3 Erdos103.Flagship.card_nearUnitEdges_one_tenth_sandwich_of_isMinimiser (carried
+      from ChallengePaper3.lean:609);
+      (10) II.4 Erdos103.Flagship.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser
+      (carried from ChallengePaper3.lean:984);
+      (11) II.5 Erdos103.isConnected_unitGraph_of_h_lt_top (carried from ChallengePaper3.lean:1218);
+      (12) III.2 Erdos103.Flagship.card_unitEdges_sharp_sandwich_of_h_lt_top (carried from
+      ChallengePaper3.lean:1270).
+  - title: "Second-order packing bounds, bulk hexagonal crystallinity, harmonic circularity, and tensegrity-symmetry obstructions for Erdős Problem #103"
+    authors:
+      - "Mingyu Jeong"
+    type: "paper"
+    location: "flagship/erdos103_flagship_dcg.tex"
+    relationship: "other"
+    note: >-
+      Consolidated companion manuscript documenting all 16 compared Flagship theorems exported in
+      ChallengeFlagship.lean together with the 39 post-Paper-1 proof modules under Erdos103/.
+      Explicitly distinguishes: (a) the 6 targets carried from Paper 2 (paper2-v2.0.1,
+      doi:10.5281/zenodo.24768938: I.1, I.3, I.4, I.5, I.6, III.1); (b) the 6 targets carried from
+      Paper 3 (paper3-v3.0.0, doi:10.5281/zenodo.24767406: II.1, II.2, II.3, II.4, II.5, III.2);
+      (c) the 4 targets newly formalized in Cycles 26-27 (I.2
+      Flagship.defect_le_sub_barbier_and_tsum_supportFourier in
+      Erdos103/EvenHarmonicCapAndBarbierSobolev.lean, III.3
+      exists_sub_blocking_prestress_of_isMinimiser in
+      Erdos103/ConnellyPrestressAndBucklingEscape.lean, III.4
+      hullIsoCard_minimiser_le_twenty_two_of_h_lt_top in
+      Erdos103/RotationalCrystallographicObstructions.lean, and III.5
+      prod_pocket_card_le_twelve_mul_grains_of_shell_defect in
+      Erdos103/RelativeCrystalQuotientAndPocketLocalization.lean); and (d) classical theorems
+      formalized internally as library tools (Oler 1961 / Groemer 1960 / Folkman-Graham 1969,
+      Fejes Toth 1940/1953 truncated Voronoi floor, Cauchy 1841 / Barbier 1860 / Hurwitz 1902 /
+      Blaschke 1916 support-Fourier identities, Pick 1899, Hopf-Pannwitz 1934, Maxwell 1864 /
+      Roth-Whiteley 1981 / Connelly 1982 / Connelly-Whiteley 1996).
+  - title: "Om nogle geometrisk-taltheoretiske Theoremer (1892); Über die dichteste Zusammenstellung von kongruenten Kreisen in der Ebene (1910)"
+    authors:
+      - "Axel Thue"
+    type: "paper"
+    location: "Forh. Skand. Naturforsk. 14, 352-353 (1892); Skr. Vidensk.-Selsk. Christiania No. 1, 1-9 (1910)"
+    relationship: "background"
+    note: "Maximal planar circle packing density pi / (2 sqrt(3)), giving the leading asymptotic term of minDiam n."
+  - title: "Lagerungen in der Ebene, auf der Kugel und im Raum"
+    authors:
+      - "László Fejes Tóth"
+    type: "book"
+    location: "Grundlehren Math. Wiss. 65, Springer, Berlin (1953; local density proof 1940)"
+    relationship: "background"
+    note: >-
+      Classical truncated Dirichlet/Voronoi cell lower bound area >= sqrt(3)/2 (formalized
+      internally in BulkCrystallinityAndDefectScaling.lean as foundation for the strict +1/92 and
+      +1/36 non-hexagonal defect area excesses on diameter minimisers).
+  - title: "Geometrical extrema suggested by a lemma of Besicovitch"
+    authors:
+      - "Paul T. Bateman"
+      - "Paul Erdős"
+    type: "paper"
+    location: "American Mathematical Monthly 58(5), 306-314 (1951)"
+    relationship: "background"
+    note: >-
+      Exact small-n diameter minimisers for n <= 7 (uniqueness h(n) = 1; n = 2 sharpness of
+      plateau elimination among positive sizes n >= 1, and k = 1 / n = 7 CurvedHex optimality).
+  - title: "An inequality in the geometry of numbers"
+    authors:
+      - "Norman Oler"
+    type: "paper"
+    id: "doi:10.1007/BF02559533"
+    location: "Acta Mathematica 105, 19-48 (1961)"
+    relationship: "background"
+    note: >-
+      Sharp finite planar packing inequality n <= (2/sqrt(3)) A(K) + (1/2) L(K) + 1 (cf. Groemer
+      1960, Math. Z. 73, 285-294; Folkman-Graham 1969, Canad. Math. Bull. 12(6), 745-752),
+      formalized internally in SharpOler.lean without triangulating the full packing point set.
+  - title: "A packing inequality for compact convex subsets of the plane"
+    authors:
+      - "Jon H. Folkman"
+      - "Ronald L. Graham"
+    type: "paper"
+    id: "doi:10.4153/CMB-1969-096-7"
+    location: "Canadian Mathematical Bulletin 12(6), 745-752 (1969)"
+    relationship: "background"
+    note: "Elementary proof of Oler's sharp finite packing inequality for compact convex planar sets."
+  - title: "Lösung zu Problem 664A"
+    authors:
+      - "Heiko Harborth"
+    type: "paper"
+    location: "Elemente der Mathematik 29, 14-15 (1974)"
+    relationship: "background"
+    note: >-
+      Exact universal unit-distance edge bound |E_unit(A)| <= floor(3n - sqrt(12n - 3)) for every
+      unit-separated planar set; strictly sharper in sqrt(n)-constant at eta = 0 than our
+      zero-topology unit bound, while our Arc II theorems extend to micro-gap-immune (1 + eta)-near-
+      contact graphs where exact-contact Harborth fails.
+  - title: "The ground state for sticky disks"
+    authors:
+      - "Raymond C. Heitmann"
+      - "Charles Radin"
+    type: "paper"
+    id: "doi:10.1007/BF01014644"
+    location: "Journal of Statistical Physics 22(3), 281-287 (1980)"
+    relationship: "background"
+    note: >-
+      Sticky-disk hard-core/unit-contact model proving finite-n triangular-lattice crystallization
+      for exact unit-bond maximizers (distinct from the separate asymptotic n -> infinity
+      convergence of rescaled sticky-disk clusters to a regular hexagonal Wulff shape later proved
+      by Au Yeung-Friesecke-Schmidt 2012 and Schmidt 2013); contrasts with Arc II Theorem II.1
+      proving mandatory >= (3/500) sqrt(n) off-K_3-domain defects on diameter minimisers (which
+      have no attractive pair potential and a circular macroscopic hull).
+  - title: "Rigidity and energy"
+    authors:
+      - "Robert Connelly"
+    type: "paper"
+    id: "doi:10.1007/BF01404753"
+    location: "Inventiones Mathematicae 66, 11-33 (1982)"
+    relationship: "background"
+    note: "Stress-energy quadratic form foundation adapted in Arc III Theorem III.3 (exists_sub_blocking_prestress_of_isMinimiser)."
+  - title: "Some problems in number theory, combinatorics and combinatorial geometry"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Mathematica Pannonica 5(2), 261-269 (1994)"
+    relationship: "background"
+    note: "Primary source posing Erdős Problem #103 (also curated at https://www.erdosproblems.com/103)."
+  - title: "Second-order rigidity and prestress stability for tensegrity frameworks"
+    authors:
+      - "Robert Connelly"
+      - "Walter Whiteley"
+    type: "paper"
+    id: "doi:10.1137/S0895480192229236"
+    location: "SIAM Journal on Discrete Mathematics 9(3), 453-491 (1996)"
+    relationship: "background"
+    note: >-
+      Second-order tensegrity rigidity and prestress stability (building on Roth-Whiteley 1981,
+      Trans. AMS 265, 419-446), adapted directly to Erdős #103 rattler-peeled active cores in III.3.
+  - title: "Geometric Applications of Fourier Series and Spherical Harmonics"
+    authors:
+      - "Helmut Groemer"
+    type: "book"
+    location: "Encyclopedia of Mathematics and its Applications 61, Cambridge University Press (1996)"
+    relationship: "background"
+    note: >-
+      Classical 2D support-function Fourier stability around the Steiner point (Cauchy 1841,
+      Barbier 1860, Hurwitz 1902, Blaschke 1916), coupled with Oler's inequality in Arc I
+      Theorems I.2 and I.3.
+  - title: "Curved hexagonal packings of equal disks in a circle"
+    authors:
+      - "Boris D. Lubachevsky"
+      - "Ronald L. Graham"
+    type: "paper"
+    id: "doi:10.1007/PL00009314"
+    location: "Discrete & Computational Geometry 18, 179-194 (1997)"
+    relationship: "background"
+    note: >-
+      Introduced curved hexagonal 6k-gon packings for equal disks in a circular container and
+      established their sub-Thue asymptotic container density pi^2 / 12 and finite-k breakdown;
+      Theorem I.6 certifies exact sub-optimality for all k >= 6 under the distinct Erdős #103
+      point-set diameter objective (k in {2, 3, 4, 5} remain open).
+  - title: "Minimal diameter of certain sets in the plane"
+    authors:
+      - "András Bezdek"
+      - "Ferenc Fodor"
+    type: "paper"
+    id: "doi:10.1006/jcta.1998.2889"
+    location: "Journal of Combinatorial Theory, Series A 85(1), 105-111 (1999)"
+    relationship: "background"
+    note: >-
+      Resolved exact D(8) and h(8) = infinity and established the planar upper defect bound
+      c_n <= 1 (explicitly recorded in Bondarenko-Hardin-Saff 2014, Theorem 2 and paragraph after
+      eq. (19)), which Arc I Theorem I.2 improves asymptotically to the ceiling
+      limsup c_n <= sqrt(3)/2 (without proving sharpness of sqrt(3)/2). Also provides the
+      BezdekFodor8 convex-hull infrastructure reused across Strata 2-4.
+  - title: "On extremal finite packings"
+    authors:
+      - "Achill Schürmann"
+    type: "paper"
+    id: "doi:10.1007/s00454-002-0747-6"
+    location: "Discrete & Computational Geometry 28(3), 389-403 (2002)"
+    relationship: "background"
+    note: >-
+      Proved large-n planar diameter minimisers are non-lattice (see also Schürmann 2006, Doc.
+      Math. 11, 393-406); Theorems I.1, I.5, and II.1 quantify this unconditionally via
+      liminf c_n >= 1/250 and uniform >= (3/500) sqrt(n) off-lattice and off-K_3-domain defects.
+  - title: "Finite Packing and Covering"
+    authors:
+      - "Károly Böröczky Jr."
+    type: "book"
+    location: "Cambridge Tracts in Mathematics 154, Cambridge University Press (2004)"
+    relationship: "background"
+    note: "Standard monograph on finite planar packing inequalities, Oler's theorem, and Fejes Toth's local density method."
+  - title: "Jamming in hard sphere and disk packings"
+    authors:
+      - "Aleksandar Donev"
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+      - "Robert Connelly"
+    type: "paper"
+    id: "doi:10.1063/1.1633647"
+    location: "Journal of Applied Physics 95(3), 989-999 (2004)"
+    relationship: "background"
+    note: "Hard-sphere and hard-disk jamming hierarchy and rattler removal motivating the multi-round IsRattlerPeelingSequence lifting framework in Theorem III.3."
+  - title: "A linear programming algorithm to test for jamming in hard-sphere packings"
+    authors:
+      - "Aleksandar Donev"
+      - "Salvatore Torquato"
+      - "Frank H. Stillinger"
+      - "Robert Connelly"
+    type: "paper"
+    id: "doi:10.1016/j.jcp.2003.11.022"
+    location: "Journal of Computational Physics 197(1), 139-166 (2004)"
+    relationship: "background"
+    note: "Linear-programming jamming formulation and rattler-peeling analysis providing direct algorithmic and structural motivation for the sub-tensegrity prestress framework in Theorem III.3."
+  - title: "Research Problems in Discrete Geometry"
+    authors:
+      - "Peter Brass"
+      - "William O. J. Moser"
+      - "János Pach"
+    type: "book"
+    location: "Springer, New York (2005)"
+    relationship: "background"
+    note: "Canonical reference compendium recording Erdős Problem #103 and related minimum-diameter / unit-distance problems."
+  - title: "A proof of crystallization in two dimensions"
+    authors:
+      - "Florian Theil"
+    type: "paper"
+    id: "doi:10.1007/s00220-005-1458-7"
+    location: "Communications in Mathematical Physics 262(1), 209-236 (2006)"
+    relationship: "background"
+    note: >-
+      2D crystallization for suitable smooth Lennard-Jones-type attractive-repulsive pair
+      potentials with controlled decaying tails (distinct from sticky-disk bond-count maximization
+      and from free-boundary finite-cluster Wulff limits), proving thermodynamic convergence of
+      the minimum energy per particle to the triangular-lattice ground-state value and exact
+      triangular-lattice crystallization under suitable periodic or Dirichlet boundary conditions,
+      using relative near-contact bond-graph planarity (below sqrt(2) times minimum separation,
+      i.e., < sqrt(2) when normalized to unit separation) and perturbed 6-neighbor angular
+      rigidity.
+  - title: "A note on diameters of point sets"
+    authors:
+      - "Charles Audet"
+      - "Xavier Fournier"
+      - "Pierre Hansen"
+      - "Frédéric Messine"
+    type: "paper"
+    id: "doi:10.1007/s11590-010-0185-y"
+    location: "Optimization Letters 4(4), 585-595 (2010)"
+    relationship: "background"
+    note: "Global optimization benchmarks for D(n) (including n = 11, D <= 2.8674545... matching David Cantrell 2009 on Erich Friedman's Packing Center; separately, Erdos103/Eleven.lean certifies the slightly weaker rational bound D(11) <= 1147/400 = 2.8675 via a raw witness of diameter ~2.867463, or ~2.867458 after unit normalization)."
+  - title: "Minimal N-point diameters and f-best-packing constants in R^d"
+    authors:
+      - "Andriy V. Bondarenko"
+      - "Douglas P. Hardin"
+      - "Edward B. Saff"
+    type: "paper"
+    id: "doi:10.1090/S0002-9939-2013-11657-6"
+    location: "Proceedings of the American Mathematical Society 142(3), 981-988 (2014); arXiv:1204.4403"
+    relationship: "background"
+    note: >-
+      Established general-dimensional 0 <= c_n <= 2 and explicitly cited Bezdek-Fodor's (1999)
+      stronger planar bound c_n <= 1 (Theorem 2 and paragraph after eq. (19)). Arc I Theorems I.1
+      and I.2 establish the asymptotic bracket 1/250 <= liminf c_n <= limsup c_n <= sqrt(3)/2,
+      improving the planar upper ceiling from 1 to sqrt(3)/2 without proving that sqrt(3)/2 is
+      the sharp value of limsup c_n.
+  - title: "Quantitative stability in the isodiametric inequality via the isoperimetric inequality"
+    authors:
+      - "Francesco Maggi"
+      - "Marcello Ponsiglione"
+      - "Aldo Pratelli"
+    type: "paper"
+    id: "doi:10.1090/S0002-9947-2013-06126-0"
+    location: "Transactions of the American Mathematical Society 366(3), 1141-1160 (2014); arXiv:1104.4074"
+    relationship: "background"
+    note: >-
+      Sharp quantitative isodiametric stability in R^d for Fraenkel L^1 asymmetry; Arc I Theorems
+      I.2 and I.3 provide explicit-constant 2D Hausdorff Steiner annular circularity and H^1
+      support-Fourier Sobolev stability tailored to Erdős #103 minimisers via Oler's inequality.
+  - title: "Crystallization in two dimensions and a discrete Gauss-Bonnet theorem"
+    authors:
+      - "Lucia De Luca"
+      - "Gero Friesecke"
+    type: "paper"
+    id: "doi:10.1007/s00332-017-9401-6"
+    location: "Journal of Nonlinear Science 28(1), 69-90 (2018); arXiv:1605.00034"
+    relationship: "background"
+    note: >-
+      Discrete Gauss-Bonnet geometric energy decomposition for 2D crystallization covering
+      finite-n triangular-lattice crystallization in the sticky-disk model (where rescaled
+      clusters asymptotically approach a hexagonal Wulff shape, Au Yeung-Friesecke-Schmidt 2012)
+      and a geometric energy decomposition for soft Lennard-Jones-type pair potentials under the
+      bond-graph planarity condition beta < sqrt(2) * d_min (where beta is the maximum bond length
+      and d_min is the minimum interparticle separation, reducing to < sqrt(2) at unit minimum
+      separation; explicitly distinguishing their soft-potential energy decomposition and Theil's
+      bulk energy / boundary-conditioned result from finite free-cluster positional geometry);
+      contrasted with Arc II Theorems II.1-II.3 for purely geometric diameter minimisers
+      (circular hull, zero attractive pair potential).
+  - title: "Crystallization in the hexagonal lattice for ionic dimers"
+    authors:
+      - "Manuel Friedrich"
+      - "Leonard Kreutz"
+    type: "paper"
+    id: "arXiv:1808.10675"
+    location: "Math. Models Methods Appl. Sci. 29(10), 1853-1900 (2019); doi:10.1142/S0218202519500362"
+    relationship: "background"
+    note: >-
+      Two-species ionic interaction model (opposite-charge attraction and like-charge repulsion)
+      proving finite alternating honeycomb crystallization for n >= 30 up to at most one
+      off-lattice flag (with additional small-size boundary degeneracies such as boundary
+      octagons, Theorem 2.3 and Remark 2.4), distinct from single-species sticky-disk bond-count
+      maximization and from Erdős #103's purely geometric diameter objective (which forces
+      >= (3/500) sqrt(n) off-lattice defects).
+  - title: "Finite crystallization and Wulff shape emergence for ionic compounds in the square lattice"
+    authors:
+      - "Manuel Friedrich"
+      - "Leonard Kreutz"
+    type: "paper"
+    id: "arXiv:1903.00331"
+    location: "Nonlinearity 33(3), 1240-1296 (2020); doi:10.1088/1361-6544/ab591f"
+    relationship: "background"
+    note: >-
+      Two-species ionic interaction model proving finite square-lattice crystallization up to at
+      most one off-lattice atom (Theorem 2.3(a), with Figure 4 illustrating an n = 17
+      counterexample to exact square occupancy) and separately proving asymptotic square Wulff-
+      shape emergence with O(n^{3/4}) site discrepancy for free-net-charge ground states
+      (Theorem 2.3(b)), demonstrating how macroscopic Wulff geometry is governed by the specific
+      interaction energy rather than purely geometric diameter minimization.
+  - title: "Linear multiplicity bounds and continuum families on plateaus in Erdos Problem 103"
+    authors:
+      - "Yi Yu"
+    type: "preprint"
+    id: "doi:10.5281/zenodo.24701225"
+    location: "Zenodo preprint (deposited 2026-12-01; written proof, AI-reviewed, not formalized in Lean)"
+    relationship: "background"
+    note: >-
+      Contemporaneous plateau preprint proving for n >= 2 a linear multiplicity bound
+      h(n) >= ceil((n + 1)/10) from a one-step plateau D(n + 1) = D(n) (denominator 6 without
+      order-5 symmetry) and continuum many classes from a two-step plateau D(n + 2) = D(n).
+      Compared Theorem III.1 (h_eq_top_of_minDiam_eq_succ) proves infinite multiplicity h(n) = top
+      directly from a one-step plateau D(n) = D(n + 1) for all n >= 3 (sharp for n >= 1 at n = 2).
+      Public deposit chronology (2026-12-01 vs our 2026-12-02 Paper 2 deposit) is noted without
+      inferring discovery priority.
+
+related_formalizations:
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=2"
+    relationship: "adapts"
+    note: >-
+      Publicly live Paper 1 version 2 entry of Project 103 in the Palomar Registry
+      (PALOMAR-2026-11-30-000030, version 2, commit 8b0e4191de94cb4ad8b6b7cb6fc815b373f0f878,
+      25 theorems across the 17 frozen Stratum 1 modules in Erdos103/, registered
+      2026-12-03T08:52:03Z; paired with Zenodo v1.2.0 archive doi:10.5281/zenodo.24679838 at tag
+      v1.2.0 / commit 86b1e4d3). This flagship package imports those frozen Stratum 1 modules as
+      internal library foundations and exports 16 strictly disjoint post-Paper-1 theorems
+      (0 / 25 overlap).
+  - id: "https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=1"
+    relationship: "adapts"
+    note: >-
+      Immutable earlier Paper 1 version 1 snapshot in the Palomar Registry
+      (PALOMAR-2026-11-30-000030, version 1, commit 151464d8, exporting 4 theorems), superseded
+      within Paper 1 by version 2 above.
+  - id: "doi:10.5281/zenodo.24679838"
+    relationship: "adapts"
+    note: >-
+      Version-specific Zenodo archive of Paper 1 v1.2.0 (tag v1.2.0, commit 86b1e4d3, 25 theorems
+      across Stratum 1 modules; Palomar Registry version 2 was registered at commit
+      8b0e4191de94cb4ad8b6b7cb6fc815b373f0f878).
+  - id: "doi:10.5281/zenodo.24768938"
+    relationship: "supersedes"
+    note: >-
+      Version-specific Zenodo archive of milestone paper2-v2.0.1 (Cycles 13-20, commit eefae75d,
+      54 theorems; updating paper2-v2.0.0 at doi:10.5281/zenodo.24742542). Six of its compared
+      theorems (I.1, I.3, I.4, I.5, I.6, III.1) are carried into this consolidated flagship
+      package (with I.3 repackaged existentially via Flagship.HullPoly).
+  - id: "doi:10.5281/zenodo.24742542"
+    relationship: "supersedes"
+    note: >-
+      Version-specific Zenodo archive of earlier milestone paper2-v2.0.0 (Cycles 13-20, 54
+      theorems), updated first by paper2-v2.0.1 (doi:10.5281/zenodo.24768938) and consolidated here.
+  - id: "doi:10.5281/zenodo.24767406"
+    relationship: "supersedes"
+    note: >-
+      Version-specific Zenodo archive of milestone paper3-v3.0.0 (Cycles 21-25, commit 67b30e84,
+      110 theorems). Six of its compared theorems (II.1, II.2, II.3, II.4, II.5, III.2) are
+      carried into this consolidated flagship package alongside the 4 new Cycles 26-27 targets.
+  - id: "google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      Core problem definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h)
+      match FormalConjectures/ErdosProblems/103.lean and FormalConjecturesForMathlib's
+      Metric.IsSeparated' up to the Plane/R^2 abbreviation and Erdos103.IsSeparated' namespace,
+      restated self-contained over canonical Mathlib in ChallengeFlagship.lean.
+  - id: "PALOMAR-2026-10-16-000010"
+    relationship: "independent"
+    note: >-
+      Naveen18888/Erdos-99-Partial (commit d2bab08b0fbd5537310ec2e859107bbc042dd64d) proves
+      partial results on Erdős Problem #99 under h(n) < infinity; all 16 compared theorems here
+      concern Erdős Problem #103 and are distinct.
+
+status:
+  scope: >-
+    All 16 compared theorems in SolutionFlagship.lean (and all 56 modules in Erdos103/) compile
+    with zero errors, zero warnings, and zero sorrys, depending strictly on the standard axioms
+    [propext, Quot.sound, Classical.choice] with zero native_decide / Lean.ofReduceBool.
+    ChallengeFlagship.lean intentionally contains 16 sorrys for the compared theorem statements
+    and imports canonical Mathlib alone.
+    Provenance breakdown of the 16 selected targets: 6 carried from paper2-v2.0.1
+    (doi:10.5281/zenodo.24768938: I.1, I.3, I.4, I.5, I.6, III.1), 6 carried from paper3-v3.0.0
+    (doi:10.5281/zenodo.24767406: II.1, II.2, II.3, II.4, II.5, III.2), and 4 newly formalized in
+    Cycles 26-27 (I.2, III.3, III.4, III.5).
+    Scope boundaries: (1) Erdős Problem #103 (h(n) -> infinity), its weaker variant h(n) >= 2
+    for all large n, and exact D(n) for n >= 9 remain open; (2) exact hypothesis partition across
+    the 16 theorems: 12 unconditional theorems with zero h(n) < top assumption (Arc I Theorems
+    I.1-I.6, Arc II Theorems II.1-II.4, and Arc III Theorems III.1 and III.3, each retaining its
+    ordinary geometric hypotheses: noncollinearity on I.2, unit-separated planar lattice on I.5,
+    explicit fit inequality hfit : E_w + E_out + rho <= D / 2 on II.4, and valid sub-tensegrity /
+    multi-round rattler-peeling hypotheses on III.3), 3 finite-multiplicity obstructions under
+    hh : h n < top (II.5, III.2, and III.4; equivalently contrapositive h n = top release
+    criteria), and 1 conditional reduction (III.5); (3) for Theorem II.4
+    (Flagship.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser), the explicit
+    defect-sensitive covering upper bound requires the explicit fit inequality hfit (and does not
+    assert optimal constants, e.g. retaining c_n^2 in the cavity count tightens rho for c_n > 0),
+    whereas the separate, unselected unconditional < 8 sqrt(minDiam n) + 1 covering theorem for
+    all n >= 3 without hfit is
+    Erdos103.exists_mem_dist_lt_of_mem_diamHull_of_isMinimiser in
+    Erdos103/WeylEquidistributionAndCavities.lean:522; (4) for Theorem III.1
+    (h_eq_top_of_minDiam_eq_succ), plateau elimination applies for all n >= 3 and is sharp among
+    positive sizes n >= 1 at n = 2 (D(2) = D(3) = 1, h(2) = 1), while n = 0 separately has
+    D(0) = D(1) = 0, h(0) = 1; (5) for Theorem III.5
+    (prod_pocket_card_le_twelve_mul_grains_of_shell_defect), reducing Erdős #103 requires
+    exhibiting on true global minimisers for all sufficiently large n both an
+    IsPocketSwitchFamily satisfying the strict relative shell-defect inequality AND
+    (prod_{i=0}^{k-1} |F_i|) / (12 g) -> infinity (12 g is uniform in n only under uniformly
+    bounded grain count g; when each of the k counted pockets has |F_i| >= 2, the binary growth
+    condition 2^k / (12 g) -> infinity is sufficient for this divergence; existence of such
+    witnesses on true global minimisers with D = D(n) remains open); (6) the raw rational Lean
+    witnesses at n = 11, 127, 169 (Eleven.lean, CurvedHexComplete.lean) have s > Q^2 and are
+    strictly improvable by uniform scaling (hence neither local nor global minimisers, with
+    unit-normalized rescalings P_int / sqrt(s) giving strictly tighter upper bounds); the exact
+    values of D(n) for all n >= 9 and CurvedHex optimality for k in {2, 3, 4, 5} remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "Erdos103.Flagship.eventually_secondOrderDefect_ge_inv_250"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        I.1 (Unconditional; carried from paper2-v2.0.1 ChallengePaper2.lean:379). Wrapper at
+        SolutionFlagship.lean:100 exporting Erdos103.eventually_secondOrderDefect_ge_inv_250
+        (Erdos103/SixSectorBounds.lean:3311).
+    - declaration: "Erdos103.Flagship.defect_le_sub_barbier_and_tsum_supportFourier"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        I.2 (Unconditional, requiring noncollinearity hncol; newly formalized in Cycles 26-27).
+        Existential Flagship.HullPoly wrapper at SolutionFlagship.lean:104 discharging cyclic
+        convex-hull polygon existence and invoking
+        Erdos103.defect_le_sub_barbier_and_tsum_supportFourier
+        (Erdos103/EvenHarmonicCapAndBarbierSobolev.lean:218, which takes
+        P : BezdekFodor8.CyclicPoly (extremePts A) m as input). Establishes asymptotic ceiling
+        limsup c_n <= sqrt(3)/2 (improving Bezdek-Fodor's planar c_n <= 1 without claiming
+        sharpness of sqrt(3)/2).
+    - declaration: "Erdos103.Flagship.steiner_annular_circularity_of_isMinimiser"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        I.3 (Unconditional; carried and existentially repackaged from paper2-v2.0.1
+        ChallengePaper2.lean:521). Existential Flagship.HullPoly wrapper at
+        SolutionFlagship.lean:120 discharging cyclic convex-hull polygon existence and invoking
+        Erdos103.steiner_annular_circularity_of_isMinimiser
+        (Erdos103/CircularityAndWidthStability.lean:1540, which takes
+        P : BezdekFodor8.CyclicPoly (extremePts A) m as input).
+    - declaration: "Erdos103.card_extremePts_fourth_power_ge"
+      file: "Erdos103/HullDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        I.4 (Unconditional; carried from paper2-v2.0.1 ChallengePaper2.lean:537). Direct export
+        at Erdos103/HullDefectScaling.lean:2430.
+    - declaration: "Erdos103.eventually_uniform_offLattice_ge_three_div_500_sqrt"
+      file: "Erdos103/SixSectorBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        I.5 (Unconditional, quantifying over every unit-separated planar lattice satisfying
+        IsSeparated' 1 (planarLattice v1 v2); carried from paper2-v2.0.1
+        ChallengePaper2.lean:443). Direct export at Erdos103/SixSectorBounds.lean:3367.
+    - declaration: "Erdos103.minDiam_curvedHex_lt_of_six_le"
+      file: "Erdos103/CurvedHexComplete.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        I.6 (Unconditional; carried from paper2-v2.0.1 ChallengePaper2.lean:560, extending
+        Paper 1's k >= 8 refutation to all k >= 6). Direct export at
+        Erdos103/CurvedHexComplete.lean:828.
+    - declaration: "Erdos103.eventually_card_sdiff_k3Domain_ge_three_div_500_sqrt"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        II.1 (Unconditional; carried from paper3-v3.0.0 ChallengePaper3.lean:875). Direct export
+        at Erdos103/K3DomainsAndCrystallinity.lean:1042.
+    - declaration: "Erdos103.Flagship.card_sdiff_nearDegSix_sandwich_of_isMinimiser"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        II.2 (Unconditional; carried from paper3-v3.0.0 ChallengePaper3.lean:592). Wrapper at
+        SolutionFlagship.lean:137 exporting Erdos103.card_sdiff_nearDegSix_sandwich_of_isMinimiser
+        (Erdos103/BulkCrystallinityAndDefectScaling.lean:2724).
+    - declaration: "Erdos103.Flagship.card_nearUnitEdges_one_tenth_sandwich_of_isMinimiser"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        II.3 (Unconditional; carried from paper3-v3.0.0 ChallengePaper3.lean:609). Wrapper at
+        SolutionFlagship.lean:146 exporting
+        Erdos103.card_nearUnitEdges_one_tenth_sandwich_of_isMinimiser
+        (Erdos103/BulkCrystallinityAndDefectScaling.lean:2817).
+    - declaration: "Erdos103.Flagship.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        II.4 (Unconditional in h(n), requiring the explicit fit inequality
+        hfit : E_w + E_out + rho <= D / 2; carried from paper3-v3.0.0 ChallengePaper3.lean:984).
+        Wrapper at SolutionFlagship.lean:155 exporting
+        Erdos103.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser
+        (Erdos103/WeylEquidistributionAndCavities.lean:622). Distinct from the separate,
+        unselected unconditional < 8 sqrt(minDiam n) + 1 theorem
+        Erdos103.exists_mem_dist_lt_of_mem_diamHull_of_isMinimiser
+        (Erdos103/WeylEquidistributionAndCavities.lean:522).
+    - declaration: "Erdos103.isConnected_unitGraph_of_h_lt_top"
+      file: "Erdos103/UnitGraphConnectivityAndRotation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        II.5 (Finite-multiplicity hh : h n < top; carried from paper3-v3.0.0
+        ChallengePaper3.lean:1218). Direct export at
+        Erdos103/UnitGraphConnectivityAndRotation.lean:1539.
+    - declaration: "Erdos103.h_eq_top_of_minDiam_eq_succ"
+      file: "Erdos103/PlateauElimination.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        III.1 (Unconditional for n >= 3; carried from paper2-v2.0.1 ChallengePaper2.lean:599).
+        Direct export at Erdos103/PlateauElimination.lean:1246. Among positive sizes n >= 1,
+        n = 2 is the unique finite-multiplicity plateau (D(2) = D(3) = 1, h(2) = 1); separately,
+        n = 0 satisfies D(0) = D(1) = 0, h(0) = 1.
+    - declaration: "Erdos103.Flagship.card_unitEdges_sharp_sandwich_of_h_lt_top"
+      file: "SolutionFlagship.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        III.2 (Finite-multiplicity hh : h n < top; carried from paper3-v3.0.0
+        ChallengePaper3.lean:1270). Wrapper at SolutionFlagship.lean:171 exporting
+        Erdos103.card_unitEdges_sharp_sandwich_of_h_lt_top
+        (Erdos103/InfinitesimalRigidityAndSharpMaxwell.lean:372).
+    - declaration: "Erdos103.exists_sub_blocking_prestress_of_isMinimiser"
+      file: "Erdos103/ConnellyPrestressAndBucklingEscape.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        III.3 (Unconditional for n >= 2 under valid sub-tensegrity and multi-round rattler-peeling
+        hypotheses; newly formalized in Cycles 26-27). Direct export at
+        Erdos103/ConnellyPrestressAndBucklingEscape.lean:235.
+    - declaration: "Erdos103.hullIsoCard_minimiser_le_twenty_two_of_h_lt_top"
+      file: "Erdos103/RotationalCrystallographicObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        III.4 (Finite-multiplicity hh : h n < top, n >= 3; newly formalized in Cycles 26-27).
+        Direct export at Erdos103/RotationalCrystallographicObstructions.lean:1084.
+    - declaration: "Erdos103.prod_pocket_card_le_twelve_mul_grains_of_shell_defect"
+      file: "Erdos103/RelativeCrystalQuotientAndPocketLocalization.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_flagship.json"
+      note: >-
+        III.5 (Conditional on IsPocketSwitchFamily and the strict relative shell-defect
+        inequality; newly formalized in Cycles 26-27). Direct export at
+        Erdos103/RelativeCrystalQuotientAndPocketLocalization.lean:602. Reducing Erdős #103
+        requires exhibiting such witnesses on true global minimisers for all sufficiently large n
+        together with (prod_{i=0}^{k-1} |F_i|) / (12 g) -> infinity (12 g is uniform in n only
+        when g is uniformly bounded; when each of the k counted pockets has |F_i| >= 2, the
+        binary growth condition 2^k / (12 g) -> infinity suffices for this divergence).
+
+automation:
+  methods:
+    - method: "agent"
+      framework: >-
+        Human-directed multi-agent research and formalization workflow combining abductive
+        strategy exploration, independent numerical/symbolic verification, and Lean 4 formal
+        proof engineering under human oversight (see docs/RESEARCH_PROTOCOL.md).
+      tool_setup: >-
+        Lean 4 v4.36.0 with Mathlib v4.36.0, Lake, built-in lake comparator (--paranoid across
+        six kernel checks: Lean kernel paranoid and default modes, lean4lean, nanoda, con-leche,
+        and con-ron), and Python (SciPy, SymPy, mpmath) for numerical exploration prior to exact
+        algebraic and kernel-decidable Lean formalization (zero native_decide).
+
+fidelity:
+  divergences: >-
+    Core problem predicates (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h) match
+    FormalConjectures/ErdosProblems/103.lean up to the Plane/R^2 abbreviation and
+    Erdos103.IsSeparated' namespace while remaining self-contained over canonical Mathlib in
+    ChallengeFlagship.lean. For Theorems I.2 and I.3, Flagship.HullPoly omits the redundant
+    Reinhardt perimeter field of internal BezdekFodor8.CyclicPoly and is quantified existentially
+    in SolutionFlagship.lean (whereas the internal theorems
+    Erdos103.defect_le_sub_barbier_and_tsum_supportFourier and
+    Erdos103.steiner_annular_circularity_of_isMinimiser take
+    P : BezdekFodor8.CyclicPoly (extremePts A) m as an input parameter; the perimeter, support
+    function, Steiner centroid, and Fourier coefficients are canonical invariants of conv(A)).
+    In Theorem I.2, noncollinearity (hncol) is an explicit hypothesis on the unit-separated set A.
+    In Theorem I.3, Metric.closedBall z_0 (D / 2 - 3 * sqrt D) is nonempty for D >= 36 (a
+    singleton at D = 36 and positive-radius for D > 36; vacuously empty for 0 < D < 36, while the
+    outer bound and sharp inner bound hold for all n >= 3).
+    In Theorem I.5, the planar lattice basis is explicitly required to be unit-separated
+    (IsSeparated' 1 (planarLattice v1 v2)).
+    In Theorem II.4, Flagship.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser requires
+    the explicit fit inequality hfit : E_w + E_out + rho <= D / 2 (which holds asymptotically for
+    sufficiently large n; "sharp" in the identifier distinguishes this defect-sensitive upper
+    bound from the coarser < 8 * sqrt(minDiam n) + 1 fallback rather than claiming optimal
+    constants); the separate, unselected unconditional < 8 * sqrt(minDiam n) + 1 covering theorem
+    for all n >= 3 without hfit is
+    Erdos103.exists_mem_dist_lt_of_mem_diamHull_of_isMinimiser in
+    Erdos103/WeylEquidistributionAndCavities.lean:522.
+    In Theorem III.1, plateau elimination applies for all n >= 3 and is sharp among positive
+    sizes n >= 1 at n = 2 (D(2) = D(3) = 1, h(2) = 1), while n = 0 separately satisfies
+    D(0) = D(1) = 0, h(0) = 1.
+    In Theorem III.3, IsRattlerPeelingSequence covers both empty peeling (V = A, rounds = [])
+    and arbitrary multi-round unilateral rattler peeling.
+    In Theorem III.4, hullIsoCard A bounds the ambient Euclidean stabilizer of the full point set
+    A (not of extremePts A alone).
+    In Theorem III.5, IsPocketSwitchFamily and the strict relative shell-defect inequality are
+    explicit hypotheses; reducing Erdős #103 further requires exhibiting such witnesses on true
+    global minimisers for all sufficiently large n with (prod_{i=0}^{k-1} |F_i|) / (12 g) ->
+    infinity (12 g is uniform in n only under uniformly bounded grain count g; when each of the k
+    counted pockets has |F_i| >= 2, the binary growth condition 2^k / (12 g) -> infinity suffices
+    for this divergence). Existence of such families on true global minimisers remains open.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent multi-cycle numerical, symbolic, and Lean verification audits (docs/verifications/)"
+  notes: >-
+    Multi-cycle verification logs and abduction summaries are archived under docs/verifications/
+    and docs/debates/. No external human peer review has been conducted yet.
