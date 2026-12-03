@@ -13,14 +13,17 @@ project:
     combines independent proofs and adaptations of prior published results (14 compared theorems)
     with original contributions of this project (11 compared theorems) in a single-file
     Mathlib-only Challenge.lean organized into four pillars:
-    (1) Complete unconditional exact small-n classification for all n <= 8 (9 theorems,
-    independently proving classical n = 4 in SmallN.lean, Bateman-Erdős 1951 for n = 5, 6, 7
-    in BatemanErdos.lean, and Bezdek-Fodor 1999 for n = 8 in BezdekFodor8.lean via an
-    integral-free 2m-arc Reinhardt inequality, universal inner-hull shrinking, and exact
-    Stewart/Chebyshev-3 bounds, together with free-point release and synthesis corollaries),
-    establishing minDiam(4..8), h(n) = 1 for every n <= 7, infinitely many pairwise incongruent
-    diameter minimisers at n = 8 (h(8) = top) unconditionally, and both IsLeast {n | 2 <= h n} 8
-    and IsLeast {n | h n = top} 8;
+    (1) Unconditional exact small-n diameters (n <= 8), uniqueness (n <= 7), and sharp onset at
+    n = 8 (9 theorems, independently proving classical n = 4 in SmallN.lean; Bateman-Erdős 1951
+    for n = 5, 6, 7 in BatemanErdos.lean via the integral-free 2m-arc Reinhardt inequality,
+    trapezoid inner-hull shrinking, Stewart opposite-edge bounds, 5-step band exclusion for n = 6,
+    and the Chebyshev-3 polynomial obstruction Erdos103.BatemanErdos.cheb3_lt_ca for n = 7; and
+    Bezdek-Fodor 1999 for n = 8 in BezdekFodor8.lean via extreme-point case eliminations for
+    |E| <= 4, 5, 6, and 7 or 8 using trapezoid inner-hull shrinking, Stewart
+    opposite-edge/two-point-on-edge bounds, and the 2m-arc Reinhardt inequality, together with
+    free-point release and synthesis corollaries), establishing minDiam(4..8), h(n) = 1 for
+    every n <= 7, infinitely many pairwise incongruent diameter minimisers at n = 8 (h(8) = top)
+    unconditionally, and both IsLeast {n | 2 <= h n} 8 and IsLeast {n | h n = top} 8;
     (2) the four original v1.0.0 flagships: exact algebraic n = 48 non-congruent equal-diameter
     twins (44.97 < D^2 < 44.99 satisfying a degree-6 integer polynomial), unconditional strict
     covolume > sqrt(3)/2 exclusion, the polygon-free Route Omega A_2-minimiser bridge theorem,
@@ -38,11 +41,12 @@ project:
     at n = 61 (unconditional non-congruent triplet at D = 1/sin(pi/24), including a sqSum-equal
     non-congruent pair separated by squared-distance pair counts, giving 3 <= h(61)
     conditionally) and for all k >= 1 (max(1, (k-1)!/2) pairwise incongruent configurations at
-    n = 1 + 3k(k+1) and D = 1/sin(pi/(6k)), giving 12 <= h(91) conditionally at k = 5); paired
-    with an original unconditional refutation minDiam(1 + 3k(k+1)) < 1/sin(pi/(6k)) for every
-    k >= 8 (n >= 217), proved via explicit rational-centre A_2 disk cuts for k = 8, 9
-    (n = 217, 271) and the lattice-averaging upper bound Bridge.pi_div_four_mul_minDiam_sq_le
-    with elementary trigonometric inequalities for k >= 10 (n >= 331).
+    n = 1 + 3k(k+1) and D = 1/sin(pi/(6k)), together with the explicit k = 5, n = 91 conditional
+    specialization 12 <= h(91)); paired with an original unconditional refutation
+    minDiam(1 + 3k(k+1)) < 1/sin(pi/(6k)) for every k >= 8 (n >= 217), proved via explicit
+    rational-centre A_2 disk cuts for k = 8, 9 (n = 217, 271) and the lattice-averaging upper
+    bound Erdos103.pi_div_four_mul_minDiam_sq_le (in Bridge.lean) with elementary trigonometric
+    inequalities for k >= 10 (n >= 331).
   authors:
     - "Mingyu Jeong (rathmango)"
   responsible_maintainers:
@@ -97,15 +101,18 @@ sources:
     location: "American Mathematical Monthly 58(5), 306-314 (1951)"
     relationship: "independently-proves"
     note: >-
-      Establishes the exact minimal diameters and uniqueness up to congruence (h(n) = 1) for
-      n = 5, 6, 7 (regular pentagon, centred regular pentagon, centred regular hexagon, alongside
-      classical n <= 4). Proved unconditionally in Erdos103/BatemanErdos.lean (with
-      Erdos103/SmallN.lean for n <= 4) as minDiam_five, minDiam_six, minDiam_seven, and
-      h_eq_one_of_le_seven (and combined with h_eight to deduce least_n_two_le_h and
-      least_n_h_eq_top) via an independent self-contained algebraic proof (integral-free 2m-arc
-      Reinhardt perimeter inequality, universal inner-hull shrinking, Stewart opposite-edge
-      bounds, 5-step band exclusion, and Chebyshev-3 polynomial obstruction) rather than
-      transcribing Bateman and Erdős's Besicovitch-lemma argument.
+      Gives the exact minimal diameters and identifies minimising configurations for n = 5, 6
+      (regular pentagon, centred regular pentagon; p. 307, alongside classical n <= 4) and
+      proves exact minimal diameter D(7) = 2 together with explicit uniqueness of the centred
+      regular hexagon at n = 7 in Theorem 3 (pp. 306, 311-313, via §4 convex-hull casework).
+      Erdos103/BatemanErdos.lean (with Erdos103/SmallN.lean for n <= 4) proves minDiam_five,
+      minDiam_six, and minDiam_seven, proves uniqueness up to congruence for n <= 6 as well as
+      Theorem 3's n = 7 uniqueness in h_eq_one_of_le_seven (and combines this with h_eight to
+      deduce least_n_two_le_h and least_n_h_eq_top), using an independent self-contained
+      algebraic proof (integral-free 2m-arc Reinhardt perimeter inequality, trapezoid inner-hull
+      shrinking, Stewart opposite-edge bounds, 5-step band exclusion at n = 6, and the
+      Chebyshev-3 polynomial obstruction Erdos103.BatemanErdos.cheb3_lt_ca at n = 7) rather than
+      following the paper's §4 convex-hull casework.
   - title: "Minimal diameter of certain sets in the plane"
     authors:
       - "András Bezdek"
@@ -144,16 +151,17 @@ sources:
       Introduces curved-hexagonal (6k-gon) packings of n = 1 + 3k(k+1) equal disks in a circle
       and their (k-1)!/2 dihedral shell-permutation combinatorics. Erdos103/CurvedHex.lean and
       Erdos103/Triplet61.lean adapt this shell-permutation construction from circle packings to
-      unit-separated Euclidean diameter minimization, proving exists_curvedHex_family,
-      curvedHex_h_lower_bound, and twelve_le_h_91_of_minDiam_eq for all k >= 1 (conceptual
-      sliding-window vector sums and full E(2) congruence classification at exact diameter
-      1/sin(pi/(6k))), plus exists_three_noncongruent_61_equal_diam and
-      three_le_h_61_of_minDiam_eq at k = 4, n = 61 (cyclotomic triplet including a sqSum-equal
-      non-congruent pair separated by squared-distance pair counts), paired with our original
-      unconditional diameter-optimality refutation minDiam_curvedHex_lt_of_eight_le for all
-      k >= 8 (via explicit rational-centre A_2 disk cuts at k = 8, 9 and the lattice-averaging
-      bound Bridge.pi_div_four_mul_minDiam_sq_le with elementary trigonometric bounds for
-      k >= 10).
+      unit-separated Euclidean diameter minimization, proving exists_curvedHex_family and
+      curvedHex_h_lower_bound for all k >= 1 (conceptual sliding-window vector sums and full
+      E(2) congruence classification at exact diameter 1/sin(pi/(6k))), the explicit k = 5,
+      n = 91 conditional corollary twelve_le_h_91_of_minDiam_eq, and
+      exists_three_noncongruent_61_equal_diam and three_le_h_61_of_minDiam_eq at k = 4, n = 61
+      (cyclotomic triplet including a sqSum-equal non-congruent pair separated by
+      squared-distance pair counts), paired with our original unconditional diameter-optimality
+      refutation minDiam_curvedHex_lt_of_eight_le for all k >= 8 (via explicit rational-centre
+      A_2 disk cuts at k = 8, 9 and the lattice-averaging bound
+      Erdos103.pi_div_four_mul_minDiam_sq_le in Bridge.lean with elementary trigonometric bounds
+      for k >= 10).
   - title: "Erdős Problem #103"
     contributors:
       - name: "Thomas Bloom"
@@ -183,26 +191,28 @@ related_formalizations:
   - id: "PALOMAR-2026-11-30-000030"
     relationship: "supersedes"
     note: >-
-      v1.2.0 strictly extends v1.0.0 (PALOMAR-2026-11-30-000030 v1), preserving all core
+      v1.2.0 strictly extends v1.0.0 (PALOMAR-2026-11-30-000030 v1), preserving all v1.0.0
       definitions and all four v1.0.0 theorem statements verbatim while adding 21 newly verified
-      flagship theorems (including unconditional exact small-n classification for n <= 8,
-      h(8) = top, uniform covolume-gap exclusion, quantitative lattice defects, interior degree-3
-      caging, and the CurvedHex 6k-gon family + k >= 8 refutation).
+      flagship theorems (including unconditional exact small-n diameters for n <= 8, uniqueness
+      h(n) = 1 for n <= 7, h(8) = top, uniform covolume-gap exclusion, quantitative lattice
+      defects, interior degree-3 caging, and the CurvedHex 6k-gon family + k >= 8 refutation).
   - id: "google-deepmind/formal-conjectures"
     relationship: "adapts"
     note: >-
-      Core definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h) match
-      FormalConjectures/ErdosProblems/103.lean and FormalConjecturesForMathlib's
-      Metric.IsSeparated' up to the Plane/R^2 abbreviation and Erdos103.IsSeparated' namespace,
-      restated self-contained over canonical Mathlib in Challenge.lean so the Challenge import
-      closure uses Mathlib alone.
+      Upstream FormalConjectures/ErdosProblems/103.lean defines separatedSets, IsMinimiser,
+      Congruent, and h (using FormalConjecturesForMathlib's Metric.IsSeparated') with the same
+      construction as our Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, and h up
+      to the Plane/R^2 abbreviation and Erdos103.IsSeparated' namespace, whereas diamImage,
+      minDiam, the planar-lattice definitions, unitNeighbors, and sqSum are project-defined
+      auxiliaries, all restated self-contained over canonical Mathlib in Challenge.lean so the
+      Challenge import closure uses Mathlib alone.
   - id: "PALOMAR-2026-10-16-000010"
     relationship: "independent"
     note: >-
       Naveen18888/Erdos-99-Partial (commit d2bab08b0fbd5537310ec2e859107bbc042dd64d) proves
       partial results on Erdős Problem #99 under h(n) < infinity and independently proves the
       triangular-lattice averaging diameter upper bound D(n)^2 <= (2 sqrt(3) / pi) n, which
-      overlaps with our internal intermediate lemma pi_div_four_mul_minDiam_sq_le in
+      overlaps with our internal intermediate lemma Erdos103.pi_div_four_mul_minDiam_sq_le in
       Erdos103/Bridge.lean. Our 25 compared theorems on Erdős Problem #103 are distinct.
 
 status:
@@ -212,8 +222,9 @@ status:
     [propext, Quot.sound, Classical.choice]. Challenge.lean intentionally contains 25 sorrys
     for the compared theorem statements and imports Mathlib alone. Erdős Problem #103 itself
     (h(n) -> infinity) and global optimality of D48, D55, D61, D91 remain open; curvedHex_h_lower_bound
-    is provably vacuous for all k >= 8 (and numerically falsified at k = 6, 7), while k = 4, 5
-    remain undefeated candidate minimisers.
+    is provably vacuous for all k >= 8 (and numerically falsified at k = 6, 7), while global
+    optimality at k = 4, 5 (n = 61, 91) remains open (with no smaller numerical witnesses found
+    in our searches).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -368,9 +379,12 @@ automation:
 
 fidelity:
   divergences: >-
-    Core definitions match FormalConjectures/ErdosProblems/103.lean up to the Plane/R^2
-    abbreviation and Erdos103.IsSeparated' namespace while remaining self-contained over
-    Mathlib in Challenge.lean. Because h(n) is valued in ENat (N_infty), statements of the form
+    The four upstream problem definitions (separatedSets, IsMinimiser, Congruent, h) match
+    FormalConjectures/ErdosProblems/103.lean (and IsSeparated' matches
+    FormalConjecturesForMathlib's Metric.IsSeparated') up to the Plane/R^2 abbreviation and
+    Erdos103.IsSeparated' namespace, while diamImage, minDiam, the planar-lattice definitions
+    (preserved verbatim from v1.0.0), unitNeighbors, and sqSum are project-defined auxiliaries
+    in Challenge.lean. Because h(n) is valued in ENat (N_infty), statements of the form
     h(n) = top (such as h_eight and h_55_eq_top_of_minDiam_eq) formally assert infinitely many
     pairwise incongruent diameter minimisers rather than uncountability.
     Pillar 1 (n = 0..8 exact diameters, h(n) = 1 for n <= 7, h(8) = top, and
@@ -382,12 +396,13 @@ fidelity:
     local rigidity — rat = 0, full rank, positive LP stress, Krawczyk enclosure — are verified
     outside Lean). It is not known whether large-n diameter minimisers can lie in a planar
     lattice, so the antecedents of the lattice-minimiser implications may fail for all large n
-    (their contrapositives rule out lattice minimisers and force growing off-lattice defects
-    whenever h(n) < top, whereas covolume exclusion, uniform covolume-gap exclusion, and linear
-    covolume defects are unconditionally non-vacuous). Global optimality at n = 48, 55, 61, 91
-    is explicitly stated as a hypothesis; curvedHex_h_lower_bound is provably vacuous for k >= 8
-    (Theorem minDiam_curvedHex_lt_of_eight_le, via rational-centre A_2 disk cuts at k = 8, 9
-    and the lattice-averaging bound for k >= 10) and numerically falsified at k = 6, 7.
+    (their contrapositives rule out lattice minimisers for each fixed lattice and force growing
+    off-lattice defects whenever h(n) < top, whereas covolume exclusion, uniform covolume-gap
+    exclusion, and linear covolume defects are unconditionally non-vacuous). Global optimality
+    at n = 48, 55, 61, 91 is explicitly stated as a hypothesis; curvedHex_h_lower_bound is
+    provably vacuous for k >= 8 (Theorem minDiam_curvedHex_lt_of_eight_le, via rational-centre
+    A_2 disk cuts at k = 8, 9 and Erdos103.pi_div_four_mul_minDiam_sq_le in Bridge.lean for
+    k >= 10) and numerically falsified at k = 6, 7.
 
 review:
   status: "agent-reviewed"

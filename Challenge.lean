@@ -17,13 +17,15 @@ public import Mathlib.Topology.MetricSpace.MetricSeparated
 # Erdős Problem #103 — Sharp Onset (`n ≤ 7` vs `n = 8`), Planar Lattice Obstructions, and Constructive Families
 
 Challenge statements for Project 103 (`github:rathmango/erdos-103`, `v1.2.0`), self-contained
-over canonical Mathlib. The core problem definitions (`Plane`, `IsSeparated'`, `separatedSets`,
-`IsMinimiser`, `Congruent`, `h`, `diamImage`, `minDiam`) and planar lattice definitions
-(`a2Vec`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`, `covolume`,
-`IsLatticeSubset`) are preserved verbatim from `v1.0.0` (`PALOMAR-2026-11-30-000030`) and
-match `google-deepmind/formal-conjectures` (`FormalConjectures/ErdosProblems/103.lean` and
-`Metric.IsSeparated'`) up to the `Plane`/`ℝ²` abbreviation and `Erdos103.IsSeparated'`
-namespace.
+over canonical Mathlib. All `v1.0.0` (`PALOMAR-2026-11-30-000030`) problem and planar-lattice
+definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Congruent`, `h`,
+`diamImage`, `minDiam`, `a2Vec`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`,
+`covolume`, `IsLatticeSubset`) are preserved verbatim from `v1.0.0`. Upstream
+`google-deepmind/formal-conjectures` (`FormalConjectures/ErdosProblems/103.lean` and
+`FormalConjecturesForMathlib`'s `Metric.IsSeparated'`) defines `separatedSets`, `IsMinimiser`,
+`Congruent`, and `h` with the same construction up to the `Plane`/`ℝ²` abbreviation and
+`Erdos103.IsSeparated'` namespace, whereas `diamImage`, `minDiam`, the planar-lattice
+definitions, `unitNeighbors`, and `sqSum` are project-defined auxiliaries.
 
 Erdős Problem #103 asks whether `h(n) → ∞` as `n → ∞`, where `h(n)` counts the number of
 pairwise incongruent (modulo planar isometries `Plane ≃ᵢ Plane`, including reflections)
@@ -31,7 +33,7 @@ unit-separated `n`-point sets in `ℝ²` minimizing Euclidean diameter `minDiam 
 Both Erdős Problem #103 (`h(n) → ∞`) and its weaker variant `2 ≤ h(n)` for all large `n`
 remain open. This Challenge states 25 machine-checked theorems organized into four pillars:
 
-1. **Exact Small-`n` Classification & Sharp Onset Threshold (`n = 0..8`, 9 unconditional theorems):**
+1. **Exact Small-`n` Diameters (`n ≤ 8`), Uniqueness (`n ≤ 7`) & Sharp Onset at `n = 8` (9 unconditional theorems):**
    - `minDiam_four`, `minDiam_five`, `minDiam_six`, `minDiam_seven`, `minDiam_eight`:
      exact minimal diameters for `4 ≤ n ≤ 8` (classical unit square for `n = 4`;
      Bateman–Erdős 1951 for `n = 5, 6, 7`; Bezdek–Fodor 1999 for `n = 8`; `n ≤ 3` also proved
@@ -66,8 +68,9 @@ remain open. This Challenge states 25 machine-checked theorems organized into fo
      (including a `sqSum`-equal non-congruent pair) at exact diameter `1 / sin(π / 24)`.
    - `exists_curvedHex_family`, `curvedHex_h_lower_bound`, `twelve_le_h_91_of_minDiam_eq`:
      general `max 1 ((k - 1)! / 2)` pairwise incongruent `6k`-gon family adapted from
-     Lubachevsky–Graham (1997) at `n = 1 + 3k(k + 1)` and exact diameter `1 / sin(π / (6k))`
-     (giving `12 ≤ h 91` conditionally at `k = 5`).
+     Lubachevsky–Graham (1997) for all `k ≥ 1` at `n = 1 + 3k(k + 1)` and exact diameter
+     `1 / sin(π / (6k))`, together with the `k = 5`, `n = 91` conditional specialization
+     `12 ≤ h 91`.
    - `minDiam_curvedHex_lt_of_eight_le`: unconditional refutation of `6k`-gon diameter optimality
      for every `k ≥ 8` (`n ≥ 217`), proved via explicit rational-centre `A₂` disk cuts for
      `k = 8, 9` (`n = 217, 271`) and the asymptotic lattice-averaging bound
@@ -155,7 +158,7 @@ noncomputable def unitNeighbors (A : Finset Plane) (p : Plane) : Finset Plane :=
 noncomputable def sqSum (A : Finset Plane) : ℝ :=
   ∑ p ∈ A, ∑ q ∈ A, dist p q ^ 2
 
-/-! ### Pillar 1: Complete Small-`n` Exact Classification & Sharp Onset Threshold (`n = 0..8`) -/
+/-! ### Pillar 1: Exact Small-`n` Diameters (`n ≤ 8`), Uniqueness (`n ≤ 7`) & Sharp Onset at `n = 8` -/
 
 /-- Exact minimal diameter at `n = 4`: `minDiam 4 = √2` (unit square). -/
 theorem minDiam_four : minDiam 4 = Real.sqrt 2 := by
