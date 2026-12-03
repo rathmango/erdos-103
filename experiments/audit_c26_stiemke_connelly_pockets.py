@@ -278,7 +278,6 @@ def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, i
     """Rigorous all-pairs exact Python big-integer (min_d2_int, max_d2_int)."""
     n = len(xs)
     assert n == len(ys) and n >= 2
-    max_abs = max(max(abs(x) for x in xs), max(abs(y) for y in ys), 1)
 
     if n <= 160:
         s_val: Optional[int] = None
@@ -296,25 +295,35 @@ def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, i
         assert s_val is not None
         return s_val, b_val
 
+    # Translation-invariant shift before coarse bucketing & float64 KD-tree seeding
+    x0, y0 = xs[0], ys[0]
+    xs_s = [x - x0 for x in xs]
+    ys_s = [y - y0 for y in ys]
+    max_abs = max(max(abs(x) for x in xs_s), max(abs(y) for y in ys_s), 1)
+
     bits = max_abs.bit_length()
     k = max(0, bits - 24)
     Q_s = 1 << k
     Q_s2 = Q_s * Q_s
 
-    hx = np.array([x >> k for x in xs], dtype=np.int64)
-    hy = np.array([y >> k for y in ys], dtype=np.int64)
+    hx = np.array([x >> k for x in xs_s], dtype=np.int64)
+    hy = np.array([y >> k for y in ys_s], dtype=np.int64)
     assert int(np.max(np.abs(hx))) < (1 << 25) and int(np.max(np.abs(hy))) < (1 << 25)
 
     scale_f = float(max_abs)
     pts_f = np.column_stack([
-        np.array([x / scale_f for x in xs], dtype=np.float64),
-        np.array([y / scale_f for y in ys], dtype=np.float64),
+        np.array([x / scale_f for x in xs_s], dtype=np.float64),
+        np.array([y / scale_f for y in ys_s], dtype=np.float64),
     ])
     tree = spatial.cKDTree(pts_f)
     dists_nn, idxs_nn = tree.query(pts_f, k=2)
     i0 = int(np.argmin(dists_nn[:, 1]))
     j0 = int(idxs_nn[i0, 1])
-    s_cand = (xs[i0] - xs[j0]) ** 2 + (ys[i0] - ys[j0]) ** 2
+    if j0 == i0:
+        j_alt = int(idxs_nn[i0, 0])
+        j0 = j_alt if j_alt != i0 else (1 if i0 == 0 else 0)
+    assert i0 != j0
+    s_cand = (xs_s[i0] - xs_s[j0]) ** 2 + (ys_s[i0] - ys_s[j0]) ** 2
 
     try:
         hv = spatial.ConvexHull(pts_f).vertices
@@ -323,10 +332,10 @@ def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, i
     b_cand = s_cand
     for a_idx in range(len(hv)):
         ia = int(hv[a_idx])
-        xa, ya = xs[ia], ys[ia]
+        xa, ya = xs_s[ia], ys_s[ia]
         for b_idx in range(a_idx + 1, len(hv)):
             ib = int(hv[b_idx])
-            d2 = (xa - xs[ib]) ** 2 + (ya - ys[ib]) ** 2
+            d2 = (xa - xs_s[ib]) ** 2 + (ya - ys_s[ib]) ** 2
             if d2 > b_cand:
                 b_cand = d2
 
@@ -345,20 +354,20 @@ def exact_all_pairs_extrema_bigint(xs: List[int], ys: List[int]) -> Tuple[int, i
 
         min_hits = np.nonzero(lo_h2 <= s_thresh)[0]
         if len(min_hits) > 0:
-            xi, yi = xs[i], ys[i]
+            xi, yi = xs_s[i], ys_s[i]
             for off in min_hits:
                 j = i + 1 + int(off)
-                d2 = (xi - xs[j]) ** 2 + (yi - ys[j]) ** 2
+                d2 = (xi - xs_s[j]) ** 2 + (yi - ys_s[j]) ** 2
                 if d2 < s_cand:
                     s_cand = d2
                     s_thresh = s_cand // Q_s2
 
         max_hits = np.nonzero(hi_h2 >= b_thresh)[0]
         if len(max_hits) > 0:
-            xi, yi = xs[i], ys[i]
+            xi, yi = xs_s[i], ys_s[i]
             for off in max_hits:
                 j = i + 1 + int(off)
-                d2 = (xi - xs[j]) ** 2 + (yi - ys[j]) ** 2
+                d2 = (xi - xs_s[j]) ** 2 + (yi - ys_s[j]) ** 2
                 if d2 > b_cand:
                     b_cand = d2
                     b_thresh = b_cand // Q_s2
@@ -738,7 +747,62 @@ def run_d2_hybrid_v2_and_monotonic_q40_polish(
     assert_not_n_confirm(n, f"d2_hybrid_v2:{label}")
     init_sha = sha256_array(P_raw)
 
+    if not np.all(np.isfinite(P_raw)):
+        return {
+            "label": label,
+            "n": n,
+            "gauge_mode": gauge_mode,
+            "init_array_sha256": init_sha,
+            "init_dmin_before_norm": 0.0,
+            "init_norm_mult": 0.0,
+            "iters_done": 0,
+            "n_accepted": 0,
+            "n_rejected": 0,
+            "n_lp_fail": 0,
+            "stop_reason": "invalid_nonfinite_init",
+            "final_r": float(r0),
+            "polish_iters_accepted": 0,
+            "polish_accepted_monotonic": False,
+            "exact_valid": False,
+            "n_active_cables_1e7_final": 0,
+            "eligible": False,
+            "oracle_q40": {"exact_valid": False, "reason": "nonfinite_init", "n": n},
+            "oracle_q40_pre_polish": {"exact_valid": False, "reason": "nonfinite_init", "n": n},
+            "oracle_q40_post_polish": {"exact_valid": False, "reason": "nonfinite_init", "n": n},
+            "xs40": [],
+            "ys40": [],
+            "fourier": None,
+            "elapsed_sec": float(time.perf_counter() - t0),
+        }
+
     d_min0, _ = _all_pairs_dmin_dmax(P_raw)
+    if not math.isfinite(d_min0) or d_min0 <= 1e-15:
+        return {
+            "label": label,
+            "n": n,
+            "gauge_mode": gauge_mode,
+            "init_array_sha256": init_sha,
+            "init_dmin_before_norm": float(d_min0) if math.isfinite(d_min0) else 0.0,
+            "init_norm_mult": 0.0,
+            "iters_done": 0,
+            "n_accepted": 0,
+            "n_rejected": 0,
+            "n_lp_fail": 0,
+            "stop_reason": "invalid_coincident_init",
+            "final_r": float(r0),
+            "polish_iters_accepted": 0,
+            "polish_accepted_monotonic": False,
+            "exact_valid": False,
+            "n_active_cables_1e7_final": 0,
+            "eligible": False,
+            "oracle_q40": {"exact_valid": False, "reason": "coincident_init", "n": n},
+            "oracle_q40_pre_polish": {"exact_valid": False, "reason": "coincident_init", "n": n},
+            "oracle_q40_post_polish": {"exact_valid": False, "reason": "coincident_init", "n": n},
+            "xs40": [],
+            "ys40": [],
+            "fourier": None,
+            "elapsed_sec": float(time.perf_counter() - t0),
+        }
     norm_mult = 1.0
     if d_min0 < 1.0:
         norm_mult = 1.0 / d_min0
@@ -883,10 +947,8 @@ def run_d2_hybrid_v2_and_monotonic_q40_polish(
             xs_fin, ys_fin, or40_fin = xs_post, ys_post, or40_post
         else:
             xs_fin, ys_fin, or40_fin = xs_pre, ys_pre, or40_pre
-    elif or40_post.get("exact_valid"):
-        polish_accepted_monotonic = True
-        xs_fin, ys_fin, or40_fin = xs_post, ys_post, or40_post
     else:
+        # Fail-closed per Spec v4 §2.3.1: never accept P_cand without valid pre/post integer comparison
         xs_fin, ys_fin, or40_fin = xs_pre, ys_pre, or40_pre
 
     exact_valid = bool(or40_fin.get("exact_valid", False))
@@ -2349,6 +2411,91 @@ def single_pass_midpoint_contraction_diag(
     }
 
 
+def _solve_step3_equality_first_ipm(
+    M_gn: sparse.csc_matrix, m_s: int, m_c: int
+) -> Tuple[Optional[float], Optional[np.ndarray], str]:
+    """
+    Arm 26A Step 3 equality-first 1-solve IPM Stiemke extraction (Spec v4 §2.1.3):
+      1. Attempt exact M_gn w = 0, w >= 0, sum_c w_c = 2 via highs-ipm (presolve=False, crossover=off) FIRST.
+      2. ONLY if res_ex.status == 2 (infeasible), compute t_sum_gn via res1 on M_gn and solve slack IPM
+         |M_gn w|_1 <= max(5 * t_sum_gn, 1e-12).
+      3. Any non-infeasible failure returns (None, None, 'failed') without invoking simplex res1.
+    """
+    nrows, m = M_gn.shape
+    if m_s == 0 or m_c == 0 or nrows == 0:
+        return None, None, "failed"
+
+    A_eq_ex = sparse.vstack([
+        M_gn,
+        sparse.csc_matrix(
+            (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
+            shape=(1, m),
+        ),
+    ], format="csc")
+    b_eq_ex = np.zeros(nrows + 1, dtype=np.float64)
+    b_eq_ex[nrows] = 2.0
+    res_ex = linprog_highs(
+        c=np.zeros(m, dtype=np.float64),
+        A_eq=A_eq_ex,
+        b_eq=b_eq_ex,
+        bounds=[(0.0, None)] * m,
+        method="highs-ipm",
+        presolve=False,
+        ipm_optimality_tolerance=1e-12,
+        disable_crossover=True,
+    )
+    if res_ex.success and res_ex.x is not None and np.all(np.isfinite(res_ex.x)):
+        return None, np.maximum(0.0, res_ex.x[:m]), "exact"
+
+    # Only fall back to res1 + slack IPM when equality-form IPM reports infeasibility (status == 2)
+    if int(getattr(res_ex, "status", -1)) != 2:
+        return None, None, "failed"
+
+    I_nr = sparse.eye(nrows, format="csc", dtype=np.float64)
+    A_eq_1 = sparse.vstack([
+        sparse.hstack([M_gn, -I_nr, I_nr], format="csc"),
+        sparse.csc_matrix(
+            (np.ones(m_c, dtype=np.float64), (np.zeros(m_c, dtype=np.int64), np.arange(m_s, m, dtype=np.int64))),
+            shape=(1, m + 2 * nrows),
+        ),
+    ], format="csc")
+    b_eq_1 = np.zeros(nrows + 1, dtype=np.float64)
+    b_eq_1[nrows] = 2.0
+    c_1 = np.concatenate([np.zeros(m, dtype=np.float64), np.ones(2 * nrows, dtype=np.float64)])
+    bounds_1 = [(0.0, None)] * (m + 2 * nrows)
+    res1 = linprog_highs(
+        c=c_1, A_eq=A_eq_1, b_eq=b_eq_1, bounds=bounds_1, method="highs-ds", presolve=True
+    )
+    if not (res1.success and res1.x is not None and np.all(np.isfinite(res1.x))):
+        res1 = linprog_highs(
+            c=c_1, A_eq=A_eq_1, b_eq=b_eq_1, bounds=bounds_1, method="highs-ds", presolve=False
+        )
+    if not (res1.success and res1.x is not None and np.all(np.isfinite(res1.x))):
+        return None, None, "failed"
+    t_sum_gn = float(np.sum(res1.x[m:]))
+
+    slack_cap = max(5.0 * t_sum_gn, 1e-12)
+    A_ub_sl = sparse.csc_matrix(
+        (np.ones(2 * nrows, dtype=np.float64), (np.zeros(2 * nrows, dtype=np.int64), np.arange(m, m + 2 * nrows, dtype=np.int64))),
+        shape=(1, m + 2 * nrows),
+    )
+    res_sl = linprog_highs(
+        c=np.zeros(m + 2 * nrows, dtype=np.float64),
+        A_ub=A_ub_sl,
+        b_ub=np.array([slack_cap], dtype=np.float64),
+        A_eq=A_eq_1,
+        b_eq=b_eq_1,
+        bounds=bounds_1,
+        method="highs-ipm",
+        presolve=False,
+        ipm_optimality_tolerance=1e-12,
+        disable_crossover=True,
+    )
+    if res_sl.success and res_sl.x is not None and np.all(np.isfinite(res_sl.x)):
+        return t_sum_gn, np.maximum(0.0, res_sl.x[:m]), "slack"
+    return t_sum_gn, None, "failed"
+
+
 def _solve_res1_and_ipm_stress_on_graph(
     M_core: sparse.csc_matrix, m_s: int, m_c: int
 ) -> Tuple[Optional[float], Optional[np.ndarray], str]:
@@ -3548,6 +3695,9 @@ def certify_stage2_c26(
                 "ys_int_str": [str(y) for y in ys85_b],
                 "min_d2_int_str": or85_b.get("min_d2_int_str", "0"),
                 "max_d2_int_str": or85_b.get("max_d2_int_str", "0"),
+                "v_core": list(v_core_cur),
+                "struts_core": [[int(i), int(j)] for i, j in s_core_cur],
+                "cables_core": [[int(i), int(j)] for i, j in c_core_cur],
                 "branch_ia_mobility_probe_set": probe_ia,
             },
             "elapsed_sec": float(time.perf_counter() - t0),
@@ -3609,9 +3759,9 @@ def certify_stage2_c26(
     P_gn_f64 = np.array([[float(P_gn_mp[i][0]), float(P_gn_mp[i][1])] for i in range(n)], dtype=np.float64)
     D_gn_f64 = float(D_gn_mp)
 
-    # Step 3: 1-solve IPM Stiemke candidate extraction + stall-free confirm loop (z_drop = z_confirm_tol = 1e-7, 80 passes)
+    # Step 3: 1-solve equality-first IPM Stiemke candidate extraction + stall-free confirm loop (z_drop = z_confirm_tol = 1e-7, 80 passes)
     M_gn = build_unit_eq_matrix_f64(P_gn_f64, v_gn, s_gn, c_gn)
-    _ts_gn, w_ipm_gn, ipm_mode = _solve_res1_and_ipm_stress_on_graph(M_gn, len(s_gn), len(c_gn))
+    _ts_gn, w_ipm_gn, ipm_mode = _solve_step3_equality_first_ipm(M_gn, len(s_gn), len(c_gn))
     if w_ipm_gn is None or ipm_mode == "failed":
         return _finish_branch_ia("step3_ipm_failed")
 
@@ -3892,6 +4042,9 @@ def certify_stage2_c26(
             "max_d2_int_str": or85["max_d2_int_str"],
             "v_core": list(v_core_cur),
             "R_core": R_core,
+            "struts_core": [[int(i), int(j)] for i, j in s_core_cur],
+            "cables_core": [[int(i), int(j)] for i, j in c_core_cur],
+            "omega_rat_str": [f"{w.numerator}/{w.denominator}" for w in omega_rat],
         },
         "elapsed_sec": float(time.perf_counter() - t0),
     }
@@ -3949,6 +4102,7 @@ def compute_strict_interior_mobility_baseline(
         "n_strict_int_base": len(S_int),
         "base_step7_status": st7["step7_status"],
         "n_int_mob_base": int(st7["n_certified_mobile"]),
+        "base_step7_witnesses": st7["witnesses"],
         "c_base_85_lo_frac": oracle_rec["c_lo_frac"],
         "c_base_85_hi_frac": oracle_rec["c_hi_frac"],
         "c_base_85_lo_str": oracle_rec["c_lo_str"],
@@ -4032,6 +4186,7 @@ def run_expulsion_slot_and_followup(
     followup_step7_status: Optional[str] = None
     n_int_mob_after: Optional[int] = None
     mob_reduced: Optional[bool] = None
+    followup_step7_witnesses: Optional[List[Dict[str, Any]]] = None
 
     if exact_ok and or40["c_hi_frac"] >= c_base_85_lo - Fraction(1, 10**5):
         qualifying = True
@@ -4044,6 +4199,7 @@ def run_expulsion_slot_and_followup(
         followup_step7_status = str(st7_a["step7_status"])
         n_int_mob_after = int(st7_a["n_certified_mobile"])
         mob_reduced = bool(n_int_mob_after < n_int_mob_base)
+        followup_step7_witnesses = st7_a["witnesses"]
 
     return {
         "slot_id": slot_id,
@@ -4063,6 +4219,7 @@ def run_expulsion_slot_and_followup(
         "followup_step7_status": followup_step7_status,
         "n_int_mob_after": n_int_mob_after,
         "mob_reduced": mob_reduced,
+        "followup_step7_witnesses": followup_step7_witnesses,
         "xs40": opt["xs40"],
         "ys40": opt["ys40"],
         "elapsed_sec": opt["elapsed_sec"],
@@ -4741,28 +4898,28 @@ def evaluate_gate_26c_cliff_and_micro_odd(runs_26c: Dict[str, Dict[str, Any]]) -
             **summary_ivs,
         }
 
-    if iv_n[697][0] >= c_ctrl:
-        if interval_straddles_const(iv_n[1573], c_250):
+    if iv_n[697][0] >= c_ctrl and interval_straddles_const(iv_n[1573], c_250):
+        return {
+            "gate": "Gate 26C-CliffAndMicroOdd",
+            "branch": 1,
+            "verdict": "UNRESOLVED_26C_MissingSubgroupOrStraddle [E]",
+            "reasons": ["straddle_n1573_0250"],
+            **summary_ivs,
+        }
+
+    if iv_n[1573][0] >= c_250:
+        strad_ns = [
+            n for n in (1165, 1395, 1573)
+            if interval_straddles_iv(iv_micro[n], iv_add_const(iv_bow[n], c_margin))
+        ]
+        if strad_ns:
             return {
                 "gate": "Gate 26C-CliffAndMicroOdd",
                 "branch": 1,
                 "verdict": "UNRESOLVED_26C_MissingSubgroupOrStraddle [E]",
-                "reasons": ["straddle_n1573_0250"],
+                "reasons": [f"straddle_micro_vs_bow_n{n}" for n in strad_ns],
                 **summary_ivs,
             }
-        if iv_n[1573][0] >= c_250:
-            strad_ns = [
-                n for n in (1165, 1395, 1573)
-                if interval_straddles_iv(iv_micro[n], iv_add_const(iv_bow[n], c_margin))
-            ]
-            if strad_ns:
-                return {
-                    "gate": "Gate 26C-CliffAndMicroOdd",
-                    "branch": 1,
-                    "verdict": "UNRESOLVED_26C_MissingSubgroupOrStraddle [E]",
-                    "reasons": [f"straddle_micro_vs_bow_n{n}" for n in strad_ns],
-                    **summary_ivs,
-                }
 
     if iv_n[697][1] < c_ctrl:
         return {
@@ -5026,7 +5183,13 @@ def _run_st7_gate_unit_tests() -> None:
     assert evaluate_gate_26c_cliff_and_micro_odd(
         _mk_26c(p300, {1165: p255, 1395: p255, 1573: p255}, {1165: p258, 1395: p258, 1573: (Fraction(256, 1000), Fraction(258, 1000))})
     )["branch"] == 1
-    # B2: control 697 < 0.295
+    # B1: cross-condition regression (control=0.290 < 0.295, bow_1573=0.251, micro_1573=[0.251, 0.254] straddles 0.253 -> Branch 1 per Spec v4 line 174!)
+    p290 = (Fraction(290, 1000), Fraction(290, 1000))
+    p251 = (Fraction(251, 1000), Fraction(251, 1000))
+    assert evaluate_gate_26c_cliff_and_micro_odd(
+        _mk_26c(p290, {1165: p251, 1395: p251, 1573: p251}, {1165: p258, 1395: p258, 1573: (Fraction(251, 1000), Fraction(254, 1000))})
+    )["branch"] == 1
+    # B2: control 697 < 0.295 (no straddle on 1573)
     assert evaluate_gate_26c_cliff_and_micro_odd(
         _mk_26c((Fraction(290, 1000), Fraction(294, 1000)), {1165: p255, 1395: p255, 1573: p255}, {1165: p258, 1395: p258, 1573: p258})
     )["branch"] == 2
@@ -5115,13 +5278,22 @@ def run_smoke_test() -> None:
     )
 
     # --- ST-3 (Stiemke-NoCatch22 & Weyl-Farkas) ---
-    # 3a: Unit square + 2 redundant non-supporting edges on 6 vertices
+    # 3a: Unit square + 2 redundant non-supporting edges on 6 vertices (equality-first Step-3 IPM + confirm loop)
     P_sq6 = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.5, 0.2], [0.5, 0.8]], dtype=np.float64)
     s_sq6 = [(0, 1), (1, 2), (2, 3), (3, 0), (0, 4), (2, 5)]
     c_sq6 = [(0, 2), (1, 3)]
     M_sq6 = build_unit_eq_matrix_f64(P_sq6, [0, 1, 2, 3, 4, 5], s_sq6, c_sq6)
-    _ts6, w_ipm6, m_ipm6 = _solve_res1_and_ipm_stress_on_graph(M_sq6, len(s_sq6), len(c_sq6))
-    assert w_ipm6 is not None and m_ipm6 == "exact"
+    _ts6, w_ipm6, m_ipm6 = _solve_step3_equality_first_ipm(M_sq6, len(s_sq6), len(c_sq6))
+    assert _ts6 is None and w_ipm6 is not None and m_ipm6 == "exact"
+    # Regression (Blocker 1): 161-site huge-translation exact extrema oracle must never report false collision (0, 25600)
+    s_tr, b_tr = exact_all_pairs_extrema_bigint([10**85 + i for i in range(161)], [10**85] * 161)
+    assert (s_tr, b_tr) == (1, 25600), f"Translation regression failed: {(s_tr, b_tr)}"
+    # Regression (Blocker 2): coincident 4-site input returns typed invalid row cleanly without ZeroDivisionError
+    opt_coinc = run_d2_hybrid_v2_and_monotonic_q40_polish(
+        np.array([[0.0, 0.0], [0.0, 0.0], [1.0, 0.0], [0.0, 1.0]], dtype=np.float64),
+        gauge_mode="G1_pinned3dof", max_iter=5, polish_iters=2, label="st3_coinc4",
+    )
+    assert opt_coinc["exact_valid"] is False and opt_coinc["eligible"] is False and opt_coinc["stop_reason"] == "invalid_coincident_init"
     s_keep6 = [e for idx_s, e in enumerate(s_sq6) if float(w_ipm6[idx_s]) >= 1e-9]
     c_keep6 = [e for idx_c, e in enumerate(c_sq6) if float(w_ipm6[len(s_sq6) + idx_c]) >= 1e-9]
     v_keep6 = sorted({v for e in s_keep6 + c_keep6 for v in e})
@@ -5363,7 +5535,7 @@ def _strip_cert_for_json(rec: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _strip_slot_for_json(sl: Dict[str, Any]) -> Dict[str, Any]:
-    drop = {"xs40", "ys40", "unexpected_warnings_captured"}
+    drop = {"xs40", "ys40", "followup_step7_witnesses", "unexpected_warnings_captured"}
     out: Dict[str, Any] = {}
     for k, v in sl.items():
         if k in drop or k.endswith("_frac"):
@@ -5373,6 +5545,12 @@ def _strip_slot_for_json(sl: Dict[str, Any]) -> Dict[str, Any]:
         else:
             out[k] = v
     return out
+
+
+def _fmt_opt_f(val: Any, fmt: str = ".6f") -> str:
+    if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(float(val)):
+        return format(float(val), fmt)
+    return "NA"
 
 
 def _strip_26c_run_for_json(r: Dict[str, Any]) -> Dict[str, Any]:
@@ -5492,6 +5670,15 @@ def run_full_sealed(workers: int = 8) -> None:
             fr = c25_base_frames[bname]
             b_rec = compute_strict_interior_mobility_baseline(fr["xs"], fr["ys"], fr["oracle"], f"25A_base_{bname}")
             baselines_26b[bname] = b_rec
+            all_persisted_coords[f"26B_base_step7_{bname}"] = {
+                "source_frame": f"25A_base_{bname}",
+                "n": b_rec["n"],
+                "n_strict_int_base": b_rec["n_strict_int_base"],
+                "base_step7_status": b_rec["base_step7_status"],
+                "n_int_mob_base": b_rec["n_int_mob_base"],
+                "witnesses": b_rec["base_step7_witnesses"],
+            }
+            b_rec["step7_witnesses_key"] = f"26B_base_step7_{bname}"
             P_b = ints_to_norm_f64(fr["xs"], fr["ys"], int(fr["oracle"]["min_d2_int"]))
             D_b = float(fr["oracle"]["D_lo_f64"])
             sel_sites = [v for v, _r in b_rec["selected_mobile_ge_1e4"][:k_vac]]
@@ -5541,9 +5728,29 @@ def run_full_sealed(workers: int = 8) -> None:
             sid = res_sl["slot_id"]
             expulsion_slots[sid] = res_sl
             total_unexpected_warnings += int(res_sl.get("unexpected_warnings_captured", 0))
-            if res_sl.get("qualifying_followup"):
+            if res_sl.get("qualifying_followup") and res_sl.get("exact_valid"):
+                ckey_sl = f"26B_slot_{sid}_q40"
+                or40_sl = res_sl["oracle_q40"]
+                all_persisted_coords[ckey_sl] = {
+                    "Q": str(Q40),
+                    "n": len(res_sl["xs40"]),
+                    "slot_id": sid,
+                    "target": res_sl["target"],
+                    "v_rat": res_sl["v_rat"],
+                    "c_lo_str": or40_sl["c_lo_str"],
+                    "c_hi_str": or40_sl["c_hi_str"],
+                    "min_d2_int_str": or40_sl["min_d2_int_str"],
+                    "max_d2_int_str": or40_sl["max_d2_int_str"],
+                    "xs_int_str": [str(x) for x in res_sl["xs40"]],
+                    "ys_int_str": [str(y) for y in res_sl["ys40"]],
+                    "n_strict_int_after": res_sl["n_strict_int_after"],
+                    "followup_step7_status": res_sl["followup_step7_status"],
+                    "n_int_mob_after": res_sl["n_int_mob_after"],
+                    "followup_step7_witnesses": res_sl["followup_step7_witnesses"],
+                }
+                res_sl["coords_key"] = ckey_sl
                 print(
-                    f"  [26B-Slot] {sid} (v={res_sl['v_rat']}): QUALIFYING c40={res_sl['oracle_q40']['c_lo_f64']:.6f} "
+                    f"  [26B-Slot] {sid} (v={res_sl['v_rat']}): QUALIFYING c40={_fmt_opt_f(or40_sl.get('c_lo_f64'))} "
                     f"mob_after={res_sl['n_int_mob_after']} reduced={res_sl['mob_reduced']} ({res_sl['elapsed_sec']:.1f}s)"
                 )
 
@@ -5575,6 +5782,20 @@ def run_full_sealed(workers: int = 8) -> None:
             compute_fourier=False,
             label="26B_detached_371",
         )
+        det_coords_key: Optional[str] = None
+        if opt_det["exact_valid"]:
+            or40_d = opt_det["oracle_q40"]
+            det_coords_key = "26B_detached_371_q40"
+            all_persisted_coords[det_coords_key] = {
+                "Q": str(Q40),
+                "n": len(opt_det["xs40"]),
+                "c_lo_str": or40_d["c_lo_str"],
+                "c_hi_str": or40_d["c_hi_str"],
+                "min_d2_int_str": or40_d["min_d2_int_str"],
+                "max_d2_int_str": or40_d["max_d2_int_str"],
+                "xs_int_str": [str(x) for x in opt_det["xs40"]],
+                "ys_int_str": [str(y) for y in opt_det["ys40"]],
+            }
         det_upg_rec: Optional[Dict[str, Any]] = None
         if opt_det["exact_valid"] and opt_det["oracle_q40"]["c_hi_frac"] >= fr_506["oracle"]["c_lo_frac"] + Fraction(1, 10**5):
             det_upg = certify_stage2_c26(opt_det["xs40"], opt_det["ys40"], opt_det["oracle_q40"], "26B_detached_371_upgrade")
@@ -5589,13 +5810,15 @@ def run_full_sealed(workers: int = 8) -> None:
             "eligible": bool(opt_det["eligible"]),
             "stop_reason": opt_det["stop_reason"],
             "polish_accepted_monotonic": opt_det["polish_accepted_monotonic"],
+            "coords_key": det_coords_key,
             "oracle_q40": opt_det["oracle_q40"],
             "q85_upgrade": det_upg_rec,
             "elapsed_sec": opt_det["elapsed_sec"],
         }
         print(
-            f"  [26B-Det371] exact_extrema=True, c40=[{opt_det['oracle_q40']['c_lo_f64']:.6f}, {opt_det['oracle_q40']['c_hi_f64']:.6f}] "
-            f"base_c85={fr_506['oracle']['c_lo_f64']:.6f} ({opt_det['elapsed_sec']:.1f}s)"
+            f"  [26B-Det371] exact_extrema=True, exact_valid={opt_det['exact_valid']}, "
+            f"c40=[{_fmt_opt_f(opt_det['oracle_q40'].get('c_lo_f64'))}, {_fmt_opt_f(opt_det['oracle_q40'].get('c_hi_f64'))}] "
+            f"base_c85={_fmt_opt_f(fr_506['oracle'].get('c_lo_f64'))} ({opt_det['elapsed_sec']:.1f}s)"
         )
 
         # Exact Multi-Size IsPocketSwitchFamily [V] & Exploratory K_3-Grain Telemetry [E] across all 9 targets
@@ -5603,7 +5826,41 @@ def run_full_sealed(workers: int = 8) -> None:
         grains_26b: Dict[str, Dict[str, Any]] = {}
         for cid in T_26A:
             c = certs_26a[cid]
-            or85 = c["oracle_q85"]
+            or85 = c.get("oracle_q85", {})
+            if not _is_oracle85_ok(c) or "min_d2_int" not in or85 or "max_d2_int" not in or85:
+                pockets_26b[cid] = {
+                    "label": cid,
+                    "n": c["n"],
+                    "status": "oracle85_invalid",
+                    "n_hull_vertices": 0,
+                    "hull_iso_card": None,
+                    "n_interior_mobile_ge_1e4": 0,
+                    "k_indep": 0,
+                    "dropped_zero_step": 0,
+                    "all_6_clauses_ok": False,
+                    "quotient_lb": None,
+                    "raw_quotient_if_valid": None,
+                    "m_bf": 0,
+                    "n_bf_configs": 0,
+                    "bf_all_exact_ok": False,
+                    "n_unique_d2_hashes": 0,
+                    "pockets": [],
+                    "B_verts": [],
+                    "evidence_tag": "[E] oracle85_invalid (not a verified IsPocketSwitchFamily)",
+                }
+                grains_26b[cid] = {
+                    "evidence_tag": "[E] oracle85_invalid (grain telemetry skipped)",
+                    "shell_source": "oracle85_invalid",
+                    "n_shell": 0,
+                    "n_unit_triangles_shell": 0,
+                    "n_raw_components": 0,
+                    "n_a2_grains": 0,
+                    "top_grain_tris": [],
+                    "g_cover_approx": None,
+                    "cover_threshold": 2 * c["n"] - 2,
+                }
+                print(f"  [26B-Pk/Gr] {cid}: oracle85_invalid (propagated to Gate 26B Branch 1)")
+                continue
             xs85, ys85 = c["xs85"], c["ys85"]
             s85, b85 = int(or85["min_d2_int"]), int(or85["max_d2_int"])
             pk = verify_pocket_switch_family_exact(cid, xs85, ys85, s85, b85, c["step7"]["witnesses"])
@@ -5671,9 +5928,10 @@ def run_full_sealed(workers: int = 8) -> None:
             total_unexpected_warnings += int(res_c.get("unexpected_warnings_captured", 0))
             or40 = res_c["oracle_q40"]
             print(
-                f"  [26C] {rid}: elig={res_c['eligible']} c40={or40.get('c_lo_f64', -1):.6f} "
+                f"  [26C] {rid}: elig={res_c['eligible']} c40={_fmt_opt_f(or40.get('c_lo_f64'))} "
                 f"r={res_c['final_r']:.1e} pol={res_c['polish_accepted_monotonic']} "
-                f"h3={res_c['pre_sltp_abs_hhat3']:.4f}->{res_c['post_sltp_abs_hhat3']:.4f} ({res_c['elapsed_sec']:.1f}s)"
+                f"h3={_fmt_opt_f(res_c.get('pre_sltp_abs_hhat3'), '.4f')}->{_fmt_opt_f(res_c.get('post_sltp_abs_hhat3'), '.4f')} "
+                f"({res_c['elapsed_sec']:.1f}s)"
             )
 
     # Select and persist exact Q = 2^40 Arm 26C winners per size
@@ -5752,7 +6010,7 @@ def run_full_sealed(workers: int = 8) -> None:
         for cid, pk in pockets_26b.items()
     }
     baselines_26b_json = {
-        bname: {k: v for k, v in b.items() if k != "hull_ccw" and not k.endswith("_frac")}
+        bname: {k: v for k, v in b.items() if k not in ("hull_ccw", "base_step7_witnesses") and not k.endswith("_frac")}
         for bname, b in baselines_26b.items()
     }
     detached_371_json = {
