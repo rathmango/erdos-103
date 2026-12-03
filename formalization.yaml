@@ -17,7 +17,8 @@ project:
     n = 8 (9 theorems, independently proving classical n = 4 in SmallN.lean; Bateman-Erdős 1951
     for n = 5, 6, 7 in BatemanErdos.lean via the integral-free 2m-arc Reinhardt inequality,
     trapezoid inner-hull shrinking, Stewart opposite-edge bounds, 5-step band exclusion for n = 6,
-    and the Chebyshev-3 polynomial obstruction Erdos103.BatemanErdos.cheb3_lt_ca for n = 7; and
+    and the Chebyshev-3 polynomial obstruction — the private lemma cheb3_lt_ca in
+    BatemanErdos.lean — for n = 7; and
     Bezdek-Fodor 1999 for n = 8 in BezdekFodor8.lean via extreme-point case eliminations for
     |E| <= 4, 5, 6, and 7 or 8 using trapezoid inner-hull shrinking, Stewart
     opposite-edge/two-point-on-edge bounds, and the 2m-arc Reinhardt inequality, together with
@@ -111,7 +112,8 @@ sources:
       deduce least_n_two_le_h and least_n_h_eq_top), using an independent self-contained
       algebraic proof (integral-free 2m-arc Reinhardt perimeter inequality, trapezoid inner-hull
       shrinking, Stewart opposite-edge bounds, 5-step band exclusion at n = 6, and the
-      Chebyshev-3 polynomial obstruction Erdos103.BatemanErdos.cheb3_lt_ca at n = 7) rather than
+      Chebyshev-3 polynomial obstruction via the private lemma cheb3_lt_ca in BatemanErdos.lean
+      at n = 7) rather than
       following the paper's §4 convex-hull casework.
   - title: "Minimal diameter of certain sets in the plane"
     authors:
