@@ -52,3 +52,7 @@ public import Erdos103.ChiralWidthAndSymmetryObstruction
 public import Erdos103.SupportFourierAndConstantWidthObstruction
 public import Erdos103.HullStabilizerAndCrystalQuotient
 public import Erdos103.DegreeTwoContractionAndStressDuality
+public import Erdos103.RelativeCrystalQuotientAndPocketLocalization
+public import Erdos103.RotationalCrystallographicObstructions
+public import Erdos103.ConnellyPrestressAndBucklingEscape
+public import Erdos103.EvenHarmonicCapAndBarbierSobolev
