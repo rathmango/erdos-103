@@ -20,18 +20,21 @@ abstract: >-
   sharp onset threshold (h(n) = 1 for n <= 7 vs. h(8) = top), exact n = 48 rigid twins,
   covolume-gap lattice exclusion, interior degree >= 3 caging, and Lubachevsky-Graham 6k-gon
   multiplicity families with k >= 8 refutation. Paper 2 (Cycles 13-20, anchored at audited
-  commit 71e6677e0ecb749b61ad8199fa227bb5e0e873b8) verifies 54 strictly disjoint theorems in
-  ChallengePaper2.lean / SolutionPaper2.lean across 17 new modules (39,317 lines): sharp
-  Oler-Folkman-Graham packing bounds (c_n <= sqrt(3)/2 + 3/(16 D(n))), constructive 6-sector
-  uphill-shifted strip packing (liminf c_n >= 1/250), unconditional all-lattice exclusion and
-  uniform (3/500) sqrt(n) off-lattice defect, unconditional linear O(D) area stability, O(1)
-  Barbier perimeter stability, O(D^(1/2)) directional width and simultaneous outer/inner Steiner
-  annular circularity around z_0, complete k >= 6 curved-hexagonal refutation (closing n = 127,
-  169 via zero-native_decide Cramer fan-triangle kernel certificates), sharp n >= 3 plateau
-  elimination, unconditional n = 11 bounds, and conditional (h(n) < top) Hopf-Pannwitz cable
-  sandwich, < 2 sqrt(2D - 1) sagitta hull-edge bound, global flex nullity <= |E_diam| + 2,
-  Maxwell unit-strut lower bound >= 2n - 2 pi D - 2, and localized second-order tensegrity
-  rigidity, paired with quarantined 100-digit empirical audits (n = 217 and n = 697).
+  commit 71e6677e0ecb749b61ad8199fa227bb5e0e873b8) verifies 54 comparator targets (no repeated
+  comparator targets from Paper 1) in ChallengePaper2.lean / SolutionPaper2.lean across 17 new
+  modules (39,317 lines): sharp Oler-Folkman-Graham packing inequality with explicit defect
+  ceiling (c_n <= sqrt(3)/2 + 3/(16 D(n))), constructive 6-sector uphill-shifted strip packing
+  with rotation-equivariant shift averaging (liminf c_n >= 1/250), unconditional all-lattice
+  exclusion and eventual uniform (3/500) sqrt(n) off-lattice defect, unconditional linear O(D)
+  area stability, O(1) Barbier perimeter stability, O(D^(1/2)) directional width and concentric
+  inner/outer Steiner disk inclusions around z_0 (confining the hull boundary to an O(D^(1/2))
+  annulus), complete k >= 6 curved-hexagonal refutation (extending Paper 1's k >= 8 refutation
+  via rigorous zero-native_decide Cramer fan-triangle minimum-diameter certificates at n = 127,
+  169), sharp n >= 3 plateau elimination, unconditional n = 11 bounds, and conditional
+  (h(n) < top) Hopf-Pannwitz cable sandwich, explicit < 2 sqrt(2D - 1) sagitta hull-edge bound,
+  global flex nullity <= |E_diam| + 2, Maxwell unit-strut lower bound >= 2n - 2 pi D - 2, and
+  localized second-order tensegrity rigidity, paired with quarantined 100-digit empirical audits
+  (n = 217 and n = 697).
 keywords:
   - erdos-problems
   - discrete-geometry

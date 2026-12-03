@@ -24,9 +24,11 @@ public import Mathlib.Topology.MetricSpace.MetricSeparated
 
 Self-contained Mathlib-only Challenge specification for the second standalone formalization package
 of Project 103 (`github:rathmango/erdos-103`, anchored at audited Cycle 20 commit `71e6677`),
-covering **54 new machine-checked flagship theorems** across 17 `sorry`-free Lean 4 modules
-(39,317 lines added since Paper 1) with **zero overlap** with Paper 1's 25 theorems
-(`PALOMAR-2026-11-30-000030`, `v1.2.0`).
+covering **54 machine-checked flagship theorems** across 17 `sorry`-free Lean 4 modules
+(39,317 lines added since Paper 1) with **no repeated comparator targets** from Paper 1's 25
+theorems (`PALOMAR-2026-11-30-000030`, `v1.2.0`; `minDiam_curvedHex_lt_of_six_le` and
+`Paper2.not_isMinimiser_curvedHex_of_six_le` extend Paper 1's `k ≥ 8` refutation by invoking
+`CurvedHex.minDiam_curvedHex_lt_of_eight_le` on `k ≥ 8` alongside new `k = 6, 7` certificates).
 
 Core problem definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Congruent`,
 `h`, `diamImage`, `minDiam`, `a2Vec`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`,
@@ -45,7 +47,7 @@ exact `D(n)` for `n ≥ 9`) remains unconditionally open.
 
 ## Four Unified Sections (54 Flagship Theorems)
 
-1. **Section I — Sharp Two-Sided Second-Order Packing Bounds, Six-Sector Strip Packing, and
+1. **Section I — Explicit Two-Sided Second-Order Packing Bounds, Six-Sector Strip Packing, and
    Unconditional Uniform `Ω(√n)` Off-Lattice Defects (14 theorems; `SharpOler`, `SixSectorBounds`,
    `SecondOrderBounds`, `LatticeSecondOrder`, `HullDefectScaling`, `SharpOffLatticeAndStability`):**
    - `Erdos103.Paper2.exists_hullPoly_of_not_collinear`,
@@ -58,7 +60,7 @@ exact `D(n)` for `n ≥ 9`) remains unconditionally open.
    - `Erdos103.Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv`,
      `Erdos103.Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add`,
      `Erdos103.Paper2.zero_le_secondOrderDefect`,
-     `Erdos103.Paper2.secondOrderDefect_le_eleven_tenths`: sharp `√3/2 + 3/(16 D(n))` ceiling,
+     `Erdos103.Paper2.secondOrderDefect_le_eleven_tenths`: explicit `√3/2 + 3/(16 D(n))` ceiling,
      `limsup c_n ≤ √3/2`, and global `0 ≤ c_n ≤ 11/10` bracket.
    - `Erdos103.exists_sixSector_pack_gt_thue`,
      `Erdos103.Paper2.eventually_secondOrderDefect_ge_inv_250`: explicit 6-sector 5-band
@@ -106,7 +108,7 @@ exact `D(n)` for `n ≥ 9`) remains unconditionally open.
      collapse onto `z₀` contradicting `|unitNeighbors Y z₀| ≤ 6`).
    - `Erdos103.Eleven.minDiam_eleven_le`, `Erdos103.Eleven.card_extremePts_mem_Icc_of_minimiser`.
 
-4. **Section IV — Microscopic Contact, Sharp Sagitta Hull Edges, Hopf–Pannwitz Cable Sandwich,
+4. **Section IV — Microscopic Contact, Explicit Sagitta Hull Edges, Hopf–Pannwitz Cable Sandwich,
    Global Flex/Maxwell Rigidity, and Localized Second-Order Tensegrity (22 theorems;
    `GlobalRigidityAndHullSharp`, `UnifiedCaging`, `Tensegrity`, `Tensegrity2`, `Tensegrity2Local`):**
    - `Erdos103.card_diamEdges_le_card_extremePts`, `Erdos103.card_diamEdges_le_pi_mul_minDiam`,
@@ -322,7 +324,7 @@ noncomputable def hullSteinerCentroid {A : Finset Plane} {m : ℕ} (P : HullPoly
   !₂[(2 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, hullOddSupport P θ * Real.cos θ,
      (2 / Real.pi) * ∫ θ in (0 : ℝ)..Real.pi, hullOddSupport P θ * Real.sin θ]
 
-/-! ### Section I: Sharp Two-Sided Second-Order Packing Bounds, Six-Sector Strip Packing, and Unconditional Uniform `Ω(√n)` Off-Lattice Defects -/
+/-! ### Section I: Explicit Two-Sided Second-Order Packing Bounds, Six-Sector Strip Packing, and Unconditional Uniform `Ω(√n)` Off-Lattice Defects -/
 
 /-- **Canonical Convex-Hull Polygon Existence (Non-Collinear Finite Sets):**
 Every non-collinear finite set `A ⊂ ℝ²` admits a counterclockwise `HullPoly A (extremePts A).card`
@@ -348,13 +350,13 @@ theorem card_le_sharp_oler {A : Finset Plane} {m : ℕ}
     (A.card : ℝ) ≤ (2 / Real.sqrt 3) * hullArea P + (1 / 2) * hullPerim P + 1 := by
   sorry
 
-/-- **Sharp Explicit `O(1 / minDiam n)` Upper Bound (`∀ n ≥ 3`):**
+/-- **Explicit `O(1 / minDiam n)` Upper Bound (`∀ n ≥ 3`):**
 `secondOrderDefect n ≤ √3 / 2 + 3 / (16 * minDiam n)`. -/
 theorem secondOrderDefect_le_sqrt3_div_two_add_inv {n : ℕ} (hn : 3 ≤ n) :
     secondOrderDefect n ≤ Real.sqrt 3 / 2 + 3 / (16 * minDiam n) := by
   sorry
 
-/-- **Sharp Asymptotic Upper Bound (`limsup secondOrderDefect n ≤ √3 / 2`):**
+/-- **Explicit Asymptotic Upper Bound (`limsup secondOrderDefect n ≤ √3 / 2`):**
 For every `ε > 0`, eventually `secondOrderDefect n < √3 / 2 + ε`. -/
 theorem eventually_secondOrderDefect_lt_sqrt3_div_two_add {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ (n : ℕ) in Filter.atTop, secondOrderDefect n < Real.sqrt 3 / 2 + ε := by
@@ -454,7 +456,7 @@ open BezdekFodor8
 
 attribute [local instance 10000] instAtLeastTwo2 instAtLeastTwo3 instAtLeastTwo6
 
-/-- **Master `SharpOler`–Isodiametric–Barbier Deficit Identity (`∀ n ≥ 3`, Unconditional):** -/
+/-- **Master `SharpOler`–Isodiametric–Barbier Deficit Inequality (`∀ n ≥ 3`, Unconditional):** -/
 theorem sharpOler_master_deficit_le {n m : ℕ} (hn : 3 ≤ n)
     {A : Finset Plane} (hA : IsMinimiser n A) (P : HullPoly A m) :
     (2 / Real.sqrt 3) * ((Real.pi / 4) * minDiam n ^ 2 - hullArea P) +
@@ -512,7 +514,10 @@ theorem directional_width_ge_of_isMinimiser {n m : ℕ} (hn : 3 ≤ n)
 Around the shared center `z₀ := hullSteinerCentroid P`:
 1. `∀ x ∈ A, dist x z₀ ≤ D / 2 + (3π / 8) √((√3 / 2 - c_n) D + √3 / π)`;
 2. `closedBall z₀ (D / 2 - E_w - E_out) ⊆ convexHull ℝ A`;
-3. `closedBall z₀ (D / 2 - 3 √D) ⊆ convexHull ℝ A` (`C_in = 3`, non-vacuous for `D > 36`). -/
+3. `closedBall z₀ (D / 2 - 3 √D) ⊆ convexHull ℝ A` (`C_in = 3`: positive-radius inner disk for
+   `D > 36`, singleton `{z₀} ⊆ convexHull ℝ A` at `D = 36`, and vacuously `∅` for `0 < D < 36`;
+   sandwiches `convexHull ℝ A` between concentric disks so `frontier (convexHull ℝ A)` lies in an
+   `O(D^{1/2})` annulus). -/
 theorem steiner_annular_circularity_of_isMinimiser {n m : ℕ} (hn : 3 ≤ n)
     {A : Finset Plane} (hA : IsMinimiser n A) (P : HullPoly A m) :
     let z₀ := hullSteinerCentroid P
@@ -547,10 +552,11 @@ theorem minDiam_169_lt_curvedHex_seven : minDiam 169 < 1 / Real.sin (Real.pi / 4
   sorry
 
 /-- **Complete Formal Refutation of Lubachevsky–Graham `6k`-Gon Optimality (`∀ k ≥ 6`):**
-Combines zero-`native_decide` integer Cramer fan-triangle hull certificates at `k = 6` (`n = 127`)
-and `k = 7` (`n = 169`) in `CurvedHexComplete.lean` with rational-centre `A₂` disk cuts at
-`k = 8, 9` (`n = 217, 271`) and `Bridge.pi_div_four_mul_minDiam_sq_le` lattice-averaging plus
-trigonometric bounds for `k ≥ 10` (`n ≥ 331`) in `CurvedHex.lean`. -/
+Extends Paper 1's `k ≥ 8` refutation (`CurvedHex.minDiam_curvedHex_lt_of_eight_le` at
+`CurvedHex.lean:2503`, invoked directly on `8 ≤ k` at `CurvedHexComplete.lean:817`) with rigorous
+zero-`native_decide` integer Cramer fan-triangle minimum-diameter certificates at `k = 6` (`n = 127`)
+and `k = 7` (`n = 169`) in `CurvedHexComplete.lean` (cf. earlier numerical circular-container
+improvements for `127, 169, 217` disks in Lubachevsky–Graham 1997, pp. 179, 190–191). -/
 theorem minDiam_curvedHex_lt_of_six_le {k : ℕ} (hk : 6 ≤ k) :
     minDiam (1 + 3 * k * (k + 1)) < 1 / Real.sin (Real.pi / (6 * (k : ℝ))) := by
   sorry
@@ -617,7 +623,7 @@ theorem card_extremePts_mem_Icc_of_minimiser {A : Finset Plane} (hA : IsMinimise
 
 end Eleven
 
-/-! ### Section IV: Microscopic Contact, Sharp Sagitta Hull Edges, Hopf–Pannwitz Cable Sandwich, Global Flex/Maxwell Rigidity, and Localized Second-Order Tensegrity -/
+/-! ### Section IV: Microscopic Contact, Explicit Sagitta Hull Edges, Hopf–Pannwitz Cable Sandwich, Global Flex/Maxwell Rigidity, and Localized Second-Order Tensegrity -/
 
 /-- **Unconditional Hopf–Pannwitz Diametral Cable Upper Bound (`∀ n ≥ 3`):**
 `(diamEdges A).card ≤ (extremePts A).card`. -/
@@ -654,7 +660,7 @@ open BezdekFodor8
 
 attribute [local instance 10000] instAtLeastTwo2 instAtLeastTwo3 instAtLeastTwo6
 
-/-- **Sharp `O(D^{1/2})` Circle-Sagitta Convex-Hull Edge Bound (`∀ n ≥ 3`, `h n < ⊤`):**
+/-- **Explicit `O(D^{1/2})` Circle-Sagitta Convex-Hull Edge Bound (`∀ n ≥ 3`, `h n < ⊤`):**
 Upgrades unconditional `5 * D^{2/3}` to `< 2 * √(2 * minDiam n - 1)` under `h n < ⊤`. -/
 theorem hull_max_edge_lt_two_mul_sqrt_two_diam_sub_one_of_h_lt_top {n m : ℕ}
     (hn : 3 ≤ n) (hh : h n < ⊤) {A : Finset Plane} (hA : IsMinimiser n A)

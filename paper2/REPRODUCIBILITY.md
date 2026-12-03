@@ -6,40 +6,42 @@ This document provides exact, self-contained instructions to reproduce all machi
 
 - **Audited Lean 4 Corpus Base Commit:** `71e6677e0ecb749b61ad8199fa227bb5e0e873b8`
 - **Paper 1 Frozen Baseline (`main` / `v1.2.0`):** `86b1e4d3` (`PALOMAR-2026-11-30-000030`, DOI `10.5281/zenodo.24679838`, 17 modules, 25 theorems in `Challenge.lean` / `Solution.lean`)
-- **Paper 2 Lean Delta (`86b1e4d3..71e6677`):** 17 new `sorry`-free modules under `Erdos103/*.lean` (`39,317` lines; 34 modules total in `Erdos103/`), **54 strictly disjoint flagship theorems** in `ChallengePaper2.lean` / `SolutionPaper2.lean` (zero overlap with Paper 1: 17 theorems independently proving or adapting classical results and 37 original theorems of Paper 2; `h n = ⊤` in `ℕ∞` denotes infinitely many pairwise incongruent `n`-minimisers and `h n < ⊤` denotes finitely many congruence classes)
+- **Paper 2 Lean Delta (`86b1e4d3..71e6677`):** 17 new `sorry`-free modules under `Erdos103/*.lean` (`39,317` lines; 34 modules total in `Erdos103/`), **54 flagship comparator targets** in `ChallengePaper2.lean` / `SolutionPaper2.lean` (no repeated comparator targets from Paper 1: `minDiam_curvedHex_lt_of_six_le` and `Paper2.not_isMinimiser_curvedHex_of_six_le` extend Paper 1's `k ≥ 8` refutation via `CurvedHex.lean:2503` alongside new rigorous `n = 127, 169` certificates; 17 theorems independently proving or adapting classical results and 37 quantitative/structural/certificate theorems of Paper 2; `h n = ⊤` in `ℕ∞` denotes infinitely many pairwise incongruent `n`-minimisers and `h n < ⊤` denotes finitely many congruence classes)
 - **Metadata Mirror (`paper2/formalization.yaml` & `formalization_paper2.yaml`):** Byte-identical Palomar `v0.4` source-based provenance manifests (`cmp -s formalization_paper2.yaml paper2/formalization.yaml`)
 - **Lean Toolchain (`lean-toolchain`):** `leanprover/lean4:v4.36.0`
 - **Mathlib Revision (`lake-manifest.json`):** `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (`v4.36.0`)
 - **Permitted Axioms (`comparator_paper2.json`):** strictly `[propext, Quot.sound, Classical.choice]` (zero `sorry`, zero `native_decide`, zero `set_option maxHeartbeats`)
 
-Verify boundary immutability against the audited Cycle 20 commit `71e6677`:
+Verify immutability of the frozen Lean 4 corpus and Paper 1 files against the audited Cycle 20 commit `71e6677`, and of all protected paths (including public-sanitized `docs/` and `experiments/` from `c11888b`) against `e293d70`:
 
 ```bash
-git diff 71e6677 -- Erdos103/ Erdos103.lean Challenge.lean Solution.lean comparator.json formalization.yaml paper/ experiments/ docs/
+git diff 71e6677 -- Erdos103/ Erdos103.lean Challenge.lean Solution.lean comparator.json formalization.yaml paper/
+git diff e293d70 -- Erdos103/ Erdos103.lean Challenge.lean Solution.lean comparator.json formalization.yaml paper/ SolutionPaper2.lean comparator_paper2.json docs/ experiments/
 ```
 
-The output must be completely empty.
+Both outputs must be completely empty.
 
 ---
 
 ## 2. Lean 4 Build & Axiom Verification (54 Flagship Theorems)
 
-Install [`elan`](https://github.com/leanprover/elan) so `leanprover/lean4:v4.36.0` is selected automatically from `lean-toolchain`, fetch the Mathlib build cache, and compile both Paper 1 and Paper 2 targets:
+Install [`elan`](https://github.com/leanprover/elan) so `leanprover/lean4:v4.36.0` is selected automatically from `lean-toolchain`, fetch the Mathlib build cache, and run the zero-warning proof-target build separately from the Mathlib-only specification target:
 
 ```bash
 lake exe cache get
-lake build Erdos103 Solution ChallengePaper2 SolutionPaper2
+lake build Erdos103 Solution SolutionPaper2
+lake build ChallengePaper2
 ```
 
 Expected outcome:
-- `Erdos103`, `Solution`, and `SolutionPaper2` compile with **exit code 0** and **0 warnings**.
-- `ChallengePaper2` compiles with **exit code 0** and **54 `declaration uses 'sorry'` warnings** (one per open theorem stub in the Mathlib-only specification file).
+- `lake build Erdos103 Solution SolutionPaper2` compiles with **exit code 0** and **strictly 0 warnings**.
+- `lake build ChallengePaper2` compiles with **exit code 0** and strictly the **54 expected `declaration uses 'sorry'` warnings** (one per specification stub in `ChallengePaper2.lean`).
 
 To inspect the foundational axioms of all 54 theorems directly via Lean's kernel, run:
 
 ```bash
 python3 - <<'PY'
-import json, subprocess, tempfile
+import json, re, subprocess, tempfile
 
 cfg = json.load(open("comparator_paper2.json"))
 names = cfg["theorem_names"]
@@ -48,7 +50,7 @@ with tempfile.NamedTemporaryFile("w", suffix=".lean", dir=".", delete=True) as f
     f.write("".join(lines))
     f.flush()
     out = subprocess.check_output(["lake", "env", "lean", f.name], text=True)
-print(out.strip())
+print(re.sub(r"\n\s+", " ", out).strip())
 PY
 ```
 
@@ -89,6 +91,8 @@ pdflatex -interaction=nonstopmode -halt-on-error erdos103_paper2.tex
 pdflatex -interaction=nonstopmode -halt-on-error erdos103_paper2.tex
 pdflatex -interaction=nonstopmode -halt-on-error erdos103_paper2.tex
 ```
+
+The final pass completes with **exit code 0**, **0 LaTeX warnings**, **0 undefined references**, **0 overfull boxes**, and **0 underfull boxes**.
 
 To verify standalone compilation of the deterministic arXiv tarball `paper2/erdos103_paper2_arxiv.tar.gz` in a clean temporary directory:
 
