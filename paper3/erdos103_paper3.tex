@@ -1,0 +1,691 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\emergencystretch=1.6em
+
+\hypersetup{
+  pdftitle={Two-Sided Bulk Hexagonal Crystallinity, Micro-Gap-Immune Contact Planarity, Symmetry and Topological Rigidity Obstructions, and Exponential Pocket-Switch Multiplicity for Erdos Problem 103},
+  pdfauthor={Mingyu Jeong},
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Area}{\operatorname{Area}}
+\newcommand{\Perim}{\operatorname{Perim}}
+\newcommand{\diamHull}{\operatorname{diamHull}}
+
+\title{\textbf{Two-Sided Bulk Hexagonal Crystallinity,\\
+Micro-Gap-Immune Contact Planarity,\\
+Symmetry and Topological Rigidity Obstructions, and\\
+Exponential Pocket-Switch Multiplicity for Erd\H{o}s Problem \#103}}
+
+\author{Mingyu Jeong\thanks{ORCID: \href{https://orcid.org/0009-0004-7781-2004}{0009-0004-7781-2004}. Repository and Lean~4 (\texttt{v4.36.0}) formalization: \url{https://github.com/rathmango/erdos-103} (anchored at audited Cycle~25 commit \texttt{e7c36b6}). Companion Paper~1: Zenodo \texttt{10.5281/zenodo.24679838}, Palomar Registry \texttt{PALOMAR-2026-11-30-000030}; Companion Paper~2: Zenodo \texttt{10.5281/zenodo.24742542}.}}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each integer $n \ge 0$, let $D(n)$ be the minimum Euclidean diameter among all $n$-point sets $A \subset \R^2$ with minimum pairwise distance at least $1$, let $h(n) \in \N \cup \{\infty\}$ denote the number of $E(2)$-congruence classes of $n$-point diameter minimisers, and let $c_n := \sqrt{\frac{2\sqrt{3}}{\pi}\,n} - D(n)$ denote the second-order diameter defect relative to the Thue hexagonal benchmark. \textbf{Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, eventual $h(n) \ge 2$, and exact values of $D(n)$ for all $n \ge 9$ remain unconditionally open.}
+
+Presenting \textbf{110 new machine-checked theorems} with distinct comparator targets and statements from our first two companion papers~\cite{JeongPaper1,JeongPaper2} ($25$ and $54$ theorems), while building on earlier results from both, we formalize all 15 \texttt{sorry}-free Lean~4 (\texttt{v4.36.0} + Mathlib) modules added in Cycles~21--25 ($15{,}720$ new lines, $49$ \texttt{sorry}-free \texttt{Erdos103/*.lean} modules total; zero warnings, zero \texttt{native\_decide}, zero \texttt{set\_option maxHeartbeats}, verified across six kernel checks against a self-contained Mathlib-only specification \texttt{ChallengePaper3.lean} using strictly \texttt{[propext, Quot.sound, Classical.choice]}). We bridge macroscopic packing stability to mesoscopic hexagonal crystallization, symmetry breaking, contact-graph topology, and combinatorial pocket multiplicity across four pillars:
+\begin{enumerate}
+  \item \textbf{Two-sided $\Theta(\sqrt{n})$ bulk crystallinity ($\forall n \ge 3$), micro-gap-immune planarity, and eventual $K_3$ fracture:} Truncated open Voronoi cells inside $B(p, 1/\sqrt{3})$ carry universal area $\ge \frac{\sqrt{3}}{2}$ and jump strictly by $+\frac{1}{92}$ ($\eta = \frac{1}{10}$) and $+\frac{1}{36}$ ($\eta = \frac{1}{7}$) outside the $(1+\eta)$-hexagonal bulk $A_{6,\eta}$. Paired with Chebyshev $(1 - 3\eta)$ diameter shrinking, for every $n \ge 3$ this yields two-sided $\Theta(D)$ defect laws $(\frac{\pi}{5} + \frac{\pi}{\sqrt{3}}c_n)D - 1 \le |A \setminus A_{6,1/10}| \le 475\,D$ and $(\frac{\pi}{14} + \frac{\pi}{\sqrt{3}}c_n)D - 1 \le |A \setminus A_{6,1/7}| \le 190\,D$ and a two-sided $3n - \Theta(D)$ near-unit Harborth edge sandwich, alongside crossing-free planarity of $E_\eta(A)$ for all $(1+\eta)^2 < 2$, isometric $A_2$ embedding of every edge-sharing $K_3$ domain, and, for all sufficiently large $n$, mandatory $\ge \frac{3}{500}\sqrt{n}$ fracture outside every single $K_3$ domain.
+  \item \textbf{Local Weyl equidistribution, global covering radius, 2D cable spanning, and symmetry obstructions ($\forall n \ge 3$, unconditional):} Every closed disk $\overline{B}(z, r)$ obeys the Weyl upper bound and every open disk $B(z, r)$ ($r \ge 1$) with $\overline{B}(z, r - 1) \subseteq \diamHull(A)$ obeys the matching Weyl lower bound, giving global covering radius $< 8\sqrt{D(n)} + 1$ on $\diamHull(A)$ with zero $h(n) < \infty$ assumption; active diametral cables span $\R^2$ ($|E_{\mathrm{diam}}(A)| \ge 2$); Lubachevsky--Graham \texttt{CurvedHex} is optimal at $k = 1$ ($n = 7$, bracketing open $k \in \{2,3,4,5\}$ alongside $k \ge 6$ refutation); and central symmetry forces identically zero centered odd support harmonics ($\tilde{g}_P \equiv 0$), while $C_6$/$D_6$ symmetry forces $n \bmod 6 \in \{0, 1\}$, ruling out $D_6$ symmetry for $4/6$ of all integers.
+  \item \textbf{Topological connectivity, cut/bridge/antipodal obstructions, degree-3 forests, and $+3$ Maxwell bounds ($h(n) < \infty$):} Rational $SO(2)$ Cayley hinge rotations and a continuous alternating chord-crossing theorem (proved without algebraic topology) establish universal pairwise-reachability unit-graph connectivity ($\forall n \in \N$, vacuously for $n \le 1$), opposite-sign cross-diametral torques across every unit cut-vertex and across unit bridges (with $\ge 2$ cross cables for $n \ge 3$, strict hinge signs when $|A_2| \ge 2$, and exterior-ray obstructions when $\lambda > 0$ or $|A_2| \ge 2$), exact triangle conservation $3|T_1| + \sum(6 - d_1) + |E_b| + 2|E_0| = 6n$, strict forest acyclicity of interior degree-3 sites, straight-chain releases at $d_1 \le 3$, and the sharpened Maxwell--Harborth sandwich $2n - 2\pi D + 1 \le |E_{\mathrm{unit}}| < 3n - \frac{\pi}{2\sqrt{3}}(1 + 2c_n)D + 1$.
+  \item \textbf{Fixed-hull pocket-switch multiplicity and quarantined Cycles~21--25 empirical synthesis:} For $n \ge 3$ and $A \in \mathcal{M}_n$, any decoupled $k$-pocket interior family (\texttt{IsPocketSwitchFamily}) forces $\prod_{i=0}^{k-1} |F_i| \le 2|\ext(A)|\,h(n)$, and when $|F_i| \ge 2$ ($\forall i$) gives $2^k \le 2|\ext(A)|\,h(n)$ (and $2^k \le 2\pi D(n)\,h(n)$ for $h(n) < \infty$). Outside Lean (strictly quarantined, no claim of global optimality, \texttt{confirm\_peeks} $= 1$ untouched), audited computations close Stage~2 on $n = 697$ (\texttt{c2}) via exact Weyl/Fraction self-stress (\texttt{[E-hp]}), beat all tested $D_6$ records at $n = 1483$ ($c \ge 0.324972$ vs.\ $\le 0.315811$ \texttt{[V]}), reveal $[98.835\%, 99.996\%]$ odd-harmonic support-function power share across all 10 unconstrained packings \texttt{[V]}, and certify exact $2^3 = 8$ ($n = 217$, $8/8$) and $2^6 = 64$ ($n = 506$, $64/64$) pairwise non-congruent normalized near-minimiser realizations of \texttt{IsPocketSwitchFamily} \texttt{[V]}.
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 52C15, 52C10, 52A40, 52C25. \quad \textbf{arXiv:} \texttt{math.MG}, \texttt{math.CO}, \texttt{math.OC}.
+
+\section{Introduction, Attribution Ledger, and Mesoscopic Thesis}
+\label{sec:intro}
+
+Let $\mathcal{S}_n$ denote the family of $n$-point subsets $A \subset \R^2$ satisfying $\|p - q\| \ge 1$ for all distinct $p, q \in A$, let $D(n) := \inf_{A \in \mathcal{S}_n} \diam(A)$, let $\mathcal{M}_n := \{A \in \mathcal{S}_n : \diam(A) = D(n)\}$, and let $h(n) := |\mathcal{M}_n / {\cong}| \in \N \cup \{\infty\}$ count the congruence classes of $n$-point diameter minimisers modulo the full planar isometry group $E(2)$ (including reflections). Erd\H{o}s~\cite{Erdos1994} (Problem~\#103; see also~\cite{ErdosProblems103,FormalConjectures}) asked whether $\lim_{n\to\infty} h(n) = \infty$, noting that even eventual $h(n) \ge 2$ was open. Beyond Bateman and Erd\H{o}s~\cite{BatemanErdos1951} ($D(n)$ and $h(n) = 1$ for $n \le 7$) and Bezdek and Fodor~\cite{BezdekFodor1999} ($D(8) = \frac{1}{2\sin(\pi/14)}$, whence $h(8) = \infty$), \textbf{exact values of $D(n)$ remain open for every $n \ge 9$, and Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, and eventual $h(n) \ge 2$ remain unconditionally open.}
+
+In Paper~1~\cite{JeongPaper1} ($25$ theorems, \texttt{PALOMAR-2026-11-30-000030}), we formalized the sharp onset threshold $\min\{n : h(n) \ge 2\} = 8$, exact $n = 48$ algebraic twins, conditional lattice dichotomies, interior degree $\ge 3$ caging, and the Lubachevsky--Graham~\cite{LubachevskyGraham1997} $6k$-gon family with $k \ge 8$ refutation. In Paper~2~\cite{JeongPaper2} ($54$ disjoint theorems, Zenodo \texttt{10.5281/zenodo.24742542}), we established two-sided bounds on the second-order diameter defect
+\[
+  c_n := \sqrt{\frac{2\sqrt{3}}{\pi}\,n} - D(n)
+\]
+relative to Thue's benchmark~\cite{Thue1892}---specifically $c_n \le \frac{\sqrt{3}}{2} + \frac{3}{16\,D(n)}$ via Oler's sharp inequality~\cite{Oler1961,FolkmanGraham1969,Groemer1960} (sharpening~\cite{BondarenkoHardinSaff2014}) and $\liminf c_n \ge \frac{1}{250}$ via a constructive six-sector armchair strip packing---thereby proving unconditional all-lattice exclusion~\cite{Schurmann2002,Schurmann2006}, uniform $\frac{3}{500}\sqrt{n}$ off-lattice defects, $O(D^{1/2})$ Steiner annular circularity~\cite{Hurwitz1902,BonnesenFenchel1934}, complete $k \ge 6$ $6k$-gon refutation, $n \ge 3$ plateau elimination, and first/second-order local tensegrity jamming~\cite{ConnellyWhiteley1996,Donev2004} under $h(n) < \infty$.
+
+\subsection{Four Open Structural Questions Resolved in Paper 3}
+
+Paper~2 left four mesoscopic and combinatorial questions unanswered:
+\begin{enumerate}
+  \item \emph{Bulk crystallinity vs.\ defect scaling and micro-gaps:} Knowing that $\ge \frac{3}{500}\sqrt{n}$ sites lie off any single lattice does not show that the remaining $n - O(\sqrt{n})$ bulk sites must still form hexagonal $6$-coordinated shells, nor whether contact-graph planarity and Harborth-type edge bounds~\cite{Harborth1974} survive numerical or geometric micro-gaps $1 \le \|p - q\| \le 1 + \eta$. Section~\ref{sec:bulk} resolves both unconditionally for every $n \ge 3$ via two-sided $\Theta(D) = \Theta(\sqrt{n})$ bulk hexagonal defect laws and $(1+\eta)^2 < 2$ near-unit planarity, and combines single-$A_2$ $K_3$-domain embedding with Paper~2's $\frac{3}{500}\sqrt{n}$ lattice-defect theorem to deduce, for all sufficiently large $n$, mandatory $\ge \frac{3}{500}\sqrt{n}$ fracture outside every single edge-sharing $K_3$ domain.
+  \item \emph{Unconditional equidistribution, cable spanning, and symmetry breaking:} Paper~2~\cite{JeongPaper2} bounded cavities in $\diamHull(A)$ and established its diametral-cable lower bounds $|\ext(A)| \le 2|E_{\mathrm{diam}}(A)|$ and $n \le 576\,|E_{\mathrm{diam}}(A)|^4$ only under $n \ge 4$ and $h(n) < \infty$ (its unconditional fourth-power bound $n \le 36\,|\ext(A)|^4$ controls extreme vertices rather than cables; cf.~\cite{HopfPannwitz1934} for $|E_{\mathrm{diam}}(A)| \le n$). Section~\ref{sec:weyl-sym} proves unconditional two-sided local Weyl ball-counting, global covering radius $< 8\sqrt{D(n)} + 1$, unconditional 2D spanning of active diametral cables ($|E_{\mathrm{diam}}(A)| \ge 2$ for all $n \ge 3$, with no $h(n) < \infty$ hypothesis), conditional $\Omega(D^{1/2})$ sagitta bounds, exact $k = 1$ optimality of \texttt{CurvedHex} (via Paper~1's $D(7) = 2$), identical vanishing of centered odd support harmonics under central symmetry, and $n \bmod 6 \in \{0, 1\}$ quantization for $C_6$/$D_6$ symmetry.
+  \item \emph{Global connectivity, cut/bridge/antipodal obstructions, and interior degree-3 forests:} Under $h(n) < \infty$, Section~\ref{sec:topology} upgrades local vertex jamming~\cite{Maxwell1864,RothWhiteley1981} to universal pairwise-reachability connectivity of the unit-strut graph $(A, E_{\mathrm{unit}}(A))$, opposite-sign cross-diametral torque laws across every unit cut-vertex and across unit bridges ($\ge 2$ cross cables for $n \ge 3$, strict hinge signs when $|A_2| \ge 2$, and exterior-ray obstructions when $\lambda > 0$ or $|A_2| \ge 2$), unconditional $h(n) = \infty$ releases from one-sided antipodal or collinear ($\ge 2$) unit stars, strict forest acyclicity of interior degree-3 sites, exact triangle-degree conservation, and a $+3$-sharpened Maxwell--Harborth unit-strut sandwich.
+  \item \emph{Discrete exponential multiplicity from decoupled interior pockets:} Whereas Papers~1--2 studied infinite-multiplicity releases ($h(n) = \infty$, i.e., infinitely many pairwise incongruent diameter minimisers), isolated $48$-site twins and $61$-site triplets in~\cite{JeongPaper1} (whose exact equal-diameter noncongruence is unconditional while the induced lower bounds on $h(48), h(61)$ are conditional on global optimality of the candidate diameter), or $6k$-gon shell permutations (refuted for $k \ge 6$ in~\cite{JeongPaper2}), Section~\ref{sec:pockets} proves that for $n \ge 3$ and $A \in \mathcal{M}_n$, $k$ pairwise $\ge 1$-separated interior binary pockets ($|F_i| \ge 2$) inside a shared extreme-point shell force $2^k \le 2|\ext(A)|\,h(n)$ (and $\le 2\pi D(n)\,h(n)$ for $h(n) < \infty$), realized on normalized near-minimisers in Section~\ref{sec:empirical} by exact $8/8$ ($n = 217$) and $64/64$ ($n = 506$) pocket families alongside universal ($[98.835\%, 99.996\%]$) odd-harmonic support-function dominance.
+\end{enumerate}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4.8pt}
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabular}{p{0.22\textwidth}p{0.58\textwidth}p{0.13\textwidth}}
+    \toprule
+    \textbf{Category} & \textbf{Mathematical / Computational Content and Primary Attribution} & \textbf{Status} \\
+    \midrule
+    \textbf{I. Classical ideas refined \& formalized in Lean~4} &
+    $\bullet$ Fejes T\'oth~\cite{FejesToth1953} Voronoi packing method, sharpened to truncated open cells $V_{1/\sqrt{3}}(p)$ with universal floor $\frac{\sqrt{3}}{2}$ and strict $+\frac{1}{92}$ ($\eta=\frac{1}{10}$), $+\frac{1}{36}$ ($\eta=\frac{1}{7}$) non-hexagonal area excesses (\texttt{BulkCrystallinity\allowbreak AndDefectScaling.lean}). \newline
+    $\bullet$ Harborth~\cite{Harborth1974} and Heitmann--Radin~\cite{HeitmannRadin1980} unit-contact edge, degree-6 $A_2$ star, and triangle conservation laws, extended via Oler~\cite{Oler1961,FolkmanGraham1969,Groemer1960} to defect-sensitive and micro-gap-immune $3n - \Theta(D)$ sandwiches (\texttt{UnitContact*}, \texttt{NearPlanarity*}, \texttt{K3Domains*}, \texttt{TriangleConservation*}). \newline
+    $\bullet$ Hurwitz~\cite{Hurwitz1902} / Bonnesen--Fenchel~\cite{BonnesenFenchel1934} support-function theory: $\tilde{g}_P \equiv 0$ and concentric circular hull trapping under central symmetry (\texttt{ChiralWidth\allowbreak AndSymmetryObstruction.lean}). \newline
+    $\bullet$ Maxwell~\cite{Maxwell1864} / Roth--Whiteley~\cite{RothWhiteley1981} / Connelly--Whiteley~\cite{ConnellyWhiteley1996} framework rigidity: $\dim V_{\mathrm{flex}} \ge 3$, $2|A|-3$ active-edge bound, and $+3$-sharpened Maxwell--Harborth sandwich (\texttt{Infinitesimal\allowbreak RigidityAndSharpMaxwell.lean}). &
+    Lean~4 \texttt{[V]} \newline ($0$ \texttt{sorry}, 6 kernel checks) \\
+    \midrule
+    \textbf{II. New quantitative Lean~4 theorems \& Paper~1--2 extensions (Cycles~21--25)} &
+    \raggedright\arraybackslash
+    $\bullet$ Two-sided $\Theta(D)$ bulk hexagonal defect sandwiches ($\forall n \ge 3$, $\eta = \frac{1}{10}, \frac{1}{7}$), Chebyshev $(1-3\eta)$ diameter shrinking, $O(\eta)$ hexagonal orbit stability, sharp $(1+\eta)^2 < 2$ planarity ($4 \le d_1^2 + d_2^2$), isometric $A_2$ embedding of $K_3$ domains, and eventual ($\forall^\infty n$, via Paper~2's lattice-defect bound) $\ge \frac{3}{500}\sqrt{n}$ $K_3$-domain fracture. \newline
+    $\bullet$ Unconditional Weyl ball-counting, $< 8\sqrt{D}+1$ global covering radius on $\diamHull(A)$ (via Paper~2's Steiner inner disk), unconditional 2D cable spanning ($|E_{\mathrm{diam}}| \ge 2$, via Paper~2's blocking stress), $k=1$ \texttt{CurvedHex} optimality (via Paper~1's $D(7)=2$), and $n \bmod 6 \in \{0, 1\}$ $C_6$/$D_6$ quantization. \newline
+    $\bullet$ Universal unit-graph connectivity under $h(n) < \infty$ ($\forall n \in \N$, via rational $SO(2)$ Cayley rotation and alternating chord-crossing without algebraic topology), cut-vertex and bridge ($\ge 2$ cables for $n \ge 3$; hinge signs for $|A_2|\ge 2$; ray obstructions for $\lambda > 0 \lor |A_2|\ge 2$) cross-cable laws, $p \in \ext(A) \iff N_D(p) \neq \emptyset$, exact triangle conservation, interior degree-3 forest acyclicity, and antipodal/collinear straight-chain $h(n)=\infty$ releases. \newline
+    $\bullet$ Fixed-hull \texttt{IsPocketSwitchFamily} bounds ($n \ge 3, A \in \mathcal{M}_n$): $\prod |F_i| \le 2|\ext(A)|\,h(n)$ and ($|F_i| \ge 2$) $2^k \le 2\pi D(n)\,h(n)$ ($h(n) < \infty$), plus infinite single-pocket release. &
+    Lean~4 \texttt{[V]} \newline ($0$ \texttt{sorry}, 6 kernel checks) \\
+    \midrule
+    \textbf{III. Quarantined empirical audits (outside Lean)} &
+    $\bullet$ Cycle~21 exact Weyl/Fraction Stage-2 closure of $n = 697$ (\texttt{c2}) (\texttt{[E-hp]}, linear sub-certificates \texttt{[V]}) and pure-translational $K_3$ stacking-fault anatomy. \newline
+    $\bullet$ Cycles~22--25 exact \texttt{[V]} defect lower-bound records ($n \in \{506, 697, 1165, 1261, 1395, 1483, 1573\}$), beating all tested $D_6$ records at $n = 1483$ (\texttt{Gate 24B [V]}) and narrowing the $n = 1573$ cliff (\texttt{Gate 25B [V/E]}). \newline
+    $\bullet$ Cycle~25 exact normal-arc Fourier spectra ($[98.835\%, 99.996\%]$ odd-harmonic inversion-asymmetry dominance vs.\ $0\%$ on $D_6$ \texttt{[V]}) and exact $8/8$ ($n=217$) and $64/64$ ($n=506$) normalized \texttt{IsPocketSwitchFamily} realizations \texttt{[V]}. &
+    \texttt{[V]}, \texttt{[V/E]}, \newline \texttt{[E]}, \texttt{[E-hp]} \newline (outside Lean) \\
+    \midrule
+    \textbf{IV. Open status} &
+    Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, eventual $h(n) \ge 2$, and exact values of $D(n)$ for all $n \ge 9$. &
+    \textbf{OPEN} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Attribution and epistemic ledger separating refined classical techniques, new Lean~4 theorems (110 compared statements in \texttt{ChallengePaper3.lean}), quarantined Cycles~21--25 computational audits, and open problems.}
+  \label{tab:attribution}
+\end{table}
+
+\paragraph{Notation.}
+For finite $A \subset \R^2$ and $\eta \ge 0$, write $\ext(A) := \{v \in A : v \notin \conv(A \setminus \{v\})\}$, $N_\eta(p) := \{q \in A \setminus \{p\} : \|p - q\| \le 1 + \eta\}$ ($N_1(p) := N_0(p)$), $E_\eta(A)$ for unordered pairs in $A$ at distance $\in (0, 1 + \eta]$ ($E_{\mathrm{unit}}(A) := E_0(A)$), $A_{6,\eta} := \{p \in A : |N_\eta(p)| = 6\}$ ($A_6 := A_{6,0}$), $A_{\ge 5,\eta}$ and $A_{\le 4,\eta}$ analogously, $N_D(p)$ and $E_{\mathrm{diam}}(A)$ for diametral partners and cables, and $T_1(A)$ for unit equilateral triangles in $A$. In \texttt{ChallengePaper3.lean}, $h(n) = \infty$ (\texttt{h n = $\top$} in $\N \cup \{\infty\}$) asserts infinitely many pairwise $E(2)$-incongruent $n$-point diameter minimisers, and \texttt{Paper3.HullPoly A m} denotes a counterclockwise enumeration of $\ext(A)$ ($m \ge 3$); its inhabitance at $m = |\ext(A)|$ is certified directly inside the existential conjuncts of Theorems~\ref{thm:planarity-k3}(4) and~\ref{thm:weyl-sym}(5) below.
+
+\section{Two-Sided Bulk Hexagonal Crystallinity, Near-Unit Planarity, and \texorpdfstring{$K_3$}{K3} Domain Fracture}
+\label{sec:bulk}
+
+\begin{theorem}[Unconditional two-sided $\Theta(D)$ bulk hexagonal crystallinity and Harborth edge sandwich]
+\label{thm:bulk-crystal}
+\emph{(Formalized in \textup{\texttt{BulkCrystallinity\allowbreak AndDefectScaling.lean}}, \textup{\texttt{Approximate\allowbreak Hexagon\allowbreak Stability.lean}}, and \textup{\texttt{UnitContact\allowbreak AndDegreeBounds.lean}}.)}
+Let $A \subset \R^2$ be a finite unit-separated set; for each $p \in A$ let $V_{1/\sqrt{3}}(p) := \{x \in \R^2 : \|x - p\| < 1/\sqrt{3},\ \forall q \in A \setminus \{p\},\, \|x - p\| < \|x - q\|\}$ be its truncated open Voronoi cell.
+\begin{enumerate}
+  \item \textbf{Local coordination caps and $O(\eta)$ hexagonal orbit stability:} Every $p \in A$ satisfies $|\{q \in A \setminus \{p\} : \|p - q\| < 2/\sqrt{3}\}| \le 7$, and $|N_\eta(p)| \le 6$ for all $0 \le \eta \le \frac{1}{7}$. If $0 \le \eta \le \frac{1}{10}$ and $p \in A_{6,\eta}$, then $N_\eta(p) = \{v_0, \dots, v_5\}$ satisfies $\|(v_j - p) - \operatorname{rot}_{60}^j(v_0 - p)\| \le 12\eta$ and $1 \le \|v_j - v_{(j+1)\bmod 6}\| \le 1 + 13\eta$ for all $j \in \{0,\dots,5\}$ (reducing at $\eta = 0$ to an exact unit regular hexagon isometric to a subset of $A_2$).
+  \item \textbf{Universal truncated Voronoi floor and strict non-hexagonal area jump:} For every $p \in A$ (including frontier and extreme vertices), $\vol(V_{1/\sqrt{3}}(p)) \ge \frac{\sqrt{3}}{2}$. Moreover,
+  \begin{align*}
+    p \in A \setminus A_{6,1/10} &\implies \vol\bigl(V_{1/\sqrt{3}}(p)\bigr) \ge \frac{\sqrt{3}}{2} + \frac{1}{92}, \\
+    p \in A \setminus A_{6,1/7} &\implies \vol\bigl(V_{1/\sqrt{3}}(p)\bigr) \ge \frac{\sqrt{3}}{2} + \frac{1}{36}.
+  \end{align*}
+  \item \textbf{Chebyshev $(1 - 3\eta)$ diameter shrinking:} Whenever $\forall x, y \in A,\, \|x - y\| \le D$ and $0 \le \eta \le \frac{1}{7}$, every $p_1, p_2 \in A_{6,\eta}$ satisfies $\|p_1 - p_2\| \le D - \sqrt{3}(1 - 3\eta)$ (with exact $\eta = 0$ bounds $\|p_1 - p_2\| \le D - \sqrt{3}$ on $A_6$ and $\|p_1 - p_2\| \le D - 1$ on $A_{\ge 5,0}$).
+  \item \textbf{Unconditional two-sided $\Theta(D)$ defect and $1 - O(n^{-1/2})$ crystallinity ($\forall n \ge 3$, zero $h(n) < \infty$):} For every $n \ge 3$ and every $A \in \mathcal{M}_n$ with $D = D(n)$ and $c = c_n$:
+  \begin{align*}
+    \Bigl(\frac{\pi}{2} - 3\pi\eta + \frac{\pi}{\sqrt{3}}\,c\Bigr)D - 1 &\le |A \setminus A_{6,\eta}| \qquad (0 \le \eta \le \tfrac{1}{7}), \\
+    \Bigl(\frac{\pi}{5} + \frac{\pi}{\sqrt{3}}\,c\Bigr)D - 1 &\le |A \setminus A_{6,1/10}| \le 92\Bigl(\frac{\pi}{\sqrt{3}} + \frac{\pi^2}{3} - \frac{\pi}{2}\,c\Bigr)D \le 475\,D, \\
+    \Bigl(\frac{\pi}{14} + \frac{\pi}{\sqrt{3}}\,c\Bigr)D - 1 &\le |A \setminus A_{6,1/7}| \le 36\Bigl(\frac{\pi}{\sqrt{3}} + \frac{\pi^2}{3} - \frac{\pi}{2}\,c\Bigr)D \le 190\,D,
+  \end{align*}
+  so $|A_{6,1/10}| \ge n - 475\,D$ and $|A_{6,1/7}| \ge n - 190\,D$ (moreover $|A_{6,\eta}| \le n - (\frac{\pi}{2} + \frac{\pi}{\sqrt{3}}c - \frac{10\pi}{\sqrt{3}}\eta)D + 1$ for $0 \le \eta \le \frac{1}{10}$, giving $|A_6| \le n - (\frac{\pi}{2} + \frac{\pi}{\sqrt{3}}c)D + 1$ and $|A_{\le 4,0}| > \pi(\frac{1}{\sqrt{3}} - \frac{1}{2} + \frac{c}{\sqrt{3}})D - 1$ at $\eta = 0$).
+  \item \textbf{Unconditional two-sided $3n - \Theta(D)$ near-unit Harborth sandwich ($\forall n \ge 3$):}
+  \[
+    3n - 1425\,D \le |E_{1/10}(A)| < 3n - \Bigl(\frac{\pi(2\sqrt{3} - 3)}{20} + \frac{\pi}{\sqrt{3}}\,c\Bigr)D + 1,
+  \]
+  and for every $0 \le \eta \le \frac{1}{10}$, $|E_\eta(A)| < 3n - \bigl(\frac{\pi}{2\sqrt{3}}(1 + 2c) - \frac{7\pi}{\sqrt{3}}\eta\bigr)D + 1$ (specializing at $\eta = 0$ to $|E_{\mathrm{unit}}(A)| < 3n - \frac{\pi}{2\sqrt{3}}(1 + 2c)D + 1$).
+\end{enumerate}
+\end{theorem}
+
+The second theorem of this section collects the contact-planarity and $K_3$-domain results of \texttt{NearPlanarityAndHarborthStability.lean}, \texttt{UnitContactAndDegreeBounds.lean}, and \texttt{K3DomainsAndCrystallinity.lean}.
+
+\begin{theorem}[Micro-gap-immune contact planarity and mandatory $K_3$ domain fracture]
+\label{thm:planarity-k3}
+Let $A \subset \R^2$ be a finite unit-separated set.
+\begin{enumerate}
+  \item \textbf{Sharp crossing-segment sum-of-squares law and $(1+\eta)^2 < 2$ planarity:} Any two intersecting vertex-disjoint closed segments $[p_1, q_1], [p_2, q_2]$ (or intersecting nondegenerate open segments with $p_1 \neq q_1$, $p_2 \neq q_2$, $\{p_1, q_1\} \neq \{p_2, q_2\}$) with endpoints in $A$ satisfy
+  \begin{equation}
+    \|p_1 - q_1\|^2 + \|p_2 - q_2\|^2 \ge 4,
+    \label{eq:crossing4}
+  \end{equation}
+  achieved with equality by the diagonals of the unit square. Consequently, for every $\eta \ge 0$ with $(1 + \eta)^2 < 2$ ($\eta < \sqrt{2} - 1 \approx 0.4142$), the near-unit graph $(A, E_\eta(A))$ is strictly planar: distinct edges have disjoint open segments, and vertex-disjoint edges have disjoint closed segments (specializing at $\eta = 0$ via $E_0(A) = E_{\mathrm{unit}}(A)$).
+  \item \textbf{Frontier degree cap and $(1+\eta)$ shrinking:} For all $0 \le \eta \le \frac{1}{7}$, every $p \in A \cap \partial\conv(A)$ satisfies $|N_\eta(p)| \le 4$ (and $2|E_{\mathrm{unit}}(A)| \le 6|A| - 3|\ext(A)|$ when $A$ is non-collinear), every $p_1, p_2 \in A_{\ge 5,\eta}$ satisfies $\|p_1 - p_2\| \le D - 1 + 4\eta$ whenever $\forall x, y \in A,\, \|x - y\| \le D$, and every $A \in \mathcal{M}_n$ ($n \ge 3$) satisfies $|A_{\le 4,\eta}| > \pi(\frac{1}{\sqrt{3}} - \frac{1}{2} + \frac{c_n}{\sqrt{3}} - \frac{4}{\sqrt{3}}\eta)D(n) - 1$ (whose leading coefficient is strictly positive whenever $c_n > \frac{\sqrt{3}}{2} - 1 + 4\eta$).
+  \item \textbf{Rigid $A_2$ embedding and mandatory $\Omega(\sqrt{n})$ fracture of $K_3$ domains:} Any two distinct unit triangles $T_1 = \{p,q,r_1\}, T_2 = \{p,q,r_2\} \in T_1(A)$ sharing edge $pq$ satisfy $r_1 + r_2 = p + q$ and $\|r_1 - r_2\| = \sqrt{3}$, so every edge-sharing connected component $\mathrm{k3Domain}(A, T_0)$ ($T_0 \in T_1(A)$) embeds isometrically into $A_2$. Unconditionally for all sufficiently large $n$, every $A \in \mathcal{M}_n$ and every $T_0$ satisfy
+  \[
+    \bigl|A \setminus \mathrm{k3Domain}(A, T_0)\bigr| \ge \frac{3}{500}\sqrt{n}
+    \qquad (\text{in particular } \mathrm{k3Domain}(A, T_0) \neq A),
+  \]
+  meaning at least $\frac{3}{500}\sqrt{n}$ sites lie outside \emph{every single} $K_3$ domain (without requiring those external sites themselves to belong to other $K_3$ domains).
+  \item \textbf{Empty unit triangles and area packing:} Every $T \in T_1(A)$ satisfies $\conv(T) \cap A = T$, distinct $T_1, T_2 \in T_1(A)$ have disjoint open interiors, and whenever $A$ is non-collinear there exists $P \in \texttt{HullPoly}(A, |\ext(A)|)$ (and for every $P \in \texttt{HullPoly}(A, m)$) such that $\frac{\sqrt{3}}{4}|T_1(A)| \le \Area(P)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92, >=Stealth]
+    % Panel (a): Truncated Voronoi Cell & Area Jump
+    \begin{scope}[shift={(-4.35,0)}]
+      \fill[blue!6] (0,0) circle (1.90);
+      \draw[dashed, blue!65!black, thick] (0,0) circle (1.90);
+      % Regular hexagon reference (area sqrt(3)/2)
+      \draw[densely dotted, gray!75, thick]
+        (0:1.90) -- (60:1.90) -- (120:1.90) -- (180:1.90) -- (240:1.90) -- (300:1.90) -- cycle;
+      % Non-hexagonal 5-cap cell leaving extra sector wedge (+1/92 or +1/36)
+      \fill[orange!26] (42:1.65) -- (42:1.90) arc[start angle=42, end angle=112, radius=1.90] -- (112:1.65) -- cycle;
+      \draw[thick, orange!85!black] (42:1.90) arc[start angle=42, end angle=112, radius=1.90];
+      % 5 Voronoi bisector chords
+      \foreach \ang in {0, 145, 205, 265, 322} {
+        \draw[thick, black] ({\ang-26}:1.88) -- ({\ang+26}:1.88);
+      }
+      \fill (0,0) circle (1.8pt) node[below right=-1pt, font=\scriptsize] {$p$};
+      \draw[<->, thin, blue!70!black] (0,0) -- (212:1.90)
+        node[midway, above left=-2pt, font=\scriptsize] {$\frac{1}{\sqrt{3}}$};
+      \node[orange!80!black, font=\scriptsize, align=center] at (0.42,2.38)
+        {$p \notin A_{6,\eta}$ ($|N_\eta(p)|\le 5$):\\excess $+\frac{1}{92}$ ($\eta{=}\frac{1}{10}$), $+\frac{1}{36}$ ($\eta{=}\frac{1}{7}$)};
+      \draw[->, thin, orange!80!black] (0.25,2.04) -- (75:1.80);
+      \node[gray!60!black, font=\scriptsize] at (0.18,0.58) {$\vol \ge \frac{\sqrt{3}}{2}$ ($\forall p \in A$)};
+      \node[font=\scriptsize, align=center] at (0,-2.52) {(a) Truncated Voronoi cell $V_{1/\sqrt{3}}(p)$:\\strict area jump caps $|A \setminus A_{6,\eta}| \le O(D)$};
+    \end{scope}
+
+    % Panel (b): Sharp (1+eta)^2 < 2 planarity + K3 domain fracture
+    \begin{scope}[shift={(3.95,0.05)}]
+      % Left mini-diagram: Crossing chords unit square sharpness
+      \begin{scope}[shift={(-1.75,0.45)}]
+        \fill[red!6] (-0.85,-0.85) rectangle (0.85,0.85);
+        \draw[thick, gray!75] (-0.85,-0.85) rectangle (0.85,0.85);
+        \draw[thick, red!75!black] (-0.85,-0.85) -- (0.85,0.85);
+        \draw[thick, red!75!black] (-0.85,0.85) -- (0.85,-0.85);
+        \foreach \xx/\yy in {-0.85/-0.85, 0.85/-0.85, 0.85/0.85, -0.85/0.85} {
+          \fill (\xx,\yy) circle (1.8pt);
+        }
+        \node[font=\scriptsize, align=center, red!75!black] at (0,1.25)
+          {$d_1^2 + d_2^2 \ge 4$\\sharp at $\sqrt{2}$};
+        \node[font=\scriptsize, gray!70!black] at (0,-1.15) {$\eta < \sqrt{2}-1$};
+      \end{scope}
+
+      % Right mini-diagram: Two fractured K3 domains inside hull
+      \begin{scope}[shift={(1.35,0.20)}]
+        \draw[dashed, gray!70, thick] (0,0) circle (1.72);
+        % K3 Domain D0 (teal)
+        \fill[teal!18] (-1.20,0.65) -- (-0.55,0.65) -- (-0.875,1.21) -- cycle;
+        \fill[teal!18] (-0.55,0.65) -- (0.10,0.65) -- (-0.225,1.21) -- cycle;
+        \fill[teal!18] (-0.875,1.21) -- (-0.55,0.65) -- (-0.225,1.21) -- cycle;
+        \fill[teal!18] (-1.20,0.65) -- (-0.875,0.09) -- (-0.55,0.65) -- cycle;
+        \fill[teal!18] (-0.55,0.65) -- (-0.225,0.09) -- (0.10,0.65) -- cycle;
+        \fill[teal!18] (-0.875,0.09) -- (-0.55,0.65) -- (-0.225,0.09) -- cycle;
+        \draw[teal!75!black, thick]
+          (-1.20,0.65) -- (0.10,0.65) (-0.875,1.21) -- (-0.225,1.21) (-0.875,0.09) -- (-0.225,0.09)
+          (-0.875,1.21) -- (-1.20,0.65) -- (-0.875,0.09)
+          (-0.225,1.21) -- (-0.875,0.09) (0.10,0.65) -- (-0.225,1.21)
+          (0.10,0.65) -- (-0.225,0.09) (-0.225,1.21) -- (-0.55,0.65) -- (-0.875,1.21);
+        % K3 Domain D1 / external sites (purple)
+        \fill[purple!16] (0.32,-0.32) -- (0.97,-0.32) -- (0.645,-0.88) -- cycle;
+        \fill[purple!16] (0.32,-0.32) -- (0.645,0.24) -- (0.97,-0.32) -- cycle;
+        \draw[purple!75!black, thick]
+          (0.32,-0.32) -- (0.97,-0.32) -- (0.645,-0.88) -- cycle
+          (0.32,-0.32) -- (0.645,0.24) -- (0.97,-0.32);
+        \fill[purple!80!black] (-0.35,-0.85) circle (1.8pt);
+        \fill[purple!80!black] (-0.95,-0.55) circle (1.8pt);
+        \node[teal!75!black, font=\scriptsize] at (-0.42,1.95) {$\mathrm{k3Domain}(A,T_0)$};
+        \node[purple!80!black, font=\scriptsize, align=center] at (0.12,-1.96)
+          {$\ge \frac{3}{500}\sqrt{n}$ off-domain};
+      \end{scope}
+      \node[font=\scriptsize, align=center] at (-0.15,-2.57) {(b) Crossing-free $E_\eta(A)$ for $(1+\eta)^2 < 2$\\and mandatory fracture of every $K_3$ domain};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Mesoscopic bulk geometry (Theorems~\ref{thm:bulk-crystal}--\ref{thm:planarity-k3}): (a) strict Voronoi area excess outside $A_{6,\eta}$ combined with parallel-body cancellation bounds $|A \setminus A_{6,\eta}| = \Theta(D)$; (b) bilinear chord variance gives crossing-free planarity for all $0 \le \eta < \sqrt{2}-1$, while for large $n$ no single $K_3$ domain captures within $\frac{3}{500}\sqrt{n}$ of $A$.}
+  \label{fig:voronoi-planarity}
+\end{figure}
+
+\paragraph{Proof architecture for Section~\ref{sec:bulk}.}
+In \texttt{BulkCrystallinityAndDefectScaling.lean} (Figure~\ref{fig:voronoi-planarity}(a)), asymmetric-radius cosine bounds ($\cos\Delta \le \frac{5}{8}$ inside $B(p, 2/\sqrt{3})$ and $\cos\Delta \le 1 - \frac{1}{2(1+\eta)^2}$ on $N_\eta(p)$, evaluated against the heptagonal cubic $8t^3 + 4t^2 - 4t - 1 < 0$ at $t = \frac{79}{128}$) prove $|A \cap B(p, 2/\sqrt{3}) \setminus \{p\}| \le 7$ and $|N_\eta(p)| \le 6$ without calculus. Jung's three-line Voronoi-cap disjointness identity and cap-area convexity on $[0, \pi/6]$ yield $\vol(V_{1/\sqrt{3}}(p)) \ge \frac{\sqrt{3}}{2}$ for \emph{every} $p \in A$. When $p \notin A_{6,\eta}$, at most $5$ neighbors lie within $1 + \eta$ while at most $7$ affect $V_{1/\sqrt{3}}(p)$ at all, leaving an uncovered sector/cap area excess of at least $\frac{1}{92}$ ($\eta = \frac{1}{10}$) or $\frac{1}{36}$ ($\eta = \frac{1}{7}$). Covering $\bigcup_{p\in A} V_{1/\sqrt{3}}(p) \subseteq Q_{1/\sqrt{3}}$ by $\conv(A)$ ($\le \frac{\pi}{4}D^2$), $m$ outward edge strips ($\le \frac{\pi}{\sqrt{3}}D$), and $m$ open vertex balls of radius $1/\sqrt{3}$ ($\le \frac{\pi^2}{3}D$) cancels $\frac{\sqrt{3}}{2}n = \frac{\pi}{4}(D + c_n)^2$ identically and gives the $O(D)$ upper bounds of~(4). Conversely, the degree-5 Chebyshev identity $\cos(\pi - 5\beta) = \cos\beta\,(12s_0^2 - 16s_0^4 - 1) \ge \frac{\sqrt{3}}{2}(1 - 3\eta)$ ($s_0 = \frac{1}{2(1+\eta)}$) shrinks $\|p_1 - p_2\| \le D - s$ ($s := \sqrt{3}(1 - 3\eta)$) for all $p_1, p_2 \in A_{6,\eta}$; splitting at $s \le D$ (applying Paper~2's non-strict Oler bound $|S| \le \frac{\pi}{2\sqrt{3}}D_S^2 + \frac{\pi}{2}D_S + 1$, \texttt{card\_le\_sharp\_oler\_of\_diam\_le}, to $S = A_{6,\eta}$ with $D_S = D - s$) versus $s > D$ (where applying $\|x - x\| \le D - s < 0$ to any putative $x \in A_{6,\eta}$ against itself directly proves $A_{6,\eta} = \emptyset$ in \texttt{BulkCrystallinity\allowbreak AndDefectScaling.lean}, and the inequality is verified algebraically at $|A_{6,\eta}| = 0$) yields the matching $\Omega(D)$ lower bounds of~(4) and the two-sided $3n - \Theta(D)$ Harborth edge sandwich~(5) (while our universal strict Oler bound $|S| < \frac{\pi}{2\sqrt{3}}D_S^2 + \frac{\pi}{2}D_S + 1$ for $D_S \ge 1$, \texttt{card\_lt\_sharp\_oler\_of\_diam\_le}, drives the strict low-degree, Harborth upper, and Section~\ref{sec:weyl-sym} Weyl bounds). In \texttt{NearPlanarityAndHarborthStability.lean} (Figure~\ref{fig:voronoi-planarity}(b)), expressing an intersection point $x = (1-s)p_1 + s q_1 = (1-t)p_2 + t q_2$ via convex weights $(1-s)(1-t), st, (1-s)t, s(1-t)$ gives~\eqref{eq:crossing4} algebraically without trigonometry or topology.
+
+\section{Weyl Equidistribution, Covering Radius, Cable Spanning, and Symmetry Obstructions}
+\label{sec:weyl-sym}
+
+{\raggedright We next summarize the eighteen theorems proved across the three Lean~4 modules \texttt{WeylEquidistributionAndCavities.lean}, \texttt{UnconditionalCablesAndHullConstants.lean}, and \texttt{ChiralWidthAndSymmetryObstruction.lean}.\par}
+
+\begin{theorem}[Weyl ball-counting, covering radius, cable spanning, and symmetry]
+\label{thm:weyl-sym}
+The following equidistribution, covering, spanning, and symmetry properties hold:
+\begin{enumerate}
+  \item \textbf{Two-sided local Weyl ball-counting ($\forall n \ge 3$, unconditional):} Every finite unit-separated set $A \subset \R^2$ satisfies $|A \cap \overline{B}(z, r)| \le \frac{2\pi}{\sqrt{3}}r^2 + \pi r + 1$ ($\forall r \ge 0$), while translation-averaging on $A_2$ gives a unit-separated subset $S \subseteq \overline{B}(z, R)$ isometric to a subset of $A_2$ (lying in a translated copy $t + A_2$) with $|S| \ge \frac{2\pi}{\sqrt{3}}R^2$. Consequently, for every $n \ge 3$, $A \in \mathcal{M}_n$, $z \in \R^2$, and $r \ge 1$ with $\overline{B}(z, r - 1) \subseteq \diamHull(A)$ (where $\conv(A) \subseteq \diamHull(A)$ always),
+  \[
+    \frac{2\pi}{\sqrt{3}}(r - 1)^2 - \frac{\pi}{\sqrt{3}}\Bigl(\frac{\sqrt{3}}{2} - c_n\Bigr)D(n) - 1 < \bigl|A \cap B(z, r)\bigr|.
+  \]
+  \item \textbf{Unconditional interior cavity and global covering radius ($\forall n \ge 3$, zero $h(n) < \infty$):} Setting $\rho := \sqrt{\frac{1}{2}(\frac{\sqrt{3}}{2} - c_n)D(n) + \frac{\sqrt{3}}{2\pi}}$, any $z$ with $\overline{B}(z, \rho) \subseteq \diamHull(A)$ lies at distance $< 1 + \rho$ from some $x \in A$. Splitting directly at $D(n) \le 64$ (where $\|z - x\| \le D(n) \le 8\sqrt{D(n)}$ for every $x \in A$) and pulling back radially onto $\overline{B}(z_0, D(n)/2 - 4\sqrt{D(n)})$ inside Paper~2's unconditional Steiner inner disk when $D(n) > 64$ proves that \emph{every} $z \in \diamHull(A)$ satisfies $\min_{x\in A}\|z - x\| < 8\sqrt{D(n)} + 1$ (and $< 1 + 2(E_w + E_{\mathrm{out}} + \rho)$ whenever $E_w + E_{\mathrm{out}} + \rho \le D(n)/2$, where $E_{\mathrm{out}} := \frac{3\pi}{8}\sqrt{(\frac{\sqrt{3}}{2} - c_n)D(n) + \frac{\sqrt{3}}{\pi}}$ and $E_w := \frac{1}{2}\sqrt{2\pi(\frac{\sqrt{3}}{2} - c_n)D(n) + 2\sqrt{3}}$).
+  \item \textbf{Unconditional 2D cable spanning and conditional sagitta lower bounds:} Distinct cables in $E_{\mathrm{diam}}(A)$ are never parallel ($\det_2 \neq 0$). For every $n \ge 3$ and $A \in \mathcal{M}_n$ (with \emph{no} $h(n) < \infty$ hypothesis), the active diametral cables span $\R^2$ ($\forall u_\perp \neq 0,\ \exists \{p,q\} \in E_{\mathrm{diam}}(A),\ \langle p - q, u_\perp\rangle \neq 0$), so $|E_{\mathrm{diam}}(A)| \ge 2$ (sharp at $n = 4$). Under $h(n) < \infty$, setting $L_{\mathrm{lb}} := \pi D(n) - 2\pi(\frac{\sqrt{3}}{2} - c_n) - \frac{2\sqrt{3}}{D(n)}$,
+  \[
+    |\ext(A)| > \frac{L_{\mathrm{lb}}}{2\sqrt{2\,D(n) - 1}} \quad (n \ge 3)
+    \qquad\text{and}\qquad
+    |E_{\mathrm{diam}}(A)| > \frac{L_{\mathrm{lb}}}{4\sqrt{2\,D(n) - 1}} \quad (n \ge 4).
+  \]
+  \item \textbf{Bracketing \textup{\texttt{CurvedHex}} at $k = 1$ ($n = 7$):} For every $\mathrm{perm} : \operatorname{Fin} 1 \simeq \Z/1\Z$, $\operatorname{curvedHex}(\mathrm{perm}) \in \mathcal{M}_7$, bracketing the Lubachevsky--Graham~\cite{LubachevskyGraham1997} survival window ($k = 1$ optimal; $k \ge 6$ refuted in~\cite{JeongPaper2}; $k \in \{2, 3, 4, 5\}$ open).
+  \item \textbf{Central, $C_6$, and $D_6$ symmetry obstructions:} If $A$ is centrally symmetric around $c_0$ ($2c_0 - x \in A$), then $A \subseteq \overline{B}(c_0, \diam(A)/2)$, and if $A$ is unit-separated of even cardinality then $c_0 \notin A$ and $\|x - c_0\| \ge \frac{1}{2}$ ($\forall x \in A$). If $A \in \mathcal{M}_n$ ($n \ge 3$) is centrally symmetric around $c_0$, there exists $P \in \texttt{HullPoly}(A, |\ext(A)|)$ (and for every $P \in \texttt{HullPoly}(A, m)$) such that its Steiner centroid satisfies $z_0(P) = c_0$, its centered odd support function vanishes identically ($\tilde{g}_P(\theta) \equiv 0$, annihilating all odd Fourier modes $k = 1, 3, 5, \dots$), and every extreme vertex satisfies
+  \[
+    \frac{D(n)}{2} - \frac{1}{2}\sqrt{2\pi\Bigl(\frac{\sqrt{3}}{2} - c_n\Bigr)D(n) + 2\sqrt{3}} \le \|v_i - c_0\| \le \frac{D(n)}{2}.
+  \]
+  Finally, every finite $C_6$-symmetric set $A$ ($\operatorname{rot}_{60}(A) = A$) is centrally symmetric around $0$, satisfies $(0 \in A \iff |A| \equiv 1 \pmod 6)$ and $|A| \bmod 6 \in \{0, 1\}$, and (if unit-separated) keeps $\|x\| \ge 1$ for all $x \in A \setminus \{0\}$. In particular, \emph{no $D_6$-symmetric $n$-point set exists in $\R^2$ whenever $n \equiv 2, 3, 4, 5 \pmod 6$}.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof highlights for Section~\ref{sec:weyl-sym}.}
+In~(1), if $|A \cap B(z, r)|$ fell below the stated threshold, replacing $A \cap B(z, r)$ by the translation-averaged $A_2$ disk $S \subseteq \overline{B}(z, r - 1)$ would preserve unit separation and $\diam \le D(n)$ while strictly exceeding our universal strict Oler cap $|A'| < \frac{\pi}{2\sqrt{3}}D^2 + \frac{\pi}{2}D + 1$. For~(3), at $n = 3$ ($D = 1$) an equilateral triangle cannot have all edges orthogonal to $u_\perp$; for $n \ge 4$ ($D \ge \sqrt{2} > 1$), if all cables of $A \in \mathcal{M}_n$ were orthogonal to $u_\perp$, non-parallelism forces a unique cable $\{p_0, q_0\}$, a tiny transverse affine stretch $x \mapsto x + \varepsilon Y(x)u_\perp$ ($Y(x) := \langle x - p_0, u_\perp\rangle$) preserves unit separation and $D(n)$ while keeping $\{p_0, q_0\}$ unique and forcing all active unit struts to have constant $Y$, and evaluating Paper~2's unconditional second-order blocking-stress theorem on the quadratic arch buckling field $v(a) := X(a)(D - X(a))u_\perp$ along $Y(a) = 0$ ($0$ off $Y(a) = 0$, where $X(a) := \langle a - p_0, e_{\parallel}\rangle$) yields a contradiction.
+
+\section{Topological Connectivity, Cut/Bridge/Antipodal Laws, and Sharp Maxwell Bounds}
+\label{sec:topology}
+
+{\raggedright We now unify the forty-three rigidity, topological, and conservation theorems established in \texttt{UnitGraphConnectivityAndRotation.lean}, \texttt{InfinitesimalRigidityAndSharpMaxwell.lean}, \texttt{CutVerticesAndBridges.lean}, \texttt{InteriorSparsityAndDegreeLaws.lean}, \texttt{TriangleConservationAndStraightChains.lean}, and \texttt{AntipodalReleaseAndArchObstructions.lean}.\par}
+
+\begin{theorem}[Connectivity, cut/bridge/antipodal laws, and $+3$ Maxwell sandwich]
+\label{thm:topology}
+The following structural, topological, and conservation laws hold:
+\begin{enumerate}
+  \item \textbf{Cayley rotation, alternating chord-crossing, and universal unit-graph connectivity:} Any family $\{B_t\}_{t\in(0,\delta)} \subseteq \mathcal{M}_n$ with a pair $p_t, q_t \in B_t$ whose distance $t \mapsto \|p_t - q_t\|$ is injective on $(0, \delta)$ forces $h(n) = \infty$; in particular, rational $SO(2)$ Cayley rotation $R_t(u) = \frac{1-t^2}{1+t^2}u + \frac{2t}{1+t^2}u^\perp$ of a proper subset $S \subsetneq A$ ($S \setminus \{c\}, (A\setminus S)\setminus\{c\} \neq \emptyset$) around any hinge $c \in \R^2$ releases $h(n) = \infty$ whenever cross struts have $\det_2(q-c, p-c) > 0$ (or $= 0$ with $\langle p-c, q-c\rangle \ge 0$) and cross cables have $\det_2 < 0$ (or $= 0$ with $\langle p-c, q-c\rangle \le 0$). On any $P \in \texttt{HullPoly}(A, m)$ with cyclically alternating vertices $v_{i_0}, v_{i_0+a}, v_{i_0+b}, v_{i_0+c}$ ($0 < a < b < c < m$), continuous paths joining $v_{i_0}$ to $v_{i_0+b}$ inside $\conv(A \setminus \{v_{i_0+a}, v_{i_0+c}\})$ and $v_{i_0+a}$ to $v_{i_0+c}$ inside $\conv(A \setminus \{v_{i_0}, v_{i_0+b}\})$ must intersect (proved via Heine--Cantor grid $\arctan$ telescoping without algebraic topology). Consequently, under our pairwise unit-walk reachability predicate \texttt{IsUnitGraphConnected} (vacuously true for $n \le 1$), for \emph{every} $n \in \N$ disconnected $(A, E_{\mathrm{unit}}(A))$ on $A \in \mathcal{M}_n$ forces $h(n) = \infty$; equivalently, $h(n) < \infty \implies (A, E_{\mathrm{unit}}(A))$ is connected.
+  \item \textbf{Cut-vertices, unit bridges, extreme leaves, and exact cable equivalence ($h(n) < \infty$):} Under $h(n) < \infty$, for every $A \in \mathcal{M}_n$:
+  \begin{itemize}
+    \item Every unit cut-vertex $c \in A$ decomposing $A \setminus \{c\} = S \sqcup R$ has $S \cap \ext(A) \neq \emptyset$ (zero interior peninsulas) and cross cables carrying strictly opposite $\det_2$ torques around $c$ ($|E_{\mathrm{diam}}(A; S, R)| \ge 2$; contrapositively, absence of positive cross torque forces $h(n) = \infty$ unconditionally).
+    \item Every unit bridge $\{c_1, c_2\}$ ($A = A_1 \sqcup A_2$, $c_1 \in A_1$, $c_2 \in A_2$) obeys exterior-ray torque obstructions along $c = c_2 + \lambda(c_2 - c_1)$ ($\lambda \ge 0$) whenever $\lambda > 0$ or $|A_2| \ge 2$ (guaranteeing cross cables with $\det_2(q_1-c, p_1-c) > 0$ or $\det_2 = 0 \land \langle p_1-c, q_1-c\rangle > 0$, and with $\det_2(q_2-c, p_2-c) < 0$ or $\det_2 = 0 \land \langle p_2-c, q_2-c\rangle > 0$), strict opposite hinge torques at $c_2$ when $|A_2| \ge 2$, and $|E_{\mathrm{diam}}(A; A_1, A_2)| \ge 2$ ($n \ge 3$).
+    \item For $n \ge 2$, $p \in \ext(A) \iff N_D(p) \neq \emptyset$. For $n \ge 3$, every unit leaf ($N_1(p) = \{q\}$) lies in $\ext(A)$ with $\ge 2$ opposite-side diametral partners, sharpening Hopf--Pannwitz to $|\ext(A)| + |A_1| \le 2\,|E_{\mathrm{diam}}(A)|$.
+  \end{itemize}
+  \item \textbf{Infinitesimal rigidity and $+3$-sharpened Maxwell--Harborth sandwich:} Unconditionally, $\dim_\R V_{\mathrm{flex}}(A) \ge 3$ ($\forall |A| \ge 2$), $\dim_\R V_{\mathrm{flex}}(A) \le 3 \implies |E_{\mathrm{unit}}(A)| + |E_{\mathrm{diam}}(A)| \ge 2|A| - 3$ (summing the two active edge-type counts, which double-counts unit edges if $\diam(A) = 1$), and $|\ext(A)| \le \pi D(n)$ ($\forall n \ge 3$). Under $n \ge 3$ and $h(n) < \infty$, $|E_{\mathrm{unit}}(A)| \ge 2n - 2|\ext(A)| + 1$ (via Paper~2's pinned-interior Maxwell bound when $A \setminus \ext(A) \neq \emptyset$ and local stress jamming when $A = \ext(A)$), giving
+  \[
+    2n - 2\pi D(n) + 1 \le |E_{\mathrm{unit}}(A)| < 3n - \frac{\pi}{2\sqrt{3}}(1 + 2c_n)D(n) + 1
+  \]
+  (improving Paper~2's lower constant $-2$ by $+3$).
+  \item \textbf{Exact triangle conservation, interior degree-3 forests, and antipodal/collinear straight-chain releases:} Unconditionally on any unit-separated $A$ (cf.~\cite{HeitmannRadin1980}), each unit strut lies in $\le 2$ unit triangles, $6|A_6| + |V_\Delta \setminus A_6| \le 3|T_1(A)|$, $3|T_1(A)| + |E_b(A)| + 2|E_0(A)| = 2|E_{\mathrm{unit}}(A)|$, and
+  \[
+    3|T_1(A)| + \sum_{p\in A}\bigl(6 - |N_1(p)|\bigr) + |E_b(A)| + 2|E_0(A)| = 6|A|,
+  \]
+  giving $|T_1(A)| < 2n - \frac{\pi}{3\sqrt{3}}(1 + 2c_n)D(n) + \frac{2}{3}$ for $A \in \mathcal{M}_n$ ($n \ge 3$). Any antipodal unit pair $q_1 + q_2 = 2p$ forces $p \notin \ext(A)$, $\|p - x\|^2 \le \diam(A)^2 - 1$, and $N_D(p) = \emptyset$; if $A \in \mathcal{M}_n$ has either a one-sided antipodal unit star or a collinear unit star with $|N_1(p)| \ge 2$, then $h(n) = \infty$ unconditionally! Consequently, under $h(n) < \infty$:
+  \begin{itemize}
+    \item Any vertex with antipodal unit neighbors lies strictly inside $\operatorname{int}\conv(A)$ ($p \notin \partial\conv(A)$) with strict unit neighbors on both open sides ($|N_1(p)| \ge 4$, crossing in opposite half-planes at $|N_1(p)| = 4$), and \emph{no vertex of unit degree $\le 3$ admits antipodal unit neighbors} (nor collinear neighbors on $I_3(A) := \{p \in A \setminus \ext(A) : |N_1(p)| = 3\}$ for $n \ge 4$).
+    \item For $n \ge 4$, every nonempty $S \subseteq I_{\le 4}(A)$ satisfies $|E_{\mathrm{unit}}(S,S)| + |S \cap I_3(A)| + 1 \le 2|S|$ with $\ge |S \cap I_3(A)| + 2$ exit struts; in particular, $I_3(A)$ induces a \emph{strictly acyclic unit-distance forest} (zero cycles of any length $m \ge 3$, zero unit triangles, peelable leaves), and $|I_3(A)| + 2 \le \sum_{v\in\ext(A)} |N_1(v)| + |A_5| + 2|A_6| \le 3|\ext(A)| + |A_5| + 2|A_6|$ ($\forall n \ge 3$).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\section{Fixed-Hull Interior Pocket-Switch Multiplicity}
+\label{sec:pockets}
+
+\begin{theorem}[Combinatorial pocket-switching multiplicity and infinite-pocket release]
+\label{thm:pockets}
+\emph{(Formalized in \textup{\texttt{PocketSwitchMultiplicity.lean}}.)}
+For any planar isometry $f \in E(2)$ with $f(A_1) = A_2$, $f(\ext(A_1)) = \ext(A_2)$. Let $A \in \mathcal{M}_n$, let $B \subseteq \R^2$ be a finite unit-separated shell satisfying $\ext(A) \subseteq B \subseteq \conv(\ext(A))$, and let $(F_i)_{i \in \operatorname{Fin} k}$ be families of finite subsets $P \subseteq \conv(\ext(A))$ of prescribed sizes $\mathrm{sz}_i$ with $|B| + \sum_{i=0}^{k-1} \mathrm{sz}_i = n$ such that every $P \in F_i$ is unit-separated, at distance $\ge 1$ from $B$, and at cross-pocket distance $\ge 1$ from every $Q \in F_j$ ($j \neq i$) (\textup{\texttt{IsPocketSwitchFamily A B sz F}}).
+\begin{enumerate}
+  \item \textbf{Minimiser invariance and choice injectivity:} Every choice tuple $c \in \prod_{i=0}^{k-1} F_i$ produces an $n$-point diameter minimiser $\operatorname{pocketConfig}(B, c) := B \cup \bigcup_{i=0}^{k-1} c_i \in \mathcal{M}_n$ with $\ext(\operatorname{pocketConfig}(B, c)) = \ext(A)$, and the map $c \mapsto \operatorname{pocketConfig}(B, c)$ is injective.
+  \item \textbf{Product and exponential multiplicity bounds ($\forall n \ge 3$):} In $\N \cup \{\infty\}$,
+  \[
+    \prod_{i=0}^{k-1} |F_i| \le 2\,|\ext(A)|\,h(n).
+  \]
+  If $|F_i| \ge 2$ for every $i$, then $2^k \le 2\,|\ext(A)|\,h(n)$, and under $h(n) < \infty$ in $\R$,
+  \[
+    2^k \le 2\pi\,D(n)\,h(n).
+  \]
+  \item \textbf{Infinite single-pocket release ($\forall n \ge 3$):} If an infinite collection $\mathcal{C}$ of distinct $\mathrm{sz}$-element unit-separated subsets $P \subseteq \conv(\ext(A))$ lies at distance $\ge 1$ from a unit-separated shell $B$ ($\ext(A) \subseteq B \subseteq \conv(\ext(A))$, $|B| + \mathrm{sz} = n$), then $h(n) = \infty$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Proof highlight.}
+Any planar isometry $f \in E(2)$ mapping $\operatorname{pocketConfig}(B, c_1)$ onto $\operatorname{pocketConfig}(B, c_2)$ restricts to a symmetry of the common non-collinear extreme polygon $\ext(A)$ ($|\ext(A)| \ge 3$). Since the $E(2)$-stabilizer of a planar $m$-gon is a subgroup of $D_m$ of order at most $2m = 2|\ext(A)|$ (\texttt{Plateau.\allowbreak card\_\allowbreak isometries\_\allowbreak preserving\_\allowbreak le}), each congruence class contains at most $2|\ext(A)|$ configurations from the injective image of $\prod_i F_i$ (and at most $1$ whenever $|\Aut(\ext(A))| = 1$).
+
+\section{Pre-Registered Empirical Audits Across Cycles 21--25 (Outside Lean)}
+\label{sec:empirical}
+
+\emph{Epistemic quarantine and holdout hygiene:} All results in this section come from pre-registered, git-sealed computational pipelines stored in \texttt{experiments/} and independently audited in \texttt{docs/verifications/} (Opus \texttt{xhigh} in Cycles~21--23; Codex \texttt{gpt-6.2-sol xhigh} in Cycles~24--25). Exact big-integer or \texttt{Fraction} verifications on fixed finite point sets are tagged \texttt{[V]}; solver/gate outcomes are tagged \texttt{[V/E]}, \texttt{[E]}, or \texttt{[E-hp]}; and \textbf{no numerical configuration at $n \ge 9$ is claimed to be a global diameter minimiser}. Across all Cycles~21--25, the Cycle~19 holdout split $N_{\mathrm{confirm}}$ was never opened or stat-probed (\texttt{confirm\_peeks} $= 1$ preserved).
+
+\subsection{Cycle 21 Exact Stage-2 Closure of \texorpdfstring{$n = 697$}{n = 697} (\texttt{c2}) and Suboptimality}
+
+In Paper~2~\cite{JeongPaper2}, 100-digit Gauss--Newton polishing of $n = 697$ (\texttt{a2\_disk\_02}, candidate \texttt{c2}, $c = 0.289674953413919$, 684-vertex core + 13 rattlers: 1 strict extreme-hull and 12 strict interior) refuted the float64-horizon hypothesis via four identical $4.4380494037065 \times 10^{-8}$ core--core micro-gaps, while Stage~2 remained \texttt{[U]} because positive stress weights around $1.75\times 10^{-10}$ fell below float64 LP tolerances. In Cycle~21 (\texttt{cycle21\_u8\_697\_exact\_stage2.json}):
+\begin{itemize}
+  \item \textbf{Exact frozen-tensegrity Stage-2 closure (\texttt{first\_order\_rigid\_core\_H3a [E-hp]}, linear sub-certificates \texttt{[V]}):} On the canonical $Q = 10^{85}$ rational realization $P_{\mathrm{rat}}$, outward-rounded limb-split Weyl/Fan--Hoffman/Gershgorin certification gives $\sigma_{1365}(M_{\mathrm{unit}}(P_{\mathrm{rat}})) \ge 0.00346114415 > 0$ (independently confirmed over $\Q$ via mod-$p$ Gaussian elimination: exact rank $1365 = 2\cdot 684 - 3$, bilateral nullity~$0$), and both a 120-digit unit stress ($R_{\mathrm{hi}} = 1.486\times 10^{-111}$) and an exact $10^{100}$-denominator \texttt{Fraction} raw stress ($R_{\mathrm{raw,hi}} = 8.578\times 10^{-99}$) certify $\delta_{\mathrm{cert}} = 1.7467715686554 \times 10^{-10} > 0$ (achieved on strut $(436,473)$, $98.61$ orders of magnitude above projection error), proving $E^+(P_{\mathrm{rat}}) = \emptyset$ \texttt{[V]} by Gordan's lemma.
+  \item \textbf{Translational stacking-fault anatomy and strict non-optimality:} Exact centroid-radius separation proves $G(S_1) = C_1$. On the $Q = 10^{85}$-denominator coordinate realization, the $1{,}671$ core struts form $823$ active-graph triangles (with active squared-distance deviations $|d^2 - 1| < 3 \times 10^{-75}$, $\approx 2 \times 10^{-75}$ in the frozen Cycle~21 Phase~2B audit) partitioned into $17$ edge-sharing $K_3$ domains led by $D_0$ ($314$ vertices/$555$ triangles), $D_1$ ($151$/$242$), and $D_2$ ($12$/$10$), which share an identical $A_2$ orientation to $< 3\times 10^{-79\circ}$; Quartet~1's four $4.438\times 10^{-8}$ gaps bridge $D_0 \leftrightarrow D_2$ via a pure translational offset of $5.125\times 10^{-8}$ at $30^\circ$ (whereas Quartet~2 at $1.589\times 10^{-7}$ touches non-$K_3$ vertices $408, 441$ and does not bound a single domain pair). Crucially, Cycle~22 ($c_{697} \ge 0.3028714546$) and Cycle~25 ($c_{697} \ge 0.3059008176$) prove that \texttt{697 c2} is \emph{strictly suboptimal} globally!
+\end{itemize}
+
+\subsection{Cycles 22--25 Certified Lower-Bound Records, Tested \texorpdfstring{$D_6$}{D6} Comparison, and Peeling Diagnostics}
+
+\begin{table}[htbp]
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.1pt}
+  \begin{tabular}{rrlllc}
+    \toprule
+    $n$ & $n \bmod 6$ & Pure-$A_2$ / tested $D_6$ baseline & Best certified $c(A) \ge$ \texttt{[V]} & Cycle \& configuration label & $|\ext|$ \\
+    \midrule
+    $217$ & $1$ & $0.178813$ ($6k$-gon, $k=8$) & $0.369195514510368$ ($Q{=}10^{85}$) & C20/C25 \texttt{217\_c0} ($8/8$ pockets) & $37$ \\
+    $506$ & $2$ & $0.104904$ (\texttt{grid228}; no $D_6$) & $0.319137991636299$ ($Q{=}10^{85}$) & C23/C25 \texttt{506\_freshwin} ($64/64$) & $61$ \\
+    $697$ & $1$ & $0.100324$ (\texttt{grid228}) & $0.305900817633649$ ($Q{=}2^{40}$) & C25 \texttt{c25\_winner\_697} (\texttt{G1,D0}) & $73$ \\
+    $1165$ & $1$ & $-0.158734$ ($D_6$) / $0.162140$ ($A_2$) & $0.269154787984564$ ($Q{=}2^{40}$) & C24 \texttt{24C\_winner\_n1165\_q40} & $88$ \\
+    $1261$ & $1$ & $\approx 0.2808607574$ (C22 tested $D_6$) & $0.281193446103713$ ($Q{=}10^{85}$) & C23/C25 \texttt{1261\_uncon\_win} & $93$ \\
+    $1395$ & $3$ & $0.091995$ (\texttt{grid228}; no $D_6$) & $0.255109062348555$ ($Q{=}2^{40}$) & C23 \texttt{2C-B2\_n1395\_winner\_q40} & $93$ \\
+    $1483$ & $1$ & $\approx 0.3158100703$ (C24 tested $D_6$) & $0.324972374347839$ ($Q{=}10^{85}$) & C24 \texttt{1483\_uncon\_c24win} (\texttt{24B}) & $102$ \\
+    $1573$ & $1$ & $0.065851$ (deepest \texttt{grid228}) & $0.235774919850346$ ($Q{=}2^{40}$) & C25 \texttt{c25\_winner\_1573} (\texttt{25B}) & $102$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Summary of outward-rounded rationalized all-pairs certified lower-bound records $c_n \ge c(A)$ \texttt{[V]} across Cycles~20--25 (none in $N_{\mathrm{confirm}}$; Theorem~\ref{thm:weyl-sym}(5) forbids $D_6$ symmetry at $n = 506, 1395$).}
+  \label{tab:records}
+\end{table}
+
+Across Cycles~22--25 (Table~\ref{tab:records} and Figure~\ref{fig:fourier-records}(b)), pre-registered experiments tested vacancy surgery, $D_6$ vs.\ unconstrained circularization, $(1+\eta)$ contact stability, and Stiemke stress stripping:
+\begin{itemize}
+  \item \textbf{Vacancy surgery, clamping, and fixed-hull repacks:} Cycle~22 Arm~A ($0/32$ surgical improvements $\ge 10^{-5}$, \texttt{KILL\_H\_C22\_7 [E]}; budget-limited at $n = 697$), Cycle~23 Arm~2B ($0/14$ zero-rattler runs; clamping de-jammed inputs, \texttt{ClampIneffective [E]}), and Cycle~24 Arm~24D-2 ($0/8$ random interior repacks preserving separation inside fixed hulls on $n = 217, 506$ \texttt{[V/E]}) all found persistent interior rattlers without rigidifying improvements. Meanwhile, across the $6$ configurations and $9$ sampled tolerances $\eta \in [0, 1/7]$ in Cycle~24 Arm~24D-1, exact degree counts \texttt{[V]} recorded $54/54$ passes of the coordination caps $\max_p |N_\eta(p)| \le 6$ (Theorem~\ref{thm:bulk-crystal}(1)) and $\max_{p\in\partial\conv}|N_\eta(p)| \le 4$ (Theorem~\ref{thm:planarity-k3}(2)), alongside $48/48$ applicable passes of the exploratory near-minimiser edge diagnostic \texttt{satisfies\_harborth\_diag\_E [E]} over the $8$ tolerances in $[0, 1/10]$ (cf.\ Theorem~\ref{thm:bulk-crystal}(5) for the true-minimiser edge bound).
+  \item \textbf{Surpassing all tested $D_6$ records at $n = 1483$ (\texttt{Gate 24B [V]}) and cliff narrowing at $n = 1573$ (\texttt{Gate 25B [V/E]}):} After Cycle~23 matched-seed runs beat tested $D_6$ runs at $n = 1261$ ($0.281193$ vs.\ $0.280861$) while leaving Cycle~22's $r_0 = 0.08$ tested $D_6$ record ($\approx 0.315810$) unbeaten at $n = 1483$, Cycle~24 Arm~24B ran bit-exact SHA-256-matched $D_6$ vs.\ unconstrained pairs from warm and cold starts (after transparently disclosing and aborting a pre-v6 unpinned HiGHS hang and proving an exact $|V| \ge 3$ degree-2 Weyl--Farkas impossibility lemma). Unconstrained symmetry breaking beat \emph{all seven tested} $D_6$ runs ($\le 0.3158100704$) by $> +0.00911$: paired witness \texttt{24B\_pair\_warm\_1e3\_uncon} certified $c \ge 0.324921738919247$ \texttt{[V]} and un-kicked control \texttt{1483\_uncon\_c24win} certified $c \ge 0.324972374347839$ \texttt{[V]}. In Cycle~25 Arm~25B-1's $2\times 2$ gauge/damping factorial, 3-DOF pinned SLTP (\texttt{G1}) restored the $n = 697$ control to a new record $c_{697} \ge 0.3059008176$ \texttt{[V]} (resolving Cycle~24's control regression $0.258128$) and lifted the deepest \texttt{grid228} cliff $n = 1573$ from $0.065851$ (and C24's $0.219182$) to $c_{1573} \ge 0.2357749198$ \texttt{[V]} (\texttt{CLIFF\_NARROWED\_1573\_0230\_to\_0250 [V/E]}).
+  \item \textbf{Straight-chain peeling hypersensitivity vs.\ unit-normalized $E^+$ stripping:} Cycle~23 Opus Phase~2B discovered that single-vertex closed-half-plane peeling (and even strict peeling on $n = 1261$ via a stressed chain $2.3\times 10^{-5}\text{ rad}$ from $\pi$) unravels genuine KKT stress networks, mirroring Theorem~\ref{thm:topology}(4)'s sensitivity to antipodal degree-$\le 3$ chains. In Cycle~25 Arm~25A-1 (audited with 19,892 harmless SciPy~1.18.1 \texttt{crossover\_off} option-forwarding warnings noted), replacing legacy unnormalized stripping (which collapsed to empty cable sets on $n = 697, 1261, 1483$) with unit-normalized stripping eliminated all terminal LP failures ($0/7$) and hit the 20-pass strip cap while large stressed subgraphs still survived ($256, 598, 278, 1{,}146$ pre-GN vertices on \texttt{697\_c22win}, \texttt{1261\_uncon\_win}, \texttt{1483\_d6\_c22win}, \texttt{1483\_uncon\_c24win}, and $1{,}057$ post-GN vertices on \texttt{1261\_uncon\_win}, leaving buckle-classifier counts unavailable on those three large targets; \texttt{Gate 25A-Diag [V/E]}, \texttt{Gate 25A-Buckle [E]}).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[>=Stealth]
+    % Left panel (a): Exact Normal-Arc Support Fourier Spectra |h_k|/D (k = 2..12)
+    % x(k) = (k - 1.6)*0.54, y(log10) = (log10 + 5.7)*0.78 -> y in [0.156, 3.666] for [-5.5, -1.0]
+    \begin{scope}[shift={(-4.35,-1.85)}]
+      \draw[->, thick] (0,0) -- (6.05,0) node[right, font=\scriptsize] {$k$};
+      \draw[->, thick] (0,0) -- (0,4.35) node[above, font=\scriptsize] {$\log_{10}(|h_k|/D)$};
+      % Shade odd-harmonic columns k = 3, 5, 7, 9, 11
+      \foreach \kk in {3,5,7,9,11} {
+        \pgfmathsetmacro{\xx}{(\kk - 1.6)*0.54}
+        \fill[orange!10] ({\xx-0.19},0.02) rectangle ({\xx+0.19},3.62);
+      }
+      % Y ticks: -5, -4, -3, -2, -1
+      \foreach \lv/\lbl in {-5/{10^{-5}}, -4/{10^{-4}}, -3/{10^{-3}}, -2/{10^{-2}}, -1/{10^{-1}}} {
+        \pgfmathsetmacro{\yy}{(\lv + 5.7)*0.78}
+        \draw (-0.07,\yy) -- (0.07,\yy) node[left=3pt, font=\tiny] {$\lbl$};
+        \draw[densely dotted, gray!35] (0.07,\yy) -- (5.85,\yy);
+      }
+      % X ticks: k = 2..12
+      \foreach \kk in {2,3,4,5,6,7,8,9,10,11,12} {
+        \pgfmathsetmacro{\xx}{(\kk - 1.6)*0.54}
+        \draw (\xx,0.06) -- (\xx,-0.06) node[below=1pt, font=\tiny] {$\kk$};
+      }
+      % 1. c25_winner_697 (red!80!black, solid, circles): exact log10 values from JSON
+      \draw[red!80!black, thick]
+        (0.216,1.629) -- (0.756,3.440) -- (1.296,1.562) -- (1.836,3.454) -- (2.376,1.396)
+        -- (2.916,3.207) -- (3.456,1.790) -- (3.996,2.897) -- (4.536,1.182) -- (5.076,2.959) -- (5.616,0.750);
+      \foreach \xx/\yy in {0.216/1.629, 0.756/3.440, 1.296/1.562, 1.836/3.454, 2.376/1.396, 2.916/3.207, 3.456/1.790, 3.996/2.897, 4.536/1.182, 5.076/2.959, 5.616/0.750} {
+        \fill[red!80!black] (\xx,\yy) circle (1.7pt);
+      }
+      % 2. 1483_uncon_c24win (blue!75!black, densely dashed, squares): exact log10 values
+      \draw[blue!75!black, densely dashed, thick]
+        (0.216,1.305) -- (0.756,2.731) -- (1.296,1.406) -- (1.836,2.795) -- (2.376,1.675)
+        -- (2.916,2.455) -- (3.456,1.257) -- (3.996,1.916) -- (4.536,0.599) -- (5.076,2.352) -- (5.616,0.934);
+      \foreach \xx/\yy in {0.216/1.305, 0.756/2.731, 1.296/1.406, 1.836/2.795, 2.376/1.675, 2.916/2.455, 3.456/1.257, 3.996/1.916, 4.536/0.599, 5.076/2.352, 5.616/0.934} {
+        \fill[blue!75!black] ({\xx-0.045},{\yy-0.045}) rectangle ({\xx+0.045},{\yy+0.045});
+      }
+      % 3. c25_winner_1573 (teal!75!black, dotted, diamonds)
+      \draw[teal!75!black, densely dotted, thick]
+        (0.216,1.717) -- (0.756,2.963) -- (1.296,1.315) -- (1.836,2.977) -- (2.376,1.899)
+        -- (2.916,3.060) -- (3.456,1.448) -- (3.996,2.856) -- (4.536,1.348) -- (5.076,2.923) -- (5.616,1.721);
+      % 4. 1483_d6_c22win (purple!80!black, open triangles at floor <= -5.5 except k=6,12!)
+      \foreach \xx/\yy in {0.216/0.156, 0.756/0.156, 1.296/0.156, 1.836/0.156, 2.376/2.130, 2.916/0.156, 3.456/0.156, 3.996/0.156, 4.536/0.156, 5.076/0.156, 5.616/1.179} {
+        \draw[purple!85!black, thick, fill=white] (\xx,\yy) circle (1.9pt);
+      }
+      \node[purple!85!black, font=\tiny, align=center] at (2.82,0.44) {$D_6$: odd $<10^{-49}$\\only $k{=}6,12$ at scale};
+      \draw[->, thin, purple!85!black] (2.52,0.68) -- (2.39,2.04);
+      % Compact legend above all peaks in clean whitespace
+      \node[red!80!black, font=\tiny, anchor=west] at (2.82,4.20) {$\bullet$ \texttt{c25\_697} ($99.996\%$ odd)};
+      \node[teal!75!black, font=\tiny, anchor=west] at (2.82,3.95) {$\cdots$ \texttt{c25\_1573} ($99.934\%$ odd)};
+      \node[blue!75!black, font=\tiny, anchor=west] at (2.82,3.70) {\tiny$\blacksquare$ \texttt{1483\_uncon} ($99.900\%$ odd)};
+      \node[font=\scriptsize, align=center] at (2.95,-0.92) {(a) Exact support Fourier modes $|h_k|/D$ ($k{=}2..12$):\\sawtooth odd-mode dominance vs.\ $D_6$ (\texttt{[V]})};
+    \end{scope}
+
+    % Right panel (b): Certified [V] Defect Records vs pure-A2 / D6 baselines across n = 217..1573
+    % x in [0, 5.1], y = c * 9.0 (so c=0.40 -> y=3.60)
+    \begin{scope}[shift={(3.15,-1.85)}]
+      \draw[->, thick] (0,0) -- (5.25,0) node[right, font=\scriptsize] {$n$ (log)};
+      \draw[->, thick] (0,0) -- (0,4.35) node[above, font=\scriptsize] {Certified defect $c(A)$ \texttt{[V]}};
+      \foreach \cv/\clbl in {0.10/0.10, 0.20/0.20, 0.30/0.30, 0.40/0.40} {
+        \pgfmathsetmacro{\yy}{\cv*9.0}
+        \draw (-0.07,\yy) -- (0.07,\yy) node[left=2pt, font=\tiny] {$\clbl$};
+        \draw[densely dotted, gray!35] (0.07,\yy) -- (5.05,\yy);
+      }
+      \foreach \xx/\nlbl in {0.294/217, 2.209/506, 2.934/697, 4.095/1165, 4.775/1573} {
+        \draw (\xx,0.06) -- (\xx,-0.06) node[below=1pt, font=\tiny] {$\nlbl$};
+      }
+      % Vertical lift arrows from pure-A2 grid228 / 6k-gon baselines to certified winners
+      \foreach \xx/\yb/\yw in {0.294/1.609/3.323, 2.209/0.944/2.872, 2.934/0.903/2.753, 4.095/1.459/2.423, 4.503/0.828/2.296, 4.775/0.593/2.122} {
+        \draw[->, gray!65, thin] (\xx,\yb) -- (\xx,{\yw-0.07});
+        \draw[gray!75!black, thick, fill=white] (\xx,\yb) circle (1.7pt);
+      }
+      % Best D6 baselines at 1261 (0.2809 -> 2.528) and 1483 (0.3158 -> 2.842)
+      \draw[purple!85!black, thick, fill=white] (4.275,2.528) circle (2.0pt);
+      \draw[purple!85!black, thick, fill=white] (4.641,2.842) circle (2.0pt);
+      % Certified unconstrained [V] winners
+      \foreach \xx/\yw in {0.294/3.323, 2.209/2.872, 2.934/2.753, 4.095/2.423, 4.275/2.531, 4.503/2.296, 4.641/2.925, 4.775/2.122} {
+        \fill[orange!90!black] (\xx,\yw) circle (2.1pt);
+      }
+      \node[orange!85!black, font=\tiny, align=center] at (1.35,3.95) {Unconstrained\\records \texttt{[V]}};
+      \draw[->, thin, orange!85!black] (0.85,3.78) -- (0.36,3.38);
+      \draw[->, thin, orange!85!black] (1.68,3.72) -- (2.18,2.94);
+      \node[purple!85!black, font=\tiny, align=center] at (3.85,3.95) {\texttt{Gate 24B}: $1483$ beats\\tested $D_6$ ($>+0.0091$) \texttt{[V]}};
+      \draw[->, thin, purple!85!black] (4.22,3.72) -- (4.60,2.98);
+      \node[gray!65!black, font=\tiny, align=center] at (2.15,0.48) {$\circ$ Pure-$A_2$ \texttt{grid228} / $6k$-gon\\cliff baselines ($1573$: $+0.170$ lift)};
+      \node[font=\scriptsize, align=center] at (2.60,-0.92) {(b) Exact certified records $c_n \ge c(A)$ \texttt{[V]}\\across $n \in [217, 1573]$ (Table~\ref{tab:records})};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Audited Cycles~22--25 Fourier and defect data: (a) unit-normalized normal-arc Fourier amplitudes $|h_k|/D$ ($k = 2,\dots,12$) from \texttt{cycle25\_postgn\_chiral\_pockets.json} showing universal sawtooth odd-harmonic dominance (shaded columns $k = 3,5,7,9,11$) on unconstrained packings vs.\ odd-mode suppression ($< 10^{-49}$, with only $k = 6, 12$ visible at plot scale) on the rationalized $D_6$ hull (cf.\ Theorem~\ref{thm:weyl-sym}(5)); (b) outward-rounded rationalized lower bounds $c(A)$ \texttt{[V]} vs.\ pure-$A_2$ and tested $D_6$ baselines.}
+  \label{fig:fourier-records}
+\end{figure}
+
+\subsection{Universal Odd-Harmonic Support Dominance and Exact \texorpdfstring{$8/8$}{8/8} \& \texorpdfstring{$64/64$}{64/64} Pocket Families}
+
+\begin{enumerate}
+  \item \textbf{Universal odd-harmonic inversion-asymmetry dominance (\texttt{Arm 25B-3 [V]}):} Using exact closed-form normal-arc integration of $h_P(\theta)/D$ on the exact integer convex hull ($k = 2,\dots,12$, excluding the pure translation mode $k = 1$), the centrally symmetric $D_6$ packing \texttt{1483\_\allowbreak d6\_\allowbreak c22win} satisfies $\mathrm{odd\_fraction} = 0$ ($4.67\times 10^{-94}$ numerical residue; $|h_6|/D = 1.074\times 10^{-3}$), numerically confirming Theorem~\ref{thm:weyl-sym}(5). By contrast, across \emph{all 10 unconstrained packings} (\texttt{217\_c0}, \texttt{506\_}\hspace{0pt}\texttt{c22win}, \texttt{506\_}\hspace{0pt}\texttt{freshwin}, \texttt{697\_}\hspace{0pt}\texttt{c22win}, \texttt{c25\_}\hspace{0pt}\texttt{winner\_697}, \texttt{1261\_}\hspace{0pt}\texttt{uncon\_win}, the $n = 1483$ pair \texttt{1483\_}\hspace{0pt}\texttt{pair\_}\hspace{0pt}\texttt{c24win} and \texttt{1483\_}\hspace{0pt}\texttt{uncon\_}\hspace{0pt}\texttt{c24win}, \texttt{1573\_}\hspace{0pt}\texttt{c24win}, and \texttt{c25\_}\hspace{0pt}\texttt{winner\_}\hspace{0pt}\texttt{1573}), the odd power share $\sum_{k\in\{3,5,7,9,11\}}|h_k|^2 / \sum_{k=2}^{12}|h_k|^2$ lies in \textbf{$[98.835\%, 99.996\%]$} (ranging from $98.8357\%$ on \texttt{1261\_uncon\_win} to $99.9957\%$ on \texttt{c25\_winner\_697}; Figure~\ref{fig:fourier-records}(a)): winning packings suppress width-perturbing even modes ($|h_2|, |h_4|, |h_6| \sim 10^{-4}D$--$10^{-3}D$, keeping $w_P(\theta) \approx D$) while accommodating asymmetric lattice boundaries via gentle constant-width odd harmonics ($|h_3|, |h_5|, |h_7| \sim 10^{-3}D$--$0.09D$, measuring inversion asymmetry rather than mirror chirality; large-amplitude $\alpha_3 \in \{0.03, 0.04, 0.045\}D$ Reuleaux seeds in Arm~25B-2 over-perturbed the hull to $c \in [-0.408, +0.070]$).
+  \item \textbf{Exact multi-target realizations of \texttt{IsPocketSwitchFamily} (\texttt{Gate 25C [V]}, Figure~\ref{fig:pockets}):} On the $Q = 10^{85}$ near-minimiser realizations \texttt{217\_c0} ($n = 217$, $m = 37$, $|\Aut(E)| = 1$, $k = 3$ strict-interior $> 2.2\sqrt{s_0}$-separated pockets $v \in \{126, 131, 130\}$) and \texttt{506\_freshwin} ($n = 506$, $m = 61$, $|\Aut(E)| = 1$, $k = 6$ strict-interior $> 2.2\sqrt{s_0}$-separated pockets $v \in \{313, 356, 338, 281, 371, 143\}$; \texttt{697\_c22win} had an empty probe set after the 20-pass strip cap), exact Python big-integer arithmetic certifies that in the original integer coordinates every pocket choice preserves the identical baseline minimum squared distance $s_0$, maximum squared distance $b_0$, and extreme-point hull $E$; after exact rescaling $x \mapsto x / \sqrt{s_0}$, every choice has minimum pairwise distance~$1$, diameter $\sqrt{b_0 / s_0}$, and extreme hull $E / \sqrt{s_0}$, satisfying all six geometric clauses of Theorem~\ref{thm:pockets}'s \texttt{IsPocketSwitchFamily} predicate unconditionally. While \texttt{cycle25\_postgn\_chiral\_pockets.json} brute-forces all $2^3 = 8$ combinations on \texttt{217\_c0} and the $m_{\mathrm{bf}} = 5$ ($2^5 = 32$) prefix on \texttt{506\_freshwin}, the frozen Cycle~25 Phase~2B independent verification audit (\path{docs/verifications/cycle25_phase2b_track2_codex_audit.md}) exhaustively enumerates all $2^6 = 64$ full configurations on \texttt{506\_freshwin}, certifying \textbf{$8/8$ and $64/64$ pairwise non-congruent} via distinct exact all-pairs squared-distance multisets \texttt{[V]} (Theorem~\ref{thm:pockets}(1)--(2)'s $h(n)$ deduction additionally requires $A \in \mathcal{M}_n$; no claim of global minimality at $n = 217$ or $n = 506$ is made).
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[>=Stealth]
+    % Panel (a): Exact Q=10^85 hull & k=3 pocket geometry of 217_c0 (scale = 0.235 cm per unit)
+    \begin{scope}[shift={(-4.15,0)}]
+      \fill[green!6] (-1.751,-0.086) -- (-1.694,-0.525) -- (-1.626,-0.750) -- (-1.527,-0.970) -- (-1.402,-1.176) -- (-1.124,-1.422) -- (-0.724,-1.619) -- (-0.497,-1.680) -- (-0.230,-1.716) -- (0.020,-1.717) -- (0.252,-1.682) -- (0.655,-1.583) -- (0.874,-1.499) -- (1.065,-1.362) -- (1.329,-1.135) -- (1.482,-0.957) -- (1.615,-0.729) -- (1.717,-0.513) -- (1.797,-0.086) -- (1.762,0.280) -- (1.693,0.505) -- (1.592,0.719) -- (1.442,0.946) -- (1.295,1.130) -- (0.975,1.438) -- (0.634,1.660) -- (0.312,1.775) -- (0.080,1.817) -- (-0.156,1.827) -- (-0.390,1.808) -- (-0.749,1.657) -- (-1.113,1.440) -- (-1.278,1.273) -- (-1.421,1.082) -- (-1.550,0.873) -- (-1.635,0.653) -- (-1.728,0.320) -- cycle;
+      \draw[thick, black] (-1.751,-0.086) -- (-1.694,-0.525) -- (-1.626,-0.750) -- (-1.527,-0.970) -- (-1.402,-1.176) -- (-1.124,-1.422) -- (-0.724,-1.619) -- (-0.497,-1.680) -- (-0.230,-1.716) -- (0.020,-1.717) -- (0.252,-1.682) -- (0.655,-1.583) -- (0.874,-1.499) -- (1.065,-1.362) -- (1.329,-1.135) -- (1.482,-0.957) -- (1.615,-0.729) -- (1.717,-0.513) -- (1.797,-0.086) -- (1.762,0.280) -- (1.693,0.505) -- (1.592,0.719) -- (1.442,0.946) -- (1.295,1.130) -- (0.975,1.438) -- (0.634,1.660) -- (0.312,1.775) -- (0.080,1.817) -- (-0.156,1.827) -- (-0.390,1.808) -- (-0.749,1.657) -- (-1.113,1.440) -- (-1.278,1.273) -- (-1.421,1.082) -- (-1.550,0.873) -- (-1.635,0.653) -- (-1.728,0.320) -- cycle;
+      % Disjoint radius-1.1 (= 0.2585 cm) exclusion disks certifying >= 2.2 separation
+      \foreach \px/\py/\lbl/\lx/\ly in {
+        1.383/-0.317/{v_{126}}/1.22/0.12,
+        -0.786/1.222/{v_{131}}/-0.42/0.92,
+        -0.677/-1.239/{v_{130}}/-0.32/-0.94} {
+        \fill[orange!22] (\px,\py) circle (0.2585);
+        \draw[orange!85!black, densely dashed, thick] (\px,\py) circle (0.2585);
+        \fill[red!80!black] (\px,\py) circle (2.0pt);
+        \draw[->, red!80!black, thick] (\px,\py) -- ({\px+0.34},\py);
+        \node[font=\tiny, red!75!black] at (\lx,\ly) {$\lbl$};
+      }
+      \node[font=\tiny, gray!65!black, align=center] at (-0.28,0.02) {Frozen shell $B$\\($214$ pts, $|\Aut(E)|{=}1$)};
+      \node[font=\scriptsize, align=center] at (0,-2.35) {(a) \texttt{217\_c0} ($m{=}37$, $D \approx 15.099$, $k{=}3$):\\$2^3 = 8/8$ non-congruent configs \texttt{[V]}};
+    \end{scope}
+
+    % Panel (b): Exact Q=10^85 hull & k=6 pocket geometry of 506_freshwin (scale = 0.155 cm per unit)
+    \begin{scope}[shift={(4.15,0)}]
+      \fill[blue!5] (-1.790,0.032) -- (-1.785,-0.237) -- (-1.758,-0.390) -- (-1.701,-0.632) -- (-1.638,-0.774) -- (-1.569,-0.913) -- (-1.492,-1.049) -- (-1.404,-1.178) -- (-1.307,-1.299) -- (-1.142,-1.452) -- (-1.020,-1.547) -- (-0.767,-1.694) -- (-0.622,-1.751) -- (-0.376,-1.825) -- (-0.222,-1.839) -- (-0.067,-1.847) -- (0.092,-1.847) -- (0.251,-1.839) -- (0.405,-1.819) -- (0.645,-1.742) -- (0.789,-1.683) -- (1.020,-1.547) -- (1.142,-1.451) -- (1.325,-1.277) -- (1.426,-1.159) -- (1.593,-0.899) -- (1.671,-0.753) -- (1.733,-0.607) -- (1.785,-0.461) -- (1.815,-0.178) -- (1.816,0.037) -- (1.784,0.319) -- (1.740,0.467) -- (1.689,0.614) -- (1.633,0.758) -- (1.544,0.908) -- (1.445,1.040) -- (1.342,1.156) -- (1.234,1.267) -- (1.042,1.418) -- (0.913,1.504) -- (0.774,1.573) -- (0.633,1.636) -- (0.485,1.682) -- (0.334,1.716) -- (0.181,1.743) -- (0.027,1.764) -- (-0.127,1.753) -- (-0.280,1.727) -- (-0.432,1.695) -- (-0.582,1.655) -- (-0.799,1.561) -- (-1.030,1.427) -- (-1.256,1.250) -- (-1.362,1.137) -- (-1.458,1.016) -- (-1.546,0.888) -- (-1.621,0.732) -- (-1.672,0.586) -- (-1.714,0.436) -- (-1.769,0.186) -- cycle;
+      \draw[thick, black] (-1.790,0.032) -- (-1.785,-0.237) -- (-1.758,-0.390) -- (-1.701,-0.632) -- (-1.638,-0.774) -- (-1.569,-0.913) -- (-1.492,-1.049) -- (-1.404,-1.178) -- (-1.307,-1.299) -- (-1.142,-1.452) -- (-1.020,-1.547) -- (-0.767,-1.694) -- (-0.622,-1.751) -- (-0.376,-1.825) -- (-0.222,-1.839) -- (-0.067,-1.847) -- (0.092,-1.847) -- (0.251,-1.839) -- (0.405,-1.819) -- (0.645,-1.742) -- (0.789,-1.683) -- (1.020,-1.547) -- (1.142,-1.451) -- (1.325,-1.277) -- (1.426,-1.159) -- (1.593,-0.899) -- (1.671,-0.753) -- (1.733,-0.607) -- (1.785,-0.461) -- (1.815,-0.178) -- (1.816,0.037) -- (1.784,0.319) -- (1.740,0.467) -- (1.689,0.614) -- (1.633,0.758) -- (1.544,0.908) -- (1.445,1.040) -- (1.342,1.156) -- (1.234,1.267) -- (1.042,1.418) -- (0.913,1.504) -- (0.774,1.573) -- (0.633,1.636) -- (0.485,1.682) -- (0.334,1.716) -- (0.181,1.743) -- (0.027,1.764) -- (-0.127,1.753) -- (-0.280,1.727) -- (-0.432,1.695) -- (-0.582,1.655) -- (-0.799,1.561) -- (-1.030,1.427) -- (-1.256,1.250) -- (-1.362,1.137) -- (-1.458,1.016) -- (-1.546,0.888) -- (-1.621,0.732) -- (-1.672,0.586) -- (-1.714,0.436) -- (-1.769,0.186) -- cycle;
+      % Disjoint radius-1.1 (= 0.1705 cm) exclusion disks + exact escape unit vectors (scaled 0.28 cm)
+      \foreach \px/\py/\ux/\uy/\lbl/\lx/\ly in {
+        0.608/1.280/0.822/0.570/{v_{313}}/0.62/0.94,
+        -1.501/0.316/1.000/0.005/{v_{356}}/-1.36/-0.02,
+        0.089/-1.574/0.504/0.864/{v_{338}}/0.52/-1.46,
+        -0.325/1.262/0.853/0.523/{v_{281}}/-0.32/0.94,
+        1.552/-0.340/0.870/-0.492/{v_{371}}/1.34/-0.72,
+        -0.707/0.587/0.853/0.522/{v_{143}}/-0.70/0.26} {
+        \fill[orange!22] (\px,\py) circle (0.1705);
+        \draw[orange!85!black, densely dashed, thick] (\px,\py) circle (0.1705);
+        \fill[blue!80!black] (\px,\py) circle (1.9pt);
+        \draw[->, blue!80!black, thick] (\px,\py) -- ({\px+0.26*\ux},{\py+0.26*\uy});
+        \node[font=\tiny, blue!75!black] at (\lx,\ly) {$\lbl$};
+      }
+      \node[font=\tiny, gray!65!black, align=center] at (-0.08,-0.35) {Frozen shell $B$\\($500$ pts, $|\Aut(E)|{=}1$)};
+      \node[font=\scriptsize, align=center] at (0,-2.35) {(b) \texttt{506\_freshwin} ($m{=}61$, $D \approx 23.302$, $k{=}6$):\\$2^6 = 64/64$ non-congruent configs \texttt{[V]}};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Normalized $Q = 10^{85}$ near-minimiser realizations of \texttt{IsPocketSwitchFamily} (Cycle~25 Arm~25C, illustrated from rounded plotting coordinates of \texttt{cycle25\_\allowbreak postgn\_\allowbreak chiral\_\allowbreak pockets\_\allowbreak coords.json.gz} after rescaling by $\sqrt{s_0}$): dashed circles depict radius-$1.1$ exclusion disks around each strict-interior mobile pocket (pairwise $> 2.2$ separation certified by exact integer arithmetic), and arrows show certified escape directions. No claim of global optimality at $n = 217$ or $n = 506$ is made.}
+  \label{fig:pockets}
+\end{figure}
+
+\section{Machine Verification}
+\label{sec:verification}
+
+All 110 theorems in Sections~\ref{sec:bulk}--\ref{sec:pockets} are proved without \texttt{sorry} under \texttt{leanprover/lean4:v4.36.0} and Mathlib \texttt{v4.36.0} across all 15 modules added in Cycles~21--25 ($15{,}720$ new lines in \texttt{Erdos103/*.lean} at audited commit \texttt{e7c36b6}; $49$ \texttt{sorry}-free \texttt{Erdos103/} modules total, zero warnings, zero \texttt{native\_decide}, zero \texttt{set\_option maxHeartbeats}). Every statement is restated self-contained over canonical Mathlib in \texttt{ChallengePaper3.lean} as a distinct comparator target and statement from the $25$ theorems of Paper~1~\cite{JeongPaper1} and the $54$ theorems of Paper~2~\cite{JeongPaper2}, and verified against \texttt{SolutionPaper3.lean} via \texttt{lake comparator} \texttt{-{}-config} \texttt{comparator\_paper3.json} \texttt{-{}-paranoid}, passing all six kernel checks (Lean's kernel in paranoid and default modes, \texttt{lean4lean}, \texttt{nanoda}, \texttt{con-leche}, and \texttt{con-ron}) using strictly the standard axioms \texttt{[propext, Quot.sound, Classical.choice]}.
+
+\section{Concluding Remarks and Open Problems}
+\label{sec:conclusion}
+
+Combining Papers~1--3 shows that every large-$n$ diameter minimiser is a macroscopically circular, locally $A_2$-crystalline ($1 - O(n^{-1/2})$ bulk hexagonal fraction, $\Theta(\sqrt{n})$ non-hexagonal defects, crossing-free $(1+\eta)$-contact graph) yet mandatory non-single-domain ($\ge \frac{3}{500}\sqrt{n}$ fracture outside every $K_3$ grain) configuration with $< 8\sqrt{D(n)} + 1$ global covering radius and spanning diametral cables. Any putative counterexample to $h(n) = \infty$ ($n \ge 3$) must maintain a connected unit-strut graph free of one-sided antipodal or degree-$\le 3$ straight-chain stars, an acyclic interior degree-3 forest, and at most $\lfloor\log_2(2\pi D(n)\,h(n))\rfloor$ (i.e., $k \le \log_2(2\pi D(n)\,h(n))$) decoupled binary interior pockets---whereas audited high-defect near-minimisers break inversion symmetry via odd constant-width hull harmonics and exhibit exact $2^3 = 8$ ($n = 217$) and $2^6 = 64$ ($n = 506$) normalized pocket-switch families. Establishing unconditionally that true global minimisers $\mathcal{M}_n$ carry $\omega(\log n)$ decoupled interior pockets or infinite-multiplicity releases remains the decisive open bridge: \textbf{Erd\H{o}s Problem~\#103 ($\lim_{n\to\infty} h(n) = \infty$), $\limsup_{n\to\infty} h(n) \ge 2$, eventual $h(n) \ge 2$, and exact values of $D(n)$ for all $n \ge 9$ remain open.}
+
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1.2pt}
+
+\bibitem{BatemanErdos1951}
+P.~Bateman and P.~Erd\H{o}s,
+\emph{Geometrical extrema suggested by a lemma of Besicovitch},
+Amer.\ Math.\ Monthly \textbf{58} (1951), no.~5, 306--314.
+
+\bibitem{BezdekFodor1999}
+A.~Bezdek and F.~Fodor,
+\emph{Minimal diameter of certain sets in the plane},
+J.~Combin.\ Theory Ser.~A \textbf{85} (1999), no.~1, 105--111.
+
+\bibitem{BondarenkoHardinSaff2014}
+A.~V.~Bondarenko, D.~P.~Hardin, and E.~B.~Saff,
+\emph{Minimal $N$-point diameters and $f$-best-packing constants in $\R^d$},
+Proc.\ Amer.\ Math.\ Soc.\ \textbf{142} (2014), no.~3, 981--988, arXiv:1204.4403.
+
+\bibitem{BonnesenFenchel1934}
+T.~Bonnesen and W.~Fenchel,
+\emph{Theorie der konvexen K\"orper},
+Springer, Berlin, 1934.
+
+\bibitem{ConnellyWhiteley1996}
+R.~Connelly and W.~Whiteley,
+\emph{Second-order rigidity and prestress stability for tensegrity frameworks},
+SIAM J.\ Discrete Math.\ \textbf{9} (1996), no.~3, 453--491.
+
+\bibitem{Donev2004}
+A.~Donev, S.~Torquato, F.~H.~Stillinger, and R.~Connelly,
+\emph{Jamming in hard sphere and disk packings},
+J.\ Appl.\ Phys.\ \textbf{95} (2004), 989--999.
+
+\bibitem{Erdos1994}
+P.~Erd\H{o}s,
+\emph{Some problems in number theory, combinatorics and combinatorial geometry},
+Mathematica Pannonica \textbf{5} (1994), no.~2, 261--269.
+
+\bibitem{ErdosProblems103}
+T.~Bloom (curator),
+\emph{Erd\H{o}s Problem \#103} (and \#99),
+\url{https://www.erdosproblems.com/103}.
+
+\bibitem{FejesToth1953}
+L.~Fejes T\'oth,
+\emph{Lagerungen in der Ebene, auf der Kugel und im Raum},
+Grundlehren der mathematischen Wissenschaften, vol.~65, Springer, Berlin, 1953.
+
+\bibitem{FolkmanGraham1969}
+J.~H.~Folkman and R.~L.~Graham,
+\emph{A packing inequality for compact convex subsets of the plane},
+Canad.\ Math.\ Bull.\ \textbf{12} (1969), 745--752.
+
+\bibitem{FormalConjectures}
+Google DeepMind Formal Conjectures Authors,
+\emph{FormalConjectures/ErdosProblems/103.lean},
+\url{https://github.com/google-deepmind/formal-conjectures}.
+
+\bibitem{Groemer1960}
+H.~Groemer,
+\emph{\"Uber die Einlagerung von Kreisen in einen konvexen Bereich},
+Math.\ Z.\ \textbf{73} (1960), 285--294.
+
+\bibitem{Harborth1974}
+H.~Harborth,
+\emph{L\"osung zu Problem 664A},
+Elem.\ Math.\ \textbf{29} (1974), 14--15.
+
+\bibitem{HeitmannRadin1980}
+R.~C.~Heitmann and C.~Radin,
+\emph{The ground state for sticky disks},
+J.\ Statist.\ Phys.\ \textbf{22} (1980), no.~3, 281--287.
+
+\bibitem{HopfPannwitz1934}
+H.~Hopf and E.~Pannwitz,
+\emph{Aufgabe Nr.~167},
+Jahresber.\ Deutsch.\ Math.-Verein.\ \textbf{43} (1934), 114; solutions by J.~W.~Sutherland and W.~Fenchel in \textbf{45} (1935), 33--35.
+
+\bibitem{Hurwitz1902}
+A.~Hurwitz,
+\emph{Sur quelques applications g\'eom\'etriques des s\'eries de Fourier},
+Ann.\ Sci.\ \'Ecole Norm.\ Sup.\ (3) \textbf{19} (1902), 357--408.
+
+\bibitem{JeongPaper1}
+M.~Jeong,
+\emph{Sharp onset ($n \le 7$ vs.\ $n = 8$), planar lattice obstructions, and constructive multiplicity families for Erd\H{o}s Problem~\#103},
+Zenodo \texttt{10.5281/zenodo.24679838} (\texttt{v1.2.0}), Palomar Registry \texttt{PALOMAR-2026-11-30-000030} (2026).
+
+\bibitem{JeongPaper2}
+M.~Jeong,
+\emph{Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erd\H{o}s Problem~\#103},
+Zenodo \texttt{10.5281/zenodo.24742542} (\texttt{paper2-v2.0.0}, 2026).
+
+\bibitem{LubachevskyGraham1997}
+B.~D.~Lubachevsky and R.~L.~Graham,
+\emph{Curved hexagonal packings of equal disks in a circle},
+Discrete Comput.\ Geom.\ \textbf{18} (1997), 179--194.
+
+\bibitem{Maxwell1864}
+J.~C.~Maxwell,
+\emph{On the calculation of the equilibrium and stiffness of frames},
+Phil.\ Mag.\ (4) \textbf{27} (1864), 294--299.
+
+\bibitem{Oler1961}
+N.~Oler,
+\emph{An inequality in the geometry of numbers},
+Acta Math.\ \textbf{105} (1961), 19--48.
+
+\bibitem{RothWhiteley1981}
+B.~Roth and W.~Whiteley,
+\emph{Tensegrity frameworks},
+Trans.\ Amer.\ Math.\ Soc.\ \textbf{265} (1981), no.~2, 419--446.
+
+\bibitem{Schurmann2002}
+A.~Sch\"urmann,
+\emph{On extremal finite packings},
+Discrete Comput.\ Geom.\ \textbf{28} (2002), 389--403.
+
+\bibitem{Schurmann2006}
+A.~Sch\"urmann,
+\emph{On packing spheres into containers (about Kepler's finite sphere packing problem)},
+Doc.\ Math.\ \textbf{11} (2006), 393--406, arXiv:math/0506200.
+
+\bibitem{Thue1892}
+A.~Thue,
+\emph{Om nogle geometrisk-taltheoretiske Theoremer},
+Forhandlingerne ved de Skandinaviske Naturforskeres \textbf{14} (Copenhagen, 1892), 352--353.
+
+\end{thebibliography}
+
+\end{document}

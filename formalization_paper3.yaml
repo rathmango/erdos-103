@@ -1,0 +1,920 @@
+version: "v0.4"
+
+project:
+  name: "Two-sided bulk hexagonal crystallinity, micro-gap-immune contact planarity, symmetry and topological rigidity obstructions, and exponential pocket-switch multiplicity for Erdős Problem #103"
+  description: >-
+    Standalone third formalization package of Project 103 (anchored at audited Cycle 25 commit
+    e7c36b6105aa24f94154033eb0f5fb4ac41b06e4, presenting distinct comparator targets and
+    statements from Paper 1 / PALOMAR-2026-11-30-000030 and Paper 2 / Zenodo 10.5281/zenodo.24742542
+    while building on earlier results from both companion packages): machine-checked
+    Lean 4 (v4.36.0 + Mathlib v4.36.0) verification of 110 new flagship theorems across all 15
+    sorry-free modules added in Cycles 21-25 (15,720 lines added since Paper 2; 49 sorry-free
+    Erdos103/*.lean modules total) around Erdős Problem #103 (whether the E(2)-congruence
+    multiplicity h(n) of diameter-minimizing unit-separated n-point planar sets tends to infinity).
+    Erdős Problem #103 itself (h(n) -> infinity, limsup h(n) >= 2, eventual h(n) >= 2, and exact
+    minDiam n for n >= 9) remains unconditionally open. All 110 theorems are restated
+    self-contained over canonical Mathlib in ChallengePaper3.lean and organized across four
+    unified sections:
+    (1) Unconditional two-sided Theta(D) = Theta(sqrt(n)) bulk hexagonal defect sandwiches and
+    1 - O(n^(-1/2)) near-hexagonal crystallinity for all n >= 3 (via universal >= sqrt(3)/2
+    truncated Voronoi cells jumping by +1/92 at eta = 1/10 and +1/36 at eta = 1/7 outside
+    nearDegSix A eta, paired with Chebyshev (1 - 3 eta) diameter shrinking), two-sided 3n - Theta(D)
+    micro-gap-immune Harborth near-unit edge bounds, sharp (1 + eta)^2 < 2 contact-graph planarity
+    (via 4 <= d_1^2 + d_2^2), frontier degree <= 4 and kissing number <= 6 across eta <= 1/7,
+    isometric A_2 embedding of every edge-sharing K_3 domain, and eventual (for all sufficiently
+    large n, combining Paper 2's 3/500 sqrt(n) lattice defect theorem with single-A_2 domain
+    embedding) mandatory >= (3/500) sqrt(n) fracture outside every single K_3 domain;
+    (2) Unconditional two-sided local Weyl ball-counting inside diamHull A, boundary-inclusive
+    global covering radius < 8 sqrt(minDiam n) + 1 (for all n >= 3, zero h(n) < infinity
+    hypothesis), unconditional 2D spanning of active diametral cables (forcing |diamEdges A| >= 2),
+    exact k = 1 optimality of Lubachevsky-Graham CurvedHex at n = 7 (using Paper 1's minDiam_seven,
+    bracketing the survival window alongside Paper 2's k >= 6 refutation while k in {2, 3, 4, 5}
+    remain open), and central / C_6 / D_6 symmetry obstructions (identical annihilation of centered
+    odd support harmonics and n mod 6 in {0, 1} quantization ruling out D_6 symmetry for 4/6 of all
+    integers);
+    (3) Universal pairwise-reachability unit-graph connectivity under h(n) < infinity (for all n in
+    N, vacuously for n <= 1, proved via rational SO(2) Cayley rotation release and a continuous
+    alternating chord-crossing theorem without algebraic topology), opposite-sign cross-diametral
+    torque laws across every unit cut-vertex and across unit bridges (with >= 2 cross cables for
+    n >= 3, strict hinge signs when |A_2| >= 2, and exterior-ray obstructions when lam > 0 or
+    |A_2| >= 2), exact unit-triangle degree-deficit conservation 3|T_1| + sum (6 - d_1) + |E_b| +
+    2|E_0| = 6n, strict forest acyclicity of interior degree-3 sites, unconditional h(n) = infinity
+    releases from one-sided antipodal or collinear (>= 2) unit stars (where h n = top in ENat
+    asserts infinitely many pairwise incongruent diameter minimisers), and the +3-sharpened
+    Maxwell-Harborth unit-strut sandwich
+    2n - 2 pi D + 1 <= |E_unit| < 3n - (pi / (2 sqrt(3)))(1 + 2 c_n) D + 1;
+    (4) Fixed-hull interior pocket-switching combinatorial multiplicity (IsPocketSwitchFamily) for
+    n >= 3 and A in M_n, proving prod |F_i| <= 2 |ext(A)| h(n) and (when |F_i| >= 2 for all i)
+    2^k <= 2 |ext(A)| h(n) and (for h(n) < infinity) 2^k <= 2 pi D(n) h(n), paired with quarantined
+    Cycles 21-25 computational audits (exact Weyl/Fraction Stage-2 closure of n = 697 c2 [E-hp],
+    falsification of tested D_6 record superiority at n = 1483 [V], [98.835%, 99.996%] odd-harmonic
+    support-function dominance across all 10 unconstrained packings [V], and exact 8/8 at n = 217
+    and 64/64 at n = 506 normalized near-minimiser realizations of IsPocketSwitchFamily [V]).
+  authors:
+    - "Mingyu Jeong (rathmango)"
+  responsible_maintainers:
+    - "Mingyu Jeong (rathmango)"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.OC"
+  msc2020:
+    - "52C15"
+    - "52C10"
+    - "52A40"
+    - "52C25"
+
+sources:
+  - title: "Two-sided bulk hexagonal crystallinity, micro-gap-immune contact planarity, symmetry and topological rigidity obstructions, and exponential pocket-switch multiplicity for Erdős Problem #103"
+    authors:
+      - "Mingyu Jeong"
+    type: "paper"
+    location: "paper3/erdos103_paper3.tex"
+    relationship: "other"
+    note: >-
+      Standalone Paper 3 manuscript accompanying this mixed-provenance Palomar registration
+      (anchored at audited Cycle 25 commit e7c36b6105aa24f94154033eb0f5fb4ac41b06e4, presenting
+      110 distinct comparator targets and statements from Paper 1 / PALOMAR-2026-11-30-000030 and
+      Paper 2 / Zenodo 10.5281/zenodo.24742542 while building on earlier results from both).
+      Explicitly distinguishes compared theorems that formalize, adapt, or independently prove prior
+      published or companion-paper results (Bateman-Erdős 1951 & Lubachevsky-Graham 1997 k = 1 /
+      n = 7 CurvedHex optimality via Paper 1's minDiam_seven; Maxwell 1864 & Roth-Whiteley 1981
+      planar se(2) flex dimension >= 3 and 2|A| - 3 rigidity edge-type sum bound; Heitmann-Radin
+      1980 & Harborth 1974 unit-contact non-crossing, degree-6 regular-hexagon A_2 stars, K_3 domain
+      embedding, and exact 3|T_1| + |E_b| + 2|E_0| = 2|E_unit| conservation; Fejes Toth 1953
+      truncated Voronoi >= sqrt(3)/2 area floor; Oler 1961 / Groemer 1960 / Folkman-Graham 1969
+      diameter-bounded packing inequality; Hurwitz 1902 & Bonnesen-Fenchel 1934 conv(A) subseteq
+      diamHull(A), central-symmetry circumradius collapse, and odd support-harmonic vanishing;
+      Hopf-Pannwitz 1934 diametral-chord non-parallelism and degree-sharpened cable bound; Paper 2's
+      3/500 sqrt(n) lattice defect theorem specialized to eventual K_3 domain fracture, Steiner
+      circularity, blocking-stress duality, and pinned-interior Maxwell bound) from the new
+      quantitative Cycles 21-25 theorems (strict +1/92 and +1/36 non-hexagonal Voronoi area
+      excesses, Chebyshev (1 - 3 eta) diameter shrinking, two-sided Theta(D) hexagonal defect and
+      3n - Theta(D) near-unit Harborth sandwiches for all n >= 3, sharp (1 + eta)^2 < 2 contact
+      planarity via 4 <= d_1^2 + d_2^2, eventual >= (3/500) sqrt(n) K_3 domain fracture for all
+      sufficiently large n, unconditional Weyl ball-counting and < 8 sqrt(D) + 1 global covering
+      radius, unconditional 2D cable spanning, C_6 / D_6 mod-6 quantization, universal unit-graph
+      connectivity and cut/bridge/antipodal/collinear infinite-multiplicity h n = top releases,
+      interior degree-3 forest acyclicity, +3-sharpened Maxwell-Harborth sandwich, and
+      IsPocketSwitchFamily exponential multiplicity bounds) and quarantined empirical audits ([V]
+      vs. [V/E], [E], [E-hp], [U]; confirm_peeks = 1 untouched).
+  - title: "Geometrical extrema suggested by a lemma of Besicovitch"
+    authors:
+      - "Paul Bateman"
+      - "Paul Erdős"
+    type: "paper"
+    location: "American Mathematical Monthly 58(5), 306-314 (1951)"
+    relationship: "formalizes"
+    note: >-
+      Proves exact n = 7 diameter-minimiser optimality of the centered regular hexagon; formalized
+      via Paper3.isMinimiser_curvedHex_one in UnconditionalCablesAndHullConstants.lean.
+  - title: "Curved hexagonal packings of equal disks in a circle"
+    authors:
+      - "Boris D. Lubachevsky"
+      - "Ronald L. Graham"
+    type: "paper"
+    id: "doi:10.1007/PL00009314"
+    location: "Discrete & Computational Geometry 18, 179-194 (1997)"
+    relationship: "adapts"
+    note: >-
+      Introduces the curved-hexagonal 6k-gon family; Paper3.isMinimiser_curvedHex_one certifies exact
+      optimality at k = 1 (n = 7), bracketing the survival window alongside Paper 2's k >= 6
+      refutation while k in {2, 3, 4, 5} remain open.
+  - title: "On the calculation of the equilibrium and stiffness of frames"
+    authors:
+      - "James Clerk Maxwell"
+    type: "paper"
+    location: "Philosophical Magazine (4) 27, 294-299 (1864)"
+    relationship: "formalizes"
+    note: >-
+      Establishes the planar framework rigidity edge count 2|V| - 3 (with 3 infinitesimal rigid
+      motions); formalized for bilateral unit/diametral active graphs in
+      Paper3.three_le_finrank_bilateralFlex and
+      Paper3.two_mul_card_sub_three_le_activeEdges_of_finrank_bilateralFlex_le_three
+      (InfinitesimalRigidityAndSharpMaxwell.lean).
+  - title: "Tensegrity frameworks"
+    authors:
+      - "Ben Roth"
+      - "Walter Whiteley"
+    type: "paper"
+    location: "Transactions of the American Mathematical Society 265(2), 419-446 (1981)"
+    relationship: "adapts"
+    note: >-
+      First-order infinitesimal flexes and equilibrium stress duality for strut-cable tensegrity
+      frameworks (cf. Connelly-Whiteley 1996 for second-order rigidity), adapted in
+      InfinitesimalRigidityAndSharpMaxwell.lean (+3-sharpened Maxwell-Harborth unit-strut sandwich),
+      UnitGraphConnectivityAndRotation.lean, CutVerticesAndBridges.lean, and
+      AntipodalReleaseAndArchObstructions.lean.
+  - title: "The ground state for sticky disks"
+    authors:
+      - "Raymond C. Heitmann"
+      - "Charles Radin"
+    type: "paper"
+    location: "Journal of Statistical Physics 22(3), 281-287 (1980)"
+    relationship: "independently-proves"
+    note: >-
+      Analyzes planar unit-separated sticky-disk contact graphs via degree-6 regular-hexagon A_2
+      stars, triangular domains, and the unit-triangle / boundary-edge / non-triangle-edge identity;
+      independently proved and extended to diameter minimisers in K3DomainsAndCrystallinity.lean
+      (Paper3.unitNeighbors_degSix_eq_rot60_orbit, isTriangularLatticeSubset_insert_degSix,
+      isTriangularLatticeSubset_of_k3Domain) and TriangleConservationAndStraightChains.lean
+      (three_mul_card_unitTriangles_eq_two_mul_unitEdges, unitTriangle_degree_conservation).
+  - title: "Lösung zu Problem 664A"
+    authors:
+      - "Heiko Harborth"
+    type: "paper"
+    location: "Elemente der Mathematik 29, 14-15 (1974)"
+    relationship: "adapts"
+    note: >-
+      Proves non-crossing planarity and the upper bound floor(3n - sqrt(12n - 3)) on unit distances
+      in unit-separated n-point planar sets; adapted to unit-strut non-crossing, extreme-point
+      degree-sum bounds (two_mul_card_unitEdges_le_six_mul_sub_three_mul_extremePts), defect-sensitive
+      minimiser bounds, and micro-gap-immune (1 + eta) edge/triangle bounds in
+      UnitContactAndDegreeBounds.lean, NearPlanarityAndHarborthStability.lean,
+      BulkCrystallinityAndDefectScaling.lean, and TriangleConservationAndStraightChains.lean.
+  - title: "Lagerungen in der Ebene, auf der Kugel und im Raum"
+    authors:
+      - "László Fejes Tóth"
+    type: "book"
+    location: "Grundlehren der mathematischen Wissenschaften 65, Springer, Berlin (1953)"
+    relationship: "adapts"
+    note: >-
+      Truncated Voronoi cell packing method; adapted in BulkCrystallinityAndDefectScaling.lean via
+      open cells inside B(p, 1/sqrt(3)) to prove the universal >= sqrt(3)/2 floor
+      (Paper3.sqrt_three_div_two_le_volume_truncatedVoronoiCell) and strict +1/92 (eta = 1/10) and
+      +1/36 (eta = 1/7) non-hexagonal area excesses.
+  - title: "An inequality in the geometry of numbers"
+    authors:
+      - "Norman Oler"
+    type: "paper"
+    location: "Acta Mathematica 105, 19-48 (1961)"
+    relationship: "adapts"
+    note: >-
+      Sharp planar packing inequality (cf. Groemer 1960, Math. Z. 73, 285-294; Folkman-Graham 1969,
+      Canad. Math. Bull. 12, 745-752), adapted with strict polygon isodiametricity in
+      card_lt_sharp_oler_of_diam_le (UnitContactAndDegreeBounds.lean) and applied to shrunk-diameter
+      subsets and disk patch replacements to prove Omega(D) defect lower bounds and Weyl
+      ball-counting lower bounds.
+  - title: "Sur quelques applications géométriques des séries de Fourier"
+    authors:
+      - "Adolf Hurwitz"
+    type: "paper"
+    location: "Annales scientifiques de l'École Normale Supérieure (3) 19, 357-408 (1902)"
+    relationship: "adapts"
+    note: >-
+      Support-function Fourier harmonics and Steiner centroid theory; adapted in
+      ChiralWidthAndSymmetryObstruction.lean to prove Steiner centroid coincidence and identical
+      annihilation of centered odd support harmonics under central symmetry
+      (Paper3.steinerCentroid_eq_and_centeredOdd_eq_zero_of_isCentrallySymmetric).
+  - title: "Theorie der konvexen Körper"
+    authors:
+      - "Tommy Bonnesen"
+      - "Werner Fenchel"
+    type: "book"
+    location: "Springer, Berlin (1934)"
+    relationship: "adapts"
+    note: >-
+      Classical convex-body ball-intersection and central-symmetry properties; adapted in
+      convexHull_subset_diamHull (WeylEquidistributionAndCavities.lean) and
+      Paper3.subset_closedBall_diam_div_two_of_isCentrallySymmetric
+      (ChiralWidthAndSymmetryObstruction.lean).
+  - title: "Aufgabe Nr. 167"
+    authors:
+      - "Heinz Hopf"
+      - "Erika Pannwitz"
+    type: "paper"
+    location: "Jahresbericht der Deutschen Mathematiker-Vereinigung 43, 114 (1934); solutions by J. W. Sutherland and W. Fenchel in 45, 33-35 (1935)"
+    relationship: "adapts"
+    note: >-
+      Intersection and multiplicity properties of diametral chords in the plane; adapted in
+      Paper3.not_parallel_of_ne_diamEdges (UnconditionalCablesAndHullConstants.lean) and sharpened
+      with unit-leaf degree counts in card_extremePts_add_degOne_le_two_mul_diamEdges_of_h_lt_top
+      (TriangleConservationAndStraightChains.lean).
+  - title: "Sharp onset (n <= 7 vs. n = 8), planar lattice obstructions, and constructive multiplicity families for Erdős Problem #103"
+    authors:
+      - "Mingyu Jeong"
+    type: "paper"
+    id: "doi:10.5281/zenodo.24679838"
+    location: "Zenodo DOI 10.5281/zenodo.24679838, Palomar Registry PALOMAR-2026-11-30-000030 (v1.2.0, 2026)"
+    relationship: "adapts"
+    note: >-
+      Companion Paper 1 of Project 103 (Cycles 1-12, 25 theorems). Paper 3 builds on and extends
+      Paper 1's verified infrastructure across 15 proofs, including minDiam_two, minDiam_three,
+      minDiam_four, minDiam_seven and CurvedHex.curvedHex_diam (used in Paper3.isMinimiser_curvedHex_one),
+      three_le_unitNeighbor_card_of_interior (used in interior forest and degree-conservation laws),
+      and Plateau.card_isometries_preserving_le (used in PocketSwitchMultiplicity.lean).
+  - title: "Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erdős Problem #103"
+    authors:
+      - "Mingyu Jeong"
+    type: "paper"
+    id: "doi:10.5281/zenodo.24742542"
+    location: "Zenodo DOI 10.5281/zenodo.24742542 (paper2-v2.0.0, 2026)"
+    relationship: "adapts"
+    note: >-
+      Companion Paper 2 of Project 103 (Cycles 13-20, 54 theorems). Paper 3 adapts and extends
+      Paper 2's results across 24 proofs: eventually_uniform_offLattice_ge_three_div_500_sqrt is
+      specialized via isTriangularLatticeSubset_of_k3Domain to obtain eventual K_3 domain fracture
+      (eventually_card_sdiff_k3Domain_ge_three_div_500_sqrt); card_le_sharp_oler_of_diam_le drives
+      both the strict Oler variant and the shrunk-diameter degree-6 defect lower bound;
+      steiner_annular_circularity_of_isMinimiser drives the < 8 sqrt(D) + 1 global covering radius
+      and central-symmetry hull pinning; exists_second_order_blocking_stress_of_isMinimiser drives
+      unconditional 2D cable spanning; and pinned_interior_maxwell_bound together with
+      exists_pos_local_stress_every_vertex_of_h_lt_top drives the +3-sharpened Maxwell-Harborth
+      unit-strut lower bound.
+  - title: "Some problems in number theory, combinatorics and combinatorial geometry"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Mathematica Pannonica 5(2), 261-269 (1994)"
+    relationship: "background"
+    note: "Poses Erdős Problem #103 (and related #99)."
+
+related_formalizations:
+  - id: "PALOMAR-2026-11-30-000030"
+    relationship: "independent"
+    note: >-
+      Paper 1 of Project 103 (v1.2.0, Zenodo DOI 10.5281/zenodo.24679838, 25 theorems). Paper 3
+      (following Paper 2, Zenodo DOI 10.5281/zenodo.24742542, 54 theorems) presents 110 distinct
+      comparator targets and statements across all 15 Cycles 21-25 modules (15,720 lines),
+      preserving core Mathlib-only problem definitions verbatim while building on internal lemmas
+      from Paper 1 (e.g., minDiam_two/three/four/seven, CurvedHex.curvedHex_diam,
+      three_le_unitNeighbor_card_of_interior, Plateau.card_isometries_preserving_le) and Paper 2.
+  - id: "google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      Core definitions match FormalConjectures/ErdosProblems/103.lean up to the Plane/R^2
+      abbreviation and Erdos103.IsSeparated' namespace, restated self-contained over Mathlib
+      alone in ChallengePaper3.lean.
+
+status:
+  scope: >-
+    All 110 compared theorems compile sorry-free with zero errors and zero warnings across all 15
+    new Cycles 21-25 modules (and their frozen Cycles 1-20 dependencies, 49 sorry-free modules
+    total) under Lean 4 v4.36.0 and Mathlib v4.36.0, depending strictly on
+    [propext, Quot.sound, Classical.choice]. ChallengePaper3.lean intentionally contains 110 sorrys
+    for the compared theorem statements and imports Mathlib alone. Declarations in namespace
+    Erdos103.Paper3 (45 thin definitional wrappers in SolutionPaper3.lean) avoid inline tactic
+    _proof_k naming collisions while leaving all 49 Erdos103/*.lean modules strictly untouched at
+    audited commit e7c36b6105aa24f94154033eb0f5fb4ac41b06e4. Inhabitance of Paper3.HullPoly A
+    (extremePts A).card is certified directly inside the existential conjuncts of
+    Paper3.sqrt_three_div_four_mul_card_unitTriangles_le_hullArea and
+    Paper3.steinerCentroid_eq_and_centeredOdd_eq_zero_of_isCentrallySymmetric. Fixed-n theorems
+    carrying the hypothesis h n < top are unconditionally non-vacuous at small n <= 7 (by Paper 1's
+    h_eq_one_of_le_seven) and characterize topological, structural, and combinatorial obstructions
+    in the open finite-multiplicity regime for larger n, while every h n = top theorem asserts
+    infinitely many pairwise incongruent diameter minimisers in ENat. Erdős Problem #103 itself (h(n) -> infinity,
+    limsup h(n) >= 2, eventual h(n) >= 2, and exact minDiam n for n >= 9) remains open.
+    Pre-sealed computational audits (Cycles 21-25, confirm_peeks = 1 untouched) live in
+    experiments/ and are quarantined with explicit epistemic tags ([V], [V/E], [E], [E-hp], [U])
+    in paper3/erdos103_paper3.tex.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "Erdos103.card_filter_dist_lt_two_div_sqrt_three_le_seven"
+      file: "Erdos103/BulkCrystallinityAndDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.sqrt_three_div_two_le_volume_truncatedVoronoiCell"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.volume_truncatedVoronoiCell_ge_of_notMem_nearDegSix_one_tenth"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.volume_truncatedVoronoiCell_ge_of_notMem_nearDegSix_one_seventh"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_sdiff_nearDegSix_one_tenth_le_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_sdiff_nearDegSix_one_seventh_le_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_nearDegSix_ge_sub_diam_of_isMinimiser"
+      file: "Erdos103/BulkCrystallinityAndDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.dist_nearDegSix_le_sub_sqrt_three_mul_one_sub_three_mul"
+      file: "Erdos103/BulkCrystallinityAndDefectScaling.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_sdiff_nearDegSix_ge_sharp_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_sdiff_nearDegSix_sandwich_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_nearUnitEdges_one_tenth_sandwich_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_nearNeighbors_le_six"
+      file: "Erdos103/ApproximateHexagonStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_nearDegSix_le_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.nearNeighbors_degSix_approx_rot60_orbit"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.nearNeighbors_zero_eq_unitNeighbors"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.nearUnitEdges_zero_eq_incidentUnitEdges"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.four_le_dist_sq_add_dist_sq_of_disjoint_segment_inter"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.four_le_dist_sq_add_dist_sq_of_openSegment_inter"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.disjoint_openSegment_of_nearUnitEdges"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.disjoint_segment_of_disjoint_nearUnitEdges"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_nearNeighbors_le_four_of_mem_frontier"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.dist_nearDegGeFive_le_sub_one_add"
+      file: "Erdos103/NearPlanarityAndHarborthStability.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_nearDegLeFour_ge_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_nearUnitEdges_lt_three_mul_sub_diam_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.disjoint_openSegment_of_unitEdges"
+      file: "Erdos103/UnitContactAndDegreeBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.disjoint_segment_of_disjoint_unitEdges"
+      file: "Erdos103/UnitContactAndDegreeBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_mul_card_unitEdges_le_six_mul_sub_three_mul_extremePts"
+      file: "Erdos103/UnitContactAndDegreeBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.diam_degFive_le_sub_one"
+      file: "Erdos103/UnitContactAndDegreeBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.diam_degSix_le_sub_sqrt_three"
+      file: "Erdos103/UnitContactAndDegreeBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_lt_sharp_oler_of_diam_le"
+      file: "Erdos103/UnitContactAndDegreeBounds.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_degSix_le_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_degLeFour_ge_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_unitEdges_lt_three_mul_sub_diam_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.unitNeighbors_degSix_eq_rot60_orbit"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.isTriangularLatticeSubset_insert_degSix"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.eq_add_sub_of_shared_unitEdge_triangles"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.isTriangularLatticeSubset_of_k3Domain"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.eventually_card_sdiff_k3Domain_ge_three_div_500_sqrt"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.eventually_k3Domain_ne_self_of_isMinimiser"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.convexHull_unitTriangle_inter_eq"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.disjoint_interior_convexHull_of_ne_unitTriangles"
+      file: "Erdos103/K3DomainsAndCrystallinity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.sqrt_three_div_four_mul_card_unitTriangles_le_hullArea"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.convexHull_subset_diamHull"
+      file: "Erdos103/WeylEquidistributionAndCavities.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.exists_a2_subset_closedBall_card_ge"
+      file: "Erdos103/WeylEquidistributionAndCavities.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_inter_closedBall_le_of_isSeparated"
+      file: "Erdos103/WeylEquidistributionAndCavities.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_inter_ball_gt_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.exists_mem_dist_lt_of_closedBall_subset_diamHull"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.exists_mem_dist_lt_of_mem_diamHull_of_isMinimiser"
+      file: "Erdos103/WeylEquidistributionAndCavities.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.exists_mem_dist_lt_sharp_of_mem_diamHull_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.not_parallel_of_ne_diamEdges"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.diamEdges_span_plane_of_isMinimiser"
+      file: "Erdos103/UnconditionalCablesAndHullConstants.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_le_card_diamEdges_of_isMinimiser"
+      file: "Erdos103/UnconditionalCablesAndHullConstants.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_extremePts_gt_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_diamEdges_gt_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.isMinimiser_curvedHex_one"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.subset_closedBall_diam_div_two_of_isCentrallySymmetric"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.dist_ge_half_of_isCentrallySymmetric_of_even_card"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.steinerCentroid_eq_and_centeredOdd_eq_zero_of_isCentrallySymmetric"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.isCentrallySymmetric_zero_and_mod_six_and_unitCavity_of_isC6Symmetric"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.not_exists_isD6Symmetric_of_mod_six_notMem"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.h_eq_top_of_pair_dist_injOn"
+      file: "Erdos103/UnitGraphConnectivityAndRotation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.h_eq_top_of_cayley_rotation_release"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.not_disjoint_continuous_paths_alternating_on_hullPoly"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.h_eq_top_of_not_isUnitGraphConnected"
+      file: "Erdos103/UnitGraphConnectivityAndRotation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.isConnected_unitGraph_of_h_lt_top"
+      file: "Erdos103/UnitGraphConnectivityAndRotation.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.three_le_finrank_bilateralFlex"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.two_mul_card_sub_three_le_activeEdges_of_finrank_bilateralFlex_le_three"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_extremePts_le_pi_mul_minDiam"
+      file: "Erdos103/InfinitesimalRigidityAndSharpMaxwell.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_mul_card_sub_two_mul_extremePts_add_one_le_unitEdges_of_h_lt_top"
+      file: "Erdos103/InfinitesimalRigidityAndSharpMaxwell.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_mul_card_sub_two_pi_diam_add_one_le_unitEdges_of_h_lt_top"
+      file: "Erdos103/InfinitesimalRigidityAndSharpMaxwell.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_unitEdges_sharp_sandwich_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.h_eq_top_of_unitCut_without_pos_diamTorque"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.exists_opposite_diamTorques_of_unitCut_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.nonempty_inter_extremePts_of_unitCut_of_h_lt_top"
+      file: "Erdos103/CutVerticesAndBridges.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.ray_torque_obstruction_of_unitBridge_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.exists_opposite_diamTorques_of_unitBridge_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_le_cross_diamEdges_of_unitBridge_of_h_lt_top"
+      file: "Erdos103/CutVerticesAndBridges.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.two_le_diamPartners_opposite_sides_of_degOne_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.sparsity_and_boundary_of_subset_interiorDegLeFour"
+      file: "Erdos103/InteriorSparsityAndDegreeLaws.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.forest_sparsity_of_subset_interiorDegThree"
+      file: "Erdos103/InteriorSparsityAndDegreeLaws.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.exists_le_one_internal_deg_of_subset_interiorDegThree"
+      file: "Erdos103/InteriorSparsityAndDegreeLaws.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.no_injective_unitCycle_in_interiorDegThree"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.no_unitTriangle_subset_interiorDegThree"
+      file: "Erdos103/InteriorSparsityAndDegreeLaws.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_interiorDegThree_add_two_le_sum_ext_add_highDeg_of_h_lt_top"
+      file: "Erdos103/InteriorSparsityAndDegreeLaws.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_interiorDegThree_add_two_le_three_mul_ext_add_highDeg_of_h_lt_top"
+      file: "Erdos103/InteriorSparsityAndDegreeLaws.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_unitTriangles_containing_edge_le_two"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.six_mul_degSix_add_sdiff_le_three_mul_unitTriangles"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.three_mul_card_unitTriangles_eq_two_mul_unitEdges"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.unitTriangle_degree_conservation"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.card_unitTriangles_lt_two_mul_sub_diam_of_isMinimiser"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.exists_pos_inner_unitNeighbor_of_not_mem_extremePts_of_h_lt_top"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.no_collinear_unitNeighbors_of_mem_interiorDegThree_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.h_eq_top_of_interiorDegThree_collinear_pair"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.opposite_sides_of_mem_interiorDegFour_antipodal_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.mem_extremePts_iff_diamPartners_nonempty_of_h_lt_top"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.card_extremePts_add_degOne_le_two_mul_diamEdges_of_h_lt_top"
+      file: "Erdos103/TriangleConservationAndStraightChains.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.notMem_extremePts_and_dist_sq_le_diam_sq_sub_one_of_antipodal_unitNeighbors"
+      file: "Erdos103/AntipodalReleaseAndArchObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.h_eq_top_of_antipodal_unitNeighbors_one_sided"
+      file: "Erdos103/AntipodalReleaseAndArchObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.h_eq_top_of_two_le_card_collinear_unitNeighbors"
+      file: "Erdos103/AntipodalReleaseAndArchObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.Paper3.exists_strict_both_sides_of_antipodal_unitNeighbors_of_h_lt_top"
+      file: "SolutionPaper3.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.four_le_card_unitNeighbors_of_antipodal_of_h_lt_top"
+      file: "Erdos103/AntipodalReleaseAndArchObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.not_antipodal_of_card_unitNeighbors_le_three_of_h_lt_top"
+      file: "Erdos103/AntipodalReleaseAndArchObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.notMem_frontier_of_antipodal_unitNeighbors_of_h_lt_top"
+      file: "Erdos103/AntipodalReleaseAndArchObstructions.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.image_extremePts_of_isometry_image_eq"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.isMinimiser_and_extremePts_pocketConfig"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.pocketConfig_injective"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.prod_card_le_two_mul_extremePts_mul_h_of_pocketSwitchFamily"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_pow_le_two_mul_extremePts_mul_h_of_pocketSwitchFamily"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.two_pow_le_two_pi_minDiam_mul_h_of_pocketSwitchFamily"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+    - declaration: "Erdos103.h_eq_top_of_infinite_interior_pocket"
+      file: "Erdos103/PocketSwitchMultiplicity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "comparator_paper3.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-neon-xhigh"
+        - "gemini-4-carbon-high"
+        - "claude-opus"
+        - "gpt-6.2-sol"
+      framework: >-
+        Human-directed multi-agent research protocol (AGENTS.md and docs/RESEARCH_PROTOCOL.md):
+        Lead Researcher paired with strict two-stage zero-anchoring abduction debates
+        (Gemini 4 Carbon High, archived in docs/debates/cycle21..25) and independent pre-seal,
+        numerical, symbolic, and Lean 4 formalization audits (Claude Opus xhigh in Cycles 21-23
+        and Codex gpt-6.2-sol xhigh in Cycles 24-25, archived in docs/verifications/cycle21..25).
+      tool_setup: >-
+        Lean 4 v4.36.0 with Mathlib v4.36.0, Lake, built-in lake comparator (--paranoid across
+        six kernel checks: Lean's kernel in paranoid and default modes plus lean4lean, nanoda,
+        con-leche, and con-ron), and Python (NumPy, SciPy/HiGHS, mpmath at 100-170 digits, exact
+        big-int and Fraction oracles) for pre-registered empirical audits outside Lean.
+
+fidelity:
+  divergences: >-
+    Core definitions match FormalConjectures/ErdosProblems/103.lean, Paper 1
+    (PALOMAR-2026-11-30-000030), and Paper 2 (Zenodo 10.5281/zenodo.24742542) verbatim while
+    remaining self-contained over Mathlib in ChallengePaper3.lean. Zero set_option maxHeartbeats,
+    zero native_decide, zero sorry, and zero non-standard axioms appear anywhere in the 15 new
+    Cycles 21-25 Solution modules (anchored at commit e7c36b6). Section I's two-sided Theta(D)
+    bulk hexagonal defect sandwiches, 1 - O(n^(-1/2)) crystallinity, 3n - Theta(D) Harborth
+    near-unit edge sandwich, (1 + eta)^2 < 2 contact planarity, and (3/500) sqrt(n) K_3 domain
+    fracture, Section II's Weyl ball-counting, < 8 sqrt(D) + 1 global covering radius, 2D cable
+    spanning, k = 1 CurvedHex optimality, and central / C_6 / D_6 symmetry obstructions, and
+    Section IV's IsPocketSwitchFamily product/exponential bounds are unconditional with respect to
+    h(n) (except the explicit h n < top specialization two_pow_le_two_pi_minDiam_mul_h_of_pocketSwitchFamily
+    and Section II's two sagitta lower bounds). Note on scopes: in card_nearDegLeFour_ge_of_isMinimiser,
+    the leading coefficient is strictly positive when secondOrderDefect n > sqrt(3)/2 - 1 + 4 eta;
+    isMinimiser_curvedHex_one brackets CurvedHex optimality (k = 1 optimal, k >= 6 refuted,
+    k in {2, 3, 4, 5} open); eventually_card_sdiff_k3Domain_ge_three_div_500_sqrt proves >= (3/500) sqrt(n)
+    sites lie outside any single K_3 domain without requiring those external sites to form
+    further K_3 domains. Pre-registered computational audits (Cycles 21-25) are quarantined with
+    explicit epistemic tags ([V], [V/E], [E], [E-hp], [U]) in paper3/erdos103_paper3.tex.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus xhigh (independent Phase 1 & Phase 2 Lean and empirical audits in docs/verifications/cycle21..23)"
+    - "Codex gpt-6.2-sol xhigh (independent Phase 1 & Phase 2 Lean and empirical audits in docs/verifications/cycle24..25)"
+  notes: >-
+    Every module from Cycles 21-25 underwent independent environment-level axiom verification,
+    statement-faithfulness audit, and frozen-file diff inspection (archived in docs/verifications/).
+    No external human peer review has been conducted yet.

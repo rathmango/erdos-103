@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "title": "Two-Sided Bulk Hexagonal Crystallinity, Micro-Gap-Immune Contact Planarity, Symmetry and Topological Rigidity Obstructions, and Exponential Pocket-Switch Multiplicity for Erdős Problem #103",
+  "short_title": "Erdős Problem #103 (Paper 3): Bulk Crystallinity, Rigidity Obstructions, and Pocket-Switch Multiplicity",
+  "authors": [
+    {
+      "name": "Mingyu Jeong",
+      "orcid": "0009-0004-7781-2004",
+      "github": "rathmango"
+    }
+  ],
+  "date": "2026-12-03",
+  "version": "paper3-v3.0.0",
+  "license": "Apache-2.0",
+  "classifications": {
+    "msc2020": ["52C15", "52C10", "52A40", "52C25"],
+    "arxiv": ["math.MG", "math.CO", "math.OC"]
+  },
+  "problem_status": {
+    "erdos_problem": 103,
+    "main_conjecture_resolved": false,
+    "disclosure": "Erdős Problem #103 (h(n) -> infinity), limsup h(n) >= 2, eventual h(n) >= 2, and exact values of D(n) for all n >= 9 remain unconditionally open; near-minimiser realizations carry zero claim of global optimality."
+  },
+  "formal_verification": {
+    "system": "Lean 4",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "base_commit": "e7c36b6105aa24f94154033eb0f5fb4ac41b06e4",
+    "new_modules_count": 15,
+    "total_modules_count": 49,
+    "new_lines_count": 15720,
+    "compared_theorems_count": 110,
+    "comparator_target_overlap_with_paper1_and_paper2": 0,
+    "sorry_count": 0,
+    "axioms": ["propext", "Quot.sound", "Classical.choice"],
+    "challenge_file": "ChallengePaper3.lean",
+    "solution_file": "SolutionPaper3.lean",
+    "comparator_config": "comparator_paper3.json",
+    "palomar_metadata": "formalization_paper3.yaml",
+    "kernel_checks_passed": [
+      "lean4-paranoid",
+      "lean4lean (57451 declarations)",
+      "nanoda",
+      "con-leche (57450 declarations --verified)",
+      "con-ron (57450 declarations --verified)",
+      "lean4-default"
+    ]
+  },
+  "empirical_quarantine": {
+    "cycles": [21, 22, 23, 24, 25],
+    "holdout_confirm_peeks": 1,
+    "n_confirm_touched": false,
+    "highlights": [
+      "Cycle 21: Exact Q=10^85 Weyl/Fraction Stage-2 closure of n=697 c2 [E-hp] (linear sub-certificates [V]: sigma_1365 >= 0.00346114415, delta_cert = 1.7467715686554e-10), strictly suboptimal globally vs c_697 >= 0.3059008176 [V].",
+      "Cycle 24: Bit-exact matched-seed comparison surpassing all seven tested D_6 runs at n=1483 (c >= 0.324972374347839 vs <= 0.3158100704, Gate 24B [V]).",
+      "Cycle 25: Exact normal-arc support Fourier odd-harmonic power share in [98.835%, 99.996%] across all 10 unconstrained packings vs < 10^-93 on D_6 [V].",
+      "Cycle 25: Exact big-integer IsPocketSwitchFamily normalized near-minimiser realizations certifying 8/8 (217_c0, k=3) and 64/64 (506_freshwin, k=6, exhaustive 64-check in Phase 2B audit) pairwise non-congruent configurations [V]."
+    ]
+  },
+  "companion_works": [
+    {
+      "label": "Paper 1",
+      "doi": "10.5281/zenodo.24679838",
+      "palomar_id": "PALOMAR-2026-11-30-000030",
+      "theorems": 25
+    },
+    {
+      "label": "Paper 2",
+      "doi": "10.5281/zenodo.24742542",
+      "version": "paper2-v2.0.0",
+      "theorems": 54
+    }
+  ],
+  "artifacts": {
+    "manuscript_tex": "paper3/erdos103_paper3.tex",
+    "manuscript_pdf": "paper3/erdos103_paper3.pdf",
+    "arxiv_tarball": "paper3/erdos103_paper3_arxiv.tar.gz",
+    "repro_bundle": "paper3/erdos103_paper3_repro_bundle.tar.gz",
+    "checksums": "paper3/SHA256SUMS.txt"
+  }
+}

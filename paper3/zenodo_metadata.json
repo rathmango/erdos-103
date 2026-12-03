@@ -1,0 +1,50 @@
+{
+  "metadata": {
+    "upload_type": "publication",
+    "publication_type": "workingpaper",
+    "publication_date": "2026-12-03",
+    "title": "Two-Sided Bulk Hexagonal Crystallinity, Micro-Gap-Immune Contact Planarity, Symmetry and Topological Rigidity Obstructions, and Exponential Pocket-Switch Multiplicity for Erdős Problem #103",
+    "creators": [
+      {
+        "name": "Jeong, Mingyu",
+        "orcid": "0009-0004-7781-2004"
+      }
+    ],
+    "description": "Standalone Paper 3 of Project 103 (anchored at audited Cycle 25 commit e7c36b6105aa24f94154033eb0f5fb4ac41b06e4, presenting 110 distinct comparator targets and statements from Companion Paper 1 / PALOMAR-2026-11-30-000030 and Companion Paper 2 / Zenodo 10.5281/zenodo.24742542 while building on verified results from both). Formalizes all 15 sorry-free Lean 4 (v4.36.0 + Mathlib v4.36.0) modules added in Cycles 21-25 (15,720 new lines; 49 sorry-free Erdos103/*.lean modules total; verified across 6 kernel checks via ChallengePaper3.lean / SolutionPaper3.lean using strictly [propext, Quot.sound, Classical.choice]), covering: (1) unconditional two-sided Theta(sqrt(n)) bulk hexagonal defect sandwiches and 1 - O(n^(-1/2)) near-hexagonal crystallinity for all n >= 3, two-sided 3n - Theta(D) micro-gap-immune Harborth bounds, sharp (1 + eta)^2 < 2 contact-graph planarity, and eventual (for all sufficiently large n) mandatory >= (3/500) sqrt(n) K_3 domain fracture; (2) unconditional local Weyl ball-counting, < 8 sqrt(D(n)) + 1 global covering radius, 2D diametral-cable spanning, k = 1 CurvedHex optimality, and central / C_6 / D_6 symmetry obstructions; (3) universal pairwise-reachability unit-graph connectivity under h(n) < infinity, cut/bridge/antipodal torque and straight-chain infinite-multiplicity release obstructions, exact unit-triangle conservation, interior degree-3 forest acyclicity, and the +3-sharpened Maxwell-Harborth unit-strut sandwich; and (4) fixed-hull interior pocket-switch exponential multiplicity (2^k <= 2 |ext(A)| h(n) for n >= 3, A in M_n, |F_i| >= 2), paired with quarantined Cycles 21-25 computational audits (exact Weyl/Fraction closure of n = 697 c2 [E-hp], surpassing all tested D_6 records at n = 1483 [V], [98.835%, 99.996%] odd-harmonic support-function dominance [V], and exact 8/8 at n = 217 and 64/64 at n = 506 normalized near-minimiser realizations of IsPocketSwitchFamily [V]; confirm_peeks = 1 untouched). Erdős Problem #103 itself (h(n) -> infinity), limsup h(n) >= 2, eventual h(n) >= 2, and exact D(n) for n >= 9 remain unconditionally open.",
+    "access_right": "open",
+    "license": "Apache-2.0",
+    "version": "paper3-v3.0.0",
+    "language": "eng",
+    "keywords": [
+      "Erdos Problem 103",
+      "discrete geometry",
+      "minimum diameter point sets",
+      "hexagonal crystallinity",
+      "Voronoi cells",
+      "tensegrity rigidity",
+      "Lean 4",
+      "Mathlib",
+      "formal verification"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.24679838",
+        "relation": "references",
+        "resource_type": "publication-workingpaper",
+        "scheme": "doi"
+      },
+      {
+        "identifier": "10.5281/zenodo.24742542",
+        "relation": "references",
+        "resource_type": "publication-workingpaper",
+        "scheme": "doi"
+      },
+      {
+        "identifier": "https://github.com/rathmango/erdos-103/tree/paper3-v3.0.0",
+        "relation": "isSupplementedBy",
+        "resource_type": "software",
+        "scheme": "url"
+      }
+    ]
+  }
+}

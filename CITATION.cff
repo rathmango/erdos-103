@@ -1,0 +1,84 @@
+cff-version: 1.2.0
+title: "Project 103: Formalization and Computational Study around Erdős Problem #103 (Papers 1, 2, and 3)"
+message: "If you use this software or formalization, please cite it as below."
+type: software
+version: "3.0.0"
+date-released: "2026-12-03"
+authors:
+  - family-names: Jeong
+    given-names: Mingyu
+    orcid: "https://orcid.org/0009-0004-7781-2004"
+repository-code: "https://github.com/rathmango/erdos-103"
+license: Apache-2.0
+abstract: >-
+  Machine-checked Lean 4 (v4.36.0 + Mathlib v4.36.0) formalization across 49 sorry-free modules
+  and pre-registered high-precision computational audits around Erdős Problem #103 (whether the
+  E(2)-congruence multiplicity h(n) of diameter-minimizing unit-separated n-point sets in R^2
+  tends to infinity; Erdős Problem #103 itself, limsup h(n) >= 2, eventual h(n) >= 2, and exact
+  D(n) for n >= 9 remain open). Paper 1 (v1.2.0, Zenodo DOI 10.5281/zenodo.24679838, Palomar
+  Registry PALOMAR-2026-11-30-000030) verifies 25 theorems in Challenge.lean / Solution.lean
+  covering the sharp onset threshold (h(n) = 1 for n <= 7 vs. h(8) = top), exact n = 48 rigid
+  twins, covolume-gap lattice exclusion, interior degree >= 3 caging, and Lubachevsky-Graham
+  6k-gon multiplicity families with k >= 8 refutation. Paper 2 (paper2-v2.0.0, Zenodo DOI
+  10.5281/zenodo.24742542, Cycles 13-20, anchored at audited commit 71e6677) verifies 54 strictly
+  disjoint theorems in ChallengePaper2.lean / SolutionPaper2.lean across 17 new modules (39,317
+  lines): sharp Oler-Folkman-Graham packing bounds, constructive 6-sector uphill-shifted strip
+  packing (liminf c_n >= 1/250), unconditional all-lattice exclusion and uniform (3/500) sqrt(n)
+  off-lattice defect, macroscopic Steiner annular circularity, complete k >= 6 curved-hexagonal
+  refutation, sharp n >= 3 plateau elimination, and localized second-order tensegrity rigidity.
+  Paper 3 (paper3-v3.0.0, Cycles 21-25, anchored at audited commit
+  e7c36b6105aa24f94154033eb0f5fb4ac41b06e4) verifies 110 distinct comparator targets and statements
+  (building on Papers 1 and 2) in ChallengePaper3.lean / SolutionPaper3.lean across 15 new modules
+  (15,720 lines): unconditional two-sided Theta(D) = Theta(sqrt(n)) bulk hexagonal defect sandwiches
+  and 1 - O(n^(-1/2)) near-hexagonal crystallinity for all n >= 3 via truncated Voronoi area
+  excesses (+1/92 at eta = 1/10, +1/36 at eta = 1/7) and Chebyshev (1 - 3 eta) diameter shrinking,
+  two-sided 3n - Theta(D) micro-gap-immune Harborth edge bounds, sharp (1 + eta)^2 < 2 contact-graph
+  planarity, eventual (for all sufficiently large n) mandatory (3/500) sqrt(n) K_3 domain fracture,
+  unconditional Weyl ball-counting, < 8 sqrt(D) + 1 global covering radius, 2D diametral-cable
+  spanning, central / C_6 / D_6 symmetry obstructions (odd-harmonic annihilation and n mod 6 in
+  {0, 1}), universal unit-graph connectivity under h(n) < top, cut/bridge/antipodal release and
+  straight-chain obstructions, exact unit-triangle conservation, interior degree-3 forest laws,
+  +3-sharpened Maxwell-Harborth unit-strut sandwich, and fixed-hull interior pocket-switch
+  exponential multiplicity (2^k <= 2 |ext(A)| h(n) for n >= 3, A in M_n, |F_i| >= 2), paired with
+  quarantined Cycles 21-25 computational audits (exact Weyl/Fraction closure of n = 697 c2 [E-hp],
+  falsification of tested D_6 record superiority at n = 1483 [V], [98.835%, 99.996%] odd-harmonic
+  support-function dominance [V], and exact 8/8 at n = 217 and 64/64 at n = 506 normalized
+  near-minimiser realizations of IsPocketSwitchFamily [V]).
+keywords:
+  - erdos-problems
+  - discrete-geometry
+  - minimum-diameter-point-sets
+  - circle-packing
+  - hexagonal-crystallinity
+  - tensegrity-rigidity
+  - lean4
+references:
+  - type: software
+    title: "Sharp onset (n <= 7 vs. n = 8), planar lattice obstructions, and constructive multiplicity families for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "1.2.0"
+    date-released: "2026-11-30"
+    doi: "10.5281/zenodo.24679838"
+    notes: "Paper 1 (Palomar Registry ID PALOMAR-2026-11-30-000030)"
+  - type: software
+    title: "Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "2.0.0"
+    date-released: "2026-12-02"
+    doi: "10.5281/zenodo.24742542"
+    notes: "Paper 2 (Cycles 13-20, 54 theorems, anchored at commit 71e6677)"
+  - type: software
+    title: "Two-sided bulk hexagonal crystallinity, micro-gap-immune contact planarity, symmetry and topological rigidity obstructions, and exponential pocket-switch multiplicity for Erdős Problem #103"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "3.0.0"
+    date-released: "2026-12-03"
+    notes: "Paper 3 (Cycles 21-25, 110 theorems, anchored at commit e7c36b6; Concept DOI 10.5281/zenodo.24666419)"
