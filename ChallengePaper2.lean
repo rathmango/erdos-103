@@ -32,8 +32,16 @@ Core problem definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser
 `h`, `diamImage`, `minDiam`, `a2Vec`, `a2Lattice`, `IsTriangularLatticeSubset`, `planarLattice`,
 `covolume`, `IsLatticeSubset`, `unitNeighbors`) are preserved verbatim from Paper 1
 (`PALOMAR-2026-11-30-000030`) and `google-deepmind/formal-conjectures` (`103.lean`).
-Erdős Problem #103 itself (`h(n) → ∞` as `n → ∞`, as well as `limsup h(n) ≥ 2` and exact `D(n)`
-for `n ≥ 9`) remains unconditionally open.
+Throughout this specification, `h n : ℕ∞` is the supremum of cardinalities of finite families of
+pairwise incongruent `n`-point diameter minimisers: `h n = ⊤` asserts **infinitely many pairwise
+incongruent `n`-point diameter minimisers** (arbitrarily large finite families in `ℕ∞`, NOT a
+cardinality statement about `𝔠`), and `h n < ⊤` asserts finitely many congruence classes.
+Of the 54 compared theorems, 17 independently prove or adapt prior published results (Reinhardt
+1922; Oler 1961 / Folkman–Graham 1969 / Groemer 1960; Schürmann 2002; Cauchy–Barbier / Hurwitz
+1902 / Bonnesen–Fenchel 1934; Hopf–Pannwitz 1934; Connelly–Whiteley 1996; Donev et al. 2004) to
+the Erdős #103 setting and 37 establish original quantitative, structural, and refutation results
+of Paper 2. Erdős Problem #103 itself (`h(n) → ∞` as `n → ∞`, as well as `limsup h(n) ≥ 2` and
+exact `D(n)` for `n ≥ 9`) remains unconditionally open.
 
 ## Four Unified Sections (54 Flagship Theorems)
 
@@ -42,10 +50,11 @@ for `n ≥ 9`) remains unconditionally open.
    `SecondOrderBounds`, `LatticeSecondOrder`, `HullDefectScaling`, `SharpOffLatticeAndStability`):**
    - `Erdos103.Paper2.exists_hullPoly_of_not_collinear`,
      `Erdos103.Paper2.exists_hullPoly_of_isMinimiser`: canonical CCW convex-hull enumeration
-     existence (discharging the Reinhardt perimeter bound `perim_le` inside the compared spec).
+     existence (adapting the `2m`-arc Reinhardt perimeter bound `perim_le` inside the compared spec).
    - `Erdos103.Paper2.card_le_sharp_oler`: Oler (1961) / Folkman–Graham (1969) sharp packing
-     inequality `|A| ≤ (2/√3) hullArea P + (1/2) hullPerim P + 1` (carrying the `HullPoly`
-     Reinhardt field `perim_le`, proved always satisfiable by `exists_hullPoly_of_not_collinear`).
+     inequality `|A| ≤ (2/√3) hullArea P + (1/2) hullPerim P + 1` (independently proved without
+     triangulation via the `√3/4`-parallel-body Voronoi decomposition in `SharpOler`, carrying the
+     `HullPoly` Reinhardt field `perim_le` discharged by `exists_hullPoly_of_not_collinear`).
    - `Erdos103.Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv`,
      `Erdos103.Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add`,
      `Erdos103.Paper2.zero_le_secondOrderDefect`,
@@ -53,15 +62,18 @@ for `n ≥ 9`) remains unconditionally open.
      `limsup c_n ≤ √3/2`, and global `0 ≤ c_n ≤ 11/10` bracket.
    - `Erdos103.exists_sixSector_pack_gt_thue`,
      `Erdos103.Paper2.eventually_secondOrderDefect_ge_inv_250`: explicit 6-sector 5-band
-     uphill-shifted armchair packing exceeding `(2π/√3) R²` by `(146/10000) R` (`R ≥ 200,000`),
-     forcing `∀ᶠ n, 1/250 ≤ c_n`.
+     uphill-shifted armchair packing inside `closedBall 0 R` exceeding `(2π/√3) R²` by
+     `(146/10000) R` (`R ≥ 200,000`), forcing `∀ᶠ n, 1/250 ≤ c_n` (`n ≥ 1.6 × 10¹¹`).
    - `Erdos103.Paper2.eventually_uniform_lattice_configSecondOrderDefect_lt`,
      `Erdos103.eventually_not_isLatticeSubset_of_isMinimiser`,
      `Erdos103.eventually_not_isTriangularLatticeSubset_of_isMinimiser`,
      `Erdos103.Paper2.eventually_uniform_offLattice_ge_sqrt_of_defect_ge`,
-     `Erdos103.eventually_uniform_offLattice_ge_three_div_500_sqrt`: universal lattice second-order
-     collapse, unconditional all-lattice exclusion, and unconditional uniform `(3/500) √n`
-     off-lattice defect across every unit-separated planar lattice (including `covolume = 0`).
+     `Erdos103.eventually_uniform_offLattice_ge_three_div_500_sqrt`: universal `O(n^{-1/6})`
+     lattice second-order collapse across all non-degenerate unit-separated lattice bases,
+     independent proof of Schürmann's (2002) all-lattice exclusion (`SecondOrderBounds`, single-sector
+     `δ = 10⁻⁵` + collinear `covolume = 0` branch), and unconditional uniform `(3/2) δ √n` and
+     `(3/500) √n` off-lattice defects across every unit-separated planar lattice (including
+     `covolume = 0`).
 
 2. **Section II — Unconditional Macroscopic Convex-Hull Stability & `O(D^{1/2})` Steiner Annular
    Circularity (9 theorems; `SharpOffLatticeAndStability`, `HullDefectScaling`,
@@ -74,18 +86,24 @@ for `n ≥ 9`) remains unconditionally open.
    - `Erdos103.Paper2.four_mul_hullArea_le_diam_mul_hullPerim`,
      `Erdos103.Paper2.barbier_perim_deficit_le_const`,
      `Erdos103.Paper2.directional_width_ge_of_isMinimiser`,
-     `Erdos103.Paper2.steiner_annular_circularity_of_isMinimiser`: unconditional `O(1)` Barbier
-     deficit, `O(D^{1/2})` directional width stability, and simultaneous outer/inner `O(D^{1/2})`
-     annular circularity around the intrinsic Steiner centroid `z₀` (`3π/8` and `C_in = 3`).
+     `Erdos103.Paper2.steiner_annular_circularity_of_isMinimiser`: Cauchy–Barbier polygon
+     `4 Area ≤ D Perim` inequality, unconditional `O(1)` Barbier deficit, `O(D^{1/2})` directional
+     width stability, and simultaneous outer/inner `O(D^{1/2})` annular circularity around the
+     intrinsic Steiner centroid `z₀` (`3π/8` and `C_in = 3`).
 
 3. **Section III — Complete Classification Boundary of Curved-Hexagonal Polytypes (`∀ k ≥ 6`),
    Sharp Plateau Elimination, and `n = 11` Geometry (9 theorems; `CurvedHexComplete`,
    `PlateauElimination`, `Eleven`):**
    - `Erdos103.minDiam_127_lt_curvedHex_six`, `Erdos103.minDiam_169_lt_curvedHex_seven`,
      `Erdos103.minDiam_curvedHex_lt_of_six_le`,
-     `Erdos103.Paper2.not_isMinimiser_curvedHex_of_six_le`.
+     `Erdos103.Paper2.not_isMinimiser_curvedHex_of_six_le` (`k = 6, 7` Cramer fan-triangle hull
+     certificates in `CurvedHexComplete` combined with `k = 8, 9` rational-centre `A₂` disk cuts
+     and `k ≥ 10` `Bridge.pi_div_four_mul_minDiam_sq_le` lattice-averaging + trigonometric bounds
+     in `CurvedHex`).
    - `Erdos103.h_eq_top_of_minDiam_eq_succ`, `Erdos103.minDiam_lt_succ_of_h_lt_top`,
-     `Erdos103.plateau_sharp_at_two`.
+     `Erdos103.plateau_sharp_at_two` (`n = 3` via `minDiam 3 = 1 < √2 = minDiam 4`; `n ≥ 4` via
+     `PlateauCollapse` + `PlateauElimination` unit hull-edge reduction and middle-unit-neighbor
+     collapse onto `z₀` contradicting `|unitNeighbors Y z₀| ≤ 6`).
    - `Erdos103.Eleven.minDiam_eleven_le`, `Erdos103.Eleven.card_extremePts_mem_Icc_of_minimiser`.
 
 4. **Section IV — Microscopic Contact, Sharp Sagitta Hull Edges, Hopf–Pannwitz Cable Sandwich,
@@ -352,17 +370,19 @@ theorem secondOrderDefect_le_eleven_tenths (n : ℕ) :
     secondOrderDefect n ≤ 11 / 10 := by
   sorry
 
-/-- **400× Boosted Uniform Asymptotic Second-Order Defect Lower Bound (`liminf c_n ≥ 1 / 250`):**
-Constructive 6-sector 5-band uphill-shifted armchair boundary packing establishes
-`1 / 250 ≤ secondOrderDefect n` for all sufficiently large `n`. -/
+/-- **Uniform Asymptotic Second-Order Defect Lower Bound (`liminf c_n ≥ 1 / 250`):**
+Constructive 6-sector 5-band uphill-shifted armchair boundary packing (`exists_sixSector_pack_gt_thue`,
+`R ≥ 200,000`) establishes `1 / 250 ≤ secondOrderDefect n` for all sufficiently large `n`
+(`n ≥ 1.6 × 10¹¹`). -/
 theorem eventually_secondOrderDefect_ge_inv_250 :
     ∀ᶠ (n : ℕ) in Filter.atTop, (1 / 250 : ℝ) ≤ secondOrderDefect n := by
   sorry
 
-/-- **Universal Second-Order Collapse for All Unit-Separated Planar Lattices:**
-For every `ε > 0`, there is `N₀` (independent of lattice basis `(v₁, v₂)`) such that every
-`n`-point subset (`n ≥ N₀`) of any unit-separated planar lattice satisfies
-`√((2√3 / π) * |S|) - diam S < ε`. -/
+/-- **Universal Second-Order Collapse for Non-Degenerate Unit-Separated Planar Lattice Bases:**
+For every `ε > 0`, there is `N₀` (`max 2 (⌈(4500/ε)⁶⌉ + 1)`, independent of `(v₁, v₂)`) such that
+every `n`-point subset (`n ≥ N₀`) of any lattice `planarLattice v₁ v₂` with unit-separated nonzero
+integer combinations (`∀ (a, b) ≠ (0, 0), 1 ≤ ‖a • v₁ + b • v₂‖`, hence `covolume v₁ v₂ > 0`)
+satisfies `√((2√3 / π) * |S|) - diam S < ε`. -/
 theorem eventually_uniform_lattice_configSecondOrderDefect_lt {ε : ℝ} (hε : 0 < ε) :
     ∃ N₀ : ℕ, ∀ n ≥ N₀, ∀ (v₁ v₂ : Plane),
       (∀ a b : ℤ, (a, b) ≠ (0, 0) → (1 : ℝ) ≤ ‖(a : ℝ) • v₁ + (b : ℝ) • v₂‖) →
@@ -387,8 +407,8 @@ theorem eventually_uniform_offLattice_ge_sqrt_of_defect_ge {δ : ℝ} (hδ : 0 <
 end Paper2
 
 /-- **Explicit 6-Sector 5-Band Armchair Packing Exceeding Thue (`R ≥ 200,000`):**
-For every `R ≥ 200000`, there exists a finite unit-separated set `S ⊂ B(0, R)` with
-`(2π / √3) R² + (146 / 10000) R ≤ |S|`. -/
+For every `R ≥ 200000`, there exists a finite unit-separated set `S ⊆ closedBall 0 R`
+(`∀ p ∈ S, ‖p‖ ≤ R`) with `(2π / √3) R² + (146 / 10000) R ≤ |S|`. -/
 theorem exists_sixSector_pack_gt_thue {R : ℝ} (hR : 200000 ≤ R) :
     ∃ S : Finset Plane, IsSeparated' 1 (S : Set Plane) ∧
       (∀ p ∈ S, ‖p‖ ≤ R) ∧
@@ -396,9 +416,11 @@ theorem exists_sixSector_pack_gt_thue {R : ℝ} (hR : 200000 ≤ R) :
   sorry
 
 /-- **Unconditional All-Large-`n` Exclusion of All Unit-Separated Planar Lattices
-(cf. Schürmann 2002; see also 2006):**
+(Schürmann 2002; see also 2006; independently proved in `SecondOrderBounds.lean`):**
 For all sufficiently large `n`, no `n`-point diameter minimiser is congruent to a subset of ANY
-unit-separated planar lattice (no `h n < ⊤` hypothesis; includes degenerate `covolume = 0` bases). -/
+unit-separated planar lattice (no `h n < ⊤` hypothesis; proved via the single-sector armchair
+defect floor `δ = 1 / 100000` + `LatticeSecondOrder` for `covolume > 0` and non-collinearity of
+minimisers for degenerate `covolume = 0` bases). -/
 theorem eventually_not_isLatticeSubset_of_isMinimiser :
     ∀ᶠ n in Filter.atTop, ∀ A : Finset Plane, IsMinimiser n A →
       ∀ v₁ v₂ : Plane, IsSeparated' 1 (planarLattice v₁ v₂) →
@@ -525,7 +547,10 @@ theorem minDiam_169_lt_curvedHex_seven : minDiam 169 < 1 / Real.sin (Real.pi / 4
   sorry
 
 /-- **Complete Formal Refutation of Lubachevsky–Graham `6k`-Gon Optimality (`∀ k ≥ 6`):**
-Closes the final gap values `k = 6, 7` alongside `k ≥ 8`. -/
+Combines zero-`native_decide` integer Cramer fan-triangle hull certificates at `k = 6` (`n = 127`)
+and `k = 7` (`n = 169`) in `CurvedHexComplete.lean` with rational-centre `A₂` disk cuts at
+`k = 8, 9` (`n = 217, 271`) and `Bridge.pi_div_four_mul_minDiam_sq_le` lattice-averaging plus
+trigonometric bounds for `k ≥ 10` (`n ≥ 331`) in `CurvedHex.lean`. -/
 theorem minDiam_curvedHex_lt_of_six_le {k : ℕ} (hk : 6 ≤ k) :
     minDiam (1 + 3 * k * (k + 1)) < 1 / Real.sin (Real.pi / (6 * (k : ℝ))) := by
   sorry
@@ -549,15 +574,22 @@ noncomputable def curvedHexLayer {k : ℕ} (perm : Fin k ≃ ZMod k) (r : ℕ) :
 noncomputable def curvedHex {k : ℕ} (perm : Fin k ≃ ZMod k) : Finset Plane :=
   (Finset.range (k + 1)).biUnion (fun r => curvedHexLayer perm r)
 
-/-- **Non-Optimality of Every Lubachevsky–Graham `6k`-Gon Polytype (`∀ k ≥ 6`):** -/
+/-- **Non-Optimality of Every Lubachevsky–Graham `6k`-Gon Polytype (`∀ k ≥ 6`):**
+Follows from `CurvedHex.curvedHex_diam` (`diam = 1 / sin(π / (6k))`) and
+`minDiam_curvedHex_lt_of_six_le` (`k = 6, 7` Cramer fan-triangle hull certificates, `k = 8, 9`
+rational-centre `A₂` disk cuts, and `k ≥ 10` `A₂`-averaging + trigonometric bounds). -/
 theorem not_isMinimiser_curvedHex_of_six_le {k : ℕ} (hk : 6 ≤ k) (perm : Fin k ≃ ZMod k) :
     ¬ IsMinimiser (1 + 3 * k * (k + 1)) (curvedHex perm) := by
   sorry
 
 end Paper2
 
-/-- **Sharp Plateau-Implies-Continuum Theorem (`∀ n ≥ 3`):**
-If `minDiam n = minDiam (n + 1)` with `n ≥ 3`, then `h n = ⊤`. -/
+/-- **Sharp Plateau-Implies-Infinite-Multiplicity Theorem (`∀ n ≥ 3`):**
+If `minDiam n = minDiam (n + 1)` with `n ≥ 3`, then `h n = ⊤` (infinitely many pairwise
+incongruent `n`-point diameter minimisers in `ℕ∞`; proved at `n = 3` from
+`minDiam 3 = 1 < √2 = minDiam 4` and for `n ≥ 4` by forcing unit hull edges via interior robust
+positive span and collapsing all `m ≥ 7` middle unit neighbors onto a single vertex `z₀`,
+contradicting `|unitNeighbors Y z₀| ≤ 6`). -/
 theorem h_eq_top_of_minDiam_eq_succ {n : ℕ} (hn : 3 ≤ n)
     (hplat : minDiam n = minDiam (n + 1)) : h n = ⊤ := by
   sorry
@@ -763,7 +795,9 @@ theorem exists_pos_pinned_interior_stress {n : ℕ} (hn : 4 ≤ n) (hh : h n < �
       (∀ p ∈ S, ∑ q ∈ unitNeighbors A p, lam p q • (p - q) = 0) := by
   sorry
 
-/-- **Second-Order Collective Quadratic-Arc Release (`h n = ⊤`):** -/
+/-- **Second-Order Collective Quadratic-Arc Infinite-Multiplicity Release (`h n = ⊤`):**
+Any non-constant collective quadratic-arc release `(v, a)` on an `n`-minimiser `A` forces
+infinitely many pairwise incongruent `n`-point diameter minimisers (`h n = ⊤` in `ℕ∞`). -/
 theorem collective_quadratic_release_h_eq_top {n : ℕ}
     {A : Finset Plane} (hA : IsMinimiser n A) (v a : Plane → Plane)
     (hnontriv : ∃ p ∈ A, ∃ q ∈ A, v p ≠ v q ∨ a p ≠ a q)
@@ -781,7 +815,9 @@ theorem collective_quadratic_release_h_eq_top {n : ℕ}
     h n = ⊤ := by
   sorry
 
-/-- **Unconditional Global Second-Order Blocking-Stress Duality (`∀ n ≥ 2`):** -/
+/-- **Unconditional Global `v`-Dependent Second-Order Blocking-Stress Duality (`∀ n ≥ 2`):**
+Adapts Connelly–Whiteley (1996) second-order duality to unconstrained `n`-minimisers (`(s, c)`
+depends on the unilateral flex `v`, rather than providing a `v`-independent universal prestress). -/
 theorem exists_second_order_blocking_stress_of_isMinimiser {n : ℕ} (hn : 2 ≤ n)
     {A : Finset Plane} (hA : IsMinimiser n A) (v : Plane → Plane)
     (hv_strut : ∀ p ∈ A, ∀ q ∈ A, p ≠ q → dist p q = 1 →
@@ -851,7 +887,9 @@ theorem exists_pos_local_stress_every_vertex_of_h_lt_top {n : ℕ} (hn : 3 ≤ n
         ∑ q ∈ diamPartners A p₀, c q • (p₀ - q)) := by
   sorry
 
-/-- **Hierarchical Rattler-Lifted Continuum Release (`h n = ⊤`):** -/
+/-- **Hierarchical Rattler-Lifted Infinite-Multiplicity Release (`h n = ⊤`):**
+Any nontrivial core quadratic-arc release `(v, a)` on `S₁` lifts along `IsRattlerPeelingSequence`
+to force infinitely many pairwise incongruent `n`-point diameter minimisers (`h n = ⊤` in `ℕ∞`). -/
 theorem lift_rattlers_h_eq_top {n : ℕ} {S₁ A : Finset Plane} (hA : IsMinimiser n A)
     {rounds : List (Finset Plane × (Plane → Plane))}
     (hseq : IsRattlerPeelingSequence (Metric.diam (A : Set Plane)) S₁ rounds A)

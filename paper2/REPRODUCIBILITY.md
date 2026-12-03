@@ -6,7 +6,8 @@ This document provides exact, self-contained instructions to reproduce all machi
 
 - **Audited Lean 4 Corpus Base Commit:** `71e6677e0ecb749b61ad8199fa227bb5e0e873b8`
 - **Paper 1 Frozen Baseline (`main` / `v1.2.0`):** `86b1e4d3` (`PALOMAR-2026-11-30-000030`, DOI `10.5281/zenodo.24679838`, 17 modules, 25 theorems in `Challenge.lean` / `Solution.lean`)
-- **Paper 2 Lean Delta (`86b1e4d3..71e6677`):** 17 new `sorry`-free modules under `Erdos103/*.lean` (`39,317` lines; 34 modules total in `Erdos103/`), **54 strictly disjoint flagship theorems** in `ChallengePaper2.lean` / `SolutionPaper2.lean` (zero overlap with Paper 1)
+- **Paper 2 Lean Delta (`86b1e4d3..71e6677`):** 17 new `sorry`-free modules under `Erdos103/*.lean` (`39,317` lines; 34 modules total in `Erdos103/`), **54 strictly disjoint flagship theorems** in `ChallengePaper2.lean` / `SolutionPaper2.lean` (zero overlap with Paper 1: 17 theorems independently proving or adapting classical results and 37 original theorems of Paper 2; `h n = ⊤` in `ℕ∞` denotes infinitely many pairwise incongruent `n`-minimisers and `h n < ⊤` denotes finitely many congruence classes)
+- **Metadata Mirror (`paper2/formalization.yaml` & `formalization_paper2.yaml`):** Byte-identical Palomar `v0.4` source-based provenance manifests (`cmp -s formalization_paper2.yaml paper2/formalization.yaml`)
 - **Lean Toolchain (`lean-toolchain`):** `leanprover/lean4:v4.36.0`
 - **Mathlib Revision (`lake-manifest.json`):** `fc4f59e577feb1a4956671bc04ac18aaaf8cd842` (`v4.36.0`)
 - **Permitted Axioms (`comparator_paper2.json`):** strictly `[propext, Quot.sound, Classical.choice]` (zero `sorry`, zero `native_decide`, zero `set_option maxHeartbeats`)
@@ -122,7 +123,7 @@ Verify the integrity of all Paper 2 package artifacts from the repository root:
 shasum -a 256 -c paper2/SHA256SUMS.txt
 ```
 
-Note on bundle scope: `paper2/erdos103_paper2_repro_bundle.tar.gz` is a compact 13-file Paper 2 package snapshot (manuscript TeX/PDF/arXiv tarball, submission and reproducibility guides, `ChallengePaper2.lean`, `SolutionPaper2.lean`, `comparator_paper2.json`, `formalization_paper2.yaml`, `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`, and `CITATION.cff` — excluding `Erdos103/*.lean` and `experiments/`) and is therefore not self-sufficient to rebuild `SolutionPaper2` on its own. Full standalone Lean 4 (`SolutionPaper2`) and empirical reproduction uses the repository checkout on `rathmango/release-paper2-c20` (anchored at base `71e6677`) or the full-repository archive generated below.
+Note on bundle scope: `paper2/erdos103_paper2_repro_bundle.tar.gz` is a compact 14-file Paper 2 package snapshot (manuscript TeX/PDF/arXiv tarball, submission and reproducibility guides, `ChallengePaper2.lean`, `SolutionPaper2.lean`, `comparator_paper2.json`, `formalization_paper2.yaml`, `paper2/formalization.yaml`, `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`, and `CITATION.cff` — excluding `Erdos103/*.lean` and `experiments/`) and is therefore not self-sufficient to rebuild `SolutionPaper2` on its own. Full standalone Lean 4 (`SolutionPaper2`) and empirical reproduction uses the repository checkout on `release/paper2-c20` (anchored at base `71e6677`) or the full-repository archive generated below.
 
 To export a clean, full-repository source archive (including all 34 `Erdos103/*.lean` modules and `experiments/`) for archival deposition after release approval:
 

@@ -6,39 +6,55 @@ project:
     Standalone second formalization package of Project 103 (anchored at audited Cycle 20 commit
     71e6677e0ecb749b61ad8199fa227bb5e0e873b8, zero theorem overlap with Paper 1 /
     PALOMAR-2026-11-30-000030): machine-checked Lean 4 (v4.36.0 + Mathlib) verification of 54
-    new flagship theorems across 17 sorry-free modules (39,317 lines added since Paper 1) around
-    Erdős Problem #103 (whether the congruence-class multiplicity h(n) of unit-separated n-point
-    planar diameter minimisers tends to infinity). Erdős Problem #103 itself (h(n) -> infinity,
-    limsup h(n) >= 2, and exact D(n) for n >= 9) remains unconditionally open. The 54 theorems
-    are restated self-contained over Mathlib alone in ChallengePaper2.lean and organized around
-    a unified macroscopic-to-microscopic dichotomy across four sections:
-    (1) Sharp Oler (1961) / Folkman-Graham (1969) planar packing inequality
-    |A| <= (2/sqrt(3)) hullArea P + (1/2) hullPerim P + 1 (together with machine-checked
-    existence of HullPoly for every non-collinear finite set and every n-minimiser for n >= 3),
-    giving secondOrderDefect n <= sqrt(3)/2 + 3/(16 minDiam n) and limsup <= sqrt(3)/2; paired
-    with an explicit constructive 6-sector 5-band uphill-shifted armchair strip packing exceeding
-    (2 pi / sqrt(3)) R^2 by (146/10000) R (R >= 200,000), yielding liminf secondOrderDefect n >= 1/250,
-    universal lattice second-order collapse, unconditional all-large-n exclusion of every
-    unit-separated planar lattice (including covolume = 0), and an unconditional uniform
-    (3/500) sqrt(n) off-lattice defect lower bound across all planar lattices;
-    (2) Unconditional macroscopic convex-hull stability for all n >= 3 (zero h(n) < infinity
-    hypothesis): linear O(D) isodiametric area deficit, cubic hull-edge sum and 5 D^{2/3} max-edge
-    bounds, Omega(n^{1/4}) extreme-point growth, exact 4 Area <= D Perim inequality, O(1) Barbier
-    perimeter deficit pi D - L <= 2 pi (sqrt(3)/2 - c_n) + 2 sqrt(3)/D, O(D^{1/2}) directional
-    width stability, and simultaneous outer and inner O(D^{1/2}) annular circularity around the
-    explicit intrinsic Steiner centroid z_0 with constants 3 pi / 8 and C_in = 3;
+    flagship theorems across 17 sorry-free modules (39,317 lines added since Paper 1) around
+    Erdős Problem #103, which asks whether the congruence-class multiplicity h(n) in ENat of
+    unit-separated n-point planar diameter minimisers tends to infinity (in ChallengePaper2.lean,
+    h n = top asserts infinitely many pairwise incongruent n-point diameter minimisers in ENat,
+    not continuum cardinality, and h n < top asserts finitely many congruence classes). Erdős
+    Problem #103 itself (h(n) -> infinity, limsup h(n) >= 2, and exact D(n) for n >= 9) remains
+    unconditionally open. Under Palomar v0.4 source-based provenance, the 54 compared theorems
+    restated self-contained over Mathlib alone in ChallengePaper2.lean comprise 17 theorems that
+    independently prove or adapt prior published results to the Erdős #103 setting (Reinhardt 1922
+    2m-arc HullPoly existence, 2 theorems; Oler 1961 / Folkman-Graham 1969 / Groemer 1960 sharp
+    planar packing inequality proved without triangulation via the sqrt(3)/4-parallel body, its
+    sqrt(3)/2 defect ceiling, and lattice-averaging nonnegativity plus global 11/10 ceiling, 5
+    theorems; Schürmann 2002 large-n non-lattice optimality proved uniformly across all
+    unit-separated planar lattices including covolume = 0 via a single-sector 10^-5 armchair
+    defect floor and Pick-cubic lattice collapse, 2 theorems; Cauchy-Barbier convex-polygon
+    4 Area <= D Perim inequality, 1 theorem; Hopf-Pannwitz 1934 diametral chord upper bounds
+    adapted on minimisers to |E_diam| <= |ext| and |E_diam| <= pi D for n >= 3, 2 theorems; and
+    extreme-vertex unit degree <= 3, first-order KKT/virial self-stress, Connelly-Whiteley 1996
+    v-dependent second-order blocking-stress duality, and Donev et al. 2004 single-vertex
+    cable-augmented local jamming under h n < top, 5 theorems) alongside 37 original quantitative,
+    structural, and refutation theorems of Paper 2 across four unified sections:
+    (1) Constructive 6-sector 5-band uphill-shifted armchair packing inside closedBall 0 R
+    exceeding (2 pi / sqrt(3)) R^2 by (146/10000) R for all R >= 200,000, yielding
+    1/250 <= secondOrderDefect n for n >= 1.6e11 (liminf >= 1/250), universal O(n^{-1/6})
+    second-order defect collapse across all non-degenerate unit-separated planar lattice bases,
+    and unconditional uniform (3/2) delta sqrt(n) and (3/500) sqrt(n) off-lattice point-count
+    lower bounds across all unit-separated planar lattices (including covolume = 0);
+    (2) Unconditional macroscopic convex-hull stability for all n >= 3 (zero h n < top
+    hypothesis): Oler-isodiametric-Barbier master deficit, linear O(D) isodiametric area deficit,
+    cubic hull-edge sum and 5 D^{2/3} max-edge bounds, n <= 36 |ext|^4 extreme-point growth,
+    O(1) Barbier perimeter deficit pi D - L <= 2 pi (sqrt(3)/2 - c_n) + 2 sqrt(3)/D, O(D^{1/2})
+    directional width stability, and simultaneous outer and inner O(D^{1/2}) annular circularity
+    around the explicit intrinsic Steiner centroid z_0 with constants 3 pi / 8 and C_in = 3;
     (3) Complete unconditional refutation of global diameter optimality for every
-    Lubachevsky-Graham 6k-gon polytype at k >= 6 (closing the final gap values k = 6, n = 127 and
-    k = 7, n = 169 via zero-native_decide Cramer fan-triangle kernel certificates alongside k >= 8),
-    sharp n >= 3 plateau elimination (sharp at n = 2), and unconditional n = 11 bounds;
-    (4) Microscopic contact and rigidity obstructions: unconditional Hopf-Pannwitz diametral cable
-    bounds (|E_diam| <= min(|ext|, pi D)) and finite-multiplicity sandwich |ext| <= 2 |E_diam| <= 2 |ext|,
-    sharp 2 sqrt(2 D - 1) circle-sagitta hull-edge bound under h(n) < infinity, global bilateral
-    flex nullity <= |E_diam| + 2 and Maxwell unit-strut lower bound |E_unit| >= 2n - 2 pi D - 2,
-    unified caging, first-order equilibrium self-stress and virial identities, pinned-interior
-    Maxwell rigidity, Connelly-Whiteley second-order blocking-stress duality, unit saturation,
-    support-localized sum c = 2 cable-blocking stress, cable-augmented local jamming, and
-    hierarchical multi-round rattler-peeling lift theorems.
+    Lubachevsky-Graham 6k-gon polytype at k >= 6 (combining zero-native_decide integer Cramer
+    fan-triangle hull certificates at k = 6, n = 127 and k = 7, n = 169 in CurvedHexComplete.lean
+    with rational-centre A_2 disk cuts at k = 8, 9 and Bridge.pi_div_four_mul_minDiam_sq_le
+    lattice-averaging + trigonometric bounds for k >= 10 from CurvedHex.lean), sharp n >= 3
+    plateau elimination (minDiam n = minDiam (n+1) -> h n = top, sharp at n = 2), and
+    unconditional n = 11 bounds (minDiam 11 <= 1147/400 and 5 <= |ext| <= 8);
+    (4) Conditional (h n < top) and release-side microscopic rigidity obstructions: two-sided
+    Hopf-Pannwitz cable sandwich |ext| <= 2 |E_diam| <= 2 |ext| and n <= 576 |E_diam|^4 (n >= 4),
+    sharp < 2 sqrt(2 D - 1) circle-sagitta hull-edge bound (n >= 3), global bilateral flex nullity
+    <= |E_diam| + 2 and Maxwell unit-strut lower bounds (n >= 1 and |E_unit| >= 2n - 2 pi D - 2
+    for n >= 3), all-vertex active degree >= 3 and frontier extremality (n >= 4), pinned-interior
+    Maxwell rigidity and positive Stiemke stress (n >= 4), collective quadratic-arc
+    infinite-multiplicity release (h n = top), unit saturation (n >= 3), support-localized
+    sum c = 2 cable-blocking stress, and hierarchical multi-round rattler-peeling
+    infinite-multiplicity lift (h n = top) and strict diameter-decrease non-optimality theorems.
   authors:
     - "Mingyu Jeong (rathmango)"
   responsible_maintainers:
@@ -60,55 +76,116 @@ sources:
   - title: "Second-order packing bounds, macroscopic Steiner circularity, curved-hexagonal classification, and microscopic tensegrity rigidity for Erdős Problem #103"
     authors:
       - "Mingyu Jeong"
-    type: "original-proof"
+    type: "paper"
     location: "paper2/erdos103_paper2.tex"
     relationship: "other"
     note: >-
       Standalone Paper 2 manuscript accompanying this Palomar registration (anchored at audited
       Cycle 20 commit 71e6677, strictly disjoint in all 54 compared theorems from Paper 1 /
-      PALOMAR-2026-11-30-000030). Explicitly separates formalized classical theorems (Oler 1961 /
-      Folkman-Graham 1969 / Groemer 1960 sharp packing constant sqrt(3)/2; Cauchy-Barbier width
-      and perimeter identities; Hopf-Pannwitz 1934 diametral chord bound; Schürmann 2002
-      non-lattice optimality; Connelly-Whiteley 1996 second-order prestress duality;
-      Torquato-Stillinger 2001 / Donev et al. 2004 local jamming) from new quantitative theorems
-      and formal refutations (6-sector constructive c_n >= 1/250; unconditional uniform
-      (3/500) sqrt(n) off-lattice defect; linear area + O(1) Barbier + O(D^{1/2}) Steiner annular
-      circularity with shared center and constants 3 pi / 8, C_in = 3; complete k >= 6 refutation
-      of Lubachevsky-Graham optimality; conditional 2 sqrt(2D - 1) sagitta + dim V_flex <= |E_diam| + 2
-      + 2n - 2 pi D - 2 <= |E_unit|; sharp n >= 3 plateau elimination; localized sum c = 2
-      cable-blocking stress and hierarchical rattler lifting) and quarantined empirical audits
-      ([E], [E-hp], [U]).
+      PALOMAR-2026-11-30-000030). Because this package mixes formalizations/adaptations/independent
+      proofs of classical results with new theorems, source-based provenance is used throughout:
+      17 of the 54 compared theorems independently prove or adapt prior
+      published results to the Erdős #103 setting (Paper2.exists_hullPoly_of_not_collinear and
+      Paper2.exists_hullPoly_of_isMinimiser adapting Reinhardt 1922; Paper2.card_le_sharp_oler,
+      Paper2.secondOrderDefect_le_sqrt3_div_two_add_inv, and
+      Paper2.eventually_secondOrderDefect_lt_sqrt3_div_two_add independently proving Oler 1961 /
+      Folkman-Graham 1969 via Groemer-style parallel-body Voronoi cells, alongside
+      Paper2.zero_le_secondOrderDefect and Paper2.secondOrderDefect_le_eleven_tenths;
+      eventually_not_isLatticeSubset_of_isMinimiser and
+      eventually_not_isTriangularLatticeSubset_of_isMinimiser independently proving Schürmann 2002;
+      Paper2.four_mul_hullArea_le_diam_mul_hullPerim adapting Cauchy-Barbier / Bonnesen-Fenchel;
+      card_diamEdges_le_card_extremePts and card_diamEdges_le_pi_mul_minDiam adapting and
+      strengthening Hopf-Pannwitz 1934; and unitNeighbor_card_le_three_of_extremePts,
+      exists_equilibrium_stress_of_isMinimiser,
+      exists_second_order_blocking_stress_of_isMinimiser,
+      no_single_vertex_unilateral_escape_of_h_lt_top, and
+      exists_pos_local_stress_every_vertex_of_h_lt_top adapting KKT/virial mechanics,
+      Connelly-Whiteley 1996 v-dependent second-order duality, and Donev et al. 2004 local
+      jamming), while the remaining 37 compared theorems are original contributions of Paper 2
+      (6-sector 5-band packing and liminf c_n >= 1/250; universal non-degenerate lattice collapse
+      and uniform (3/500) sqrt(n) off-lattice defects; unconditional O(D) area, 5 D^{2/3}
+      hull-edge, Omega(n^{1/4}) extreme-point, O(1) Barbier, O(D^{1/2}) width, and shared-center
+      O(D^{1/2}) Steiner annular circularity bounds; complete k >= 6 Lubachevsky-Graham refutation,
+      sharp n >= 3 plateau elimination, and n = 11 brackets; and conditional h n < top sagitta,
+      cable-sandwich, flex-nullity/Maxwell, caging, pinned-interior stress, unit-saturation,
+      support-localized sum c = 2 blocking, collective quadratic-arc release, and multi-round
+      rattler-peeling lift theorems). Quarantined empirical audits ([E], [E-hp], [U]) are
+      reported strictly outside Lean in Section 6.
   - title: "An inequality in the geometry of numbers"
     authors:
       - "Norman Oler"
     type: "paper"
     location: "Acta Mathematica 105, 19-48 (1961)"
-    relationship: "background"
+    relationship: "independently-proves"
     note: >-
       Proves the sharp planar packing inequality |A| <= (2/sqrt(3)) Area(P) + (1/2) Perim(P) + 1
-      (settling Zassenhaus's conjecture); formalized without point-set triangulation via the
-      sqrt(3)/4-parallel body in Erdos103/SharpOler.lean.
+      (settling Zassenhaus's conjecture) via Jordan-polygon / path-triangulation geometry; proved
+      independently without point-set triangulation via a measure-theoretic (sqrt(3)/4)-parallel-body
+      Voronoi-cell decomposition in Erdos103/SharpOler.lean (Erdos103.Paper2.card_le_sharp_oler,
+      yielding secondOrderDefect_le_sqrt3_div_two_add_inv and
+      eventually_secondOrderDefect_lt_sqrt3_div_two_add).
   - title: "A packing inequality for compact convex subsets of the plane"
     authors:
       - "Jon H. Folkman"
       - "Ronald L. Graham"
     type: "paper"
     location: "Canadian Mathematical Bulletin 12, 745-752 (1969)"
-    relationship: "background"
+    relationship: "independently-proves"
     note: >-
-      Simplified proof of Oler's sharp planar packing inequality; cf. Helmut Groemer, Über die
-      Einlagerung von Kreisen in einen konvexen Bereich, Math. Z. 73, 285-294 (1960).
+      Inductive triangulation proof of Oler's sharp planar packing inequality on compact convex
+      sets; proved independently without triangulation via the (sqrt(3)/4)-parallel-body Voronoi
+      decomposition in Erdos103/SharpOler.lean (Erdos103.Paper2.card_le_sharp_oler).
+  - title: "Über die Einlagerung von Kreisen in einen konvexen Bereich"
+    authors:
+      - "Helmut Groemer"
+    type: "paper"
+    location: "Mathematische Zeitschrift 73, 285-294 (1960)"
+    relationship: "adapts"
+    note: >-
+      Convex-domain circle-packing and parallel-body Voronoi-cell volume inequality; adapted to
+      triangulation-free 1/2- and sqrt(3)/4-parallel-body convex-hull decompositions in
+      Erdos103/VoronoiPacking.lean (underlying Paper2.secondOrderDefect_le_eleven_tenths and
+      Eleven.card_extremePts_mem_Icc_of_minimiser) and Erdos103/SharpOler.lean
+      (Paper2.card_le_sharp_oler).
+  - title: "Extremale Polygone gegebenen Durchmessers"
+    authors:
+      - "Karl Reinhardt"
+    type: "paper"
+    location: "Jahresbericht der Deutschen Mathematiker-Vereinigung 31, 251-270 (1922)"
+    relationship: "adapts"
+    note: >-
+      Perimeter bounds for convex polygons of prescribed diameter; the all-m 2m-arc upper bound
+      Perim(P) <= 2 m D sin(pi / (2m)) (m >= 3) is adapted via integral-free lens-arc concavity
+      in HullPoly.perim_le and discharged unconditionally in
+      Paper2.exists_hullPoly_of_not_collinear and Paper2.exists_hullPoly_of_isMinimiser.
+  - title: "Sur quelques applications géométriques des séries de Fourier"
+    authors:
+      - "Adolf Hurwitz"
+    type: "paper"
+    location: "Annales Scientifiques de l'École Normale Supérieure (3) 19, 357-408 (1902)"
+    relationship: "adapts"
+    note: >-
+      Support-function Fourier-Wirtinger analysis of planar convex curves (see also Cauchy-Barbier
+      directional-width perimeter identities and Tommy Bonnesen and Werner Fenchel, Theorie der
+      konvexen Körper, Springer, Berlin, 1934); adapted to piecewise-smooth polygonal support
+      functions on HullPoly in Erdos103/HullDefectScaling.lean and
+      Erdos103/CircularityAndWidthStability.lean to prove
+      Paper2.four_mul_hullArea_le_diam_mul_hullPerim (4 Area(P) <= D Perim(P)) and Paper 2's
+      unconditional O(1) Barbier and shared-center O(D^{1/2}) Steiner annular circularity theorems.
   - title: "Aufgabe 167 (and solution)"
     authors:
       - "Heinz Hopf"
       - "Erika Pannwitz"
     type: "paper"
     location: "Jahresbericht der Deutschen Mathematiker-Vereinigung 43, 114 (1934); 45, 33-35 (1935)"
-    relationship: "background"
+    relationship: "adapts"
     note: >-
-      Classical bound that a planar n-point set has at most n diametral pairs; strengthened and
-      formalized unconditionally for diameter minimisers as |E_diam(A)| <= min(|ext(A)|, pi D(n))
-      (via the intermediate bound |ext(A)| <= Perim(P) <= pi D(n)) in
+      Classical bound (with solutions by J. W. Sutherland and W. Fenchel) that a planar n-point
+      set has at most n diametral pairs via diametral-chord crossing geometry; adapted and
+      strengthened unconditionally on diameter minimisers (n >= 3) to
+      |E_diam(A)| <= |extremePts A| (Erdos103.card_diamEdges_le_card_extremePts) and
+      |E_diam(A)| <= pi * minDiam n (Erdos103.card_diamEdges_le_pi_mul_minDiam, via the
+      intermediate bound |extremePts A| <= Perim(P) <= pi * minDiam n) in
       Erdos103/GlobalRigidityAndHullSharp.lean.
   - title: "Curved hexagonal packings of equal disks in a circle"
     authors:
@@ -116,24 +193,31 @@ sources:
       - "Ronald L. Graham"
     type: "paper"
     location: "Discrete & Computational Geometry 18, 179-194 (1997)"
-    relationship: "background"
+    relationship: "adapts"
     note: >-
-      Introduces the curved-hexagonal 6k-gon family at n_k = 1 + 3k(k+1); global optimality is
-      refuted unconditionally for all k >= 6 in Erdos103/CurvedHexComplete.lean (closing k = 6, 7
-      alongside Paper 1's k >= 8).
+      Introduces the curved-hexagonal 6k-gon family at n_k = 1 + 3k(k+1) with diameter
+      1 / sin(pi / (6k)) (adapted in ChallengePaper2.lean as Paper2.curvedHex); global diameter
+      optimality is refuted unconditionally for all k >= 6 by combining zero-native_decide integer
+      Cramer fan-triangle hull certificates at k = 6, 7 (Erdos103/CurvedHexComplete.lean) with
+      rational-centre A_2 disk cuts at k = 8, 9 and Bridge.pi_div_four_mul_minDiam_sq_le
+      lattice-averaging + trigonometric bounds for k >= 10 (Erdos103/CurvedHex.lean).
   - title: "On extremal finite packings"
     authors:
       - "Achill Schürmann"
     type: "paper"
     location: "Discrete & Computational Geometry 28, 389-403 (2002)"
-    relationship: "background"
+    relationship: "independently-proves"
     note: >-
-      Proves non-lattice structure of minimal-diameter packings for large n (see also Schürmann,
-      On packing spheres into containers (about Kepler's finite sphere packing problem),
-      Doc. Math. 11 (2006), 393-406, arXiv:math/0506200). Formalized uniformly across all
-      unit-separated planar lattices in Erdos103/SecondOrderBounds.lean and quantitatively
-      upgraded to (3/500) sqrt(n) off-lattice defects in SharpOffLatticeAndStability.lean and
-      SixSectorBounds.lean.
+      Proves non-lattice structure of minimal-diameter planar packings for large n (see also
+      Schürmann, On packing spheres into containers (about Kepler's finite sphere packing problem),
+      Doc. Math. 11 (2006), 393-406, arXiv:math/0506200). Proved independently and uniformly
+      across all unit-separated planar lattices (including degenerate covolume = 0 bases) via a
+      closed-form single-sector armchair defect floor (delta = 1/100000) and universal Pick-cubic
+      lattice defect collapse in Erdos103/SecondOrderBounds.lean
+      (eventually_not_isLatticeSubset_of_isMinimiser,
+      eventually_not_isTriangularLatticeSubset_of_isMinimiser), and quantitatively upgraded in
+      Paper 2 to uniform (3/500) sqrt(n) off-lattice point-count lower bounds via the 6-sector
+      5-band packing (SharpOffLatticeAndStability.lean, SixSectorBounds.lean).
   - title: "Minimal N-point diameters and f-best-packing constants in R^d"
     authors:
       - "Andriy V. Bondarenko"
@@ -143,21 +227,28 @@ sources:
     location: "Proceedings of the American Mathematical Society 142(3), 981-988 (2014), arXiv:1204.4403"
     relationship: "background"
     note: >-
-      Bounds minimal N-point diameters D_d(N) in R^d (cf. 0 <= c_n <= 2 for d = 2); sharpened
-      here in Lean 4 to 1/250 <= liminf c_n <= limsup c_n <= sqrt(3)/2. (Erratum note: docstrings
-      in frozen Erdos103/SecondOrderBounds.lean misspell the first author as Borodachov; the
-      primary-source AMS/arXiv first author is Andriy V. Bondarenko.)
+      Contextual asymptotics and O(1) bounds on minimal N-point diameters D_d(N) in R^d (cf. Axel
+      Thue 1892 for the d = 2 hexagonal benchmark underlying Paper2.zero_le_secondOrderDefect);
+      sharpened in Lean 4 for d = 2 to global 0 <= c_n <= 11/10 and asymptotic
+      1/250 <= liminf c_n <= limsup c_n <= sqrt(3)/2. (Erratum note: docstrings in frozen
+      Erdos103/SecondOrderBounds.lean misspell the first author as Borodachov; the primary-source
+      AMS/arXiv first author is Andriy V. Bondarenko.)
   - title: "Second-order rigidity and prestress stability for tensegrity frameworks"
     authors:
       - "Robert Connelly"
       - "Walter Whiteley"
     type: "paper"
     location: "SIAM Journal on Discrete Mathematics 9(3), 453-491 (1996)"
-    relationship: "background"
+    relationship: "adapts"
     note: >-
-      Foundational theory of first- and second-order tensegrity duality and prestress stability
-      motivating Erdos103/Tensegrity.lean, Tensegrity2.lean, Tensegrity2Local.lean, and
-      GlobalRigidityAndHullSharp.lean.
+      Foundational theory of first- and second-order tensegrity duality and prestress stability;
+      adapted directly to unconstrained planar diameter minimisers (n >= 2) via compact-hull
+      Hahn-Banach separation in Erdos103/Tensegrity.lean
+      (exists_equilibrium_stress_of_isMinimiser) and Erdos103/Tensegrity2.lean
+      (exists_second_order_blocking_stress_of_isMinimiser, establishing v-dependent second-order
+      blocking-stress duality where (s, c) depends on the unilateral flex v rather than universal
+      v-independent prestress stability), and extended under h n < top to support-localized
+      sum c = 2 cable-blocking stress in Erdos103/Tensegrity2Local.lean.
   - title: "Jamming in hard sphere and disk packings"
     authors:
       - "Aleksandar Donev"
@@ -166,17 +257,21 @@ sources:
       - "Robert Connelly"
     type: "paper"
     location: "Journal of Applied Physics 95, 989-999 (2004)"
-    relationship: "background"
+    relationship: "adapts"
     note: >-
-      Local/collective/strict jamming hierarchy (cf. Torquato-Stillinger 2001, J. Phys. Chem. B
-      105, 11849-11853); cable-augmented local jamming is formalized in Tensegrity2Local.lean.
+      Local/collective/strict jamming hierarchy for hard-disk packings (cf. Torquato-Stillinger
+      2001, J. Phys. Chem. B 105, 11849-11853); single-particle local jamming (absence of
+      unilateral escape and Stiemke-dual strictly positive local equilibrium stress) is adapted to
+      free-boundary strut-and-diametral-cable diameter minimisers (n >= 3) under h n < top in
+      Erdos103/Tensegrity2Local.lean (no_single_vertex_unilateral_escape_of_h_lt_top,
+      exists_pos_local_stress_every_vertex_of_h_lt_top).
   - title: "Some problems in number theory, combinatorics and combinatorial geometry"
     authors:
       - "Paul Erdős"
     type: "paper"
     location: "Mathematica Pannonica 5(2), 261-269 (1994)"
     relationship: "background"
-    note: "Poses Erdős Problem #103 (and related #99)."
+    note: "Poses Erdős Problem #103 (whether h(n) -> infinity, which remains open) and related #99."
 
 related_formalizations:
   - id: "PALOMAR-2026-11-30-000030"
@@ -209,10 +304,12 @@ status:
     theorems Paper2.exists_hullPoly_of_not_collinear and Paper2.exists_hullPoly_of_isMinimiser
     certify inside ChallengePaper2.lean itself that HullPoly A (extremePts A).card exists
     unconditionally for every non-collinear finite set A and every n-minimiser (n >= 3).
-    Fixed-n theorems carrying the hypothesis h n < top are unconditionally non-vacuous at
-    n in {3..7} (or {1..7} / {4..7} according to their n-threshold, by Paper 1's
-    h_eq_one_of_le_seven) and characterize structural obstructions in the open finite-multiplicity
-    regime for larger n. Erdős Problem #103 itself (h(n) -> infinity) remains open.
+    Fixed-n theorems carrying the hypothesis h n < top (finitely many congruence classes in ENat,
+    whereas h n = top denotes infinitely many pairwise incongruent n-minimisers rather than
+    continuum cardinality) are unconditionally non-vacuous at n in {3..7} (or {1..7}, {2..7},
+    {4..7} according to their n-threshold, by Paper 1's h_eq_one_of_le_seven) and characterize
+    structural obstructions in the open finite-multiplicity regime for larger n. Erdős Problem #103
+    itself (h(n) -> infinity) remains open.
     Pre-sealed empirical audits (Cycles 15-20) live in experiments/ and are quarantined with
     explicit epistemic tags ([E], [E-hp], [U]) in paper2/erdos103_paper2.tex.
   sorry_count: 0
@@ -529,11 +626,13 @@ fidelity:
     unconditionally for every non-collinear finite set and every n-minimiser (n >= 3); the
     absolute inner disk radius D/2 - 3 sqrt(D) in steiner_annular_circularity_of_isMinimiser is
     non-vacuous for D > 36 (n >~ 1200) and vacuously true via empty closedBall below that scale.
-    Fixed-n theorems carrying the hypothesis h n < top are unconditionally non-vacuous at
-    n in {3..7} (or {1..7} / {4..7} according to their n-threshold, by Paper 1's
-    h_eq_one_of_le_seven) and characterize structural obstructions in the open
-    finite-multiplicity regime for larger n. Pre-registered empirical findings (Cycles 15-20)
-    are quarantined with explicit epistemic tags ([E], [E-hp], [U]) in paper2/erdos103_paper2.tex.
+    Fixed-n theorems carrying the hypothesis h n < top (finitely many congruence classes in ENat,
+    whereas h n = top denotes infinitely many pairwise incongruent n-minimisers rather than
+    continuum cardinality) are unconditionally non-vacuous at n in {3..7} (or {1..7}, {2..7},
+    {4..7} according to their n-threshold, by Paper 1's h_eq_one_of_le_seven) and characterize
+    structural obstructions in the open finite-multiplicity regime for larger n. Pre-registered
+    empirical findings (Cycles 15-20) are quarantined with explicit epistemic tags ([E], [E-hp],
+    [U]) in paper2/erdos103_paper2.tex.
 
 review:
   status: "agent-reviewed"
