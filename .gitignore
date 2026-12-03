@@ -18,3 +18,5 @@ papers_local/
 # OS / Editor
 .DS_Store
 .vscode/.ropeproject
+AGENTS.md
+docs/RESEARCH_PROTOCOL.md
