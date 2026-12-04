@@ -6,7 +6,7 @@
 > - **Preprint (Hexagon):** https://hexagonmath.org/2612.00324
 > - **Archival Snapshot (Zenodo):** https://doi.org/10.5281/zenodo.24785509
 > - **Code & Release Assets:** [`flagship-v1.0.0`](https://github.com/rathmango/erdos-103/tree/flagship-v1.0.0) · [GitHub Release](https://github.com/rathmango/erdos-103/releases/tag/flagship-v1.0.0)
-> - **Palomar Registry (Flagship, Official `high` trust):** [`PALOMAR-2026-12-04-000005`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-04-000005&version=1) · [Verification Run `47124122107`](https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/47124122107) *(Companion Paper 1 below: [`PALOMAR-2026-11-30-000030`](https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=2))*
+> - **Palomar Registry (Flagship, Official `high` trust):** [`PALOMAR-2026-12-04-000005`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-04-000005&version=1) *(Companion Paper 1 below: [`PALOMAR-2026-11-30-000030`](https://palomar-registry.org/entry?id=PALOMAR-2026-11-30-000030&version=2))*
 
 Independent mathematical research and machine-checked **Lean 4 (`v4.36.0` + Mathlib `v4.36.0`)** formalization around **Erdős Problem #103** (multiplicity $h(n)$ of pairwise incongruent diameter-minimizing unit-separated point sets in $\mathbb{R}^2$), combining **25 verified compared theorems** across **17 `sorry`-free Lean modules (~21,000 lines)** with 90-digit Krawczyk-certified computational benchmarks and companion manuscript [`paper/erdos103_paper.tex`](paper/erdos103_paper.tex).
 
