@@ -1,6 +1,6 @@
 # Decision 006: Post-Huang (2026) Re-Evaluation & Converged Strategic Options (Pending PI Selection)
 
-- Status: proposed (awaiting Principal Investigator selection among Options A, B, C)
+- Status: accepted (PI selected Option 1: `H2` `< 45 min` `n = 11` diagnostic kill-test; sealed in `research/specs/005-cycle30-h2-killtest.spec.md`)
 - Date (UTC): 2026-12-06T12:42Z
 - Trigger: Completion of independent `L3` audit of Huang (2026, `research/audits/004-huang2026-l3-audit.md`) and converged blind two-stage `L2` abduction (`research/debates/003-cycle30-reassessment-abduction.md`).
 - Facts used: `C001`–`C028` (`research/ledger.md`), `research/oracle.md`, `research/audits/004-huang2026-l3-audit.md`. Non-`[V]` inputs explicitly demarcated: Huang Theorem 1.1 (`D(9) = √z*`, `h(9) = 1`) and `n = 10..20` Newton boxes remain `[L]` pending Zenodo recovery; `lean_ppl083.zip` remains `[U]` (`C027`–`C028`).

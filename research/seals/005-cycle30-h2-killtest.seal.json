@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "seal_id": "005-cycle30-h2-killtest",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T14:53:48Z",
+  "base": "git_root",
+  "note": "Cycle 30 Option 1 H2 n=11 kill-test pre-registration spec and Eleven.lean input before execution",
+  "git_head": "728f0833b075b8720c4ae31f37cfaa1758a2ccc0",
+  "git_dirty": true,
+  "entries": [
+    {
+      "path": "research/specs/005-cycle30-h2-killtest.spec.md",
+      "bytes": 12204,
+      "sha256": "3e51f0e4f07d02626c97823983136aa47754769fde8999161573ba6a57796188"
+    },
+    {
+      "path": "Erdos103/Eleven.lean",
+      "bytes": 179975,
+      "sha256": "f226bc82a4b1a9edb3be369c2296794009abc03e38e22d15234b80660a614cb9"
+    }
+  ]
+}
