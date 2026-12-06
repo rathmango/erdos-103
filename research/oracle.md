@@ -16,7 +16,7 @@
 
 | split_id | role | boundary / construction | explore_trials | confirm_peeks | max_peeks | inherited from |
 |---|---|---|---:|---:|---:|---|
-| `N_DEV` | `explore` | Development sizes disjoint from `N_CONFIRM` (e.g. `{11, 48, 53, 55, 61, 91, 127, 169, 217, 506, 697, 1165, 1395, 1483, 1573, ...}`) | 27 cycles (cumulative) | 0 | n/a | Cycles 1–27 |
+| `N_DEV` | `explore` | Development sizes disjoint from `N_CONFIRM` (e.g. `{11, 48, 53, 55, 61, 91, 127, 169, 217, 506, 546..713, 1165, 1395, 1483, 1573, ...}`) | 28 cycles (cumulative) | 0 | n/a | Cycles 1–28 |
 | `N_CONFIRM` | `confirm` | Sealed holdout set `{247, 264, 364, 384, 499, 517, 690, 704, 913, 928}` (`experiments/results/cycle19_witnesses_and_coords.json.gz`, never read/opened/stat-probed since Cycle 19) | 0 | 1 | 1 | Cycle 19 (`spent` — strictly untouched across Cycles 20–28) |
 
 Counters only go up. A re-spec never resets them. A spent confirm split (`confirm_peeks = 1`) stays untouched/quarantined unless explicitly re-declared as explore data by user decision.
