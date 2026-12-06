@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "seal_id": "005-cycle30-h2-killtest-v3",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T23:33:26Z",
+  "base": "git_root",
+  "note": "Cycle 30 Spec 005 v3 (Refined Card-1 Anchor Active-Cone Pruning + Core-Priority Rattler Freeze) sealed before code/execution",
+  "git_head": "7cd99dc14bc10a51f7f10b26755318be6c62ec75",
+  "git_dirty": true,
+  "entries": [
+    {
+      "path": "research/specs/005-cycle30-h2-killtest-v3.spec.md",
+      "bytes": 9656,
+      "sha256": "cec9af1ef1f5d631ec105ae24a7601aa41c3c909064409651fa42cd3299268d0"
+    },
+    {
+      "path": "research/specs/005-cycle30-h2-killtest-v2.spec.md",
+      "bytes": 6794,
+      "sha256": "529e12cc34b3ee31cdd7aad5cf2677f78a2e8da1cf2a7b90abb2dd6ad2401b44"
+    },
+    {
+      "path": "research/specs/005-cycle30-h2-killtest.spec.md",
+      "bytes": 12204,
+      "sha256": "3e51f0e4f07d02626c97823983136aa47754769fde8999161573ba6a57796188"
+    },
+    {
+      "path": "Erdos103/Eleven.lean",
+      "bytes": 179975,
+      "sha256": "f226bc82a4b1a9edb3be369c2296794009abc03e38e22d15234b80660a614cb9"
+    }
+  ]
+}
