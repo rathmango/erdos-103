@@ -18,3 +18,18 @@ papers_local/
 # OS / Editor
 .DS_Store
 .vscode/.ropeproject
+
+# assay
+data/vault/
+scratch/
+.assay.local.toml
+AGENTS.md
+AGENTS.local.md
+AGENTS.override.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+GEMINI.local.md
+RESEARCH_PROTOCOL.md
+*HANDOFF*.md
+*handoff*.md
