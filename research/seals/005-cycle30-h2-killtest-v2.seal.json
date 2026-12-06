@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "seal_id": "005-cycle30-h2-killtest-v2",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T15:07:40Z",
+  "base": "git_root",
+  "note": "Cycle 30 Option 1 Spec 005 v2 stratified exact-budget + hard-root Knuth upgrade before execution",
+  "git_head": "3c19749af5147c67d4f9d15ebb45be50bee3be5f",
+  "git_dirty": true,
+  "entries": [
+    {
+      "path": "research/specs/005-cycle30-h2-killtest-v2.spec.md",
+      "bytes": 6794,
+      "sha256": "529e12cc34b3ee31cdd7aad5cf2677f78a2e8da1cf2a7b90abb2dd6ad2401b44"
+    },
+    {
+      "path": "research/specs/005-cycle30-h2-killtest.spec.md",
+      "bytes": 12204,
+      "sha256": "3e51f0e4f07d02626c97823983136aa47754769fde8999161573ba6a57796188"
+    },
+    {
+      "path": "Erdos103/Eleven.lean",
+      "bytes": 179975,
+      "sha256": "f226bc82a4b1a9edb3be369c2296794009abc03e38e22d15234b80660a614cb9"
+    }
+  ]
+}
