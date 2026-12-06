@@ -18,6 +18,14 @@
 - Exposure impact: Zero `N_DEV` trials added (`29 cycles` unchanged); zero `N_CONFIRM` access (`confirm_peeks = 1`, spent, strictly untouched); zero edits to any frozen Lean module (`S1`–`S4` intact).
 - Verification: Independent `L3` audit completed on Huang (2026) (`research/audits/004-huang2026-l3-audit.md`); blind `L2` abduction converged (`research/debates/003-cycle30-reassessment-abduction.md`).
 - Open `[U]`:
-  - Zenodo deposit `10.5281/zenodo.24814202` (`ppl083_results.json`, `ppl083_verify.py`, and claimed `lean_ppl083.zip`, `C028`).
-  - Exact algebraic slack `ε > 0`, `R_10 > 0`, and realistic B&B leaf count at `n = 11` (and local rigidity of `n = 10, 12`).
+  - Exact algebraic slack `ε > 0`, `R_10 > 0`, and realistic B&B leaf count at `n = 11` (Option 1 kill-test; `n = 10, 11, 12` certified center `d_f` and rattler facts already resolved in `Audit 005` §5).
+  - Global optimality, `D(n)`, and `h(n)` for all `n >= 10` (`C031`).
   - Whether PI authorizes Option 1 (`H2` kill-test), Option 2 (`H1` halt), or Option 3 (`H3` scope pivot).
+
+## Addendum (2026-12-06T14:28Z — Post-Zenodo Recovery `L3` Audit 005)
+
+- Zenodo recovered (`HTTP 200 OK`) and both versions under concept DOI `10.5281/zenodo.24812564` were retrieved, hash-verified, and independently audited in `research/audits/005-huang2026-zenodo-l3-audit.md` (`C029`–`C031`).
+- **Resolved items previously blocked in `Decision 006`:**
+  1. **`C027 -> C029 [V]`:** Huang Theorem 1.1 (`D(9) = sqrt(z*)`, `h(9) = 1`), Corollary 1.2 (`n_0 >= 10`), and all `n = 10..20` upper-bound Newton/quintic certificates are independently verified (`[V]`, computer-assisted for Thm 1.1; upper bounds only for `n = 10..20`). Non-monotonicity `h(7) = 1, h(8) = ∞, h(9) = 1` is now `[V]` (computer-assisted).
+  2. **`C028 -> C030 [V]`:** `lean_ppl083.zip` (`10.5281/zenodo.24814202`) builds offline cleanly (`0` errors, standard axioms only), and its exact boundary is `[V]`: 19 abstract engine/scalar/combinatorial lemmas; none states Theorem 1.1, `h(9) = 1`, Corollary 1.2, or any `n <= 20` bound.
+  3. **Impact on Options 1–3:** The passive Zenodo replay previously deferred inside **Option 2** is now complete. For **Option 1 (`H2` kill-test)**, `Audit 005` §5 already verifies numerical rigidity/rattler structure at the certified upper-bound centers: `n = 10` (`d_f = 0`, 0 rattlers), `n = 11` (`d_f = 2`, 10-point core `d_f = 0`, vertex 2 zero-contact rattler, Newton dim `5`), `n = 12` (`d_f = 0`, `D^2 = 5 + 2*sqrt(3)`), plus additional zero-contact rattlers at `n = 18` and `n = 20`. All three options remain pending PI selection without unilateral scope pivot.
