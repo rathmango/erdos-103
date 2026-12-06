@@ -10,6 +10,7 @@
 |---|---|---|---|---:|
 | S1-Paper1 | `Challenge.lean` | `3804210d8fe20724df7750c831f3eb0c96c3b96bc0f27c8c81f601a8424a2326` | `propext, Quot.sound, Classical.choice` | 0 |
 | S2-Flagship | `flagship-v1.0.0:ChallengeFlagship.lean` | `630a49a397ebb8477e675833d50602ac7a4a03c72d9e3d12f6ac0c4e1bcc651a` | `propext, Quot.sound, Classical.choice` | 0 |
+| S3-Cycle28-PocketSwitch | `research/specs/001-cycle28-lean-blueprint.spec.md` | `f7a330668e14e98039aa56913bc6c2fd7059e249f87f3e5ee49fac396e2249e3` | `propext, Quot.sound, Classical.choice` | 0 |
 
 ## Empirical: Splits and Exposure (`I5.c`)
 

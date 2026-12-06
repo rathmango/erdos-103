@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "seal_id": "001-cycle28-lean-blueprint",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T01:43:16Z",
+  "base": "git_root",
+  "note": "Cycle 28 Track 28-1 Lean statement lock before proof",
+  "git_head": "4491d6be27864ece1acc48c13862af590cc32565",
+  "git_dirty": false,
+  "entries": [
+    {
+      "path": "research/specs/001-cycle28-lean-blueprint.spec.md",
+      "bytes": 5190,
+      "sha256": "f7a330668e14e98039aa56913bc6c2fd7059e249f87f3e5ee49fac396e2249e3"
+    }
+  ]
+}
