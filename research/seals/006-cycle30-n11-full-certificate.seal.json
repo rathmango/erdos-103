@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "seal_id": "006-cycle30-n11-full-certificate",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T23:45:29Z",
+  "base": "git_root",
+  "note": "Cycle 30 Spec 006 complete self-contained exact certificate and stdlib verifier for D(11)=sqrt(z_11*) and h(11)=inf sealed before generation",
+  "git_head": "d7bfd4a660c4234bc0669f89177a2b57d96d054e",
+  "git_dirty": true,
+  "entries": [
+    {
+      "path": "research/specs/006-cycle30-n11-full-certificate.spec.md",
+      "bytes": 7565,
+      "sha256": "1c45b3dfafb6e5f460fce8c0a2b838ca98f12df4a27826a4dd6e83f364b4eb58"
+    },
+    {
+      "path": "research/specs/005-cycle30-h2-killtest-v3.spec.md",
+      "bytes": 9656,
+      "sha256": "cec9af1ef1f5d631ec105ae24a7601aa41c3c909064409651fa42cd3299268d0"
+    },
+    {
+      "path": "Erdos103/Eleven.lean",
+      "bytes": 179975,
+      "sha256": "f226bc82a4b1a9edb3be369c2296794009abc03e38e22d15234b80660a614cb9"
+    }
+  ]
+}
