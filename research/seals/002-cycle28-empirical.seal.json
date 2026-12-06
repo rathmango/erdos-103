@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "seal_id": "002-cycle28-empirical",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T01:43:28Z",
+  "base": "git_root",
+  "note": "Cycle 28 Track 28-2 empirical spec and N_DEV inputs before run",
+  "git_head": "4491d6be27864ece1acc48c13862af590cc32565",
+  "git_dirty": true,
+  "entries": [
+    {
+      "path": "research/specs/002-cycle28-empirical.spec.md",
+      "bytes": 8937,
+      "sha256": "d8f0ad1849e55ab85603c0072be218ea325528bbd82916386e683c45c44bf272"
+    },
+    {
+      "path": "experiments/results/cycle27_stiemke_buckling_deconfounded_pockets.json",
+      "bytes": 899285,
+      "sha256": "509246d8df5b9b96567f54f456ac777835399a412c7f2f6ab21edd0ea2787598"
+    },
+    {
+      "path": "experiments/results/cycle27_stiemke_buckling_deconfounded_pockets_coords.json.gz",
+      "bytes": 1467750,
+      "sha256": "3a7af2c897ef84c89da7527458d9b81dbf16d0ff5f42d0ce422e061ee3fd1504"
+    },
+    {
+      "path": "experiments/results/cycle26_stiemke_connelly_pockets_coords.json.gz",
+      "bytes": 807109,
+      "sha256": "53dd3199a0c588f6d6e092286bead5f66a92e40e362f3a55291aae9101a034c9"
+    }
+  ]
+}

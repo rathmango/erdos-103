@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "seal_id": "003-cycle29-lean-blueprint",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T04:30:22Z",
+  "base": "git_root",
+  "note": "Cycle 29 Track 29-1 SectorPatchSwitch Lean statement lock before proof",
+  "git_head": "1d34fe94ea4eb6df9612006e3b94c8892ac167cf",
+  "git_dirty": false,
+  "entries": [
+    {
+      "path": "research/specs/003-cycle29-lean-blueprint.spec.md",
+      "bytes": 6547,
+      "sha256": "8c596c8f527bc725bdf073415b079aa614a90b4d18fe52962edcea80e7cbf3c6"
+    }
+  ]
+}

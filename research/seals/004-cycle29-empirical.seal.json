@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "seal_id": "004-cycle29-empirical",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-06T04:30:38Z",
+  "base": "git_root",
+  "note": "Cycle 29 Track 29-2 empirical spec and N_DEV inputs before run",
+  "git_head": "1d34fe94ea4eb6df9612006e3b94c8892ac167cf",
+  "git_dirty": true,
+  "entries": [
+    {
+      "path": "research/specs/004-cycle29-empirical.spec.md",
+      "bytes": 9332,
+      "sha256": "5e7223728a5dc9637b737a4f9d0c4c843f14df3aafa5c138b151c90b2e661045"
+    },
+    {
+      "path": "experiments/results/cycle28_pocket_jamming_bragg.json",
+      "bytes": 160419,
+      "sha256": "4152e2d09a27fa41000883fbafbf4cbf3b974daf73549e8df57845691550b6de"
+    },
+    {
+      "path": "experiments/results/cycle28_pocket_jamming_bragg_coords.json.gz",
+      "bytes": 694706,
+      "sha256": "5ef83c50eadda9a4a7adf67f5c88e4a90d5d5a17d3ea64a200d69b471d4df973"
+    },
+    {
+      "path": "experiments/results/cycle27_stiemke_buckling_deconfounded_pockets_coords.json.gz",
+      "bytes": 1467750,
+      "sha256": "3a7af2c897ef84c89da7527458d9b81dbf16d0ff5f42d0ce422e061ee3fd1504"
+    }
+  ]
+}

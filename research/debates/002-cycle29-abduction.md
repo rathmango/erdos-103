@@ -1,0 +1,34 @@
+# Debate 002: Cycle 29 Research Direction Selection (Collective Rigidity, Chiral Sector Switches, Vacancy Annihilation & Out-of-Sample Bragg Law)
+
+- Date (UTC): 2026-12-06T04:28Z
+- Trigger: `I3.a` — launch of Cycle 29 (`research/cycle29`) after Cycle 28 `L3`-verified deliverables (`C009`–`C015`, `research/audits/001-cycle28-l3-audit.md`).
+- Facts & constraints sent in Round 1: `C001`–`C015` from `research/ledger.md` plus previously killed premises #1–#12 and frozen-module/holdout constraints (`scratch/cycle29_r1_brief.md`, `sha256: 2b43e0a4b7b6f36704cca4b32643b13c13a72b6c89685f1adc4722498726ac7b`). Zero Proposer draft, zero candidate hints, zero Palomar framing.
+- Proposer Round-1 slate: frozen before launching or reading Abductor (`scratch/cycle29_r1_proposer.md`, `sha256: 1908b77e7cdeb056690788046b02e42f1eca252feaf01ddcca69288f6d7aa7c1`).
+- Abductor: `abductor` role from `.assay.local.toml` (`L2`, fresh uncontaminated context; independent verifier family reserved and unexposed).
+
+## Phase 1A — Proposer Blind Mechanisms (Frozen Pre-Abduction)
+
+1. **`P1` [Deductive Lean 4]:** Generalize `PocketSwitchObstructions.lean` to multi-vertex `k`-cluster free spaces (`F_k(B).Finite` for `|B| ≥ 2`, zero continuous collective motion, strict positive-clearance cluster `⇒ h(n) = ⊤`) plus collinear degree-2 non-positive Connelly energy.
+2. **`P2` [Empirical + Analytic]:** Out-of-sample confirmation of the `π/2`-shifted Bragg-row law (`-sin(π φ_B)`, `C015`) on a fresh disjoint `N_DEV` window with persisted `Q = 2^40` coordinates for independent verification.
+3. **`P3` [Structural Diagnostics & Global Basin Test]:** Forensic diagnosis of `failed_zero_cables` at `n ≥ 1165` (`tol = 1e-6` / `z_drop = 1e-7` cascade) + deep basin-hopping mobility test on `n = 506`.
+4. **`P4` [Null & Artifact Rival]:** Suboptimal-basin mirage hypothesis for `506-final`'s `n_mob = 13` (predicting strictly better `D < 23.296512` collapses to `n_mob = 0`) + finite-sample look-elsewhere / seed-bias artifact hypothesis for `C015` (`P(R ≥ 0.71) ≈ 5.9%` under Gaussian null for `N = 11`).
+
+## Phase 1B — Abductor Unanchored Mechanisms (Stage 1 Raw-Facts-Only)
+
+1. **`H1` [Null / Impossibility]:** Generic jammed uniqueness (`h(n) = 1`, `n_mob = 0`); deleting `506_c22win`'s 13 rattlers leaves a 493-point core with terrible defect `c_493 ≈ +0.0189 << 0.3243`, showing those rattlers occupy self-braced strained vacancy arches trapped by local Stiemke rigidity (`d_f = 0`). Predicts non-local boundary-to-rattler **vacancy annihilation** strictly beats `D = 23.296512` and reduces `n_mob`.
+2. **`H2` [Artifact / Methodological]:** (a) On `1483-final`, the 6 degree-2 collinear zero-cable strut vertices are rank-1 continuous 1D rattlers misclassified into `V_core`; zero-motion **rank-2 conical peeling** (`1459 -> 1453`) should immediately certify rigidity; (b) `n ≥ 1165` `failed_zero_cables` arises from inward float64 SLTP detaching the outer boundary ring so 3-core peeling strips all cables; proposes **cable-pinned outward strut activation**.
+3. **`H3` [Analytic / Crystallographic]:** 2D Poisson-summation Bessel-Maslov Bragg physics (`J_1(2π |q_1| R_grain)`) + Wyckoff `2b` (`±2π/3`) anti-phase coupling yielding the zero-parameter theoretical third-harmonic amplitude **`|a₃*| = h_row / 6 = √3/12 ≈ 0.14434`** (matching Cycle 28 `2b` winners `0.1320–0.1626`, mean `0.1501`).
+4. **`H4` [Continuous Rattler Multiplicity]:** Use the contrapositive of `PocketSwitchObstructions.lean` (`positive-clearance rattler ⇒ h(n) = ⊤`) via exact spatial BnB on small shell-frustrated `n ∈ [9, 20]`.
+5. **`H5` [Discrete Non-Local Multiplicity Under `n_mob = 0`]:** **`D_3` Antipodally Decoupled Chiral Mantle-Sector Isomers (`(L,L,L)` vs `(L,L,R)`):** Unlike `D_6`, in odd dihedral symmetry `D_3` the three `< 60°` sectors at `0°, 120°, 240°` have antipodes falling strictly inside the `D_3`-invariant scaffold `S`. Reflecting a chiral mantle patch `P_3 -> σ_3(P_3)` preserves exact equal diameter `D(A_LLL) = D(A_LLR)` to infinite precision while breaking `C_3` symmetry (`2 ≤ h(n)`, generalizing to `2^k ≤ |Stab(S)| · h(n)`).
+
+## Phase 2 — Direct Cross-Examination, Fact-Checks & Convergence
+
+1. **`P1_collinear` — KILLED (Already Proved):** Frozen `Erdos103/DegreeTwoContractionAndStressDuality.lean` (`low_degree_flex_or_zero_stress_dichotomy`, `midpoint_strut_contraction_equiv`) already proves the degree-2 collinear obstruction. Unanimously killed; only the Python rank-2 conical peeler fix (`H2(a)`) proceeds.
+2. **`H4` (`n ∈ [9, 20]` Exact BnB) — DEFERRED:** Cycle 6 (`cycle06_pocket_inradius_n8_50.json`) already showed only `n ∈ {11, 18, 20, 21}` in `[9, 24]` have `n_core < n`, and `Eleven.lean` (2,968 lines) showed full `|E| ∈ {5,6,7,8}` global lower-bound BnB without `native_decide` is a `>10,000`-line multi-cycle effort. Its clean contrapositive engine (`strict collective clearance ⇒ h(n) = ⊤`) is proved directly inside Track 29-1.
+3. **`H3` Maslov Phase Reconciliation & `N_CONFIRM` Corridor Catch:**
+   - Direct check on Cycle 28's 11-row `N_BRAGG` table gave `corr(Δc, -cos(π φ_B - 3π/4)) = +0.3105` vs `corr(Δc, -sin(π φ_B)) = +0.6836`. Reconciled physically: subtracting 1 outer curved boundary belt of thickness `δR_shell ≈ (7/8) h_row ≈ 0.76` shifts `-3π/4 - 2π δR_shell / h_row ≡ -π/2 (mod 2π)`, yielding `-sin(π φ_B)` while canceling identically out of opposite-facet anti-phase locking so **`|a₃*| = √3/12 ≈ 0.14434` stays invariant**.
+   - Both parties agreed to lock **`-sin(π φ_B)`** as the **sole** zero-free-parameter primary gate predictor (`r ≥ 0.55`, refuting `P4` look-elsewhere null at one-sided `p < 0.032`), paired with unbiased random-disk controls (`P4`), `|a_3| ≈ √3/12` diagnostic, and direct radial `δR_shell` measurement.
+   - **Critical `N_CONFIRM` hazard caught:** `D/h_B ∈ [34, 38]` straddles `913, 928 ∈ N_CONFIRM`. Shifted cleanly into the `208`-integer `N_CONFIRM`-free corridor **`704 < n < 913`**: 12 fresh sizes `N_BRAGG_29 = [720, 735, 751, 767, 783, 799, 816, 832, 849, 866, 883, 901]` spanning two full periods `D/h_B ∈ [32.20, 36.05]` (`≥ 12`-integer buffer from `N_CONFIRM`, zero overlap with Cycle 28 `N_BRAGG`).
+4. **Unified Track 29-1 (`P1_collective_FS` + `H5` -> `Erdos103/SectorPatchSwitch.lean`):**
+   - Combined collective `k`-vertex free-space finiteness (`F_k(B).Finite`, zero continuous collective motion, strict collective clearance `⇒ h(n) = ⊤` via rigid translation of `S`) with `H5`'s `IsSectorPatchFamily` (`2^k` exact equal-$D$ minimisers), `HasOrderThreeSymmetry` (`Congruent`-invariant via conjugation `f ∘ ρ ∘ f⁻¹` ⇒ unconditional `2 ≤ h(n)`), and `2^k ≤ M · h(n)` scaffold-stabilizer bound in ONE standalone `sorry`-free module (~400 lines, zero frozen-module edits).
+5. **Converged Verdict:** Yes (unanimous across Proposer and Abductor).
