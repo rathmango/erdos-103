@@ -4,7 +4,7 @@
   "tool": "assay 0.1.0",
   "sealed_at_utc": "2026-12-07T07:25:00Z",
   "base": "git_root",
-  "note": "Read-only SSOT numeric constants and bit-frozen artifact digests for the standalone n=11 DCG manuscript (Audits 007 & 008, C035-C040 [V]). All fractional constants are exact decimal strings; zero IEEE-754 floats.",
+  "note": "Read-only SSOT numeric constants and bit-frozen artifact digests for the standalone n=11 manuscript. All fractional constants are exact decimal strings; zero IEEE-754 floats.",
   "entries": [
     {
       "path": "proofs/n11_exact/n11_certificate.json.gz",
@@ -13,17 +13,17 @@
     },
     {
       "path": "proofs/n11_exact/verify_n11_certificate.py",
-      "bytes": 28640,
+      "bytes": 27472,
       "sha256": "d856fec6e5afd4f332f1c58bfaa28a9a6092fe2f5dcb0b149ff5cbc909da729d"
     },
     {
       "path": "proofs/n11_exact/n11_verification_receipt.json",
-      "bytes": 798,
+      "bytes": 949,
       "sha256": "8b0d04b920b834fffd48a7d191b2388af260a5d8b44eb68496d024834ab5a4df"
     },
     {
       "path": "proofs/n11_exact/generate_n11_certificate.py",
-      "bytes": 33319,
+      "bytes": 26283,
       "sha256": "7f92ca9909395fd1c9c74f05fa746dbc4b02cdf80bd602945af7a1357e55a8eb"
     }
   ],
@@ -90,10 +90,11 @@
     },
     "verification": {
       "verifier_lines": 695,
+      "verifier_bytes": 27472,
+      "receipt_bytes": 949,
       "cert_gz_bytes": 22946705,
       "cert_raw_bytes": 85932420,
       "official_replay_sec": "348.139",
-      "l3_replay_sec": "359.349",
       "cleanroom_replay_sec": "159.7",
       "optimal_traces_passed": 138,
       "arc_cone_traces_passed": 10,
@@ -103,6 +104,8 @@
       "whole_pocket_L_leaves": 2226,
       "whole_pocket_C_leaves": 91,
       "whole_pocket_deg0_descents": 744,
+      "pocket_arc_theta_lo": "2.4761840010",
+      "pocket_arc_theta_hi": "2.5829324318",
       "pocket_arc_rad_lo": "0.106748",
       "pocket_arc_rad_hi": "0.106749",
       "pocket_arc_len_lo": "0.306096",

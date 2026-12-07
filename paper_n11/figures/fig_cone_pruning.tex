@@ -40,11 +40,11 @@
     \node[slabel, red!75!black] at (2.80, 0.70) {$B_{k_1}$};
     \node[slabel, red!75!black] at (2.95, -1.35) {$\mathrm{Cand}_D(a)$};
 
-    % Rays from p_a
-    \draw[blue!60!black, line width=0.6pt, dotted] (pa) -- (-1.615, 0.60);
-    \draw[blue!60!black, line width=0.6pt, dotted] (pa) -- (-1.33, -0.965);
+    % Rays from p_a stopping cleanly at box edges (never crossing box labels)
+    \draw[blue!60!black, line width=0.6pt, dotted] (pa) -- (-1.28, 0.48);
+    \draw[blue!60!black, line width=0.6pt, dotted] (pa) -- (-0.98, -0.78);
     \draw[red!70!black, line width=0.75pt, densely dashed] (pa) -- (pb);
-    \draw[red!70!black, line width=0.6pt, dotted] (pa) -- (2.80, 0.70);
+    \draw[red!70!black, line width=0.6pt, dotted] (pa) -- (2.45, 0.56);
 
     % Perturbation vector h from p_a
     \draw[->, teal!75!black, line width=1.55pt] (pa) -- (1.42, 0.497);

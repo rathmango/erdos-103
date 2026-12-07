@@ -17,7 +17,6 @@ allowlist = [
   "LICENSE",
   ".pub.lock.toml",
   "paper_n11/pub.toml",
-  "paper_n11/CHARTER.md",
   "paper_n11/README.md",
   "paper_n11/main.tex",
   "paper_n11/main.pdf",
@@ -82,8 +81,9 @@ version = "1.0.0"
 publication_date = "2026-12-07"
 license = "Apache-2.0"
 repository_url = "https://github.com/rathmango/erdos-103"
-category = "math.MG"
-secondary_categories = ["math.CO"]
+category = "math.MG math.CO"
+expected_pages = 19
+arxiv_comments = "4 figures, 5 tables; standalone exact stdlib verifier included as ancillary file"
 keywords = [
   "minimum diameter",
   "planar point sets",
@@ -93,7 +93,7 @@ keywords = [
   "Farkas certificates",
   "discrete geometry",
 ]
-arxiv_abstract = "Let D(n) denote the minimum Euclidean diameter of an n-point planar set with all pairwise distances at least 1, and let h(n) denote the number of pairwise noncongruent minimizers modulo E(2). We present a self-contained exact computer-assisted proof settling n = 11: D(11) = sqrt(z_11*) = 2.867454500369003359448492764825..., where z_11* is the unique root in (8.22, 8.23) of the irreducible quartic 9z^4 - 90z^3 + 132z^2 - 6z + 19. Moreover, every globally optimal 11-point configuration (without any diameter-count minimality hypothesis) is isometric to B_10* union {p} for a common rigid ten-point core B_10* over Q(z_11*) and a free point p in its closed feasible pocket Pbar(B_10*). The contact graph of B_10* proves |Sym(B_10*)| = 1 in three lines, so p -> [B_10* union {p}] is surjective onto Omega(D(11))/E(2) and injective at every p of active degree at most two (in particular on the certified open disk B_{1/20}(p_11^cert)), yielding h(11) = infinity and alternating non-monotonicity h(7) = 1, h(8) = infinity, h(9) = 1, ..., h(11) = infinity (with n <= 8 and n = 9 cited from prior literature). As a corollary, every optimal 11-point configuration contains the unit equilateral triangle (v_7, v_8, v_9) of B_10*, giving an exact verified n = 11 every-minimizer instance of Erdos Problem #99 (not an asymptotic resolution). Globally, a scale-free anchor active-cone pruning rule and pure-integer subcore rigidity across six diameter frames close all 75,790 canonical Grid B regions in 877,040 leaves, checked in exact integer and rational CPython arithmetic with zero floating-point proof decisions."
+arxiv_abstract = "Let D(n) denote the minimum Euclidean diameter of an n-point planar set with all pairwise distances at least 1, and let h(n) denote the number of pairwise noncongruent minimizers modulo E(2). We present a self-contained exact computer-assisted proof settling n = 11: D(11) = sqrt(z_11*) = 2.867454500369003359448492764825..., where z_11* is the unique root in (8.22, 8.23) of the irreducible quartic 9z^4 - 90z^3 + 132z^2 - 6z + 19. Moreover, every globally optimal 11-point configuration (without any diameter-count minimality hypothesis) is isometric to B_10* union {p} for a common rigid ten-point core B_10* with Eisenstein coordinates in Q(z_11*) and a free point p in its closed feasible pocket Pbar(B_10*). The contact graph of B_10* proves |Sym(B_10*)| = 1 in three lines, so p -> [B_10* union {p}] is surjective onto Omega(D(11))/E(2) and injective at every p of active degree at most two (in particular on the certified open disk B_{1/20}(p_11^cert)), yielding h(11) = infinity and non-monotonic multiplicity h(7) = 1, h(8) = infinity, h(9) = 1, h(10) open, h(11) = infinity (with n <= 8 and n = 9 cited from prior literature). As a corollary, every optimal 11-point configuration contains the unit equilateral triangle (v_7, v_8, v_9) of B_10*, giving an exact verified n = 11 every-minimizer instance of Erdos Problem #99 (not an asymptotic resolution). Globally, a scale-free anchor active-cone pruning rule and pure-integer subcore rigidity across six diameter frames close all 75,790 canonical Grid B regions in 877,040 leaves, checked in exact integer and rational CPython arithmetic with zero floating-point proof decisions."
 
 # --- Exact & Directional SSOT Constants (read-only from Assay Seal 007) ---
 
@@ -288,6 +288,44 @@ key = "constants.verification.pocket_arc_len_lo"
 direction = "lower"
 precision = 6
 macro = "PubConstPocketArcLenLo"
+
+[constants.pocket_theta_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.pocket_arc_theta_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstPocketThetaLo"
+
+[constants.pocket_theta_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.pocket_arc_theta_hi"
+direction = "upper"
+precision = 6
+macro = "PubConstPocketThetaHi"
+
+[constants.verifier_bytes]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.verifier_bytes"
+direction = "exact"
+macro = "PubConstVerifierBytes"
+
+[constants.receipt_bytes]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.receipt_bytes"
+direction = "exact"
+macro = "PubConstReceiptBytes"
+
+[constants.cert_gz_bytes]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.cert_gz_bytes"
+direction = "exact"
+macro = "PubConstCertGzBytes"
+
+[constants.cert_raw_bytes]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.cert_raw_bytes"
+direction = "exact"
+macro = "PubConstCertRawBytes"
 
 [constants.subcore_margin_lo]
 seal = "007-cycle30-n11-paper-constants"

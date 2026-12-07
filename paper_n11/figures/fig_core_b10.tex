@@ -74,7 +74,7 @@
     \node[intnode] at (\v) {};
   }
 
-  % Non-overlapping vertex labels
+  % Non-overlapping vertex labels (interior labels placed in widest open sectors)
   \node[vlabel, left=3pt]          at (v0) {$v_0$};
   \node[vlabel, above=3pt]         at (v1) {$v_1$};
   \node[vlabel, above right=2pt]   at (v2) {$v_2$};
@@ -82,9 +82,9 @@
   \node[vlabel, below left=2pt]    at (v4) {$v_4$};
   \node[vlabel, below right=2pt]   at (v5) {$v_5$};
   \node[vlabel, right=3pt]         at (v6) {$v_6$};
-  \node[vlabel, below right=2pt]   at (v7) {$v_7$};
-  \node[vlabel, below left=3pt]    at (v8) {$v_8$};
-  \node[vlabel, above left=2pt]    at (v9) {$v_9$};
+  \node[vlabel]                    at (2.04, 0.21) {$v_7$};
+  \node[vlabel]                    at (1.18, -0.13) {$v_8$};
+  \node[vlabel]                    at (1.29, 0.84) {$v_9$};
 
   % Callout for pocket and certified disk
   \draw[->, teal!75!black, line width=0.6pt] (-0.18, 1.38) -- (0.39, 1.04);
