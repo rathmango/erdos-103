@@ -20,11 +20,6 @@
       "path": "proofs/n11_exact/n11_verification_receipt.json",
       "bytes": 949,
       "sha256": "8b0d04b920b834fffd48a7d191b2388af260a5d8b44eb68496d024834ab5a4df"
-    },
-    {
-      "path": "proofs/n11_exact/generate_n11_certificate.py",
-      "bytes": 26283,
-      "sha256": "7f92ca9909395fd1c9c74f05fa746dbc4b02cdf80bd602945af7a1357e55a8eb"
     }
   ],
   "constants": {

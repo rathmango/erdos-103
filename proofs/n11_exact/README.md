@@ -26,11 +26,12 @@ Expected output: `PASS` (exit code `0`, ~6 minutes single-threaded on CPython 3.
 | `verify_n11_certificate.py` | Zero-dependency stdlib exact verifier (`695` lines) | `27,472` | `d856fec6e5afd4f332f1c58bfaa28a9a6092fe2f5dcb0b149ff5cbc909da729d` |
 | `n11_certificate.json.gz` | Complete exact proof certificate (`85,932,420` B raw JSON) | `22,946,705` | `7daa2eceb2ad0408860f218006682eb78da3a793f29a23f4c8918017a72e335b` |
 | `n11_verification_receipt.json` | Verification receipt (`status: PASS`) | `949` | `8b0d04b920b834fffd48a7d191b2388af260a5d8b44eb68496d024834ab5a4df` |
-| `generate_n11_certificate.py` | Certificate generator (untrusted search; not needed for verification) | `26,283` | `7f92ca9909395fd1c9c74f05fa746dbc4b02cdf80bd602945af7a1357e55a8eb` |
 
 Raw decompressed `n11_certificate.json` SHA-256: `8e021e833a9c7b47ec730314615653779b9ee2c72019669bc8d1072fbc04eb64`.
 
+*Note:* The untrusted upstream search script that generated `n11_certificate.json.gz` is not required for verification and is intentionally excluded from the clean-room verification bundle.
+
 ## Trusted Computing Base
 
-- **Trusted base:** CPython arbitrary-precision `int` and `fractions.Fraction` arithmetic, standard-library `collections.Counter`, `gzip`, `hashlib`, `itertools.combinations`, `json`, `math.isqrt`, `pathlib`, `sys`, `time`, and the short pen-and-paper reductions in `paper_n11/main.tex` Sections 2–6 (including Proposition 2.2 on $|\mathrm{Sym}(B_{10}^*)| = 1$, Lemma 4.1 on Anchor Active-Cone Pruning, Lemma 5.2 on pure-integer subcore rigidity adapting Huang's Lemma 3.1, and Lemma 6.1 on Active-Degree-0 Monotonicity).
+- **Trusted base:** CPython arbitrary-precision `int` and `fractions.Fraction` arithmetic, standard-library `__future__`, `collections.Counter`, `gzip`, `hashlib`, `itertools.combinations`, `json`, `math.isqrt`, `pathlib`, `sys`, `time`, and the short pen-and-paper reductions in `paper_n11/main.tex` Sections 2–6 (including Proposition 2.2 on $|\mathrm{Sym}(B_{10}^*)| = 1$, Lemma 4.1 on Anchor Active-Cone Pruning, Lemma 5.2 on pure-integer subcore rigidity adapting Huang's Lemma 3.1, and Lemma 6.1 on Active-Degree-0 Monotonicity).
 - **Not claimed:** End-to-end Lean 4 kernel formalization of the `n = 11` proof tree.

@@ -56,12 +56,12 @@
 
   % ================= Panel (b): Acyclic Proof-Dependency DAG =================
   \begin{scope}[shift={(5.35, 0)}]
-    \node[vlabel] at (3.95, 4.05) {\textbf{(b)} Acyclic logical dependency chain};
+    \node[vlabel] at (3.95, 3.92) {\textbf{(b)} Acyclic logical dependency chain};
 
     \tikzset{
       box/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!6,
                   line width=0.65pt, align=center, font=\scriptsize\sffamily,
-                  inner sep=4.5pt, text width=3.25cm},
+                  inner sep=4.5pt, text width=3.35cm},
       widebox/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!6,
                   line width=0.65pt, align=center, font=\scriptsize\sffamily,
                   inner sep=4.5pt, text width=4.30cm},
@@ -73,10 +73,10 @@
                   inner sep=4.5pt, text width=3.35cm}
     }
 
-    \node[box] (core) at (1.85, 2.72)
-      {Exact Core $B_{10}^*$ (Eisenstein $\mathbb{Q}(z_{11}^*)$)\\$+$ Open Disk $B_{1/20}(p_{11}^{\mathrm{cert}})$\\[-1pt]{\tiny $D(11) \le \sqrt{z_{11}^*}$}};
+    \node[box] (core) at (1.85, 2.86)
+      {Exact Core $B_{10}^*$ in $\mathbb{Q}(z_{11}^*)$\\Open Disk $B_{1/20}(p_{11}^{\mathrm{cert}})$\\[-1pt]{\tiny $D(11) \le \sqrt{z_{11}^*}$}};
 
-    \node[box] (tree) at (6.05, 2.72)
+    \node[box] (tree) at (6.05, 2.86)
       {Bit-Frozen Certificate\\$75{,}790$ roots, $877{,}040$ leaves\\[-1pt]{\tiny I / F / C / L ($6$ frames)}};
 
     \node[thm] (thm1) at (3.95, 0.92)
@@ -94,7 +94,7 @@
     \node[cor] (cor1) at (6.05, -3.55)
       {\textbf{Corollary 1.4:} $\triangle(v_7,v_8,v_9)$\\in every $A \in \Omega(D(11))$ (\#99)};
 
-    % Explicit midline routing strictly between tiers (every arrow points downward into .north)
+    % Explicit midline routing strictly below both top-tier .south anchors and above thm1.north
     \draw[->, black!75, line width=0.75pt] (core.south) -- (1.85, 1.72) -- (2.95, 1.72) -- ([xshift=-1.0cm]thm1.north);
     \draw[->, black!75, line width=0.75pt] (tree.south) -- (6.05, 1.72) -- (4.95, 1.72) -- ([xshift=1.0cm]thm1.north);
     \draw[->, black!75, line width=0.75pt] (thm1.south) -- (mono.north);

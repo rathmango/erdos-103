@@ -27,4 +27,4 @@ From the `paper_n11/` directory:
 SOURCE_DATE_EPOCH=0 FORCE_SOURCE_DATE=1 tectonic --keep-logs --keep-intermediates main.tex
 ```
 
-All numeric constants inside claim scopes are compiled from `research/seals/007-cycle30-n11-paper-constants.seal.json` into `paper_n11/generated/pub_macros.tex` via `pub --manifest paper_n11/pub.toml build`.
+All numeric constants inside claim scopes are pre-compiled from `research/seals/007-cycle30-n11-paper-constants.seal.json` into `paper_n11/generated/pub_macros.tex` (upstream build context via the `pub-protocol` CLI configured in `paper_n11/pub.toml`; standalone LaTeX compilation and proof replay do not require `pub` or the upstream development workspace).

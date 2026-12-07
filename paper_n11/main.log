@@ -716,7 +716,7 @@ File: t1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <14.4> on input line 296.
  [8] [9] (figures/fig_cone_pruning) [10] [11] [12]
-(figures/fig_grid_and_dag) [13] [14] [15] [16] [17] (main.bbl [18]
+(figures/fig_grid_and_dag) [13] [14] [15] [16] [17] [18] (main.bbl
 Underfull \hbox (badness 1117) in paragraph at lines 45--51
 []\T1/lmr/m/n/10.95 Mingyu Jeong.  Project 103: Sharp on-set ($\OML/lmm/m/it/10
 .95 n \OMS/lmsy/m/n/10.95 ^^T \OT1/lmr/m/n/10.95 7$ \T1/lmr/m/n/10.95 vs $\OML/
@@ -728,4 +728,4 @@ b-
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 0EA36F3D5D9FF0BC562FF486B9EA95B4;5687.
  )
-Output written on main.xdv (19 pages, 244920 bytes).
+Output written on main.xdv (19 pages, 247056 bytes).
