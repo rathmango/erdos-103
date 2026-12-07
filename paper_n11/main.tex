@@ -61,15 +61,15 @@ and Continuum-Many Noncongruent Minimizers}}
 
 \begin{abstract}
 % pub:claim-scope-start
-Let $D(n)$ denote the minimum Euclidean diameter of an $n$-point planar set with all pairwise distances at least $1$, and let $h(n)$ denote the number of pairwise noncongruent minimizers modulo the full planar isometry group $E(2)$. We present a self-contained exact computer-assisted proof settling $n = 11$:
+Let $D(n)$ be the minimum Euclidean diameter of $n$ planar points with pairwise distances at least $1$, and let $h(n)$ count noncongruent minimizers modulo the full planar isometry group $E(2)$ (including reflections). We present a self-contained exact computer-assisted proof for $n = 11$, establishing
 \[
   D(11) = \sqrt{z_{11}^*} \in [\PubConstDElevenThirtyLo,\; \PubConstDElevenThirtyHi],
 \]
-where $z_{11}^*$ is the unique root in $(\PubConstZBracketLo, \PubConstZBracketHi)$ of the irreducible quartic $P_{11}(z) = 9z^4 - 90z^3 + 132z^2 - 6z + 19$. Moreover, every globally optimal $11$-point configuration---without any diameter-count minimality hypothesis---is isometric to $B_{10}^* \cup \{p\}$ for a common rigid ten-point core $B_{10}^*$ with Eisenstein coordinates in $\Q(z_{11}^*)$ and a point $p$ in its closed feasible pocket $\Pbar(B_{10}^*)$. Consequently, $p \mapsto [B_{10}^* \cup \{p\}]$ is surjective onto $\Omega(D(11))/E(2)$; a three-line contact-graph argument further proves $|\Sym(B_{10}^*)| = 1$, implying injectivity at every $p \in \Pbar(B_{10}^*)$ of active degree at most two (in particular on the certified open disk $B_{1/20}(p_{11}^{\mathrm{cert}})$). Thus $h(11) = \infty$, yielding non-monotonic multiplicity $h(7)=1$, $h(8)=\infty$, $h(9)=1$, $h(10)$ open, $h(11)=\infty$ (with $n \le 8$ and Huang's $n=9$ preprint cited from prior literature). As a corollary, every optimal $11$-point configuration contains the unit equilateral triangle $(v_7, v_8, v_9) \subset B_{10}^*$, giving an exact verified $n = 11$ every-minimizer instance of Erd\H{o}s Problem~\#99 (and not an asymptotic resolution). Globally, a scale-free anchor active-cone pruning rule and pure-integer subcore rigidity across six diameter frames close all $\PubConstCanonicalRoots$ canonical Grid B regions in $\PubConstTotalLeaves$ leaves, verified in exact integer and rational CPython arithmetic with zero floating-point proof decisions.
+where $z_{11}^*$ is the unique real root in $(\PubConstZBracketLo, \PubConstZBracketHi)$ of the irreducible quartic $9z^4 - 90z^3 + 132z^2 - 6z + 19$. Moreover, every minimizing $11$-point configuration is isometric to $B_{10}^* \cup \{p\}$ for a common rigid ten-point core $B_{10}^*$ and a point $p$ at distances in $[1, D(11)]$ from every point of $B_{10}^*$. A contact-graph argument proves that $B_{10}^*$ has trivial $E(2)$-symmetry and shows that distinct feasible placements of $p$ with at most two unit or diameter contacts---including a certified open disk of radius $1/20$---produce pairwise noncongruent minimizers. Hence $h(11)$ has continuum cardinality ($h(11) = \infty$), settling multiplicity at $n = 11$ for Erd\H{o}s Problem~\#103. Because $B_{10}^*$ contains a unit equilateral triangle, every minimizing $11$-point configuration satisfies the $n = 11$ case of Erd\H{o}s Problem~\#99; both problems remain open asymptotically. Scale-free anchor active-cone pruning, integer Farkas certificates, and pure-integer subcore rigidity across six diameter frames produce a finite branch-and-bound certificate checked by a standalone Python verifier in exact integer and rational arithmetic with zero floating-point proof decisions.
 % pub:claim-scope-end
 \end{abstract}
 
-\noindent\textbf{MSC 2020:} 52C10, 52C15, 52A40, 90C26.\\
+\noindent\textbf{MSC 2020:} Primary 52C10; Secondary 52C15, 52A40, 90C26.\\
 \textbf{Keywords:} minimum diameter, planar point sets, Erd\H{o}s Problem~\#103, Erd\H{o}s Problem~\#99, computer-assisted proof, Farkas certificates.
 
 % ============================================================================
@@ -625,6 +625,20 @@ $5$ & $(2, 4)$ & $55{,}698$ & $55{,}702.14$ & $4.11 \times 10^{-5}$ & $7.44 \tim
 
 \paragraph{Certificate JSON grammar.}
 The gzipped JSON document contains five top-level keys: the strings \texttt{schema} (\path{erdos103_n11_exact_certificate_v1}) and \texttt{theorem}, the object \texttt{core\_algebra} (storing $P_{11}$, exact rational $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$, $30$-digit decimal enclosure of $\sqrt{z_{11}^*}$, $L_{11}$, the $10$ Eisenstein polynomials, edge lists, and $B_{1/20}(p_{11}^{\mathrm{cert}})$), the $6$-element JSON array \texttt{local\_frames} (storing each frame's anchor pair, integer centers $c$, radius $R_f$, weight scale $10^{10}$, and $32 \times 17$ nonnegative integer weight matrix), and the object \texttt{global\_tree} (storing Grid~B metadata \texttt{grid\_U}, root/leaf/split counts, maximum depth, and the \texttt{nontrivial} map from each of the $3{,}949$ nontrivial canonical root indices to a recursive proof tree whose nodes are literal integer \texttt{0} for interval exclusion, \texttt{["F", [[code, w], ...]]} for Farkas exclusion, \texttt{["C", a, hx, hy]} for Anchor Active-Cone Pruning, \texttt{["L", [f, sx, sy], labels\_10]} for subcore rigidity, or an untagged $5$-element list \texttt{[idx, axis, cut, left, right]} for a closed binary split). Every omitted root index in \texttt{nontrivial} defaults to \texttt{0} (depth-$0$ interval exclusion).
+
+\section*{Statements and Declarations}
+
+\paragraph{Funding.}
+No funding was received for conducting this study.
+
+\paragraph{Competing Interests.}
+The author has no competing interests to declare that are relevant to the content of this article.
+
+\paragraph{Data and Code Availability.}
+The bit-frozen exact proof certificate (\path{n11_certificate.json.gz}), standalone zero-dependency Python standard-library verifier (\path{verify_n11_certificate.py}), and verification receipt (\path{n11_verification_receipt.json}) with the SHA-256 digests listed in Section~\ref{sec:tcb} are maintained in the companion repository \url{https://github.com/rathmango/erdos-103} and staged for permanent archival on Zenodo; the standalone verifier is also supplied as an ancillary file with the arXiv source bundle. Independent verification requires only CPython~3 via \texttt{python3 -B -I -S} on \path{proofs/n11_exact/verify_n11_certificate.py}.
+
+\paragraph{AI Assistance.}
+See Section~\ref{sec:tcb} for the AI assistance disclosure.
 
 \bibliographystyle{plain}
 \bibliography{references}
