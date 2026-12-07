@@ -1,0 +1,632 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\definecolor{amber}{RGB}{217,155,22}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!65!black,
+  urlcolor=blue!65!black,
+  pdftitle={Minimum Diameter of Eleven Unit-Separated Planar Points: The Common Rigid Ten-Point Core and Continuum-Many Noncongruent Minimizers},
+  pdfauthor={Mingyu Jeong}
+}
+
+\setlength{\emergencystretch}{1.5em}
+
+\input{generated/pub_macros}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Pbar}{\overline{\mathcal{P}}}
+\newcommand{\CandU}{\operatorname{Cand}_U}
+\newcommand{\CandD}{\operatorname{Cand}_D}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\reach}{\operatorname{reach}}
+
+\title{\textbf{Minimum Diameter of Eleven Unit-Separated\\
+Planar Points: The Common Rigid Ten-Point Core\\
+and Continuum-Many Noncongruent Minimizers}}
+
+\author{Mingyu Jeong\thanks{Independent Researcher, South Korea. ORCID: \href{https://orcid.org/0009-0004-7781-2004}{0009-0004-7781-2004}. Companion exact proof artifacts and verification code: \url{https://github.com/rathmango/erdos-103}.}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% pub:claim-scope-start
+Let $D(n)$ denote the minimum Euclidean diameter of an $n$-point planar set with all pairwise distances at least $1$, and let $h(n)$ denote the number of pairwise noncongruent minimizers modulo the full planar isometry group $E(2)$. We present a self-contained exact computer-assisted proof settling $n = 11$:
+\[
+  D(11) = \sqrt{z_{11}^*} \in [\PubConstDElevenThirtyLo,\; \PubConstDElevenThirtyHi],
+\]
+where $z_{11}^*$ is the unique root in $(\PubConstZBracketLo, \PubConstZBracketHi)$ of the irreducible quartic $P_{11}(z) = 9z^4 - 90z^3 + 132z^2 - 6z + 19$. Moreover, every globally optimal $11$-point configuration---without any diameter-count minimality hypothesis---is isometric to $B_{10}^* \cup \{p\}$ for a common rigid ten-point core $B_{10}^*$ over $\Q(z_{11}^*)$ and a point $p$ in its closed feasible pocket $\Pbar(B_{10}^*)$. A three-line contact-graph argument proves $|\Sym(B_{10}^*)| = 1$, whence $p \mapsto [B_{10}^* \cup \{p\}]$ is surjective onto $\Omega(D(11))/E(2)$ and injective at every $p \in \Pbar(B_{10}^*)$ of active degree at most two (in particular on the certified open disk $B_{1/20}(p_{11}^{\mathrm{cert}})$). Thus $h(11) = \infty$, yielding alternating non-monotonicity $h(7)=1$, $h(8)=\infty$, $h(9)=1$, \dots, $h(11)=\infty$ (with $n \le 8$ and $n=9$ cited from prior literature). As a corollary, every optimal $11$-point configuration contains the unit equilateral triangle $(v_7, v_8, v_9) \subset B_{10}^*$, giving an exact verified $n = 11$ every-minimizer instance of Erd\H{o}s Problem~\#99 (and not an asymptotic resolution). Globally, a scale-free anchor active-cone pruning rule and pure-integer subcore rigidity across six diameter frames close all $\PubConstCanonicalRoots$ canonical Grid~B regions in $\PubConstTotalLeaves$ leaves, verified in exact integer and rational CPython arithmetic with zero floating-point proof decisions.
+% pub:claim-scope-end
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 52C10, 52C15, 52A40, 90C26.\\
+\textbf{Keywords:} minimum diameter, planar point sets, Erd\H{o}s Problem~\#103, Erd\H{o}s Problem~\#99, computer-assisted proof, Farkas certificates.
+
+% ============================================================================
+\section{Introduction and Main Results}
+% ============================================================================
+
+For an integer $n \ge 2$, let $\mathcal{S}_n$ denote the family of $n$-element subsets $A \subset \R^2$ whose pairwise Euclidean distances satisfy $\norm{x - y} \ge 1$ for all distinct $x, y \in A$. For $D > 0$, write
+\[
+  \Omega_n(D) := \{A \in \mathcal{S}_n : \diam(A) \le D\},
+  \qquad
+  D(n) := \inf_{A \in \mathcal{S}_n} \diam(A),
+\]
+where $\diam(A) = \max_{x,y \in A}\norm{x - y}$, and let $\Omega(D(n)) := \Omega_n(D(n))$ be the set of globally optimal $n$-point configurations. By compactness of closed bounded subsets of $(\R^2)^n$ after fixing one point at the origin, $\Omega(D(n)) \neq \emptyset$ for every $n \ge 2$. Let $E(2)$ denote the full group of planar Euclidean isometries (translations, rotations, and reflections), and let
+\[
+  h(n) := |\Omega(D(n)) / E(2)| \in \N \cup \{\infty\}
+\]
+count the pairwise noncongruent minimizers of diameter $D(n)$.
+
+Two closely related open problems of Erd\H{o}s~\cite{Erdos1994}\footnote{Curated problem statements and status trackers are maintained online at \url{https://www.erdosproblems.com/99} and \url{https://www.erdosproblems.com/103}.} govern the fine structure of $\Omega(D(n))$:
+\begin{itemize}
+  \item \textbf{Erd\H{o}s Problem~\#103:} Does $h(n) \to \infty$ as $n \to \infty$? Even whether $h(n) \ge 2$ for all sufficiently large $n$ remains open.
+  \item \textbf{Erd\H{o}s Problem~\#99:} For sufficiently large $n$, must every $A \in \Omega(D(n))$ contain three points forming a unit equilateral triangle?
+\end{itemize}
+
+For every $A \in \Omega(D(n))$, define an unordered pair $\{x,y\} \subset A$ to be a \emph{unit edge} if $\norm{x-y} = 1$, a \emph{diameter edge} if $\norm{x-y} = D(n)$, and \emph{active} if it is either a unit edge or a diameter edge. Let $m(A)$ denote the number of diameter edges of $A$, let $\deg_{\mathrm{act}}(x; A)$ be the number of active edges incident to $x \in A$, and let $z_0(A) := |\{x \in A : \deg_{\mathrm{act}}(x; A) = 0\}|$ be the number of isolated vertices in the active graph (commonly called \emph{free rattlers} in circle-packing literature~\cite{LubachevskyGraham1997}).
+
+\subsection{Statement of Main Results}
+
+Our main theorems determine the exact value of $D(11)$, classify the rigid core shared by \emph{all} optimal $11$-point configurations, establish continuum multiplicity $h(11) = \infty$, and verify the universal presence of a unit equilateral triangle at $n = 11$.
+
+% pub:claim-scope-start
+\begin{theorem}[Exact minimum diameter at $n = 11$]\label{thm:d11}
+Let $P_{11} \in \Z[z]$ be the irreducible quartic polynomial
+\begin{equation}\label{eq:p11}
+  P_{11}(z) = 9z^4 - 90z^3 + 132z^2 - 6z + 19.
+\end{equation}
+Then $P_{11}$ has a unique real root $z_{11}^*$ in $(\PubConstZBracketLo, \PubConstZBracketHi)$, satisfying
+\[
+  z_{11}^* \in [\PubConstZElevenThirtyLo,\; \PubConstZElevenThirtyHi],
+\]
+and the minimum Euclidean diameter of eleven unit-separated planar points is
+\begin{equation}\label{eq:d11}
+  D(11) = \sqrt{z_{11}^*} \in [\PubConstDElevenThirtyLo,\; \PubConstDElevenThirtyHi].
+\end{equation}
+This is established by a self-contained exact integer and rational proof certificate closing all $\PubConstCanonicalRoots$ canonical Grid~B regions in $\PubConstTotalLeaves$ terminal leaves.
+\end{theorem}
+
+\begin{theorem}[Global core presence for all optimal configurations]\label{thm:global-core}
+Let $B_{10}^* = \{v_0, \dots, v_9\} \subset \R^2$ be the exact $\Q(z_{11}^*)$ ten-point configuration defined in Section~\ref{sec:core} and Table~\ref{tab:eisenstein}, and let
+\begin{equation}\label{eq:pocket-def}
+  \Pbar(B_{10}^*) := \bigl\{p \in \R^2 : 1 \le \norm{p - q} \le D(11) \text{ for all } q \in B_{10}^*\bigr\}
+\end{equation}
+be its closed feasible pocket. Then \emph{every} globally optimal $11$-point set $A \in \Omega(D(11))$---without any diameter-count minimality hypothesis---is isometric under $E(2)$ to $B_{10}^* \cup \{p\}$ for some $p \in \Pbar(B_{10}^*)$.
+\end{theorem}
+
+\begin{theorem}[Trivial core symmetry and continuum multiplicity]\label{thm:multiplicity}
+The ten-point core $B_{10}^*$ has trivial planar symmetry group: $|\Sym(B_{10}^*)| = 1$ inside $E(2)$ (including reflections). Consequently, the natural quotient map
+\[
+  \Phi : \Pbar(B_{10}^*) \longrightarrow \Omega(D(11)) / E(2),
+  \qquad
+  p \longmapsto [B_{10}^* \cup \{p\}],
+\]
+is well-defined and surjective, and is injective at every $p \in \Pbar(B_{10}^*)$ of active degree at most two in $B_{10}^* \cup \{p\}$. In particular, $\Phi$ is injective on the certified open disk $B_{1/20}(p_{11}^{\mathrm{cert}}) \subset \Pbar(B_{10}^*)$ centered at $p_{11}^{\mathrm{cert}} = (\frac{451103}{10^6}, \frac{950717}{10^6})$, so there exist continuum-many pairwise noncongruent minimizers and $h(11) = \infty$.
+\end{theorem}
+
+\begin{corollary}[Exact $n = 11$ every-minimizer instance of Erd\H{o}s Problem~\#99]\label{cor:erdos99-n11}
+Every globally optimal $11$-point set $A \in \Omega(D(11))$ contains an isometric copy of the unit equilateral triangle $(v_7, v_8, v_9) \subset B_{10}^*$. This establishes an exact verified $n = 11$ every-minimizer instance of Erd\H{o}s Problem~\#99 (it is not an asymptotic resolution of Erd\H{o}s Problem~\#99 or Erd\H{o}s Problem~\#103).
+\end{corollary}
+% pub:claim-scope-end
+
+\subsection{Prior Literature, Attribution, and Scope Boundaries}
+
+Table~\ref{tab:known-small-n} places Theorems~\ref{thm:d11}--\ref{thm:multiplicity} and Corollary~\ref{cor:erdos99-n11} within the known exact landscape for $2 \le n \le 11$. Classically, Bateman and Erd\H{o}s~\cite{BatemanErdos1951} determined $D(n)$ and proved uniqueness $h(n) = 1$ for all $n \le 7$, while Bezdek and Fodor~\cite{BezdekFodor1999} proved $D(8) = \frac{1}{2\sin(\pi/14)}$, from which $h(8) = \infty$ follows via a movable interior point inside the unit-side regular heptagon; these $n \le 8$ classifications were recently machine-checked in Lean~4 by the author~\cite{Jeong2026}. For $n \ge 9$, Audet, Fournier, Hansen, and Messine~\cite{AudetFournierHansenMessine2010} computed tight numerical upper bounds up to $n = 30$ (see also Friedman's online archive\footnote{\url{https://erich-friedman.github.io/packing/maxmin/}}), reporting the value $D(11) \le 2.8674545\dots$ and noting the presence of a movable point. Very recently, Huang~\cite{Huang2026,Huang2026Supplement} settled $n = 9$ by a self-contained exact integer/rational branch-and-bound proof, showing $D(9) = 2.5692369799\dots$, uniqueness $h(9) = 1$, and zero unit equilateral triangles at $n = 9$ (hence any threshold $n_0$ in Erd\H{o}s Problem~\#99 must satisfy $n_0 \ge 10$). Huang~\cite{Huang2026} also reconstructed rigorous Newton--Kantorovich upper-bound boxes for $10 \le n \le 20$, including two verified placements at $n = 11$ (one with $12$ unit edges and $1$ unit triangle, and one reconstructed from Friedman's diagram with $15$ unit edges and $3$ unit triangles), while explicitly leaving global optimality open for every $n \ge 10$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact known values of $D(n)$, multiplicity $h(n)$, and unit equilateral triangles in $\Omega(D(n))$ for $2 \le n \le 11$. Prior results ($n \le 9$) are cited from the indicated sources; $n = 10$ remains open.}
+\label{tab:known-small-n}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rllcl}
+\toprule
+$n$ & Exact $D(n)$ & $h(n)$ & Unit $\triangle$ in every opt.? & Source \\
+\midrule
+$2$--$7$ & Classical ($D(7) = 2$) & $1$ & $n \in \{3, 7\}$ only & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$8$ & $(2\sin(\pi/14))^{-1} \approx 2.24698$ & $\infty$ & No ($0$ or $1$) & Bezdek--Fodor~\cite{BezdekFodor1999}; \cite{Jeong2026} \\
+$9$ & $\sqrt{z_9^*} \approx 2.56924$ (deg.\ $13$) & $1$ & No ($0$ triangles) & Huang~\cite{Huang2026,Huang2026Supplement} \\
+$10$ & Open ($\le 2.7773107\dots$~\cite{AudetFournierHansenMessine2010,Huang2026}) & Open & Open & Open problem \\
+$11$ & $\sqrt{z_{11}^*} \approx \PubConstDElevenShortLo$ (deg.\ $4$) & $\infty$ & \textbf{Yes} ($\ge 1$ in every opt.) & \textbf{This paper} (Thms.~\ref{thm:d11}--\ref{thm:multiplicity}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Combining our Theorem~\ref{thm:multiplicity} with the cited prior literature~\cite{BatemanErdos1951,BezdekFodor1999,Huang2026,Jeong2026} reveals non-monotonic alternation in the multiplicity function:
+\[
+  h(7) = 1,\qquad h(8) = \infty,\qquad h(9) = 1,\qquad h(10)\text{ open},\qquad h(11) = \infty.
+\]
+Moreover, $n = 11$ is the first proved optimal case strictly above $n = 8$ exhibiting a continuum of minimizers, and contrasts sharply with Huang's triangle-free $n = 9$ minimizer by forcing the unit equilateral triangle $(v_7, v_8, v_9)$ into \emph{every} member of the continuum $\Omega(D(11))$.
+
+\paragraph{Methodological credit and what is new.}
+Our global verification engine directly builds upon the exact integer branch-and-bound, nonnegative integer Farkas relaxation, and local rigidity paradigm introduced for $n = 9$ by Huang~\cite{Huang2026}. However, moving from rigid unique $n = 9$ to continuum-family $n = 11$ introduces a qualitative geometric obstruction: the movable point $p \in \Pbar(B_{10}^*)$ sweeps a circular boundary arc of radius $D(11)$ centered at $v_3$, along which $p$ itself participates in a $7$th diameter edge ($m(A) = 7$). When normalized by that rattler-anchored diameter pair, the ten-point core rotates continuously across a $1$-dimensional locus inside the normalized search domain, causing core-only local rigidity to miss those configurations. Our principal contributions beyond~\cite{Huang2026} are:
+\begin{enumerate}
+  \item an explicit $\frac{1}{96}\Z[z_{11}^*]$ Eisenstein realization of $B_{10}^*$, a three-line pure contact-graph proof of $|\Sym(B_{10}^*)| = 1$, and an exact rational-interval certificate for the open disk $B_{1/20}(p_{11}^{\mathrm{cert}})$ (Section~\ref{sec:core});
+  \item the \emph{scale-free Anchor Active-Cone Pruning Lemma} (Section~\ref{sec:cone}), which handles unknown optimal diameter $D(11) \le \sqrt{z_{11}^*}$ via $s^* \le S_{\max}(B)$ and eliminates all rattler-anchored configurations from $m$-minimal optima using explicit separating vectors $h \in \Z^2 \setminus \{0\}$;
+  \item pure-integer subcore rigidity across all six diameter frames of $B_{10}^*$ (Section~\ref{sec:rigidity}), closing all $\PubConstCanonicalRoots$ canonical Grid~B roots in $\PubConstTotalLeaves$ leaves; and
+  \item the \emph{Active-Degree-$0$ Monotonicity Lemma} (Section~\ref{sec:global-core}), which leverages the bit-frozen certificate without modifying a single byte to lift the $m$-minimal core theorem to \emph{every} $A \in \Omega(D(11))$, establishing Theorem~\ref{thm:global-core} and Corollary~\ref{cor:erdos99-n11}.
+\end{enumerate}
+
+\paragraph{Explicit non-claims.}
+To maintain an airtight boundary between proved theorems and numerical observations, we explicitly note three items that are \emph{not} claimed as proved here: (i) exact injectivity of $\Phi$ at the two boundary corners of $\Pbar(B_{10}^*)$ where $p$ has active degree $3$ (though high-precision numerics indicate full bijectivity with $9$-subcore squared-distance margin $\ge \PubConstSubcoreMarginLo$; see Remark~\ref{rem:scope-boundary}); (ii) a formal proof that $\Pbar(B_{10}^*)$ is homeomorphic to a closed $2$-disk; and (iii) an end-to-end Lean~4 kernel formalization of the $n = 11$ proof tree (the Trusted Computing Base is CPython exact integer/rational arithmetic plus the pen-and-paper reductions in Sections~\ref{sec:core}--\ref{sec:global-core}; see Section~\ref{sec:tcb}).
+
+% ============================================================================
+\section{The Exact Ten-Point Core, Asymmetry, and Certified Rattler Disk}\label{sec:core}
+% ============================================================================
+
+We first certify the algebraic constant $z_{11}^*$, construct the exact ten-point core $B_{10}^* \subset \R^2$, prove $|\Sym(B_{10}^*)| = 1$, and establish the upper bound $D(11) \le \sqrt{z_{11}^*}$ together with an explicit open disk of valid $11$th points.
+
+\begin{proposition}[Algebraic certification of $z_{11}^*$ and $B_{10}^*$]\label{prop:core-algebra}
+The quartic $P_{11}(z) = 9z^4 - 90z^3 + 132z^2 - 6z + 19$ is irreducible over $\Q$ (with discriminant $-720{,}076{,}013{,}568$) and has a unique real root $z_{11}^* \in (\PubConstZBracketLo, \PubConstZBracketHi)$. Using the Eisenstein-to-Cartesian isometry $\iota(u, v) = (u + \frac{1}{2}v,\; \frac{\sqrt{3}}{2}v)$, the ten points $v_i = \iota(u_i(z_{11}^*), v_i(z_{11}^*))$ ($0 \le i \le 9$) defined by the exact $\frac{1}{96}\Z[z]$ polynomials in Table~\ref{tab:eisenstein} satisfy:
+\begin{enumerate}
+  \item $\norm{v_i - v_j}^2 \equiv 1 \pmod{P_{11}(z_{11}^*)}$ for exactly $12$ pairs (unit edges),
+  \item $\norm{v_i - v_j}^2 \equiv z_{11}^* \pmod{P_{11}(z_{11}^*)}$ for exactly $6$ pairs (diameter edges), and
+  \item $1 + \PubConstCoreMinGapLo < \norm{v_i - v_j}^2 < z_{11}^* - \PubConstCoreMaxGapLo$ for all remaining $27$ inactive pairs.
+\end{enumerate}
+The active degrees of $(v_0, \dots, v_9)$ in $B_{10}^*$ are $(3, 4, 3, 3, 4, 3, 3, 5, 4, 4)$, and the unique unit equilateral triangle in $B_{10}^*$ is $(v_7, v_8, v_9) = \bigl((2,0), (1,0), (\frac{3}{2}, \frac{\sqrt{3}}{2})\bigr)$.
+\end{proposition}
+
+\begin{proof}
+Modulo $5$, $P_{11}(z) \equiv 4(z^4 + 3z^2 + z + 1) \pmod{5}$. Direct evaluation shows $z^4 + 3z^2 + z + 1$ has no root in $\F_5$ and is divisible by none of the $25$ monic quadratics in $\F_5[z]$. Since $P_{11}$ has content $1$ and $9 \not\equiv 0 \pmod{5}$, $P_{11}$ is irreducible over $\Q$. Exact rational polynomial long division produces a length-$5$ Sturm chain ending in a nonzero rational constant, certifying square-freeness; the sign-variation count drops by $V(\PubConstZBracketLo) - V(\PubConstZBracketHi) = 1$, and $P_{11}(\PubConstZBracketLo) = -\frac{56221331}{6250000} < 0 < \frac{3031545169}{100000000} = P_{11}(\PubConstZBracketHi)$, isolating $z_{11}^*$ uniquely in $(\PubConstZBracketLo, \PubConstZBracketHi)$. Bisection refines $z_{11}^*$ to an exact rational bracket $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ of width $< 10^{-68}$ stored in the certificate, certifying~\eqref{eq:d11}.
+
+Under the Eisenstein map $\iota(u,v) = (u + \frac{1}{2}v, \frac{\sqrt{3}}{2}v)$, the squared Euclidean distance between $\iota(u_i, v_i)$ and $\iota(u_j, v_j)$ equals the quadratic form $(u_i - u_j)^2 + (u_i - u_j)(v_i - v_j) + (v_i - v_j)^2 \in \Q[z]$. Exact polynomial reduction modulo $P_{11}(z)$ in the verifier checks all $\binom{10}{2} = 45$ pairs: the $12$ listed unit edges reduce identically to $1$, the $6$ listed diameter edges reduce identically to $z$, and outward rational interval evaluation over $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ certifies that all $27$ remaining pairs satisfy $\norm{v_i - v_j}^2 \in [1 + \PubConstCoreMinGapLo,\; z_{11}^* - \PubConstCoreMaxGapLo]$ (specifically, the shortest inactive pair is $(v_1, v_2)$ with $d^2 - 1 \approx 0.170568$, and the longest is $(v_0, v_2)$ with $z_{11}^* - d^2 \approx 0.779342$). Direct inspection of the $12$ unit edges confirms $(v_7, v_8, v_9)$ is the sole triangle.
+\end{proof}
+
+Figure~\ref{fig:core-b10} displays $B_{10}^*$, its $12$ unit edges, its $6$ diameter edges, its unique unit equilateral triangle $(v_7, v_8, v_9)$, and the feasible pocket $\Pbar(B_{10}^*)$ containing $B_{1/20}(p_{11}^{\mathrm{cert}})$.
+
+\begin{figure}[ht]
+\centering
+\resizebox{0.92\textwidth}{!}{\input{figures/fig_core_b10}}
+\caption{The exact rigid ten-point core $B_{10}^*$ over $\Q(z_{11}^*)$, showing its $12$ unit edges (solid), $6$ diameter edges (dashed), $7$ convex hull vertices, $3$ strict interior vertices forming the unique unit equilateral triangle $(v_7, v_8, v_9)$ (shaded amber), and the closed feasible pocket $\Pbar(B_{10}^*)$ enclosing the certified open disk $B_{1/20}(p_{11}^{\mathrm{cert}})$ (shaded teal).}
+\label{fig:core-b10}
+\end{figure}
+
+\begin{proposition}[Three-line contact-graph asymmetry]\label{prop:sym-trivial}
+Every planar isometry $\phi \in E(2)$ (orientation-preserving or orientation-reversing) satisfying $\phi(B_{10}^*) = B_{10}^*$ is the identity map. That is, $|\Sym(B_{10}^*)| = 1$.
+\end{proposition}
+
+\begin{proof}
+Because $\phi \in E(2)$ preserves Euclidean distances and Proposition~\ref{prop:core-algebra} classifies \emph{all} $45$ pairwise distances of $B_{10}^*$ completely (with every inactive pair strictly inside $(1, \sqrt{z_{11}^*})$), $\phi$ induces an automorphism of the $2$-colored contact graph of $B_{10}^*$, preserving unit degree, diameter degree, and colored neighborhoods (Table~\ref{tab:eisenstein}).
+\begin{enumerate}
+  \item \emph{Fix $v_7$:} Vertex $v_7$ is the unique vertex of unit degree $5$, so $\phi(v_7) = v_7$.
+  \item \emph{Fix $v_8$ and $v_9$:} The vertices of unit degree $4$ are $\{v_8, v_9\}$, so $\phi$ permutes $\{v_8, v_9\}$. Their unit neighborhoods are $N_U(v_8) = \{v_0, v_4, v_7, v_9\}$ and $N_U(v_9) = \{v_1, v_2, v_7, v_8\}$. If $\phi(v_8) = v_9$, then $\phi$ would map $N_U(v_8) \setminus \{v_7, v_9\} = \{v_0, v_4\}$ onto $N_U(v_9) \setminus \{v_7, v_8\} = \{v_1, v_2\}$; however, the diameter-degree multisets of $\{v_0, v_4\}$ and $\{v_1, v_2\}$ are $\{2, 2\}$ and $\{3, 1\}$, a contradiction. Hence $\phi(v_8) = v_8$ and $\phi(v_9) = v_9$.
+  \item \emph{Conclude $\phi = \mathrm{id}$:} The fixed points $v_7 = (2,0)$, $v_8 = (1,0)$, and $v_9 = (\frac{3}{2}, \frac{\sqrt{3}}{2})$ are affinely independent (their Eisenstein determinant $\det(v_8 - v_7, v_9 - v_7) \equiv -1 \pmod{P_{11}}$, so their triangle has area $\sqrt{3}/4 > 0$). Any planar isometry (including any reflection, whose fixed locus is at most a line) fixing three non-collinear points is the identity. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Certified open rattler disk and upper bound]\label{prop:rattler-disk}
+Let $p_{11}^{\mathrm{cert}} = \bigl(\frac{451103}{10^6}, \frac{950717}{10^6}\bigr) \in \Q^2$. For every $v_i \in B_{10}^*$,
+\begin{equation}\label{eq:rattler-clearances}
+  \norm{p_{11}^{\mathrm{cert}} - v_i} - 1 \;\ge\; \PubConstRattlerUnitClrLo \;>\; \frac{1}{20},
+  \qquad
+  \sqrt{z_{11}^*} - \norm{p_{11}^{\mathrm{cert}} - v_i} \;\ge\; \PubConstRattlerDiamClrLo \;>\; \frac{1}{20}.
+\end{equation}
+Consequently, for every $p$ in the open disk $B_{1/20}(p_{11}^{\mathrm{cert}}) = \{p \in \R^2 : \norm{p - p_{11}^{\mathrm{cert}}} < \frac{1}{20}\}$, we have $1 < \norm{p - v_i} < \sqrt{z_{11}^*}$ for all $0 \le i \le 9$. In particular, $B_{10}^* \cup \{p\} \in \Omega_{11}(\sqrt{z_{11}^*})$, giving $D(11) \le \sqrt{z_{11}^*}$.
+\end{proposition}
+
+\begin{proof}
+Using exact rational outward interval arithmetic over $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ and an exact outward rational enclosure of $\sqrt{3}$ (scaled by $2^{245}$), the verifier certifies that the lower endpoint of $\norm{p_{11}^{\mathrm{cert}} - v_i} - 1$ exceeds $\PubConstRattlerUnitClrLo$ (minimal at $v_0$) and the lower endpoint of $\sqrt{z_{11}^*} - \norm{p_{11}^{\mathrm{cert}} - v_i}$ exceeds $\PubConstRattlerDiamClrLo$ (minimal at $v_3$). By the triangle inequality, any $p \in B_{1/20}(p_{11}^{\mathrm{cert}})$ satisfies $\norm{p - v_i} > 1 + (\PubConstRattlerUnitClrLo - \PubConstRattlerRadDec) > 1$ and $\norm{p - v_i} < \sqrt{z_{11}^*} - (\PubConstRattlerDiamClrLo - \PubConstRattlerRadDec) < \sqrt{z_{11}^*}$ for all $i$. Combining with Proposition~\ref{prop:core-algebra}, $B_{10}^* \cup \{p\}$ is an $11$-point unit-separated set of diameter exactly $\sqrt{z_{11}^*}$, so $D(11) \le \sqrt{z_{11}^*}$.
+\end{proof}
+
+% ============================================================================
+\section{Zero-Loss Normalization, Rectangular Grid B, and the Pocket Arc}\label{sec:grid}
+% ============================================================================
+
+Fix the exact integer coordinate scale $U := 2^{25} = \PubConstGridU$ and define the integer squared-distance lower threshold
+\begin{equation}\label{eq:L11}
+  L_{11} := \PubConstLEleven = \left\lfloor \frac{U^2}{z_{11}^*} \right\rfloor.
+\end{equation}
+Exact integer arithmetic in the verifier confirms $L_{11}\, z_{\mathrm{hi}} \le U^2 < (L_{11} + 1)\, z_{\mathrm{lo}}$ (in fact $U^2/z_{11}^* - L_{11} \approx 0.413805$). Now let $A \in \Omega(D(11))$ be \emph{any} globally optimal $11$-point set. Because $D(11)$ is minimal, $A$ must attain minimum pairwise distance exactly $1$ (otherwise scaling by $1/\mu$ with $\mu = \min_{x \neq y}\norm{x-y} > 1$ would beat $D(11)$) and diameter exactly $D(11)$, so $m(A) \ge 1$.
+
+Pick any diameter pair $\{a_0, a_1\} \subset A$ with $\norm{a_0 - a_1} = D(11)$, and let $N_A : \R^2 \to \R^2$ be the orientation-preserving similarity of scale factor $U/D(11)$ mapping $a_0 \mapsto p_0 := (0,0)$ and $a_1 \mapsto p_1 := (U, 0)$. Write $X = N_A(A) = (p_0, p_1, X_2, \dots, X_{10})$ and set
+\[
+  s^* := \frac{U^2}{D(11)^2}, \qquad s_0 := \frac{U^2}{z_{11}^*}.
+\]
+By Proposition~\ref{prop:rattler-disk}, $D(11)^2 \le z_{11}^*$, hence $s^* \ge s_0 > L_{11}$. Every pair of distinct points in $X$ therefore satisfies
+\begin{equation}\label{eq:norm-constraints}
+  L_{11} \;<\; s_0 \;\le\; s^* \;\le\; \norm{X_i - X_j}^2 \;\le\; U^2 \qquad (0 \le i < j \le 10).
+\end{equation}
+
+\subsection{Rectangular Grid B and Zero-Loss Symmetry Reduction}
+
+Every free point $X_i = (x_i, y_i)$ ($2 \le i \le 10$) lies in the Reuleaux lens $\norm{X_i} \le U$ and $\norm{X_i - (U,0)} \le U$, which forces $0 \le x_i \le U$ and $|y_i| \le \frac{\sqrt{3}}{2} U < \frac{7}{8} U$ (since $4 \cdot (7/8)^2 = 3.0625 > 3$). Following the rectangular tiling strategy (which we call \emph{Grid~B}), partition $[0, U] \times [-\frac{7}{8}U, \frac{7}{8}U]$ into $4 \times 8 = 32$ closed rectangles of width $\Delta x = U/4 = 8{,}388{,}608$ and height $\Delta y = 7U/32 = 7{,}340{,}032$:
+\[
+  C_{i_x, i_y} := [i_x \Delta x,\; (i_x+1)\Delta x] \times \Bigl[-\tfrac{7}{8}U + i_y \Delta y,\; -\tfrac{7}{8}U + (i_y+1)\Delta y\Bigr],
+  \quad 0 \le i_x \le 3,\; 0 \le i_y \le 7.
+\]
+Since $32 \mid U$, every cell endpoint is an exact integer. Moreover, the squared diagonal of each cell is
+\[
+  \Delta x^2 + \Delta y^2 = \frac{113}{1024} U^2 = \PubConstCellDiagSq \;<\; \PubConstLEleven = L_{11} \;<\; s^*.
+\]
+Consequently, no closed cell $C_{i_x, i_y}$ can contain two distinct points of $X$, and any cell $C_{i_x, i_y}$ touching $p_0$ or $p_1$ has maximum squared distance to that anchor equal to $\Delta x^2 + \Delta y^2 < L_{11}$, excluding precisely the four anchor-adjacent cells $(0,3), (0,4), (3,3), (3,4)$ and leaving $28$ valid closed cells (Figure~\ref{fig:grid-dag}(a)).
+
+\begin{lemma}[Zero-loss canonical root cover]\label{lem:grid-b}
+Every normalized configuration $X = N_A(A)$ of any $A \in \Omega(D(11))$ has an isometric image under the four-element anchor-preserving Klein group $\langle r_y, m_x \rangle$ (where $r_y(x,y) = (x, -y)$ and $m_x(x,y) = (U - x, y)$ with anchor swap $p_0 \leftrightarrow p_1$) whose nine free points occupy nine distinct valid Grid~B cells forming one of the $\PubConstCanonicalRoots$ canonical roots regenerated by the verifier.
+\end{lemma}
+
+\begin{proof}
+Each of the $9$ free points lies in at least one closed valid cell $C_{i_x, i_y}$, and because $\Delta x^2 + \Delta y^2 < L_{11} < s^*$, any choice of containing cells yields $9$ distinct cells that are pairwise compatible with $[L_{11}, U^2]$ (the compatibility graph on the $28$ valid cells has $54$ incompatible pairs and exactly $303{,}160$ $9$-cliques). Let $P, N, Z$ count free points with $y > 0$, $y < 0$, and $y = 0$. If $P + Z \ge 5$, assign points on $y = 0$ to upper cells ($i_y \ge 4$); otherwise $N \ge 5$, so apply $r_y$ and do the same. Thus at least $5$ of the $9$ chosen cells lie in the upper half-plane $i_y \ge 4$, reducing $303{,}160$ cliques to exactly $151{,}580$. Finally, $m_x$ induces an involution $(i_x, i_y) \mapsto (3 - i_x, i_y)$ on the $28$ valid cells preserving the upper-half count, with $0$ fixed $9$-cliques (as no cell is self-mirror and $9$ is odd). Retaining the lexicographically smaller member of each mirror orbit yields $151{,}580 / 2 = \PubConstCanonicalRoots$ canonical roots with zero geometric loss.
+\end{proof}
+
+\subsection{The Pocket-Boundary Diameter Arc Obstruction}\label{sec:pocket-arc}
+
+Unlike $n = 9$, where the unique minimizer is rigid and isolated inside the normalized domain~\cite{Huang2026}, the $n = 11$ problem exhibits a $1$-dimensional boundary arc of \emph{rattler-anchored} diameter pairs. Figure~\ref{fig:pocket-zoom} magnifies the closed feasible pocket $\Pbar(B_{10}^*)$. Numerically, $\Pbar(B_{10}^*)$ is a curvilinear triangle inside $[0.374, 0.550] \times [0.866, 1.178]$ bounded by three circular arcs: the unit circle around $v_0$, the unit circle around $v_9$, and the \emph{diameter circle of radius $D(11)$ around $v_3$}.
+
+\begin{figure}[ht]
+\centering
+\resizebox{0.86\textwidth}{!}{\input{figures/fig_pocket_zoom}}
+\caption{Magnification of the closed feasible pocket $\Pbar(B_{10}^*)$. The pocket is bounded by unit circles centered at $v_0$ and $v_9$ together with the diameter arc $D_3$ of radius $D(11)$ centered at $v_3$ (crimson, angular span $\in [\PubConstPocketArcRadLo, \PubConstPocketArcRadHi]\text{ rad}$, arc length $\ge \PubConstPocketArcLenLo$). Every point $p$ on the open arc $D_3$ creates a $7$th diameter edge $(p, v_3)$ ($m(A) = 7$); an inward perturbation $h$ breaks $(p, v_3)$ and lowers $m: 7 \to 6$ while increasing $z_0: 0 \to 1$. The corner $p_H = (\frac{1}{2}, \frac{\sqrt{3}}{2})$ corresponds to the $15$-unit-edge placement from Friedman's diagram verified in~\cite{Huang2026}.}
+\label{fig:pocket-zoom}
+\end{figure}
+
+Along the diameter arc $D_3$ (spanning polar angles $\theta \in [2.476184, 2.582932]\text{ rad}$ from $v_3$, angular span $\in [\PubConstPocketArcRadLo, \PubConstPocketArcRadHi]\text{ rad}$ and arc length $\ge \PubConstPocketArcLenLo$), the configuration $A(p) = B_{10}^* \cup \{p\}$ attains $D(11)$ with $m(A(p)) = 7$ diameter edges: the $6$ core diameter edges plus the extra diameter edge $(p, v_3)$. If one normalizes $A(p)$ by placing $(p, v_3)$ at the anchors $((0,0), (U,0))$, the rigid core $B_{10}^*$ is anchored only at $v_3$ and rotates smoothly with $p$ along a $1$-dimensional locus of diameter-$D(11)$ configurations that never lands inside any of the six core-anchored rigidity neighborhoods. In our preliminary core-only branch-and-bound experiments without cone pruning, this $1$-dimensional locus stalled the search at depths $253$--$298$ on $7$ canonical roots. (We record this strictly as an empirical observation of our core-only baseline, not as a universal divergence theorem.)
+
+% ============================================================================
+\section{Extremal \texorpdfstring{$m(A)$}{m(A)}-Minimality and Scale-Free Anchor Active-Cone Pruning}\label{sec:cone}
+% ============================================================================
+
+To bypass the $m = 7$ rattler-anchored locus cleanly while proving Theorem~\ref{thm:d11}, we first restrict attention to an extremal minimizer minimizing the diameter-edge count:
+\begin{equation}\label{eq:m-min}
+  A^* \in \arg\min_{A \in \Omega(D(11))} m(A).
+\end{equation}
+Because $\Omega(D(11)) \neq \emptyset$ and $m(A) \in \{1, 2, \dots, 55\}$ takes finitely many integer values, an $m$-minimal global optimum $A^*$ unconditionally exists (no compactness beyond $\Omega(D(11)) \neq \emptyset$ is needed). Notice that no configuration $B_{10}^* \cup \{p\}$ with $p$ on the $v_3$ diameter arc can belong to $\arg\min m$ once $D(11) = \sqrt{z_{11}^*}$ is known, because moving $p$ slightly inward lowers $m$ from $7$ to $6$. Crucially, however, during the proof of Theorem~\ref{thm:d11} we do \emph{not yet know} $D(11) = \sqrt{z_{11}^*}$---the true unknown minimum diameter $D^* := D(11)$ could a priori satisfy $D^* < \sqrt{z_{11}^*}$, so the true normalized minimum squared distance $s^* = U^2/(D^*)^2$ is \emph{unknown} and satisfies only $s^* \ge s_0 > L_{11}$.
+
+The key technical device is a \emph{scale-free} local perturbation certificate that requires neither knowledge of $s^*$ nor of $z_{11}^*$. For closed axis-aligned integer boxes $B = (B_0, \dots, B_{10})$ with degenerate anchors $B_0 = \{(0,0)\}$ and $B_1 = \{(U,0)\}$, define for each pair $0 \le i < j \le 10$ the exact coordinate gap and reach:
+\begin{align*}
+  \gap(B_i, B_j)^2 &:= \min_{x \in B_i,\, y \in B_j} \norm{x - y}^2, \\
+  \reach(B_i, B_j)^2 &:= \max_{x \in B_i,\, y \in B_j} \norm{x - y}^2.
+\end{align*}
+Define the box-level upper bound on $s^*$ and the candidate active neighbor sets at anchor $a \in \{0, 1\}$:
+\begin{align}
+  S_{\max}(B) &:= \min_{0 \le i < j \le 10} \reach(B_i, B_j)^2, \label{eq:smax} \\
+  \CandU(a, B) &:= \bigl\{j \neq a : \gap(p_a, B_j)^2 \le S_{\max}(B)\bigr\}, \label{eq:candu} \\
+  \CandD(a, B) &:= \bigl\{j \neq a : \reach(p_a, B_j)^2 \ge U^2\bigr\}. \label{eq:candd}
+\end{align}
+
+\begin{lemma}[Scale-free Anchor Active-Cone Pruning]\label{lem:cone}
+Let $A \in \Omega(D(11))$ be \emph{any} globally optimal $11$-point configuration (not necessarily $m$-minimal) with normalized image $X = N_A(A) \in B$, where $B = (B_0, \dots, B_{10})$ is a closed box with $B_0 = \{(0,0)\}$ and $B_1 = \{(U,0)\}$. Suppose there exist $a \in \{0, 1\}$ and a nonzero integer vector $h = (h_x, h_y) \in \Z^2 \setminus \{0\}$ such that
+\begin{align}
+  \min_{q \in B_j} (p_a - q) \cdot h &> 0 \qquad \text{for all } j \in \CandU(a, B), \label{eq:cone-u} \\
+  \max_{q \in B_j} (p_a - q) \cdot h &< 0 \qquad \text{for all } j \in \CandD(a, B). \label{eq:cone-d}
+\end{align}
+Then for all sufficiently small $\varepsilon > 0$, perturbing only anchor $p_a$ to $p_a(\varepsilon) := p_a + \varepsilon h$ yields $X' \in (\R^2)^{11}$ whose denormalized image $A' := N_A^{-1}(X')$ satisfies:
+\begin{enumerate}
+  \item $A' \in \Omega(D(11))$, with $A' \setminus \{a'\} = A \setminus \{a\}$ pointwise (where $a = N_A^{-1}(p_a)$ and $a' = N_A^{-1}(p_a(\varepsilon))$);
+  \item $m(A') \le m(A) - 1$;
+  \item $\deg_{\mathrm{act}}(a'; A') = 0$, and $z_0(A') \ge z_0(A) + 1$.
+\end{enumerate}
+In particular, no $m$-minimal optimal configuration $A^* \in \arg\min_{\Omega(D(11))} m$ can have its normalized image $X = N_{A^*}(A^*)$ inside $B$.
+\end{lemma}
+
+\begin{proof}
+First, since $X \in B$, we have $\norm{X_i - X_j}^2 \le \reach(B_i, B_j)^2$ for every pair $0 \le i < j \le 10$. Taking the minimum over all $55$ pairs yields $s^* = \min_{i<j}\norm{X_i - X_j}^2 \le S_{\max}(B)$---regardless of the unknown value of $D(11)$. Therefore:
+\begin{itemize}
+  \item If $\{a, j\}$ is an active unit edge of $A$ ($\norm{p_a - X_j}^2 = s^*$), then $\gap(p_a, B_j)^2 \le \norm{p_a - X_j}^2 = s^* \le S_{\max}(B)$, so $j \in \CandU(a, B)$, and~\eqref{eq:cone-u} gives $(p_a - X_j) \cdot h > 0$.
+  \item If $\{a, j\}$ is an active diameter edge of $A$ ($\norm{p_a - X_j}^2 = U^2$), then $\reach(p_a, B_j)^2 \ge \norm{p_a - X_j}^2 = U^2$, so $j \in \CandD(a, B)$, and~\eqref{eq:cone-d} gives $(p_a - X_j) \cdot h < 0$. Note that $j = 1 - a$ always belongs to $\CandD(a, B)$ since $\norm{p_a - p_{1-a}}^2 = U^2$.
+\end{itemize}
+Because $(p_a - q) \cdot h = (p_{a,x} - q_x) h_x + (p_{a,y} - q_y) h_y$ is separable and affine in $(q_x, q_y)$, its exact minimum and maximum over any closed axis-aligned rectangle $B_j$ equal the sum of per-coordinate endpoint extrema, checked exactly in integer arithmetic by the verifier.
+
+Now consider $p_a(\varepsilon) = p_a + \varepsilon h$ for $\varepsilon > 0$. For every $j \neq a$,
+\[
+  \norm{p_a(\varepsilon) - X_j}^2 = \norm{p_a - X_j}^2 + 2\varepsilon (p_a - X_j) \cdot h + \varepsilon^2 \norm{h}^2.
+\]
+Thus: (i) on every active unit edge $\{a, j\}$ of $A$, $\norm{p_a(\varepsilon) - X_j}^2 > s^*$ for \emph{all} $\varepsilon > 0$; (ii) on every active diameter edge $\{a, j\}$ of $A$ (including $\{0, 1\}$), $\norm{p_a(\varepsilon) - X_j}^2 < U^2$ for all $0 < \varepsilon < -2(p_a - X_j)\cdot h / \norm{h}^2$; (iii) on the finitely many inactive pairs $\{a, j\}$ ($s^* < \norm{p_a - X_j}^2 < U^2$), continuity preserves $s^* < \norm{p_a(\varepsilon) - X_j}^2 < U^2$ for sufficiently small $\varepsilon > 0$; and (iv) all pairs not incident to $a$ are unchanged.
+
+Choosing $\varepsilon > 0$ smaller than all finitely many positive thresholds, every pairwise squared distance of $X'$ lies in $[s^*, U^2]$, so $A' = N_A^{-1}(X')$ has minimum pairwise distance $\ge 1$ and diameter $\le D(11)$, proving $A' \in \Omega(D(11))$ and $A' \setminus \{a'\} = A \setminus \{a\}$. Because every diameter edge incident to $a$ (including $\{0, 1\}$) is strictly shortened and no new diameter edge is created, $m(A') \le m(A) - 1$. Likewise, every active edge incident to $a$ is strictly moved into $(s^*, U^2)$ and no vertex gains an active edge; hence $\deg_{\mathrm{act}}(a'; A') = 0$ (whereas $\deg_{\mathrm{act}}(a; A) \ge 1$ via $\{0, 1\}$), and every vertex of active degree $0$ in $A$ retains active degree $0$ in $A'$, proving $z_0(A') \ge z_0(A) + 1$. Finally, if $A \in \arg\min_{\Omega(D(11))} m$, then $m(A') \le m(A) - 1$ contradicts minimality of $m(A)$ (or, if $m(A') = 0$, contradicts minimality of $D(11)$).
+\end{proof}
+
+\begin{remark}[Necessity of explicit $h \in \Z^2$: the collinear degree-$2$ trap]\label{rem:collinear-trap}
+One might be tempted to prune whenever $|\CandU(a, B)| + |\CandD(a, B)| \le 2$ without certifying an explicit separating vector $h$. That heuristic is \emph{unsound}: consider three collinear points $q_0 = (0,0)$, $q_1 = (1,0)$, and $q_2 = (D, 0)$ (Figure~\ref{fig:cone-pruning}(b)). At $q_0$, there is only one unit edge $(q_0, q_1)$ and one diameter edge $(q_0, q_2)$ (active degree $2$), yet lengthening $(q_0, q_1)$ to first order requires $h_x < 0$ whereas shortening $(q_0, q_2)$ requires $h_x > 0$, so no first-order feasible descent vector $h$ exists! Storing and checking an explicit $h \in \Z^2 \setminus \{0\}$ via~\eqref{eq:cone-u}--\eqref{eq:cone-d} eliminates this trap completely.
+\end{remark}
+
+\begin{figure}[ht]
+\centering
+\resizebox{0.96\textwidth}{!}{\input{figures/fig_cone_pruning}}
+\caption{(a) Scale-free Anchor Active-Cone Pruning (Lemma~\ref{lem:cone}): an explicit integer vector $h \in \Z^2 \setminus \{0\}$ strictly separates $\CandU(a, B)$ from $\CandD(a, B)$ across the hyperplane $(p_a - q)\cdot h = 0$, guaranteeing that $p_a + \varepsilon h$ simultaneously lengthens every active unit edge and shortens every active diameter edge incident to $p_a$. (b) The collinear degree-$2$ counterexample $\{(0,0), (1,0), (D,0)\}$ illustrating why an explicit separating vector $h$ is mandatory.}
+\label{fig:cone-pruning}
+\end{figure}
+
+% ============================================================================
+\section{Pure-Integer Subcore Rigidity and Global Proof Tree}\label{sec:rigidity}
+% ============================================================================
+
+Every node in the global branch-and-bound certificate stores closed integer boxes $B_i = [x_{i,\mathrm{lo}}, x_{i,\mathrm{hi}}] \times [y_{i,\mathrm{lo}}, y_{i,\mathrm{hi}}]$ ($2 \le i \le 10$) alongside the fixed anchors $B_0 = \{(0,0)\}$ and $B_1 = \{(U,0)\}$. Before inspecting a node's leaf certificate or split cut, the verifier executes up to five sweeps of outward integer interval propagation (\texttt{propagate}), narrowing coordinate endpoints using $\lfloor \sqrt{\cdot} \rfloor$ and $\lceil \sqrt{\cdot} \rceil$ so that no real point satisfying~\eqref{eq:norm-constraints} is ever discarded.
+
+\subsection{Interval and Nonnegative Integer Farkas Leaves}
+
+\begin{proposition}[Soundness of interval and integer Farkas leaves]\label{prop:farkas}
+Let $B = (B_0, \dots, B_{10})$ be a closed box obtained after sound interval propagation.
+\begin{enumerate}
+  \item \emph{Interval leaf (\texttt{0}):} If any pair $(i, j)$ satisfies $\gap(B_i, B_j)^2 > U^2$ or $\reach(B_i, B_j)^2 < L_{11}$, or if outward narrowing empties any coordinate interval, then $B$ contains no real point satisfying~\eqref{eq:norm-constraints}.
+  \item \emph{Integer Farkas leaf (\texttt{"F"}):} For each pair $0 \le i < j \le 10$ and axis $d \in \{x, y\}$, let $\delta_d = X_{i,d} - X_{j,d} \in [\alpha_d, \beta_d]$ over $B$, and set $s_d := \alpha_d + \beta_d$. By the exact quadratic sandwich inequalities $(\delta_d - \alpha_d)(\delta_d - \beta_d) \le 0$ and $(\delta_d - s_d/2)^2 \ge 0$, every $X \in B$ satisfying~\eqref{eq:norm-constraints} satisfies:
+  \begin{align*}
+    -\sum_{d \in \{x,y\}} s_d \delta_d &\;\le\; -L_{11} - \sum_{d \in \{x,y\}} \alpha_d \beta_d && \text{(lower bound, even code)}, \\
+    4\sum_{d \in \{x,y\}} s_d \delta_d &\;\le\; 4U^2 + \sum_{d \in \{x,y\}} s_d^2 && \text{(upper bound, odd code)}.
+  \end{align*}
+  Summing these inequalities with positive integer weights $w_r > 0$ produces a valid linear inequality $c \cdot X \le \mathrm{rhs}$. If the exact box minimum $\min_{X \in B} c \cdot X$ strictly exceeds $\mathrm{rhs}$, then $B$ contains no real point satisfying~\eqref{eq:norm-constraints}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Both inequalities follow immediately from expanding $(\delta_d - \alpha_d)(\delta_d - \beta_d) \le 0 \iff \delta_d^2 \le s_d \delta_d - \alpha_d \beta_d$ and $4(\delta_d - s_d/2)^2 \ge 0 \iff 4\delta_d^2 \ge 4 s_d \delta_d - s_d^2$, summing over $d \in \{x,y\}$, and multiplying by positive integer weights $w_r > 0$. Since $c \cdot X$ is linear, its minimum over the closed product box $B$ is attained at the coordinate endpoints ($c_k \ge 0 \implies \mathrm{lo}_k$, $c_k < 0 \implies \mathrm{hi}_k$), checked strictly in arbitrary-precision integer arithmetic.
+\end{proof}
+
+\subsection{Exact Pure-Integer Subcore Rigidity Across Six Diameter Frames}
+
+Because $B_{10}^*$ has $6$ diameter edges---$(0,3), (0,6), (1,3), (1,4), (1,5), (2,4)$---normalizing $B_{10}^*$ by placing each diameter edge $(a, b)$ at $((0,0), (U,0))$ produces six canonical $U$-scaled coordinate frames $X^*_f \in (\R^2)^{10}$ ($0 \le f \le 5$), each having $8$ moving core vertices ($16$ real coordinates) and $17$ active constraints ($12$ unit edges at squared length $s_0 = U^2/z_{11}^*$ and $5$ non-anchor diameter edges at squared length $U^2$). Adapting Huang's local rigidity lemma~\cite[Lemma~3.1]{Huang2026} to a $10$-point subcore with pure-integer centers yields the following exact test.
+
+\begin{lemma}[Pure-integer subcore rigidity]\label{lem:subcore-rigidity}
+Fix one of the six diameter frames $f \in \{0, \dots, 5\}$ of $B_{10}^*$ with exact $U$-scaled configuration $X^*_f$ and anchor edge $(a, b)$. Let $c = (c_0, \dots, c_9) \in (\Z^2)^{10}$ be integer centers satisfying $c_a = (0,0)$, $c_b = (U,0)$, and $\norm{X^*_{f,i} - c_i}_\infty \le 1$ for all $i$. Let $E_f$ be the $17$ active edges of $B_{10}^*$ other than $(a, b)$, with signs $\sigma_e = -1$ for the $12$ unit edges and $\sigma_e = +1$ for the $5$ non-anchor diameter edges, and write $\nabla g_e(c) \in \Z^{16}$ for the integer gradient of $g_e(X) = \norm{X_i - X_j}^2$ at $c$ restricted to the $16$ moving coordinates.
+
+Suppose there exist integers $R > 1$ and $S > 0$ such that for each of the $32$ signed coordinate unit vectors $t_k \in \{\pm e_1, \dots, \pm e_{16}\}$, there exist nonnegative integer weights $\{w_e\}_{e \in E_f}$ satisfying
+\begin{equation}\label{eq:lemma31-int}
+  \left\lVert \sum_{e \in E_f} w_e \sigma_e \nabla g_e(c) - U S \, t_k \right\rVert_1
+  + (16 + 8R) \sum_{e \in E_f} w_e \;<\; U S.
+\end{equation}
+Then for any $10$-point configuration $X$ with $X_a = (0,0)$, $X_b = (U,0)$, $\norm{X - X^*_f}_\infty \le R$, and every unit edge of $B_{10}^*$ having $\norm{X_i - X_j}^2 \ge s^* \ge s_0$ and every diameter edge having $\norm{X_i - X_j}^2 \le U^2$, we necessarily have $X = X^*_f$ identically (and hence $s^* = s_0$).
+\end{lemma}
+
+\begin{proof}
+Set $Y := X - X^*_f$ on the $8$ moving vertices ($Y_a = Y_b = 0$) and $r := \norm{Y}_\infty \le R$. For each edge $e = (i, j) \in E_f$, let $\Delta g_e := g_e(X) - g_e(X^*_f) = \nabla g_e(X^*_f) \cdot Y + \norm{Y_i - Y_j}^2$. Because $g_e(X) \ge s^* \ge s_0 = g_e(X^*_f)$ on unit edges ($\sigma_e = -1$) and $g_e(X) \le U^2 = g_e(X^*_f)$ on diameter edges ($\sigma_e = +1$), we have $\sigma_e \Delta g_e \le 0$ for all $e \in E_f$. Moreover, the quadratic term satisfies $\sigma_e \norm{Y_i - Y_j}^2 \ge 0$ on diameter edges and $\sigma_e \norm{Y_i - Y_j}^2 = -\norm{Y_i - Y_j}^2 \ge -(2r)^2 - (2r)^2 = -8r^2$ on unit edges.
+
+Next bound the integer-center discretization error. For each edge $e = (i, j)$, $\nabla g_e(X^*_f) - \nabla g_e(c)$ is supported on at most $4$ moving coordinates (the $x, y$ coordinates of $i$ and $j$), and in each coordinate has magnitude $2 |(X^*_{f,i,d} - c_{i,d}) - (X^*_{f,j,d} - c_{j,d})| \le 2(1 + 1) = 4$. Hence $\norm{\nabla g_e(X^*_f) - \nabla g_e(c)}_1 \le 16$, so with $T := \sum_{e \in E_f} w_e \sigma_e \nabla g_e(X^*_f)$ and $T_c := \sum_{e \in E_f} w_e \sigma_e \nabla g_e(c)$,
+\[
+  \norm{T - U S \, t_k}_1 \;\le\; \norm{T_c - U S \, t_k}_1 + 16 \sum_{e \in E_f} w_e.
+\]
+Choose $t_k \in \{\pm e_1, \dots, \pm e_{16}\}$ such that $t_k \cdot Y = \norm{Y}_\infty = r$. Multiplying $\sigma_e \Delta g_e \le 0$ by $w_e \ge 0$, summing over $e \in E_f$, and applying H\"older's inequality yields
+\begin{align*}
+  0 \;\ge\; \sum_{e \in E_f} w_e \sigma_e \Delta g_e
+    &\;\ge\; T \cdot Y - 8r^2 \sum_{e \in E_f} w_e \\
+    &\;=\; U S \, r + (T - U S \, t_k) \cdot Y - 8r^2 \sum_{e \in E_f} w_e \\
+    &\;\ge\; r \left( U S - \norm{T_c - U S \, t_k}_1 - (16 + 8R) \sum_{e \in E_f} w_e \right).
+\end{align*}
+By~\eqref{eq:lemma31-int}, the parenthetical factor is strictly positive, forcing $r = 0$, i.e., $X = X^*_f$. Since $X$ realizes the $12$ unit edges of $B_{10}^*$ at squared length $s_0$, we have $s^* \le s_0$, and hence $s^* = s_0$.
+\end{proof}
+
+In a local rigidity leaf (\texttt{"L"}), the certificate specifies a frame $f \in \{0, \dots, 5\}$, an orientation $\rho = (s_x, s_y) \in \{0, 1\}^2$ (representing the four anchor-preserving isometries $x \mapsto U - x$ if $s_x = 1$, $y \mapsto -y$ if $s_y = 1$), and an injective list $\texttt{labels\_10} = (\ell_0, \dots, \ell_9) \in \{0, \dots, 10\}^{10}$ mapping the $10$ core vertices onto $10$ distinct slots of $B$ with $(\ell_a, \ell_b) = (0, 1)$ if $s_x = 0$ and $(1, 0)$ if $s_x = 1$. The verifier checks that for every core vertex $k$ and every coordinate endpoint $b$ of the contracted box $B_{\ell_k}$, $|b - \rho(c_k)| + 1 \le R_f$. By the triangle inequality, any real $X \in B$ satisfies $\norm{\rho^{-1}(X_{\ell_\bullet}) - X^*_f}_\infty \le \max|b - \rho(c)| + 1 \le R_f$, so Lemma~\ref{lem:subcore-rigidity} applies to $\rho^{-1}(X_{\ell_\bullet})$ and forces $X_{\ell_\bullet} = \rho(X^*_f)$ identically!
+
+\subsection{Completion of the Proof of Theorem~\ref{thm:d11}}
+
+The certificate specifies a finite binary decision tree (with closed child intervals $[x_{\mathrm{lo}}, \mathrm{cut}]$ and $[\mathrm{cut}, x_{\mathrm{hi}}]$ on non-anchor splits $2 \le \mathrm{idx} \le 10$) for each of the $3{,}949$ nontrivial canonical Grid~B roots, while the remaining $71{,}841$ roots close immediately at depth $0$ by interval propagation. Table~\ref{tab:tree-census} records the complete verified leaf census (matching the exact tree identity $\text{total leaves} = \text{roots} + \text{splits}$).
+
+\begin{table}[ht]
+\centering
+\caption{Complete independently verified accounting of the global branch-and-bound certificate for $n = 11$ (grid scale $U = 2^{25} = \PubConstGridU$, $L_{11} = \PubConstLEleven$).}
+\label{tab:tree-census}
+\footnotesize
+\begin{tabular}{lrr}
+\toprule
+Certificate component & Verified count & Share of leaves \\
+\midrule
+Canonical Grid~B roots ($71{,}841$ depth-$0$ $+$ $3{,}949$ nontrivial) & $\PubConstCanonicalRoots$ & --- \\
+Internal binary split nodes (max depth $\PubConstMaxDepth$) & $\PubConstSplitNodes$ & --- \\
+Interval-exclusion leaves ($71{,}841$ implicit $+$ $209{,}414$ explicit) & $\PubConstIntervalLeaves$ & $32.07\%$ \\
+Integer Farkas-exclusion leaves (\texttt{"F"}) & $\PubConstFarkasLeaves$ & $53.27\%$ \\
+Anchor active-cone leaves (\texttt{"C"}: $80{,}271$ at $a=0$; $48{,}303$ at $a=1$) & $\PubConstConeLeaves$ & $14.66\%$ \\
+Subcore rigidity leaves (\texttt{"L"}: $10$ roots; frames $0$--$5$: $9,2,6,7,14,14$) & $\PubConstLocalLeaves$ & $0.006\%$ \\
+\midrule
+\textbf{Total terminal leaves ($\PubConstCanonicalRoots + \PubConstSplitNodes$)} & $\mathbf{\PubConstTotalLeaves}$ & $\mathbf{100.00\%}$ \\
+Unclosed leaves & $0$ & $0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:d11}]
+By Proposition~\ref{prop:rattler-disk}, $D(11) \le \sqrt{z_{11}^*}$. Let $A^* \in \arg\min_{A \in \Omega(D(11))} m(A)$ be an $m$-minimal global optimum. By Lemma~\ref{lem:grid-b}, some isometric copy of its normalization $X = N_{A^*}(A^*)$ lies inside one of the $\PubConstCanonicalRoots$ canonical Grid~B roots. Follow a path down the verified binary tree containing $X$ (because every split covers $[x_{\mathrm{lo}}, x_{\mathrm{hi}}] = [x_{\mathrm{lo}}, \mathrm{cut}] \cup [\mathrm{cut}, x_{\mathrm{hi}}]$ and \texttt{propagate} is outward-sound, $X$ remains in the contracted box of at least one child at every internal split).
+
+The terminal leaf containing $X$ cannot be an interval leaf or a Farkas leaf (Proposition~\ref{prop:farkas}, since $X$ satisfies~\eqref{eq:norm-constraints}), and cannot be an anchor active-cone leaf (Lemma~\ref{lem:cone}, since $A^*$ minimizes $m$). Therefore $X$ must lie in one of the $\PubConstLocalLeaves$ local rigidity leaves (\texttt{"L"}). Applying Lemma~\ref{lem:subcore-rigidity} to $\rho^{-1}(X_{\ell_\bullet})$ forces $s^* = s_0$, i.e., $D(11)^2 = z_{11}^*$, proving $D(11) = \sqrt{z_{11}^*}$ and~\eqref{eq:d11}.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\resizebox{0.97\textwidth}{!}{\input{figures/fig_grid_and_dag}}
+\caption{(a) Normalized Grid~B ($4 \times 8$ closed cells of size $\frac{U}{4} \times \frac{7U}{32}$) covering the Reuleaux lens around $p_0 = (0,0)$ and $p_1 = (U,0)$. The $4$ hatched cells incident to $p_0$ and $p_1$ are excluded because $\mathrm{diag}^2 = \PubConstCellDiagSq < L_{11}$, leaving $28$ valid cells and $\PubConstCanonicalRoots$ canonical $9$-cliques modulo $y$-reflection and $x$-mirror. (b) Acyclic logical dependency chain from the exact core and bit-frozen certificate through Theorem~\ref{thm:d11} and Active-Degree-$0$ Monotonicity to Theorems~\ref{thm:global-core}--\ref{thm:multiplicity} and Corollary~\ref{cor:erdos99-n11}.}
+\label{fig:grid-dag}
+\end{figure}
+
+% ============================================================================
+\section{Global Core Structure for All Optimal Configurations}\label{sec:global-core}
+% ============================================================================
+
+Theorem~\ref{thm:d11} establishes $D(11) = \sqrt{z_{11}^*}$ using $m$-minimality only to rule out \texttt{"C"} leaves. We now prove Theorems~\ref{thm:global-core} and~\ref{thm:multiplicity} and Corollary~\ref{cor:erdos99-n11} for \emph{arbitrary} $A \in \Omega(D(11))$, with zero changes to the bit-frozen certificate or verifier and zero circularity (Figure~\ref{fig:grid-dag}(b)).
+
+\begin{lemma}[Quantifier independence and Active-Degree-$0$ Monotonicity]\label{lem:z0-monotone}
+Assume Theorem~\ref{thm:d11} ($D(11) = \sqrt{z_{11}^*}$, so $s^* = s_0$ holds uniformly for every $A \in \Omega(D(11))$). Let $A_0 \in \Omega(D(11))$ be arbitrary. Tracing any canonical Grid~B normalization $X = N_{A_0}(A_0)$ down the verified proof tree terminates in either an \texttt{"L"} leaf or a \texttt{"C"} leaf:
+\begin{enumerate}
+  \item If it terminates in an \texttt{"L"} leaf, then $A_0$ contains an isometric copy of $B_{10}^*$, hence $A_0 \cong B_{10}^* \cup \{p\}$ for some $p \in \Pbar(B_{10}^*)$.
+  \item If it terminates in a \texttt{"C"} leaf, then Lemma~\ref{lem:cone} produces $A_1 \in \Omega(D(11))$ such that $A_1 \setminus \{a_1\} = A_0 \setminus \{a_0\}$ pointwise, $m(A_1) \le m(A_0) - 1$, $\deg_{\mathrm{act}}(a_1; A_1) = 0$, and $z_0(A_1) \ge z_0(A_0) + 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+None of the verifier's checks (Grid~B root enumeration, \texttt{propagate}, interval leaves, Farkas leaves, cone leaves, or Lemma~\ref{lem:subcore-rigidity} \texttt{"L"} leaves) ever invoke $m$-minimality. By Lemma~\ref{lem:grid-b} and Proposition~\ref{prop:farkas}, any canonical normalization $X = N_{A_0}(A_0)$ (for any diameter pair, orbit element, and boundary choice at split cuts) lands in an \texttt{"L"} leaf or a \texttt{"C"} leaf.
+
+In Case~1 (\texttt{"L"} leaf), since $D(11) = \sqrt{z_{11}^*}$, we have $s^* = s_0$, so Lemma~\ref{lem:subcore-rigidity} certifies exact equality $X_{\ell_\bullet} = \rho(X^*_f)$ in normalized coordinates. Because $N_{A_0}$ has scale factor $U/D(11)$ and the frame construction $S_f : B_{10}^* \to X^*_f$ has scale factor $U/\sqrt{z_{11}^*}$ and these scale factors are equal by Theorem~\ref{thm:d11}, the composite map $N_{A_0}^{-1} \circ \rho \circ S_f$ is a genuine \emph{Euclidean isometry} in $E(2)$ carrying $B_{10}^*$ onto $10$ points of $A_0$. Its inverse maps $A_0$ to $B_{10}^* \cup \{p\}$, where $p \in \Pbar(B_{10}^*)$ because $A_0 \in \Omega(D(11))$.
+
+In Case~2 (\texttt{"C"} leaf), Lemma~\ref{lem:cone} directly supplies $A_1 = N_{A_0}^{-1}(X') \in \Omega(D(11))$ satisfying $A_1 \setminus \{a_1\} = A_0 \setminus \{a_0\}$, $m(A_1) \le m(A_0) - 1$, $\deg_{\mathrm{act}}(a_1; A_1) = 0$, and $z_0(A_1) \ge z_0(A_0) + 1$. Note that $A_1$ cannot have minimum distance strictly exceeding $1$ or diameter strictly less than $D(11)$ (either would contradict minimality of $D(11)$ established in Theorem~\ref{thm:d11}), so the active thresholds $1$ and $D(11)$ remain identical between $A_0$ and $A_1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:global-core}]
+Let $A_0 \in \Omega(D(11))$ be arbitrary. Repeatedly apply Lemma~\ref{lem:z0-monotone}: as long as a chosen tree descent of $A_r$ lands in a \texttt{"C"} leaf, set $A_{r+1} := A_r' \in \Omega(D(11))$. Because $m(A_r)$ strictly decreases inside $\{1, \dots, 55\}$ (and independently $z_0(A_r)$ strictly increases inside $\{0, \dots, 11\}$), the iteration must terminate at some finite index $k \ge 0$ where $A_k$ lands in an \texttt{"L"} leaf.
+
+By Case~1 of Lemma~\ref{lem:z0-monotone}, $A_k$ contains an isometric copy $C \subset A_k$ of $B_{10}^*$. By Proposition~\ref{prop:core-algebra}, every vertex of $B_{10}^*$ has active degree at least $3$ inside $B_{10}^*$ (degrees $(3,4,3,3,4,3,3,5,4,4)$), and hence every point of $C$ has active degree at least $3$ in $A_k$. Therefore at most one point of $A_k$ can have active degree $0$, i.e., $z_0(A_k) \le 1$. On the other hand, $k$ applications of Case~2 give
+\[
+  1 \;\ge\; z_0(A_k) \;\ge\; z_0(A_0) + k \;\ge\; k.
+\]
+Hence $k \in \{0, 1\}$ (and if $z_0(A_0) \ge 1$, then $k = 0$ immediately!).
+
+If $k = 0$, we are done by Case~1. If $k = 1$, then $A_1$ was produced from $A_0$ by a single \texttt{"C"}-leaf perturbation relocating a single point $a_0 \in A_0$ to $a_1 \in A_1$, so $A_1 \setminus \{a_1\} = A_0 \setminus \{a_0\}$ pointwise, and $\deg_{\mathrm{act}}(a_1; A_1) = 0$. Since every point of the \texttt{"L"}-certified core copy $C \subset A_1$ has active degree $\ge 3$ in $A_1$, we necessarily have $a_1 \notin C$, whence
+\[
+  C \;=\; A_1 \setminus \{a_1\} \;=\; A_0 \setminus \{a_0\}.
+\]
+Therefore $A_0 \setminus \{a_0\}$ is isometric to $B_{10}^*$. Letting $\psi \in E(2)$ satisfy $\psi(A_0 \setminus \{a_0\}) = B_{10}^*$ and setting $p := \psi(a_0)$, we have $\psi(A_0) = B_{10}^* \cup \{p\}$ with $p \in \Pbar(B_{10}^*)$ because $A_0 \in \Omega(D(11))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:multiplicity} and Corollary~\ref{cor:erdos99-n11}]
+For every $p \in \Pbar(B_{10}^*)$, the set $B_{10}^* \cup \{p\}$ has minimum distance $1$ (attained on the $12$ unit edges of $B_{10}^*$) and diameter $D(11) = \sqrt{z_{11}^*}$ (attained on the $6$ diameter edges of $B_{10}^*$), so $\Phi(p) = [B_{10}^* \cup \{p\}]$ is well-defined into $\Omega(D(11))/E(2)$. Surjectivity of $\Phi$ is precisely Theorem~\ref{thm:global-core}.
+
+Now let $p, p' \in \Pbar(B_{10}^*)$ with $\deg_{\mathrm{act}}(p; B_{10}^* \cup \{p\}) \le 2$, and suppose $\phi \in E(2)$ satisfies $\phi(B_{10}^* \cup \{p\}) = B_{10}^* \cup \{p'\}$. Because $\phi$ preserves the active thresholds $1$ and $D(11)$, it preserves active degrees. Every vertex of $B_{10}^*$ has active degree $\ge 3$ in $B_{10}^* \cup \{p'\}$, whereas $\deg_{\mathrm{act}}(\phi(p); B_{10}^* \cup \{p'\}) = \deg_{\mathrm{act}}(p; B_{10}^* \cup \{p\}) \le 2$. Hence $\phi(p) \notin B_{10}^*$, forcing $\phi(p) = p'$ and $\phi(B_{10}^*) = B_{10}^*$. By Proposition~\ref{prop:sym-trivial}, $|\Sym(B_{10}^*)| = 1$, so $\phi = \mathrm{id}$ and $p = p'$. In particular, every $p \in B_{1/20}(p_{11}^{\mathrm{cert}})$ has active degree $0 \le 2$ by Proposition~\ref{prop:rattler-disk}, so $\Phi$ maps the uncountable open disk $B_{1/20}(p_{11}^{\mathrm{cert}})$ injectively into $\Omega(D(11))/E(2)$, proving $h(11) = \infty$.
+
+Finally, Corollary~\ref{cor:erdos99-n11} follows immediately from Theorem~\ref{thm:global-core} and Proposition~\ref{prop:core-algebra}: every $A \in \Omega(D(11))$ is isometric to $B_{10}^* \cup \{p\}$ and therefore contains the isometric image of the unit equilateral triangle $(v_7, v_8, v_9) \subset B_{10}^*$. (Additional unit triangles may occur on boundary placements, e.g., $p_H = (\frac{1}{2}, \frac{\sqrt{3}}{2})$ creates $(p_H, v_8, v_9)$ and $(p_H, v_0, v_8)$ for a total of $3$, matching~\cite{Huang2026}.)
+\end{proof}
+
+\begin{remark}[Scope boundary at active-degree-$3$ corners and pocket topology]\label{rem:scope-boundary}
+Theorem~\ref{thm:multiplicity} certifies injectivity of $\Phi$ at all $p \in \Pbar(B_{10}^*)$ of active degree at most two, which covers the entire open interior of $\Pbar(B_{10}^*)$, all three open boundary arcs, and the degree-$2$ corner $c_1 \approx (0.3741, 0.9274)$. At the two active-degree-$3$ corners $p_H = (\frac{1}{2}, \frac{\sqrt{3}}{2})$ and $c_2 \approx (0.5498, 1.1778)$, an isometry $\phi(B_{10}^* \cup \{p\}) = B_{10}^* \cup \{p'\}$ with $\phi(p) = v \in B_{10}^*$ would have to map some $9$-point subcore $B_{10}^* \setminus \{w\}$ isometrically onto $B_{10}^* \setminus \{v\}$. High-precision numerical verification ($100$-digit arithmetic, informational and outside the bit-frozen exact certificate) checks all $10 \times 10$ pairs $(v, w)$ and finds that the only congruent $9$-subcore pairs are $(v, v)$ via $\phi = \mathrm{id}$, with distinct $9$-subcore squared-distance multisets separated by at least $\PubConstSubcoreMarginLo$. Thus $\Phi$ is expected to be a bijection on all of $\Pbar(B_{10}^*)$, and $\Pbar(B_{10}^*)$ is numerically a curvilinear triangle; certifying those two corner cases formally would only require adding a finite exact interval $9$-subcore check, which we leave outside the frozen certificate scope.
+\end{remark}
+
+% ============================================================================
+\section{Independent Verification, Trusted Computing Base, and Open Boundaries}\label{sec:tcb}
+% ============================================================================
+
+Because Theorems~\ref{thm:d11}--\ref{thm:multiplicity} rely on a computer-assisted proof tree of $\PubConstTotalLeaves$ leaves, we make the exact Trusted Computing Base (TCB), independent verification battery, and archival checksums completely explicit.
+
+\subsection{Trusted Computing Base}
+
+Table~\ref{tab:tcb} partitions every component of the proof into trusted, independently cross-checked, untrusted, and explicitly unclaimed layers. The standalone verifier \path{proofs/n11_exact/verify_n11_certificate.py} ($695$ lines) imports \emph{only} standard-library modules (\texttt{fractions}, \texttt{gzip}, \texttt{hashlib}, \texttt{json}, \texttt{math}, \texttt{pathlib}, \texttt{sys}, \texttt{time}) and executes zero floating-point operations in any proof decision (the sole \texttt{float}/\texttt{round} calls occur strictly after all checks succeed to format display-only receipt metadata). A strict-parser audit of the decompressed $85.93\text{ MB}$ certificate JSON confirms literal integer cleanliness: $0$ JSON floating-point tokens, $0$ \texttt{NaN}/\texttt{Infinity} constants, $0$ JSON booleans anywhere in the document, and $0$ duplicate object keys.
+
+\begin{table}[ht]
+\centering
+\caption{Trusted Computing Base (TCB) disclosure for Theorems~\ref{thm:d11}--\ref{thm:multiplicity} and Corollary~\ref{cor:erdos99-n11}.}
+\label{tab:tcb}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.71\textwidth}}
+\toprule
+Layer & Exact status and scope \\
+\midrule
+\textbf{Trusted Base} &
+CPython exact arbitrary-precision \texttt{int} and \texttt{fractions.Fraction} arithmetic; standard-library \texttt{math.isqrt}, \texttt{json}, \texttt{gzip}; and the short pen-and-paper reductions in Sections~\ref{sec:core}--\ref{sec:global-core} (Propositions~\ref{prop:core-algebra}--\ref{prop:rattler-disk}, \ref{prop:farkas}; Lemmas~\ref{lem:grid-b}, \ref{lem:cone}, \ref{lem:subcore-rigidity}, \ref{lem:z0-monotone}). \\
+\addlinespace[3pt]
+\textbf{Independent Cross-Check} &
+Separate clean-room verifier (zero imports from author code, written from scratch over SymPy and \texttt{mpmath} interval arithmetic) independently regenerated all $\PubConstCanonicalRoots$ Grid~B roots (byte-identical digest \texttt{fb41485f\dots}), replayed all $\PubConstTotalLeaves$ leaves with $0$ failures ($159.7\text{ s}$), and checked all $6 \times 32$ Lemma~\ref{lem:subcore-rigidity} directions directly against true interval Jacobians $J(X^*_f)$. \\
+\addlinespace[3pt]
+\textbf{Untrusted / Excluded} &
+Certificate generator (\path{generate_n11_certificate.py}), floating-point LP/simplex search heuristics, and display-only rounding in the JSON receipt. None of these enter the proof. \\
+\addlinespace[3pt]
+\textbf{Explicitly Not Claimed} &
+End-to-end Lean~4 kernel formalization of the $n = 11$ proof tree; exact certification of degree-$3$ corner injectivity or $2$-disk topology of $\Pbar(B_{10}^*)$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Replay, Stress Testing, and Tamper Controls}
+
+In addition to clean-room verification, the bit-frozen artifacts underwent three independent adversarial stress batteries:
+\begin{enumerate}
+  \item \emph{Isolated stdlib replay:} Running
+  \begin{center}
+    \small\texttt{python3 -B -I -S proofs/n11\_exact/verify\_n11\_certificate.py}
+  \end{center}
+  on CPython~3.14.6 exits with status $0$ and prints \texttt{PASS} in $348\text{--}359\text{ s}$ single-threaded, reproducing the receipt identically on every mathematical field.
+  \item \emph{Non-exclusion and whole-pocket stress tests:} Tracing $138$ optimal ($m = 6$) placements ($B_{10}^* \cup \{p_{11}^{\mathrm{cert}}\}$, $20$ random points in $B_{1/20}(p_{11}^{\mathrm{cert}})$, and Huang's snapped and raw $p_H$ placements across all $6$ diameter anchors) landed in \texttt{"L"} leaves $138/138$ times with $0$ false exclusions. Tracing $10$ interior points on the $v_3$ diameter arc ($m = 7$) normalized by $(p, v_3)$ landed in \texttt{"C"} leaves $10/10$ times, and every emitted vector $h$ lowered $m: 7 \to 6$ while preserving all $55$ constraints. A comprehensive $371$-configuration sweep spanning the entire closed pocket ($124$ interior, $240$ boundary, $7$ corner configurations across all diameter pairs and symmetries) reached $2{,}317$ terminal leaves ($2{,}226$ \texttt{"L"}, $91$ \texttt{"C"}, $0$ exclusions): all $744/744$ degree-$0$ descents terminated directly in \texttt{"L"} (confirming $k = 0$ in the proof of Theorem~\ref{thm:global-core}), and all $91/91$ \texttt{"C"} leaves moved the rattler to degree $0$ whose post-move configuration traced exclusively to \texttt{"L"}.
+  \item \emph{Adversarial tamper suite:} $39$ surgical single-field corruptions of the certificate (perturbing $L_{11}$, $P_{11}$, $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$, rattler radius $1/20 \to 1/10$, frame radius $+5$, zero/negated cone vectors, nonpositive/nonseparating Farkas multipliers, swapped/non-injective \texttt{labels\_10}, flipped $(s_x, s_y)$, out-of-box split cuts, anchor splits, non-canonical root keys, bool/float type-bypass attempts, and tampered counts/depth) were rejected $39/39$ times with nonzero exit code by the exact targeted check.
+\end{enumerate}
+
+\subsection{Artifact Provenance and Open Boundaries}
+
+The bit-frozen proof artifacts have exact SHA-256 digests:
+\begin{itemize}
+  \item \texttt{n11\_certificate.json.gz} ($22{,}946{,}705\text{ B}$ compressed, $85{,}932{,}420\text{ B}$ raw):\\
+  compressed \texttt{7daa2eceb2ad0408860f218006682eb78da3a793f29a23f4c8918017a72e335b},\\
+  raw JSON \texttt{8e021e833a9c7b47ec730314615653779b9ee2c72019669bc8d1072fbc04eb64};
+  \item \texttt{verify\_n11\_certificate.py} ($695$ lines, $28{,}640\text{ B}$):\\
+  \texttt{d856fec6e5afd4f332f1c58bfaa28a9a6092fe2f5dcb0b149ff5cbc909da729d};
+  \item \texttt{n11\_verification\_receipt.json} ($798\text{ B}$):\\
+  \texttt{8b0d04b920b834fffd48a7d191b2388af260a5d8b44eb68496d024834ab5a4df}.
+\end{itemize}
+Because arXiv source packaging auto-decompresses \texttt{.gz} archives, the arXiv source bundle includes \texttt{verify\_n11\_certificate.py} as an ancillary file while the $22.95\text{ MB}$ compressed certificate is archived permanently on Zenodo and in the companion release repository.
+
+\paragraph{Open problems.}
+Two concrete small-$n$ milestones remain immediate targets: settling $D(10)$ and $h(10)$ (where the conjectured minimizer is rigid with $D(10) \le 2.777310779\dots$ and $2$ unit equilateral triangles~\cite{AudetFournierHansenMessine2010,Huang2026}), and extending exact global certification to $n = 12$ (conjectured $D(12) = \sqrt{5 + 2\sqrt{3}}$). Both asymptotic Erd\H{o}s Problem~\#103 ($h(n) \to \infty$) and asymptotic Erd\H{o}s Problem~\#99 (universal unit equilateral triangles for all sufficiently large $n$) remain wide open.
+
+\paragraph{AI assistance disclosure.}
+AI coding and reasoning assistants (Google Antigravity / Gemini, Anthropic Claude, and OpenAI Codex) assisted in designing and optimizing the certificate search, running independent clean-room verification and adversarial tamper audits, and preparing the manuscript and vector figures. Every theorem statement, pen-and-paper reduction, exact coordinate, and computational verification replay was checked independently by the author, who takes full responsibility for the paper.
+
+% ============================================================================
+\appendix
+\section{Exact Algebraic Coordinates, Frame Slacks, and Certificate Grammar}\label{app:data}
+% ============================================================================
+
+Table~\ref{tab:eisenstein} lists the exact Eisenstein coordinate polynomials $(u_i(z), v_i(z)) \in (\frac{1}{96}\Z[z])^2$ of $B_{10}^*$ (evaluated at $z = z_{11}^*$ and mapped to $\R^2$ via $\iota(u,v) = (u + \frac{1}{2}v, \frac{\sqrt{3}}{2}v)$), together with the complete unit and diameter adjacency structure used in Proposition~\ref{prop:sym-trivial}. Table~\ref{tab:frames} lists the six certified Lemma~\ref{lem:subcore-rigidity} diameter frames and their exact slacks.
+
+\begin{table}[ht]
+\centering
+\caption{Exact Eisenstein coordinates $(u_i(z), v_i(z))$ of $B_{10}^*$ in $\frac{1}{96}\Z[z]$ ($z = z_{11}^*$), together with unit neighbors ($12$ edges), diameter neighbors ($6$ edges), and active degrees.}
+\label{tab:eisenstein}
+\scriptsize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{cllllc}
+\toprule
+$i$ & $96\, u_i(z)$ & $96\, v_i(z)$ & Unit nbrs & Diam nbrs & $\deg_{\mathrm{act}}$ \\
+\midrule
+$0$ & $0$ & $0$ & $8$ & $3, 6$ & $3$ \\
+$1$ & $44 + 96z - 12z^2$ & $41 - 87z + 87z^2 - 9z^3$ & $9$ & $3, 4, 5$ & $4$ \\
+$2$ & $-23 - 87z + 87z^2 - 9z^3$ & $94 + 222z - 174z^2 + 18z^3$ & $6, 9$ & $4$ & $3$ \\
+$3$ & $71 + 135z - 87z^2 + 9z^3$ & $2 - 222z + 174z^2 - 18z^3$ & $7$ & $0, 1$ & $3$ \\
+$4$ & $-11 + 9z + 75z^2 - 9z^3$ & $55 + 87z - 87z^2 + 9z^3$ & $5, 8$ & $1, 2$ & $4$ \\
+$5$ & $85 + 9z + 75z^2 - 9z^3$ & $55 + 87z - 87z^2 + 9z^3$ & $4, 7$ & $1$ & $3$ \\
+$6$ & $73 - 87z + 87z^2 - 9z^3$ & $-2 + 222z - 174z^2 + 18z^3$ & $2, 7$ & $0$ & $3$ \\
+$7$ & $192$ & $0$ & $3, 5, 6, 8, 9$ & --- & $5$ \\
+$8$ & $96$ & $0$ & $0, 4, 7, 9$ & --- & $4$ \\
+$9$ & $96$ & $96$ & $1, 2, 7, 8$ & --- & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Certified Lemma~\ref{lem:subcore-rigidity} subcore rigidity parameters across all six diameter frames of $B_{10}^*$ ($S = 10^{10}$, $U = 2^{25}$). True-Jacobian limits and slacks are from independent \texttt{mpmath} interval cross-checking.}
+\label{tab:frames}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{ccccccr}
+\toprule
+Frame $f$ & Anchor $(a,b)$ & Certified $R_f$ & True-Jac.\ max $R$ & Min int.\ slack & Min Jac.\ slack & \texttt{"L"} leaves \\
+\midrule
+$0$ & $(0, 3)$ & $58{,}140$ & $58{,}144.34$ & $4.34 \times 10^{-5}$ & $7.46 \times 10^{-5}$ & $9$ \\
+$1$ & $(0, 6)$ & $61{,}540$ & $61{,}544.24$ & $3.97 \times 10^{-5}$ & $6.89 \times 10^{-5}$ & $2$ \\
+$2$ & $(1, 3)$ & $56{,}071$ & $56{,}075.35$ & $4.39 \times 10^{-5}$ & $7.76 \times 10^{-5}$ & $6$ \\
+$3$ & $(1, 4)$ & $57{,}799$ & $57{,}803.28$ & $4.13 \times 10^{-5}$ & $7.41 \times 10^{-5}$ & $7$ \\
+$4$ & $(1, 5)$ & $55{,}407$ & $55{,}410.87$ & $3.65 \times 10^{-5}$ & $6.99 \times 10^{-5}$ & $14$ \\
+$5$ & $(2, 4)$ & $55{,}698$ & $55{,}702.14$ & $4.11 \times 10^{-5}$ & $7.44 \times 10^{-5}$ & $14$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Certificate JSON grammar.}
+The gzipped JSON document (with \texttt{schema} equal to \path{erdos103_n11_exact_certificate_v1}) contains three top-level objects: \texttt{core\_algebra} (storing $P_{11}$, exact rational $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$, $30$-digit decimal enclosure of $\sqrt{z_{11}^*}$, $L_{11}$, the $10$ Eisenstein polynomials, edge lists, and $B_{1/20}(p_{11}^{\mathrm{cert}})$), \texttt{local\_frames} (the $6$ frame anchor pairs, integer centers $c$, radius $R_f$, weight scale $10^{10}$, and $32 \times 17$ nonnegative integer weight matrices), and \texttt{global\_tree} (mapping each of the $3{,}949$ nontrivial canonical root indices to a recursive proof tree whose nodes are literal integer \texttt{0} for interval exclusion, \texttt{["F", [[code, w], ...]]} for Farkas exclusion, \texttt{["C", a, hx, hy]} for Anchor Active-Cone Pruning, \texttt{["L", f, sx, sy, labels\_10]} for subcore rigidity, or \texttt{["S", idx, axis, cut, left, right]} for a closed binary split). Every omitted root index defaults to \texttt{0} (depth-$0$ interval exclusion).
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

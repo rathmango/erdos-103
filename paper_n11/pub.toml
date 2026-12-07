@@ -1,0 +1,344 @@
+unit_id = "erdos103-n11"
+tier = 2
+adapter = "generic_latex"
+release_class = "paper"
+export_mode = "clean-room-repo"
+
+[paths]
+manuscript_tex = "paper_n11/main.tex"
+manuscript_pdf = "paper_n11/main.pdf"
+manuscript_log = "paper_n11/main.log"
+bib_file = "paper_n11/references.bib"
+bib_lock = "paper_n11/.bib.lock.json"
+generated_dir = "paper_n11/generated"
+figures_dir = "paper_n11/figures"
+seals_dir = "research/seals"
+allowlist = [
+  "LICENSE",
+  ".pub.lock.toml",
+  "paper_n11/pub.toml",
+  "paper_n11/CHARTER.md",
+  "paper_n11/README.md",
+  "paper_n11/main.tex",
+  "paper_n11/main.pdf",
+  "paper_n11/main.log",
+  "paper_n11/main.bbl",
+  "paper_n11/references.bib",
+  "paper_n11/.bib.lock.json",
+  "paper_n11/generated/pub_macros.tex",
+  "paper_n11/figures/*.tex",
+  "paper_n11/CITATION.cff",
+  "paper_n11/.zenodo.json",
+  "paper_n11/ARXIV_METADATA.txt",
+  "paper_n11/ORCID_WORKS_RECORD.bib",
+  "research/seals/007-cycle30-n11-paper-constants.seal.json",
+  "proofs/n11_exact/README.md",
+  "proofs/n11_exact/verify_n11_certificate.py",
+  "proofs/n11_exact/generate_n11_certificate.py",
+  "proofs/n11_exact/n11_certificate.json.gz",
+  "proofs/n11_exact/n11_verification_receipt.json",
+]
+
+[generic_latex]
+tex_engine = "tectonic"
+main_tex = "paper_n11/main.tex"
+require_pdftoppm = true
+build_timeout_seconds = 300
+
+[clean_room]
+source_repo = "../erdos-103"
+
+[ssot]
+targets = [
+  "pub_macros",
+  "citation_cff",
+  "zenodo_json",
+  "arxiv_metadata",
+  "orcid_bib",
+]
+
+[ssot.outputs]
+pub_macros = "paper_n11/generated/pub_macros.tex"
+citation_cff = "paper_n11/CITATION.cff"
+zenodo_json = "paper_n11/.zenodo.json"
+arxiv_metadata = "paper_n11/ARXIV_METADATA.txt"
+orcid_bib = "paper_n11/ORCID_WORKS_RECORD.bib"
+
+[qa.pdf]
+expected_pages = 19
+overfull_pt_threshold = 1.0
+underfull_badness_threshold = 10000
+min_page1_ink_density = 0.015
+min_page1_ink_row_fraction = 0.08
+min_last_page_ink_density = 0.012
+min_last_page_ink_row_fraction = 0.06
+
+[release]
+downstream_targets = ["arxiv", "orcid"]
+
+[metadata]
+title = "Minimum Diameter of Eleven Unit-Separated Planar Points: The Common Rigid Ten-Point Core and Continuum-Many Noncongruent Minimizers"
+version = "1.0.0"
+publication_date = "2026-12-07"
+license = "Apache-2.0"
+repository_url = "https://github.com/rathmango/erdos-103"
+category = "math.MG"
+secondary_categories = ["math.CO"]
+keywords = [
+  "minimum diameter",
+  "planar point sets",
+  "Erdos Problem 103",
+  "Erdos Problem 99",
+  "computer-assisted proof",
+  "Farkas certificates",
+  "discrete geometry",
+]
+arxiv_abstract = "Let D(n) denote the minimum Euclidean diameter of an n-point planar set with all pairwise distances at least 1, and let h(n) denote the number of pairwise noncongruent minimizers modulo E(2). We present a self-contained exact computer-assisted proof settling n = 11: D(11) = sqrt(z_11*) = 2.867454500369003359448492764825..., where z_11* is the unique root in (8.22, 8.23) of the irreducible quartic 9z^4 - 90z^3 + 132z^2 - 6z + 19. Moreover, every globally optimal 11-point configuration (without any diameter-count minimality hypothesis) is isometric to B_10* union {p} for a common rigid ten-point core B_10* over Q(z_11*) and a free point p in its closed feasible pocket Pbar(B_10*). The contact graph of B_10* proves |Sym(B_10*)| = 1 in three lines, so p -> [B_10* union {p}] is surjective onto Omega(D(11))/E(2) and injective at every p of active degree at most two (in particular on the certified open disk B_{1/20}(p_11^cert)), yielding h(11) = infinity and alternating non-monotonicity h(7) = 1, h(8) = infinity, h(9) = 1, ..., h(11) = infinity (with n <= 8 and n = 9 cited from prior literature). As a corollary, every optimal 11-point configuration contains the unit equilateral triangle (v_7, v_8, v_9) of B_10*, giving an exact verified n = 11 every-minimizer instance of Erdos Problem #99 (not an asymptotic resolution). Globally, a scale-free anchor active-cone pruning rule and pure-integer subcore rigidity across six diameter frames close all 75,790 canonical Grid B regions in 877,040 leaves, checked in exact integer and rational CPython arithmetic with zero floating-point proof decisions."
+
+# --- Exact & Directional SSOT Constants (read-only from Assay Seal 007) ---
+
+[constants.z_eleven_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.z11_lo"
+direction = "lower"
+precision = 20
+macro = "PubConstZElevenLo"
+
+[constants.z_eleven_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.z11_hi"
+direction = "upper"
+precision = 20
+macro = "PubConstZElevenHi"
+
+[constants.d_eleven_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.d11_lo"
+direction = "lower"
+precision = 20
+macro = "PubConstDElevenLo"
+
+[constants.d_eleven_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.d11_hi"
+direction = "upper"
+precision = 20
+macro = "PubConstDElevenHi"
+
+[constants.d_eleven_thirty_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.d11_exact30_lo"
+direction = "exact"
+macro = "PubConstDElevenThirtyLo"
+
+[constants.d_eleven_thirty_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.d11_exact30_hi"
+direction = "exact"
+macro = "PubConstDElevenThirtyHi"
+
+[constants.z_eleven_thirty_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.z11_exact30_lo"
+direction = "exact"
+macro = "PubConstZElevenThirtyLo"
+
+[constants.z_eleven_thirty_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.z11_exact30_hi"
+direction = "exact"
+macro = "PubConstZElevenThirtyHi"
+
+[constants.d_eleven_short_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.d11_lo"
+direction = "lower"
+precision = 12
+macro = "PubConstDElevenShortLo"
+
+[constants.z_bracket_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.z11_bracket_lo"
+direction = "exact"
+macro = "PubConstZBracketLo"
+
+[constants.z_bracket_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.z11_bracket_hi"
+direction = "exact"
+macro = "PubConstZBracketHi"
+
+[constants.grid_u]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.grid_U"
+direction = "exact"
+macro = "PubConstGridU"
+
+[constants.l_eleven]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.L11"
+direction = "exact"
+macro = "PubConstLEleven"
+
+[constants.cell_diag_sq]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.cell_diag_sq"
+direction = "exact"
+macro = "PubConstCellDiagSq"
+
+[constants.core_inactive_min_gap_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.core_inactive_min_gap_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstCoreMinGapLo"
+
+[constants.core_inactive_max_gap_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.core_inactive_max_gap_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstCoreMaxGapLo"
+
+[constants.rattler_unit_clr_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.rattler_unit_clearance_lo"
+direction = "lower"
+precision = 9
+macro = "PubConstRattlerUnitClrLo"
+
+[constants.rattler_diam_clr_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.rattler_diam_clearance_lo"
+direction = "lower"
+precision = 9
+macro = "PubConstRattlerDiamClrLo"
+
+[constants.rattler_radius_dec]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.algebra.rattler_radius_dec"
+direction = "exact"
+macro = "PubConstRattlerRadDec"
+
+[constants.canonical_roots]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.canonical_roots"
+direction = "exact"
+macro = "PubConstCanonicalRoots"
+
+[constants.total_leaves]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.total_leaves"
+direction = "exact"
+macro = "PubConstTotalLeaves"
+
+[constants.interval_leaves]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.total_interval_leaves"
+direction = "exact"
+macro = "PubConstIntervalLeaves"
+
+[constants.cone_leaves]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.cone_leaves"
+direction = "exact"
+macro = "PubConstConeLeaves"
+
+[constants.farkas_leaves]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.farkas_leaves"
+direction = "exact"
+macro = "PubConstFarkasLeaves"
+
+[constants.local_leaves]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.local_leaves"
+direction = "exact"
+macro = "PubConstLocalLeaves"
+
+[constants.split_nodes]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.split_nodes"
+direction = "exact"
+macro = "PubConstSplitNodes"
+
+[constants.max_depth]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.tree.max_depth"
+direction = "exact"
+macro = "PubConstMaxDepth"
+
+[constants.pocket_arc_rad_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.pocket_arc_rad_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstPocketArcRadLo"
+
+[constants.pocket_arc_rad_hi]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.pocket_arc_rad_hi"
+direction = "upper"
+precision = 6
+macro = "PubConstPocketArcRadHi"
+
+[constants.pocket_arc_len_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.pocket_arc_len_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstPocketArcLenLo"
+
+[constants.subcore_margin_lo]
+seal = "007-cycle30-n11-paper-constants"
+key = "constants.verification.subcore_margin_lo"
+direction = "lower"
+precision = 3
+macro = "PubConstSubcoreMarginLo"
+
+# --- Structured Claims & External Attribution Boundaries ---
+
+[claims.exact_diameter_n11]
+scope = "internal"
+statement = "D(11) = sqrt(z_11*) where z_11* is the unique root in (8.22, 8.23) of 9z^4 - 90z^3 + 132z^2 - 6z + 19, verified via an exact integer/rational branch-and-bound certificate."
+hypotheses = ["exact integer", "irreducible quartic", "canonical Grid B"]
+
+[claims.global_core_presence_n11]
+scope = "internal"
+statement = "Every globally optimal 11-point unit-separated planar set is isometric to B_10* union {p} for p in the closed feasible pocket Pbar(B_10*), without any diameter-count minimality hypothesis."
+hypotheses = ["without any diameter-count minimality", "closed feasible pocket"]
+
+[claims.continuum_multiplicity_n11]
+scope = "internal"
+statement = "|Sym(B_10*)| = 1, so p -> [B_10* union {p}] is surjective onto Omega(D(11))/E(2) and injective at every p of active degree at most two (in particular on B_{1/20}(p_11^cert)), yielding h(11) = infinity."
+hypotheses = ["active degree at most two", "certified open disk", "B_{1/20}"]
+
+[claims.erdos99_instance_n11]
+scope = "internal"
+statement = "Every optimal 11-point configuration contains the unit equilateral triangle (v_7, v_8, v_9) of B_10*, an exact verified n = 11 every-minimizer instance of Erdos Problem #99."
+hypotheses = ["unit equilateral triangle", "every-minimizer instance", "not an asymptotic resolution"]
+
+[claims.prior_small_n]
+scope = "external"
+tokens = ["D(9)", "h(9) = 1", "h(8) = infinity", "h(7) = 1"]
+required_external_qualifiers = ["cited", "prior", "literature", "known", "Bateman", "Bezdek", "Huang", "Jeong", "classical"]
+forbidden_internal_phrases = [
+  "we prove D(9)",
+  "we prove h(9) = 1",
+  "we prove h(8) = infinity",
+  "we prove h(7) = 1",
+]
+
+[claims.asymptotic_erdos99_and_103]
+scope = "external"
+tokens = ["asymptotic Erdos Problem #99", "asymptotic Erdos Problem #103", "D(10)"]
+required_external_qualifiers = ["open", "unproved", "cited", "literature", "not", "remains", "prior"]
+forbidden_internal_phrases = [
+  "we resolve Erdos Problem #99",
+  "we prove Erdos Problem #99",
+  "we resolve Erdos Problem #103",
+  "we prove Erdos Problem #103",
+  "we prove D(10)",
+  "we prove injectivity on all of Pbar",
+  "we prove that Pbar is a topological 2-disk",
+]

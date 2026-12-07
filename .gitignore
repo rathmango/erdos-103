@@ -33,3 +33,7 @@ GEMINI.local.md
 RESEARCH_PROTOCOL.md
 *HANDOFF*.md
 *handoff*.md
+
+# pub-protocol (out-of-band state & local credentials)
+.pub-state/
+.pub.local.toml

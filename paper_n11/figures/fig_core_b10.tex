@@ -1,0 +1,109 @@
+% Exact vector TikZ figure of the rigid ten-point core B_10* and feasible pocket
+\begin{tikzpicture}[
+  scale=1.95,
+  >=stealth,
+  unit/.style={draw=blue!65!black, line width=0.95pt},
+  diam/.style={draw=red!72!black, line width=0.75pt, densely dashed},
+  hullnode/.style={circle, fill=blue!70!black, draw=white, line width=0.5pt, inner sep=1.9pt},
+  intnode/.style={circle, fill=orange!80!black, draw=white, line width=0.5pt, inner sep=2.0pt},
+  vlabel/.style={font=\footnotesize\sffamily}
+]
+  % Exact coordinates of B_10* (computed from Q(z_11*) Eisenstein polynomials)
+  \coordinate (v0) at (0.000000, 0.000000);
+  \coordinate (v1) at (1.294943, 1.844775);
+  \coordinate (v2) at (2.305574, 1.458521);
+  \coordinate (v3) at (2.805574, -0.592495);
+  \coordinate (v4) at (0.794943, -0.978750);
+  \coordinate (v5) at (1.794943, -0.978750);
+  \coordinate (v6) at (2.805574, 0.592495);
+  \coordinate (v7) at (2.000000, 0.000000);
+  \coordinate (v8) at (1.000000, 0.000000);
+  \coordinate (v9) at (1.500000, 0.866025);
+  \coordinate (pc) at (0.451103, 0.950717);
+
+  % Light convex hull background
+  \fill[gray!7] (v0) -- (v4) -- (v5) -- (v3) -- (v6) -- (v2) -- (v1) -- cycle;
+
+  % Unique unit equilateral triangle (v7, v8, v9)
+  \fill[amber!28, opacity=0.7] (v7) -- (v8) -- (v9) -- cycle;
+
+  % Exact feasible pocket Pbar(B_10*) bounded by arcs U0, U9, D3
+  \fill[teal!22, draw=teal!70!black, line width=0.6pt]
+    (0.374070, 0.927401)
+    arc[start angle=68.0332, end angle=60.0000, radius=1.000000]
+    arc[start angle=180.0000, end angle=161.8329, radius=1.000000]
+    arc[start angle=141.8749, end angle=147.9911, radius=2.867455]
+    -- cycle;
+
+  % Certified open rattler disk B_{1/20}(p_11^cert)
+  \fill[teal!60!black, fill opacity=0.45, draw=teal!80!black, line width=0.65pt]
+    (pc) circle[radius=0.05];
+  \fill[teal!85!black] (pc) circle[radius=0.015];
+
+  % 6 diameter edges (dashed crimson)
+  \draw[diam] (v0) -- (v3);
+  \draw[diam] (v0) -- (v6);
+  \draw[diam] (v1) -- (v3);
+  \draw[diam] (v1) -- (v4);
+  \draw[diam] (v1) -- (v5);
+  \draw[diam] (v2) -- (v4);
+
+  % 12 unit edges (solid navy)
+  \draw[unit] (v0) -- (v8);
+  \draw[unit] (v1) -- (v9);
+  \draw[unit] (v2) -- (v6);
+  \draw[unit] (v2) -- (v9);
+  \draw[unit] (v3) -- (v7);
+  \draw[unit] (v4) -- (v5);
+  \draw[unit] (v4) -- (v8);
+  \draw[unit] (v5) -- (v7);
+  \draw[unit] (v6) -- (v7);
+  \draw[unit] (v7) -- (v8);
+  \draw[unit] (v7) -- (v9);
+  \draw[unit] (v8) -- (v9);
+
+  % Subtle convex hull boundary segments (non-unit hull chords)
+  \draw[gray!55, line width=0.45pt, dotted]
+    (v0) -- (v4) (v5) -- (v3) (v3) -- (v6) (v2) -- (v1) (v1) -- (v0);
+
+  % Vertices
+  \foreach \v in {v0,v1,v2,v3,v4,v5,v6} {
+    \node[hullnode] at (\v) {};
+  }
+  \foreach \v in {v7,v8,v9} {
+    \node[intnode] at (\v) {};
+  }
+
+  % Non-overlapping vertex labels
+  \node[vlabel, left=3pt]          at (v0) {$v_0$};
+  \node[vlabel, above=3pt]         at (v1) {$v_1$};
+  \node[vlabel, above right=2pt]   at (v2) {$v_2$};
+  \node[vlabel, below right=2pt]   at (v3) {$v_3$};
+  \node[vlabel, below left=2pt]    at (v4) {$v_4$};
+  \node[vlabel, below right=2pt]   at (v5) {$v_5$};
+  \node[vlabel, right=3pt]         at (v6) {$v_6$};
+  \node[vlabel, below right=2pt]   at (v7) {$v_7$};
+  \node[vlabel, below left=3pt]    at (v8) {$v_8$};
+  \node[vlabel, above left=2pt]    at (v9) {$v_9$};
+
+  % Callout for pocket and certified disk
+  \draw[->, teal!75!black, line width=0.6pt] (-0.18, 1.38) -- (0.39, 1.04);
+  \node[vlabel, teal!70!black, align=left, anchor=south east] at (0.35, 1.36)
+    {Pocket $\overline{\mathcal{P}}(B_{10}^*)$\\and $B_{1/20}(p_{11}^{\mathrm{cert}})$};
+
+  % Legend box (placed cleanly at right)
+  \begin{scope}[shift={(3.22, 0.45)}]
+    \draw[rounded corners=2pt, draw=gray!50, fill=white] (-0.08, -0.78) rectangle (1.92, 0.92);
+    \draw[unit] (0.04, 0.72) -- (0.38, 0.72);
+    \node[vlabel, anchor=west] at (0.44, 0.72) {Unit edge ($12$)};
+    \draw[diam] (0.04, 0.42) -- (0.38, 0.42);
+    \node[vlabel, anchor=west] at (0.44, 0.42) {Diameter edge ($6$)};
+    \node[hullnode] at (0.21, 0.12) {};
+    \node[vlabel, anchor=west] at (0.44, 0.12) {Hull vertex ($7$)};
+    \node[intnode] at (0.21, -0.18) {};
+    \node[vlabel, anchor=west] at (0.44, -0.18) {Interior vertex ($3$)};
+    \fill[amber!35, draw=orange!65!black, line width=0.4pt]
+      (0.11, -0.54) -- (0.31, -0.54) -- (0.21, -0.37) -- cycle;
+    \node[vlabel, anchor=west] at (0.44, -0.48) {Unit $\triangle(v_7,v_8,v_9)$};
+  \end{scope}
+\end{tikzpicture}
