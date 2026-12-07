@@ -1,0 +1,39 @@
+{
+  "status": "PASS",
+  "theorem": "D(11) = sqrt(z_11*) and h(11) = infinity (computer-assisted exact integer/rational verification)",
+  "certificate_gz_sha256": "7daa2eceb2ad0408860f218006682eb78da3a793f29a23f4c8918017a72e335b",
+  "certificate_raw_sha256": "8e021e833a9c7b47ec730314615653779b9ee2c72019669bc8d1072fbc04eb64",
+  "L_11": 136932555224861,
+  "frame_radii_grid": [
+    58140,
+    61540,
+    56071,
+    57799,
+    55407,
+    55698
+  ],
+  "rattler_disk_radius": "1/20",
+  "rattler_min_unit_clearance_gt": 0.052310187,
+  "rattler_min_diam_clearance_gt": 0.052310203,
+  "global_proof": {
+    "roots": 75790,
+    "total_leaves": 877040,
+    "depth": 66,
+    "counts": {
+      "interval": 281255,
+      "dual": 467159,
+      "split": 801250,
+      "cone": 128574,
+      "local": 52
+    },
+    "local_leaves_by_frame": {
+      "0": 9,
+      "1": 2,
+      "2": 6,
+      "3": 7,
+      "4": 14,
+      "5": 14
+    }
+  },
+  "elapsed_sec": 348.139
+}
