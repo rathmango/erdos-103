@@ -307,7 +307,7 @@ public inductive PrefixCert where
   | _ => false
 
 mutual
-@[expose] public def verifyPrefix (d : Nat) (av : List Nat) (uc : Nat) (pref : List Nat)
+@[expose] public noncomputable def verifyPrefix (d : Nat) (av : List Nat) (uc : Nat) (pref : List Nat)
     (cur : State11T) (c : PrefixCert) (deps : List BoxKey) : Option (List BoxKey) :=
   match c with
   | .prunedCount => if av.length < 9 - d then some deps else none
@@ -329,7 +329,7 @@ mutual
       else none
     else none
 
-@[expose] public def verifyPrefixChildren (d : Nat) (av : List Nat) (uc : Nat) (pref : List Nat)
+@[expose] public noncomputable def verifyPrefixChildren (d : Nat) (av : List Nat) (uc : Nat) (pref : List Nat)
     (cur : State11T) (chs : List PrefixCert) (deps : List BoxKey) : Option (List BoxKey) :=
   match av, chs with
   | [], [] => some deps
@@ -449,6 +449,54 @@ public theorem verifyPrefixChildren_covered (d : Nat) (av : List Nat) (uc : Nat)
         have ⟨htail, hrem⟩ := verifyPrefixChildren_covered d rest uc pref cur restChs deps1 rem hok hd1
         exact ⟨.cons hhead htail, hrem⟩
 end
+
+/-! ### Compact 28-bit Packed Prefix State & Zero-Motive `branchEq` Helpers -/
+
+@[expose] public def SHIFT_28 : Nat := nat_lit 268435456
+@[expose] public def SHIFT_56 : Nat := nat_lit 72057594037927936
+@[expose] public def SHIFT_112 : Nat := nat_lit 5192296858534827628530496329220096
+
+@[expose] public def unpackBox112 (w : Nat) : Box2 :=
+  let wx := Nat.mod w SHIFT_56
+  let wy := Nat.div w SHIFT_56
+  ⟨Nat.mod wx SHIFT_28, Nat.div wx SHIFT_28, Nat.mod wy SHIFT_28, Nat.div wy SHIFT_28⟩
+
+@[expose] public def unpackPState (b0 b1 b2 : Nat) : State11T :=
+  let p2 := unpackBox112 (Nat.mod b0 SHIFT_112); let r0 := Nat.div b0 SHIFT_112
+  let p3 := unpackBox112 (Nat.mod r0 SHIFT_112); let p4 := unpackBox112 (Nat.div r0 SHIFT_112)
+  let p5 := unpackBox112 (Nat.mod b1 SHIFT_112); let r1 := Nat.div b1 SHIFT_112
+  let p6 := unpackBox112 (Nat.mod r1 SHIFT_112); let p7 := unpackBox112 (Nat.div r1 SHIFT_112)
+  let p8 := unpackBox112 (Nat.mod b2 SHIFT_112); let r2 := Nat.div b2 SHIFT_112
+  let p9 := unpackBox112 (Nat.mod r2 SHIFT_112); let p10 := unpackBox112 (Nat.div r2 SHIFT_112)
+  ⟨⟨anchor0, anchor1, p2, p3⟩, ⟨p4, p5, p6, p7⟩, ⟨p8, p9, p10⟩⟩
+
+public theorem PrefixCovered.branchEq {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat}
+    {cur post : State11T} {code : Code360}
+    (hd : nlt d (nat_lit 9) = true)
+    (hrun : vmActiveClean (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code) = true)
+    (hst : (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code).cur = post)
+    (hchs : PrefixChildrenCovered d av uc pref post) :
+    PrefixCovered d av uc pref cur :=
+  PrefixCovered.branch (by
+    unfold nlt at hd; cases h : Nat.ble (nat_lit 9) d
+    · exact Nat.lt_of_not_le (fun hle => by rw [Nat.ble_eq.mpr hle] at h; cases h)
+    · rw [h] at hd; cases hd) hrun (hst ▸ hchs)
+
+public theorem PrefixCovered.prunedCountB {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat}
+    {cur : State11T} (h : nlt av.length (9 - d) = true) :
+    PrefixCovered d av uc pref cur :=
+  PrefixCovered.prunedCount (by
+    unfold nlt at h; cases hb : Nat.ble (9 - d) av.length
+    · exact Nat.lt_of_not_le (fun hle => by rw [Nat.ble_eq.mpr hle] at hb; cases hb)
+    · rw [hb] at h; cases h)
+
+public theorem PrefixCovered.prunedUpperB {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat}
+    {cur : State11T} (h : nlt (uc + (av.filter isUpperV8).length) 5 = true) :
+    PrefixCovered d av uc pref cur :=
+  PrefixCovered.prunedUpper (by
+    unfold nlt at h; cases hb : Nat.ble 5 (uc + (av.filter isUpperV8).length)
+    · exact Nat.lt_of_not_le (fun hle => by rw [Nat.ble_eq.mpr hle] at hb; cases hb)
+    · rw [hb] at h; cases h)
 
 end
 

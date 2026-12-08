@@ -763,34 +763,77 @@ public theorem runWord360_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
       (runWord180_sound hAdm hinv (Nat.mod w360 SHIFT_180))
   · exact hinv
 
+public theorem runWord720_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) {vm : VMState} (hinv : VMInv P vm) (w720 : Nat) :
+    VMInv P (runWord720 vm w720) := by
+  unfold runWord720
+  cases Nat.beq w720 0
+  · dsimp only
+    exact seq_step _ _
+      (fun v1 hv1 => runWord360_sound hAdm hv1 (Nat.div w720 SHIFT_360))
+      (runWord360_sound hAdm hinv (Nat.mod w720 SHIFT_360))
+  · exact hinv
+
+public theorem runWord1440_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) {vm : VMState} (hinv : VMInv P vm) (w1440 : Nat) :
+    VMInv P (runWord1440 vm w1440) := by
+  unfold runWord1440
+  cases Nat.beq w1440 0
+  · dsimp only
+    exact seq_step _ _
+      (fun v1 hv1 => runWord720_sound hAdm hv1 (Nat.div w1440 SHIFT_720))
+      (runWord720_sound hAdm hinv (Nat.mod w1440 SHIFT_720))
+  · exact hinv
+
+public theorem runWord2880_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) {vm : VMState} (hinv : VMInv P vm) (w2880 : Nat) :
+    VMInv P (runWord2880 vm w2880) := by
+  unfold runWord2880
+  cases Nat.beq w2880 0
+  · dsimp only
+    exact seq_step _ _
+      (fun v1 hv1 => runWord1440_sound hAdm hv1 (Nat.div w2880 SHIFT_1440))
+      (runWord1440_sound hAdm hinv (Nat.mod w2880 SHIFT_1440))
+  · exact hinv
+
 public theorem runCode360S_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     (hAdm : Admissible11 sStar P) (code : Code360) :
-    ∀ {vm : VMState}, VMInv P vm → VMInv P (runCode360S vm code) := by
-  induction code with
-  | empty => intro vm hinv; exact hinv
-  | blk1 w0 => intro vm hinv; exact runWord360_sound hAdm hinv w0
-  | node2 a b iha ihb =>
-    intro vm hinv; unfold runCode360S
-    exact seq_step _ _ (fun _ hv => ihb hv) (iha hinv)
-  | node4 a b c d iha ihb ihc ihd =>
-    intro vm hinv; unfold runCode360S
-    refine seq_step _ _ (fun _ hv => ?_) (iha hinv)
-    refine seq_step _ _ (fun _ hv => ?_) (ihb hv)
-    exact seq_step _ _ (fun _ hv => ihd hv) (ihc hv)
-  | blk4 w0 w1 w2 w3 =>
-    intro vm hinv; unfold runCode360S
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hinv w0)
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w1)
-    exact seq_step _ _ (fun _ hv => runWord360_sound hAdm hv w3) (runWord360_sound hAdm hv w2)
-  | blk8 w0 w1 w2 w3 w4 w5 w6 w7 =>
-    intro vm hinv; unfold runCode360S
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hinv w0)
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w1)
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w2)
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w3)
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w4)
-    refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w5)
-    exact seq_step _ _ (fun _ hv => runWord360_sound hAdm hv w7) (runWord360_sound hAdm hv w6)
+    ∀ {vm : VMState}, VMInv P vm → VMInv P (runCode360S vm code) :=
+  @Code360.rec (fun c => ∀ {vm : VMState}, VMInv P vm → VMInv P (runCode360S vm c))
+    (fun {_} hinv => hinv)
+    (fun w0 {_} hinv => runWord360_sound hAdm hinv w0)
+    (fun w0 w1 w2 w3 {_} hinv => by
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hinv w0)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w1)
+      exact seq_step _ _ (fun _ hv => runWord360_sound hAdm hv w3) (runWord360_sound hAdm hv w2))
+    (fun w0 w1 w2 w3 w4 w5 w6 w7 {_} hinv => by
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hinv w0)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w1)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w2)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w3)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w4)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w5)
+      exact seq_step _ _ (fun _ hv => runWord360_sound hAdm hv w7) (runWord360_sound hAdm hv w6))
+    (fun w0 {_} hinv => runWord2880_sound hAdm hinv w0)
+    (fun w0 w1 w2 w3 {_} hinv => by
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hinv w0)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w1)
+      exact seq_step _ _ (fun _ hv => runWord2880_sound hAdm hv w3) (runWord2880_sound hAdm hv w2))
+    (fun w0 w1 w2 w3 w4 w5 w6 w7 {_} hinv => by
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hinv w0)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w1)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w2)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w3)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w4)
+      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w5)
+      exact seq_step _ _ (fun _ hv => runWord2880_sound hAdm hv w7) (runWord2880_sound hAdm hv w6))
+    (fun _ _ iha ihb {_} hinv =>
+      seq_step _ _ (fun _ hv => ihb hv) (iha hinv))
+    (fun _ _ _ _ iha ihb ihc ihd {_} hinv => by
+      refine seq_step _ _ (fun _ hv => ?_) (iha hinv)
+      refine seq_step _ _ (fun _ hv => ?_) (ihb hv)
+      exact seq_step _ _ (fun _ hv => ihd hv) (ihc hv))
+    code
 
 /-! ### Top-Level Soundness Theorems (`verifyChunk360_sound`, `boxCovered_sound`) -/
 

@@ -492,6 +492,13 @@ public theorem farkasValid_zero (P : Fin 11 → ℝ × ℝ) : FarkasValid P Fark
   simp [FarkasValid, FarkasAccT.zero, evalCoef11, Coef11T.zero, CGroup4.zero, CGroup3.zero,
     evalCoefPair, CoefPair.zero]
 
+private theorem evalCoefPair_add (p : ℝ × ℝ) (cp : CoefPair) (dxp dxn dyp dyn : Nat) :
+    evalCoefPair p (CoefPair.add cp dxp dxn dyp dyn) =
+      evalCoefPair p cp + (((dxp : ℝ) - (dxn : ℝ)) * p.1 + ((dyp : ℝ) - (dyn : ℝ)) * p.2) := by
+  unfold evalCoefPair CoefPair.add
+  simp only [nat_add_eq, Nat.cast_add]
+  ring
+
 public theorem evalCoef11_addAt (P : Fin 11 → ℝ × ℝ) (c : Coef11T)
     {i : Nat} (hi : i < 11) (dxp dxn dyp dyn : Nat) :
     evalCoef11 P (Coef11T.addAt c i dxp dxn dyp dyn) =
@@ -499,8 +506,8 @@ public theorem evalCoef11_addAt (P : Fin 11 → ℝ × ℝ) (c : Coef11T)
         ((dyp : ℝ) - (dyn : ℝ)) * (P ⟨i, hi⟩).2) := by
   rcases c with ⟨⟨c0, c1, c2, c3⟩, ⟨c4, c5, c6, c7⟩, ⟨c8, c9, c10⟩⟩
   interval_cases i <;>
-    simp only [Coef11T.addAt, CGroup4.addAt, CGroup3.addAt, evalCoef11, evalCoefPair,
-      CoefPair.add, nat_add_eq, Nat.cast_add] <;> ring
+    simp only [Coef11T.addAt, CGroup4.addAt, CGroup3.addAt, evalCoef11, evalCoefPair_add] <;>
+    ac_rfl
 
 public theorem farkasAxis_upper_bound {x0 x1 y0 y1 w : Nat} {x y : ℝ}
     (ad : AxisDelta) (had : farkasAxis x0 x1 y0 y1 w true = ad) :

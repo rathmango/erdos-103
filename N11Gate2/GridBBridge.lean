@@ -292,7 +292,6 @@ private theorem inState11T_set_slot {P : Fin 11 → ℝ × ℝ} {cur : State11T}
   · rw [state11T_get_set_ne _ _ _ hsl i.2 hi]
     exact hcur i
 
-mutual
 public theorem prefixCovered_sound_aux {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     (hAdm : Admissible11 sStar P)
     (full : List Nat) (hflen : full.length = 9)
@@ -310,135 +309,118 @@ public theorem prefixCovered_sound_aux {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     (huc : uc = (pref.filter isUpperV8).length)
     (hav_sort : av.Pairwise (· < ·))
     (hrem_sub : ∀ x ∈ full.drop d, x ∈ av)
-    (hcur : InState11T P cur) : False := by
-  cases hcov with
-  | prunedCount hlt =>
-    have hnd : (full.drop d).Nodup := pairwise_lt_nodup (List.Pairwise.drop hfsort)
-    have hle := nodup_subset_length_le hnd hrem_sub
-    simp only [List.length_drop, hflen] at hle
-    omega
-  | prunedUpper hlt =>
-    have hsplit : full = pref ++ full.drop d := by rw [hpref]; exact (List.take_append_drop d full).symm
-    have hfilt : (full.filter isUpperV8).length =
-        uc + ((full.drop d).filter isUpperV8).length := by
-      conv_lhs => rw [hsplit, List.filter_append, List.length_append]
-      rw [huc]
-    have hnd : ((full.drop d).filter isUpperV8).Nodup :=
-      List.Nodup.filter _ (pairwise_lt_nodup (List.Pairwise.drop hfsort))
-    have hsub : ∀ x ∈ (full.drop d).filter isUpperV8, x ∈ av.filter isUpperV8 := by
-      intro x hx
-      rcases List.mem_filter.mp hx with ⟨hxm, hxu⟩
-      exact List.mem_filter.mpr ⟨hrem_sub x hxm, hxu⟩
-    have hle := nodup_subset_length_le hnd hsub
-    omega
-  | prunedMirror hmir =>
-    have hsplit : full = pref ++ full.drop d := by rw [hpref]; exact (List.take_append_drop d full).symm
-    have htrue := mirPrunable_sound (suf := full.drop d) hmir
-    rw [← hsplit, hfmir] at htrue
-    cases htrue
-  | prunedProp hacc =>
-    rename_i code
-    let vm0 : VMState := ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩
-    have hinv0 : VMInv P vm0 := fun _ =>
-      ⟨(fun _ hk => by cases hk), Or.inl ⟨rfl, hcur, farkasValid_zero P⟩⟩
-    have hinv1 := runCode360S_sound hAdm code hinv0
-    unfold vmAccepted at hacc
-    cases hres : runCode360S vm0 code with
-    | mk ok active cur1 stack1 deps1 fAcc1 fCnt1 =>
-      rw [hres] at hacc hinv1
-      cases ok <;> cases active <;> cases stack1 <;> try cases hacc
-      rcases (hinv1 rfl).2 with ⟨hact, _, _⟩ | ⟨_, hm, _⟩
-      · exact Bool.noConfusion hact
-      · cases hm
-  | leaf heq hbox =>
-    have heq' : cur = unpackKey _ := stateEq_eq heq
-    rw [heq'] at hcur
-    exact boxCovered_sound hAdm hbox hcur
-  | branch hd9 hrun hchs =>
-    have hcur1 := vmActiveClean_sound hAdm hcur hrun
-    exact prefixChildrenCovered_sound_aux hAdm full hflen hfsort hfcomp hfup hfmir hfbox
-      hchs hd9 hpref huc hav_sort hrem_sub hcur1
-
-public theorem prefixChildrenCovered_sound_aux {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
-    (hAdm : Admissible11 sStar P)
-    (full : List Nat) (hflen : full.length = 9)
-    (hfsort : full.Pairwise (· < ·))
-    (hfcomp : ∀ i j : Nat, i < j → (hi : i < full.length) → (hj : j < full.length) →
-      isCompatV8 full[i] full[j] = true)
-    (hfup : 5 ≤ (full.filter isUpperV8).length)
-    (hfmir : lexLtNat (sortNatList (full.map mirrorV8)) full = false)
-    (hfbox : ∀ t : Nat, (ht : t < 9) →
-      InBox2 (P ⟨t + 2, by omega⟩) (gridBCellV8 (full[t]'(by omega))))
-    {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat} {cur : State11T}
-    (hchs : PrefixChildrenCovered d av uc pref cur)
-    (hd : d < 9)
-    (hpref : pref = full.take d)
-    (huc : uc = (pref.filter isUpperV8).length)
-    (hav_sort : av.Pairwise (· < ·))
-    (hrem_sub : ∀ x ∈ full.drop d, x ∈ av)
-    (hcur : InState11T P cur) : False := by
-  cases hchs with
-  | nil =>
-    have hmem : full[d]'(by omega) ∈ full.drop d := by
-      rw [drop_head_eq (by omega)]; exact List.mem_cons_self ..
-    exact List.not_mem_nil (hrem_sub _ hmem)
-  | cons hhead htail =>
-    rename_i v rest
-    rcases List.pairwise_cons.mp hav_sort with ⟨hv_lt, hrest_sort⟩
-    have hd_mem : full[d]'(by omega) ∈ v :: rest := by
-      apply hrem_sub; rw [drop_head_eq (by omega)]; exact List.mem_cons_self ..
-    rcases List.mem_cons.mp hd_mem with hveq | hvmem
-    · -- Head branch: full[d] = v
-      have hpref' : pref ++ [v] = full.take (d + 1) := by
-        rw [hpref, ← hveq, take_succ_eq (by omega)]
-      have huc' : uc + (if isUpperV8 v then 1 else 0) = ((pref ++ [v]).filter isUpperV8).length := by
-        rw [huc, List.filter_append, List.length_append]
-        cases hup : isUpperV8 v <;> simp [hup]
-      have hav' : (rest.filter (isCompatV8 v)).Pairwise (· < ·) := List.Pairwise.filter _ hrest_sort
-      have hsub' : ∀ x ∈ full.drop (d + 1), x ∈ rest.filter (isCompatV8 v) := by
+    (hcur : InState11T P cur) : False :=
+  @PrefixCovered.rec
+    (fun d av uc pref cur _ =>
+      d ≤ 9 → pref = full.take d → uc = (pref.filter isUpperV8).length →
+      av.Pairwise (· < ·) → (∀ x ∈ full.drop d, x ∈ av) → InState11T P cur → False)
+    (fun d av uc pref cur _ =>
+      d < 9 → pref = full.take d → uc = (pref.filter isUpperV8).length →
+      av.Pairwise (· < ·) → (∀ x ∈ full.drop d, x ∈ av) → InState11T P cur → False)
+    (fun {d av _ _ _} hlt _ _ _ _ hrem_sub _ => by
+      have hnd : (full.drop d).Nodup := pairwise_lt_nodup (List.Pairwise.drop hfsort)
+      have hle := nodup_subset_length_le hnd hrem_sub
+      simp only [List.length_drop, hflen] at hle
+      omega)
+    (fun {d av uc pref _} hlt _ hpref huc _ hrem_sub _ => by
+      have hsplit : full = pref ++ full.drop d := by
+        rw [hpref]; exact (List.take_append_drop d full).symm
+      have hfilt : (full.filter isUpperV8).length =
+          uc + ((full.drop d).filter isUpperV8).length := by
+        conv_lhs => rw [hsplit, List.filter_append, List.length_append]
+        rw [huc]
+      have hnd : ((full.drop d).filter isUpperV8).Nodup :=
+        List.Nodup.filter _ (pairwise_lt_nodup (List.Pairwise.drop hfsort))
+      have hsub : ∀ x ∈ (full.drop d).filter isUpperV8, x ∈ av.filter isUpperV8 := by
         intro x hx
-        rcases List.getElem_of_mem hx with ⟨k, hk, hxk⟩
-        have hidx : d + 1 + k < full.length := by simp only [List.length_drop] at hk; omega
-        have hx_eq : full[d + 1 + k] = x := by
-          simpa [List.getElem_drop] using hxk
-        have hmem_av : x ∈ v :: rest := by
-          apply hrem_sub; rw [drop_head_eq (by omega)]; exact List.mem_cons_of_mem _ hx
-        have hlt_vx : v < x := by
-          rw [← hveq, ← hx_eq]
-          exact List.pairwise_iff_getElem.mp hfsort d (d + 1 + k) (by omega) hidx (by omega)
-        have hx_rest : x ∈ rest := by
-          rcases List.mem_cons.mp hmem_av with rfl | hr
-          · omega
+        rcases List.mem_filter.mp hx with ⟨hxm, hxu⟩
+        exact List.mem_filter.mpr ⟨hrem_sub x hxm, hxu⟩
+      have hle := nodup_subset_length_le hnd hsub
+      omega)
+    (fun {d _ _ pref _} hmir _ hpref _ _ _ _ => by
+      have hsplit : full = pref ++ full.drop d := by
+        rw [hpref]; exact (List.take_append_drop d full).symm
+      have htrue := mirPrunable_sound (suf := full.drop d) hmir
+      rw [← hsplit, hfmir] at htrue
+      cases htrue)
+    (fun {_ _ _ _ cur code} hacc _ _ _ _ _ hcur => by
+      let vm0 : VMState := ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩
+      have hinv0 : VMInv P vm0 := fun _ =>
+        ⟨(fun _ hk => by cases hk), Or.inl ⟨rfl, hcur, farkasValid_zero P⟩⟩
+      have hinv1 := runCode360S_sound hAdm code hinv0
+      unfold vmAccepted at hacc
+      cases hres : runCode360S vm0 code with
+      | mk ok active cur1 stack1 deps1 fAcc1 fCnt1 =>
+        rw [hres] at hacc hinv1
+        cases ok <;> cases active <;> cases stack1 <;> try cases hacc
+        rcases (hinv1 rfl).2 with ⟨hact, _, _⟩ | ⟨_, hm, _⟩
+        · exact Bool.noConfusion hact
+        · cases hm)
+    (fun {_ _ _ cur _} heq hbox _ _ _ _ _ hcur => by
+      have heq' : cur = unpackKey _ := stateEq_eq heq
+      rw [heq'] at hcur
+      exact boxCovered_sound hAdm hbox hcur)
+    (fun {_ _ _ _ _ _} hd9 hrun _ ih_chs _ hpref huc hav_sort hrem_sub hcur => by
+      have hcur1 := vmActiveClean_sound hAdm hcur hrun
+      exact ih_chs hd9 hpref huc hav_sort hrem_sub hcur1)
+    (fun {d _ _ _} hd _ _ _ hrem_sub _ => by
+      have hmem : full[d]'(by omega) ∈ full.drop d := by
+        rw [drop_head_eq (by omega)]; exact List.mem_cons_self ..
+      exact List.not_mem_nil (hrem_sub _ hmem))
+    (fun {d v uc rest pref cur} _ _ ih_head ih_tail hd hpref huc hav_sort hrem_sub hcur => by
+      rcases List.pairwise_cons.mp hav_sort with ⟨hv_lt, hrest_sort⟩
+      have hd_mem : full[d]'(by omega) ∈ v :: rest := by
+        apply hrem_sub; rw [drop_head_eq (by omega)]; exact List.mem_cons_self ..
+      rcases List.mem_cons.mp hd_mem with hveq | hvmem
+      · have hpref' : pref ++ [v] = full.take (d + 1) := by
+          rw [hpref, ← hveq, take_succ_eq (by omega)]
+        have huc' : uc + (if isUpperV8 v then 1 else 0) =
+            ((pref ++ [v]).filter isUpperV8).length := by
+          rw [huc, List.filter_append, List.length_append]
+          cases hup : isUpperV8 v <;> simp [hup]
+        have hav' : (rest.filter (isCompatV8 v)).Pairwise (· < ·) :=
+          List.Pairwise.filter _ hrest_sort
+        have hsub' : ∀ x ∈ full.drop (d + 1), x ∈ rest.filter (isCompatV8 v) := by
+          intro x hx
+          rcases List.getElem_of_mem hx with ⟨k, hk, hxk⟩
+          have hidx : d + 1 + k < full.length := by simp only [List.length_drop] at hk; omega
+          have hx_eq : full[d + 1 + k] = x := by
+            simpa [List.getElem_drop] using hxk
+          have hmem_av : x ∈ v :: rest := by
+            apply hrem_sub; rw [drop_head_eq (by omega)]; exact List.mem_cons_of_mem _ hx
+          have hlt_vx : v < x := by
+            rw [← hveq, ← hx_eq]
+            exact List.pairwise_iff_getElem.mp hfsort d (d + 1 + k) (by omega) hidx (by omega)
+          have hx_rest : x ∈ rest := by
+            rcases List.mem_cons.mp hmem_av with rfl | hr
+            · omega
+            · exact hr
+          have hcomp : isCompatV8 v x = true := by
+            rw [← hveq, ← hx_eq]
+            exact hfcomp d (d + 1 + k) (by omega) (by omega) hidx
+          exact List.mem_filter.mpr ⟨hx_rest, hcomp⟩
+        have hcur' : InState11T P (State11T.set cur (d + 2) (gridBCellV8 v)) := by
+          apply inState11T_set_slot hcur (by omega)
+          rw [← hveq]; exact hfbox d hd
+        exact ih_head (by omega) hpref' huc' hav' hsub' hcur'
+      · have hv_lt_d : v < full[d]'(by omega) := hv_lt _ hvmem
+        have hsub_rest : ∀ x ∈ full.drop d, x ∈ rest := by
+          intro x hx
+          rcases List.mem_cons.mp (hrem_sub x hx) with rfl | hr
+          · exfalso
+            rw [drop_head_eq (by omega)] at hx
+            rcases List.mem_cons.mp hx with hxv | hx'
+            · omega
+            · rcases List.getElem_of_mem hx' with ⟨k, hk, hxk⟩
+              have hidx : d + 1 + k < full.length := by simp only [List.length_drop] at hk; omega
+              have hlt_dx : full[d]'(by omega) < x := by
+                have hx_eq : full[d + 1 + k] = x := by simpa [List.getElem_drop] using hxk
+                rw [← hx_eq]
+                exact List.pairwise_iff_getElem.mp hfsort d (d + 1 + k) (by omega) hidx (by omega)
+              omega
           · exact hr
-        have hcomp : isCompatV8 v x = true := by
-          rw [← hveq, ← hx_eq]
-          exact hfcomp d (d + 1 + k) (by omega) (by omega) hidx
-        exact List.mem_filter.mpr ⟨hx_rest, hcomp⟩
-      have hcur' : InState11T P (State11T.set cur (d + 2) (gridBCellV8 v)) := by
-        apply inState11T_set_slot hcur (by omega)
-        rw [← hveq]; exact hfbox d hd
-      exact prefixCovered_sound_aux hAdm full hflen hfsort hfcomp hfup hfmir hfbox
-        hhead (by omega) hpref' huc' hav' hsub' hcur'
-    · -- Tail branch: full[d] ∈ rest (so v < full[d], hence v ∉ full.drop d)
-      have hv_lt_d : v < full[d]'(by omega) := hv_lt _ hvmem
-      have hsub_rest : ∀ x ∈ full.drop d, x ∈ rest := by
-        intro x hx
-        rcases List.mem_cons.mp (hrem_sub x hx) with rfl | hr
-        · exfalso
-          rw [drop_head_eq (by omega)] at hx
-          rcases List.mem_cons.mp hx with hxv | hx'
-          · omega
-          · rcases List.getElem_of_mem hx' with ⟨k, hk, hxk⟩
-            have hidx : d + 1 + k < full.length := by simp only [List.length_drop] at hk; omega
-            have hlt_dx : full[d]'(by omega) < x := by
-              have hx_eq : full[d + 1 + k] = x := by simpa [List.getElem_drop] using hxk
-              rw [← hx_eq]
-              exact List.pairwise_iff_getElem.mp hfsort d (d + 1 + k) (by omega) hidx (by omega)
-            omega
-        · exact hr
-      exact prefixChildrenCovered_sound_aux hAdm full hflen hfsort hfcomp hfup hfmir hfbox
-        htail hd hpref huc hrest_sort hsub_rest hcur
-end
+        exact ih_tail hd hpref huc hrest_sort hsub_rest hcur)
+    d av uc pref cur hcov hd hpref huc hav_sort hrem_sub hcur
 
 /-! ### Klein-4 (`D₂`) Symmetry & 28-Cell Grid B Covering for `Admissible11` -/
 

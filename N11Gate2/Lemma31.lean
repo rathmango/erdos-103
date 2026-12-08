@@ -49,6 +49,16 @@ public theorem frameIdeal_fb {fr : Frame10} (hd : (fr.fa, fr.fb) ∈ diamEdges) 
     rw [hmul, mul_div_cancel_right₀ _ hz]
   · ring
 
+private theorem distSq_frameIdeal_alg {u z dx dy vx vy : ℝ} (hz : z ≠ 0) (hv : vx ^ 2 + vy ^ 2 = z) :
+    (u * (dx * vx + dy * vy) / z) ^ 2 + (u * (dy * vx - dx * vy) / z) ^ 2 =
+      u ^ 2 / z * (dx ^ 2 + dy ^ 2) := by
+  have h1 : (dx * vx + dy * vy) ^ 2 + (dy * vx - dx * vy) ^ 2 = (dx ^ 2 + dy ^ 2) * (vx ^ 2 + vy ^ 2) := by
+    ring
+  rw [div_pow, div_pow, ← add_div, mul_pow, mul_pow, ← mul_add, h1, hv]
+  have hz2 : z ^ 2 = z * z := sq z
+  rw [hz2, ← mul_assoc, mul_div_mul_right _ _ hz]
+  ring
+
 public theorem distSq_frameIdeal {fr : Frame10} (hd : (fr.fa, fr.fb) ∈ diamEdges) (i j : Nat) :
     distSq (frameIdeal fr i) (frameIdeal fr j) =
       (U2 : ℝ) / z11 * distSq (corePtR i) (corePtR j) := by
@@ -59,9 +69,22 @@ public theorem distSq_frameIdeal {fr : Frame10} (hd : (fr.fa, fr.fb) ∈ diamEdg
   have hz : z11 ≠ 0 := ne_of_gt z11_pos
   unfold distSq frameIdeal; dsimp only
   rw [← U_sq_eq_U2]
-  field_simp [hz]
-  linear_combination (U : ℝ) ^ 2 *
-    (((corePtR i).1 - (corePtR j).1) ^ 2 + ((corePtR i).2 - (corePtR j).2) ^ 2) * hv
+  have hdx : (U : ℝ) * (((corePtR i).1 - (corePtR fr.fa).1) * ((corePtR fr.fb).1 - (corePtR fr.fa).1) +
+        ((corePtR i).2 - (corePtR fr.fa).2) * ((corePtR fr.fb).2 - (corePtR fr.fa).2)) / z11 -
+      (U : ℝ) * (((corePtR j).1 - (corePtR fr.fa).1) * ((corePtR fr.fb).1 - (corePtR fr.fa).1) +
+        ((corePtR j).2 - (corePtR fr.fa).2) * ((corePtR fr.fb).2 - (corePtR fr.fa).2)) / z11 =
+      (U : ℝ) * (((corePtR i).1 - (corePtR j).1) * ((corePtR fr.fb).1 - (corePtR fr.fa).1) +
+        ((corePtR i).2 - (corePtR j).2) * ((corePtR fr.fb).2 - (corePtR fr.fa).2)) / z11 := by
+    rw [← sub_div, ← mul_sub]; congr 2; ring
+  have hdy : (U : ℝ) * (((corePtR i).2 - (corePtR fr.fa).2) * ((corePtR fr.fb).1 - (corePtR fr.fa).1) -
+        ((corePtR i).1 - (corePtR fr.fa).1) * ((corePtR fr.fb).2 - (corePtR fr.fa).2)) / z11 -
+      (U : ℝ) * (((corePtR j).2 - (corePtR fr.fa).2) * ((corePtR fr.fb).1 - (corePtR fr.fa).1) -
+        ((corePtR j).1 - (corePtR fr.fa).1) * ((corePtR fr.fb).2 - (corePtR fr.fa).2)) / z11 =
+      (U : ℝ) * (((corePtR i).2 - (corePtR j).2) * ((corePtR fr.fb).1 - (corePtR fr.fa).1) -
+        ((corePtR i).1 - (corePtR j).1) * ((corePtR fr.fb).2 - (corePtR fr.fa).2)) / z11 := by
+    rw [← sub_div, ← mul_sub]; congr 2; ring
+  rw [hdx, hdy]
+  exact distSq_frameIdeal_alg hz hv
 
 public theorem frameIdeal_unit_edge {fr : Frame10} (hd : (fr.fa, fr.fb) ∈ diamEdges)
     {i j : Nat} (hu : (i, j) ∈ unitEdges) :
@@ -656,6 +679,32 @@ private theorem sum_range16_weighted_edges (fr : Frame10) (δ : Nat → ℝ × �
       split_ifs <;> ring
     rw [hstep, htl, sum_range16_single_edge fr δ hfa hfb hfab hδa hδb hhd.1 hhd.2.1 hhd.2.2 sgn]
 
+private theorem single_edge_ineq_scalar {qx qy cx cy dx dy sgn rad M : ℝ}
+    (hsgn : sgn = -1 ∨ sgn = 1) (hM0 : 0 ≤ M)
+    (hds : sgn * (2 * (qx * dx + qy * dy) + (dx ^ 2 + dy ^ 2)) ≤ 0)
+    (hdxM : |dx| ≤ 2 * M) (hdyM : |dy| ≤ 2 * M)
+    (hdxR : |dx| ≤ 2 * rad) (hdyR : |dy| ≤ 2 * rad)
+    (hex : |cx - qx| ≤ 2) (hey : |cy - qy| ≤ 2) :
+    sgn * 2 * (cx * dx + cy * dy) ≤ (16 + 8 * rad) * M := by
+  have hq : sgn * (2 * (qx * dx + qy * dy)) ≤ dx ^ 2 + dy ^ 2 := by
+    rcases hsgn with rfl | rfl <;> nlinarith [sq_nonneg dx, sq_nonneg dy]
+  have h1 : dx ^ 2 ≤ 4 * rad * M := by rw [← sq_abs dx]; nlinarith [abs_nonneg dx]
+  have h2 : dy ^ 2 ≤ 4 * rad * M := by rw [← sq_abs dy]; nlinarith [abs_nonneg dy]
+  have herr_x : |(cx - qx) * dx| ≤ 4 * M := by
+    rw [abs_mul]; nlinarith [abs_nonneg (cx - qx), abs_nonneg dx]
+  have herr_y : |(cy - qy) * dy| ≤ 4 * M := by
+    rw [abs_mul]; nlinarith [abs_nonneg (cy - qy), abs_nonneg dy]
+  have hdiff : |sgn * 2 * (cx * dx + cy * dy) - sgn * (2 * (qx * dx + qy * dy))| ≤ 16 * M := by
+    have heq : sgn * 2 * (cx * dx + cy * dy) - sgn * (2 * (qx * dx + qy * dy)) =
+        sgn * 2 * ((cx - qx) * dx + (cy - qy) * dy) := by ring
+    rw [heq, abs_mul, abs_mul]
+    have hsgn1 : |sgn| = 1 := by rcases hsgn with rfl | rfl <;> norm_num
+    rw [hsgn1, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have hsum := abs_add_le ((cx - qx) * dx) ((cy - qy) * dy)
+    linarith
+  rw [abs_le] at hdiff
+  linarith
+
 private theorem single_edge_ineq {qi qj qsi qsj ci cj : ℝ × ℝ} {sgn rad M : ℝ}
     (hsgn : sgn = -1 ∨ sgn = 1) (hM0 : 0 ≤ M) (_hrad0 : 0 ≤ rad)
     (hds : sgn * (distSq qi qj - distSq qsi qsj) ≤ 0)
@@ -668,74 +717,299 @@ private theorem single_edge_ineq {qi qj qsi qsj ci cj : ℝ × ℝ} {sgn rad M :
     sgn * 2 * ((ci.1 - cj.1) * ((qi.1 - qsi.1) - (qj.1 - qsj.1)) +
                (ci.2 - cj.2) * ((qi.2 - qsi.2) - (qj.2 - qsj.2))) ≤
       (16 + 8 * rad) * M := by
-  set dx := (qi.1 - qsi.1) - (qj.1 - qsj.1)
-  set dy := (qi.2 - qsi.2) - (qj.2 - qsj.2)
   have hexp : distSq qi qj - distSq qsi qsj =
-      2 * ((qsi.1 - qsj.1) * dx + (qsi.2 - qsj.2) * dy) + (dx ^ 2 + dy ^ 2) := by
-    unfold distSq; dsimp only [dx, dy]; ring
-  have hq : sgn * (2 * ((qsi.1 - qsj.1) * dx + (qsi.2 - qsj.2) * dy)) ≤ dx ^ 2 + dy ^ 2 := by
-    rw [hexp] at hds
-    rcases hsgn with rfl | rfl
-    · nlinarith [sq_nonneg dx, sq_nonneg dy]
-    · nlinarith [sq_nonneg dx, sq_nonneg dy]
-  have hdxM : |dx| ≤ 2 * M := by
-    calc |dx| ≤ |qi.1 - qsi.1| + |qj.1 - qsj.1| := abs_sub _ _
-      _ ≤ M + M := by linarith
-      _ = 2 * M := by ring
-  have hdyM : |dy| ≤ 2 * M := by
-    calc |dy| ≤ |qi.2 - qsi.2| + |qj.2 - qsj.2| := abs_sub _ _
-      _ ≤ M + M := by linarith
-      _ = 2 * M := by ring
-  have hdxR : |dx| ≤ 2 * rad := by
-    calc |dx| ≤ |qi.1 - qsi.1| + |qj.1 - qsj.1| := abs_sub _ _
-      _ ≤ rad + rad := by linarith
-      _ = 2 * rad := by ring
-  have hdyR : |dy| ≤ 2 * rad := by
-    calc |dy| ≤ |qi.2 - qsi.2| + |qj.2 - qsj.2| := abs_sub _ _
-      _ ≤ rad + rad := by linarith
-      _ = 2 * rad := by ring
-  have hquad : dx ^ 2 + dy ^ 2 ≤ 8 * rad * M := by
-    have h1 : dx ^ 2 ≤ 4 * rad * M := by
-      rw [← sq_abs dx]; nlinarith [abs_nonneg dx]
-    have h2 : dy ^ 2 ≤ 4 * rad * M := by
-      rw [← sq_abs dy]; nlinarith [abs_nonneg dy]
-    linarith
-  have hex : |(ci.1 - cj.1) - (qsi.1 - qsj.1)| ≤ 2 := by
-    have heq : (ci.1 - cj.1) - (qsi.1 - qsj.1) = (ci.1 - qsi.1) - (cj.1 - qsj.1) := by ring
-    rw [heq]
-    calc |(ci.1 - qsi.1) - (cj.1 - qsj.1)| ≤ |ci.1 - qsi.1| + |cj.1 - qsj.1| := abs_sub _ _
-      _ = |qsi.1 - ci.1| + |qsj.1 - cj.1| := by rw [abs_sub_comm, abs_sub_comm cj.1]
-      _ ≤ 2 := by linarith
-  have hey : |(ci.2 - cj.2) - (qsi.2 - qsj.2)| ≤ 2 := by
-    have heq : (ci.2 - cj.2) - (qsi.2 - qsj.2) = (ci.2 - qsi.2) - (cj.2 - qsj.2) := by ring
-    rw [heq]
-    calc |(ci.2 - qsi.2) - (cj.2 - qsj.2)| ≤ |ci.2 - qsi.2| + |cj.2 - qsj.2| := abs_sub _ _
-      _ = |qsi.2 - ci.2| + |qsj.2 - cj.2| := by rw [abs_sub_comm, abs_sub_comm cj.2]
-      _ ≤ 2 := by linarith
-  have herr_x : |((ci.1 - cj.1) - (qsi.1 - qsj.1)) * dx| ≤ 4 * M := by
-    rw [abs_mul]; nlinarith [abs_nonneg ((ci.1 - cj.1) - (qsi.1 - qsj.1)), abs_nonneg dx]
-  have herr_y : |((ci.2 - cj.2) - (qsi.2 - qsj.2)) * dy| ≤ 4 * M := by
-    rw [abs_mul]; nlinarith [abs_nonneg ((ci.2 - cj.2) - (qsi.2 - qsj.2)), abs_nonneg dy]
-  have hdiff : |sgn * 2 * ((ci.1 - cj.1) * dx + (ci.2 - cj.2) * dy) -
-      sgn * (2 * ((qsi.1 - qsj.1) * dx + (qsi.2 - qsj.2) * dy))| ≤ 16 * M := by
-    have heq : sgn * 2 * ((ci.1 - cj.1) * dx + (ci.2 - cj.2) * dy) -
-        sgn * (2 * ((qsi.1 - qsj.1) * dx + (qsi.2 - qsj.2) * dy)) =
-        sgn * 2 * (((ci.1 - cj.1) - (qsi.1 - qsj.1)) * dx +
-                   ((ci.2 - cj.2) - (qsi.2 - qsj.2)) * dy) := by ring
-    rw [heq, abs_mul, abs_mul]
-    have hsgn1 : |sgn| = 1 := by rcases hsgn with rfl | rfl <;> norm_num
-    rw [hsgn1, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    have hsum := abs_add_le (((ci.1 - cj.1) - (qsi.1 - qsj.1)) * dx)
-      (((ci.2 - cj.2) - (qsi.2 - qsj.2)) * dy)
-    linarith
-  rw [abs_le] at hdiff
-  linarith
+      2 * ((qsi.1 - qsj.1) * ((qi.1 - qsi.1) - (qj.1 - qsj.1)) +
+           (qsi.2 - qsj.2) * ((qi.2 - qsi.2) - (qj.2 - qsj.2))) +
+      (((qi.1 - qsi.1) - (qj.1 - qsj.1)) ^ 2 + ((qi.2 - qsi.2) - (qj.2 - qsj.2)) ^ 2) := by
+    unfold distSq; ring
+  rw [hexp] at hds
+  refine single_edge_ineq_scalar hsgn hM0 hds ?_ ?_ ?_ ?_ ?_ ?_
+  · linarith [abs_sub (qi.1 - qsi.1) (qj.1 - qsj.1)]
+  · linarith [abs_sub (qi.2 - qsi.2) (qj.2 - qsj.2)]
+  · linarith [abs_sub (qi.1 - qsi.1) (qj.1 - qsj.1)]
+  · linarith [abs_sub (qi.2 - qsi.2) (qj.2 - qsj.2)]
+  · have h1 : (ci.1 - cj.1) - (qsi.1 - qsj.1) = (ci.1 - qsi.1) - (cj.1 - qsj.1) := by ring
+    rw [h1]; linarith [abs_sub (ci.1 - qsi.1) (cj.1 - qsj.1), abs_sub_comm ci.1 qsi.1, abs_sub_comm cj.1 qsj.1]
+  · have h1 : (ci.2 - cj.2) - (qsi.2 - qsj.2) = (ci.2 - qsi.2) - (cj.2 - qsj.2) := by ring
+    rw [h1]; linarith [abs_sub (ci.2 - qsi.2) (cj.2 - qsj.2), abs_sub_comm ci.2 qsi.2, abs_sub_comm cj.2 qsj.2]
 
 private theorem exists_max_col (v : Fin 16 → ℝ) :
     ∃ c0 : Fin 16, ∀ c : Fin 16, |v c| ≤ |v c0| := by
   have hne : (Finset.univ : Finset (Fin 16)).Nonempty := ⟨⟨0, by decide⟩, Finset.mem_univ _⟩
   rcases Finset.exists_max_image Finset.univ (fun c => |v c|) hne with ⟨c0, _, hc0⟩
   exact ⟨c0, fun c => hc0 c (Finset.mem_univ c)⟩
+
+private theorem frameActiveEdges_eq_map (fa fb : Nat) :
+    frameActiveEdges fa fb =
+    (frameActiveEdgesB fa fb).map fun (ei, ej, b) => (ei, ej, if b then (1 : Int) else -1) := by
+  unfold frameActiveEdges frameActiveEdgesB
+  simp [List.map_append, List.map_map, Function.comp_def]
+
+private theorem listSumNat_eq_foldl (l : List Nat) (acc : Nat) :
+    listSumNat l acc = l.foldl (· + ·) acc := by
+  induction l generalizing acc with
+  | nil => rfl
+  | cons x xs ih => exact ih (Nat.add acc x)
+
+private theorem nat_ble_false_iff {a b : Nat} (h : Nat.ble a b = false) : b < a := by
+  by_contra hle
+  have h1 : a ≤ b := by omega
+  have h2 : Nat.ble a b = true := Nat.ble_eq.mpr h1
+  rw [h2] at h; cases h
+
+private theorem natAbsDiff_eq_int_natAbs (a b : Nat) :
+    natAbsDiff a b = Int.natAbs ((a : Int) - (b : Int)) := by
+  unfold natAbsDiff
+  cases h : Nat.ble a b
+  · have hlt : b < a := nat_ble_false_iff h
+    have hsub : ((a : Int) - (b : Int)) = ((Nat.sub a b : Nat) : Int) := by
+      rw [Nat.sub_eq]; omega
+    rw [hsub]; rfl
+  · have hle : a ≤ b := Nat.ble_eq.mp h
+    have hsub : ((a : Int) - (b : Int)) = -((Nat.sub b a : Nat) : Int) := by
+      rw [Nat.sub_eq]; omega
+    rw [hsub, Int.natAbs_neg]; rfl
+
+private theorem l31_nlt_eq_true {a b : Nat} (h : nlt a b = true) : a < b := by
+  unfold nlt at h
+  cases hble : Nat.ble b a
+  · exact nat_ble_false_iff hble
+  · rw [hble] at h; cases h
+
+private theorem l31ColSumNat_eq (fr : Frame10) (pt dAx : Nat) :
+    ∀ (ws : List Nat) (es : List (Nat × Nat × Bool)) (pos neg : Nat),
+    ((l31ColSumNat fr pt dAx ws es pos neg).1 : Int) -
+    ((l31ColSumNat fr pt dAx ws es pos neg).2 : Int) =
+    ((pos : Int) - (neg : Int)) +
+    (ws.zip (es.map fun (ei, ej, b) => (ei, ej, if b then (1 : Int) else -1))).foldl
+      (fun s (coeff, ei, ej, sgn) =>
+        if pt == ei || pt == ej then
+          let other := ei + ej - pt
+          let cp := frameCenterAt fr pt
+          let co := frameCenterAt fr other
+          let delta : Int :=
+            if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+          s + (coeff : Int) * sgn * 2 * delta
+        else s) (0 : Int)
+  | [], _, pos, neg => by simp [l31ColSumNat]
+  | _ :: _, [], pos, neg => by simp [l31ColSumNat]
+  | coeff :: ws, (ei, ej, isDiam) :: es, pos, neg => by
+    let fTerm : (Nat × Nat × Nat × Int) → Int := fun (c, a, b, sg) =>
+      if pt == a || pt == b then
+        let other := a + b - pt
+        let cp := frameCenterAt fr pt
+        let co := frameCenterAt fr other
+        let delta : Int :=
+          if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+        (c : Int) * sg * 2 * delta
+      else 0
+    have hfold_eq : ∀ (l : List (Nat × Nat × Nat × Int)) (init : Int),
+        l.foldl (fun s (c, a, b, sg) =>
+          if pt == a || pt == b then
+            let other := a + b - pt
+            let cp := frameCenterAt fr pt
+            let co := frameCenterAt fr other
+            let delta : Int :=
+              if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+            s + (c : Int) * sg * 2 * delta
+          else s) init = init + (l.map fTerm).sum := by
+      intro l init
+      have hf : (fun s (x : Nat × Nat × Nat × Int) =>
+          if pt == x.2.1 || pt == x.2.2.1 then
+            let other := x.2.1 + x.2.2.1 - pt
+            let cp := frameCenterAt fr pt
+            let co := frameCenterAt fr other
+            let delta : Int :=
+              if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+            s + (x.1 : Int) * x.2.2.2 * 2 * delta
+          else s) = (fun s x => s + fTerm x) := by
+        funext s ⟨c, a, b, sg⟩; dsimp only [fTerm]; split_ifs <;> ring
+      rw [hf, foldl_add_int]
+    rw [hfold_eq]
+    simp only [List.map_cons, List.zip_cons_cons, List.sum_cons, zero_add]
+    unfold l31ColSumNat
+    cases h1 : Nat.beq pt ei <;> cases h2 : Nat.beq pt ej
+    · have hb : (pt == ei || pt == ej) = false := by
+        change ((Nat.beq pt ei || Nat.beq pt ej) = false); rw [h1, h2]; rfl
+      have hft0 : fTerm (coeff, ei, ej, if isDiam then (1 : Int) else -1) = 0 := by
+        dsimp only [fTerm]; simp [hb]
+      simp only [h1, h2, hft0, zero_add]
+      rw [l31ColSumNat_eq fr pt dAx ws es pos neg, hfold_eq, zero_add]
+    all_goals
+      have hb : (pt == ei || pt == ej) = true := by
+        change ((Nat.beq pt ei || Nat.beq pt ej) = true); simp [h1, h2]
+      simp only [h1, h2]
+      have hdax_eq : ∀ b : Bool, Nat.beq dAx 0 = b → (dAx == 0) = b := fun _ h => h
+      cases hdax : Nat.beq dAx 0 <;> (
+        have hft : fTerm (coeff, ei, ej, if isDiam then (1 : Int) else -1) =
+            (coeff : Int) * (if isDiam then (1 : Int) else -1) * 2 *
+            (if dAx == 0 then ((frameCenterAt fr pt).x : Int) - ((frameCenterAt fr (ei + ej - pt)).x : Int)
+             else ((frameCenterAt fr pt).y : Int) - ((frameCenterAt fr (ei + ej - pt)).y : Int)) := by
+          dsimp only [fTerm]; simp only [hb, ↓reduceIte]
+        rw [hft, hdax_eq _ hdax]
+        simp only [Bool.false_eq_true, ↓reduceIte]
+        generalize hvp : (frameCenterAt fr pt).x = x1
+        generalize hvo : (frameCenterAt fr (Nat.sub (Nat.add ei ej) pt)).x = x2
+        generalize hvp2 : (frameCenterAt fr pt).y = y1
+        generalize hvo2 : (frameCenterAt fr (Nat.sub (Nat.add ei ej) pt)).y = y2
+        first
+        | (cases hble : Nat.ble x2 x1
+           · have hlt : x1 < x2 := nat_ble_false_iff hble
+             cases isDiam <;> (
+               simp only [Bool.false_eq_true, ↓reduceIte]
+               rw [l31ColSumNat_eq fr pt dAx ws es, hfold_eq, zero_add]
+               simp only [Nat.add_eq, Nat.mul_eq, Nat.sub_eq]
+               push_cast [Nat.cast_sub (le_of_lt hlt)]
+               ring)
+           · have hle : x2 ≤ x1 := Nat.ble_eq.mp hble
+             cases isDiam <;> (
+               simp only [Bool.false_eq_true, ↓reduceIte]
+               rw [l31ColSumNat_eq fr pt dAx ws es, hfold_eq, zero_add]
+               simp only [Nat.add_eq, Nat.mul_eq, Nat.sub_eq]
+               push_cast [Nat.cast_sub hle]
+               ring))
+        | (cases hble : Nat.ble y2 y1
+           · have hlt : y1 < y2 := nat_ble_false_iff hble
+             cases isDiam <;> (
+               simp only [Bool.false_eq_true, ↓reduceIte]
+               rw [l31ColSumNat_eq fr pt dAx ws es, hfold_eq, zero_add]
+               simp only [Nat.add_eq, Nat.mul_eq, Nat.sub_eq]
+               push_cast [Nat.cast_sub (le_of_lt hlt)]
+               ring)
+           · have hle : y2 ≤ y1 := Nat.ble_eq.mp hble
+             cases isDiam <;> (
+               simp only [Bool.false_eq_true, ↓reduceIte]
+               rw [l31ColSumNat_eq fr pt dAx ws es, hfold_eq, zero_add]
+               simp only [Nat.add_eq, Nat.mul_eq, Nat.sub_eq]
+               push_cast [Nat.cast_sub hle]
+               ring)))
+
+private theorem l31ColSumAbs_eq (fr : Frame10) (pt dAx : Nat) :
+    ∀ (ws : List Nat) (es : List (Nat × Nat × Bool)) (pos neg : Nat),
+    l31ColSumAbs fr pt dAx ws es pos neg =
+    natAbsDiff (l31ColSumNat fr pt dAx ws es pos neg).1
+               (l31ColSumNat fr pt dAx ws es pos neg).2
+  | [], _, _, _ => rfl
+  | _ :: _, [], _, _ => rfl
+  | coeff :: ws, (ei, ej, isDiam) :: es, pos, neg => by
+    unfold l31ColSumAbs l31ColSumNat
+    dsimp only
+    cases Nat.beq pt ei <;> cases Nat.beq pt ej <;> simp only
+    · exact l31ColSumAbs_eq fr pt dAx ws es pos neg
+    all_goals
+      cases Nat.ble _ _ <;> cases isDiam <;> simp only <;>
+        exact l31ColSumAbs_eq fr pt dAx ws es _ _
+
+private theorem l31ColResFast_eq (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (pt dAx k col : Nat) (w : List Nat) :
+    l31ColResFast fr edgesB pt dAx k col w =
+    let edges := edgesB.map fun (ei, ej, b) => (ei, ej, if b then (1 : Int) else -1)
+    let tot := (w.zip edges).foldl (fun s (coeff, ei, ej, sgn) =>
+      if pt == ei || pt == ej then
+        let other := ei + ej - pt
+        let cp := frameCenterAt fr pt
+        let co := frameCenterAt fr other
+        let delta : Int :=
+          if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+        s + (coeff : Int) * sgn * 2 * delta
+      else s) (0 : Int)
+    let target : Int := if col == k / 2 then (if k % 2 == 0 then 1 else -1) else 0
+    Int.natAbs (tot - (U : Int) * (WEIGHT_SCALE : Int) * target) := by
+  unfold l31ColResFast
+  dsimp only
+  have hdv2 : Nat.div k (nat_lit 2) = k / 2 := rfl
+  have hmd2 : Nat.mod k (nat_lit 2) = k % 2 := rfl
+  rw [hdv2, hmd2]
+  cases hc : Nat.beq col (k / 2)
+  · have hcf : (col == k / 2) = false := hc
+    simp only [hcf, Bool.false_eq_true, ↓reduceIte, mul_zero, sub_zero]
+    rw [l31ColSumAbs_eq, natAbsDiff_eq_int_natAbs, l31ColSumNat_eq]
+    simp
+  · have hct : (col == k / 2) = true := hc
+    simp only [hct, ↓reduceIte]
+    cases hm : Nat.beq (k % 2) 0
+    · have hmf : (k % 2 == 0) = false := hm
+      simp only [hmf, Bool.false_eq_true, ↓reduceIte]
+      rw [l31ColSumAbs_eq, natAbsDiff_eq_int_natAbs, l31ColSumNat_eq]
+      congr 1; simp only [Nat.mul_eq]; push_cast; ring
+    · have hmt : (k % 2 == 0) = true := hm
+      simp only [hmt, ↓reduceIte]
+      rw [l31ColSumAbs_eq, natAbsDiff_eq_int_natAbs, l31ColSumNat_eq]
+      congr 1; simp only [Nat.mul_eq]; push_cast; ring
+
+private theorem l31ColsResMoving_eq (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (moving : List Nat) (k : Nat) (w : List Nat) :
+    ∀ (rest : List Nat) (idx acc : Nat),
+    (∀ j, (hj : j < rest.length) → moving.getD (idx + j) 0 = rest[j]) →
+    l31ColsResMoving fr edgesB k w rest (2 * idx) acc =
+    ((List.range (2 * rest.length)).map (fun t => 2 * idx + t)).foldl
+      (fun a col => a + l31ColResFast fr edgesB (moving.getD (col / 2) 0) (col % 2) k col w) acc
+  | [], idx, acc, _ => by simp [l31ColsResMoving]
+  | pt :: rest, idx, acc, hget => by
+    unfold l31ColsResMoving
+    dsimp only
+    have hpt : moving.getD idx 0 = pt := by
+      have h0 := hget 0 (by simp)
+      simpa only [Nat.add_zero, List.getElem_cons_zero] using h0
+    have hrest : ∀ j, (hj : j < rest.length) → moving.getD ((idx + 1) + j) 0 = rest[j] := by
+      intro j hj
+      have h1 := hget (j + 1) (by simp; omega)
+      have heq : idx + (j + 1) = (idx + 1) + j := by omega
+      rwa [heq] at h1
+    have hcol2 : Nat.add (2 * idx) (nat_lit 2) = 2 * (idx + 1) := by
+      change 2 * idx + 2 = 2 * (idx + 1); omega
+    have hcol1 : Nat.add (2 * idx) (nat_lit 1) = 2 * idx + 1 := rfl
+    have hadd1 : Nat.add (Nat.add acc (l31ColResFast fr edgesB pt 0 k (2 * idx) w))
+        (l31ColResFast fr edgesB pt 1 k (2 * idx + 1) w) =
+        acc + l31ColResFast fr edgesB pt 0 k (2 * idx) w +
+          l31ColResFast fr edgesB pt 1 k (2 * idx + 1) w := rfl
+    change l31ColsResMoving fr edgesB k w rest (Nat.add (2 * idx) (nat_lit 2))
+      (Nat.add (Nat.add acc (l31ColResFast fr edgesB pt (nat_lit 0) k (2 * idx) w))
+        (l31ColResFast fr edgesB pt (nat_lit 1) k (Nat.add (2 * idx) (nat_lit 1)) w)) = _
+    rw [hcol1, hcol2, hadd1, l31ColsResMoving_eq fr edgesB moving k w rest (idx + 1) _ hrest]
+    have hrange : (List.range (2 * (pt :: rest).length)).map (fun t => 2 * idx + t) =
+        (2 * idx) :: (2 * idx + 1) ::
+          ((List.range (2 * rest.length)).map (fun t => 2 * (idx + 1) + t)) := by
+      apply List.ext_getElem
+      · simp; omega
+      · intro i h1 h2
+        cases i with
+        | zero => simp
+        | succ i1 =>
+          cases i1 with
+          | zero => simp
+          | succ i2 =>
+            simp only [List.getElem_map, List.getElem_range, List.getElem_cons_succ]
+            omega
+    rw [hrange, List.foldl_cons, List.foldl_cons]
+    have hd0 : (2 * idx) / 2 = idx := by omega
+    have hm0 : (2 * idx) % 2 = 0 := by omega
+    have hd1 : (2 * idx + 1) / 2 = idx := by omega
+    have hm1 : (2 * idx + 1) % 2 = 1 := by omega
+    rw [hd0, hm0, hd1, hm1, hpt]
+
+private theorem checkDirsListNat_get (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (moving : List Nat) : ∀ (start : Nat) (ws : List (List Nat)),
+    checkDirsListNat fr edgesB moving start ws = true →
+    ∀ (idx : Nat) (w : List Nat), ws[idx]? = some w →
+    checkLemma31DirNat fr edgesB moving (start + idx) w = true
+  | _, [], _, _, _, h => by cases h
+  | start, w0 :: ws, hok, idx, w, hget => by
+    change (match checkLemma31DirNat fr edgesB moving start w0 with
+      | false => false
+      | true => checkDirsListNat fr edgesB moving (Nat.add start (nat_lit 1)) ws) = true at hok
+    cases hc0 : checkLemma31DirNat fr edgesB moving start w0
+    · rw [hc0] at hok; cases hok
+    · rw [hc0] at hok
+      cases idx with
+      | zero =>
+        simp only [List.getElem?_cons_zero, Option.some.injEq] at hget
+        subst hget; simpa using hc0
+      | succ j =>
+        simp only [List.getElem?_cons_succ] at hget
+        have hrec := checkDirsListNat_get fr edgesB moving (Nat.add start 1) ws hok j w hget
+        have heq : Nat.add start 1 + j = start + (j + 1) := by rw [Nat.add_eq]; omega
+        rwa [heq] at hrec
 
 /-- Main universal Huang `Lemma 3.1` theorem:
 Any 11-point shifted configuration with `P 0 = (2U, 2U)`, `P 1 = (3U, 2U)`,
@@ -895,21 +1169,78 @@ public theorem localFramesRefuted_of_strict_sStar {sStar : ℝ} {P : Fin 11 → 
     let k : Nat := if 0 ≤ vCol c0 then 2 * c0.1 else 2 * c0.1 + 1
     have hk32 : k < 32 := by
       dsimp only [k]; split_ifs <;> omega
-    have hfw := List.all_eq_true.mp all_frame_weights_ok fIdx (List.mem_range.mpr hf6)
-    unfold checkFrame32Weights at hfw
+    have hfw := all_frame_weights_ok fIdx hf6
+    have hlit := frame_lit_eq fIdx hf6
+    rw [hfr] at hlit
+    unfold checkFrame32WeightsNat at hfw
     rw [hfr] at hfw; dsimp only at hfw
-    simp only [Bool.and_eq_true, beq_iff_eq] at hfw
-    rcases hfw with ⟨⟨⟨hed_len, hmv_len⟩, hws_len⟩, hall_k⟩
-    have hk_ok := List.all_eq_true.mp hall_k k (List.mem_range.mpr hk32)
+    rw [hlit.1, hlit.2] at hfw
+    have hband : ∀ a b : Bool, band a b = true → a = true ∧ b = true := by
+      intro a b h; cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | cases h
+    rcases hband _ _ hfw with ⟨hed_len_b, hfw1⟩
+    rcases hband _ _ hfw1 with ⟨hmv_len_b, hfw2⟩
+    rcases hband _ _ hfw2 with ⟨hws_len_b, hdirs_ok⟩
+    have hed_len : (frameActiveEdges fr.fa fr.fb).length = 17 := by
+      rw [frameActiveEdges_eq_map, List.length_map]
+      exact Nat.beq_eq.mp hed_len_b
+    have hmv_len : moving.length = 8 := Nat.beq_eq.mp hmv_len_b
+    have hws_len : (getFrameWeights fIdx).length = 32 := Nat.beq_eq.mp hws_len_b
     cases hw_get : (getFrameWeights fIdx)[k]? with
-    | none => rw [hw_get] at hk_ok; cases hk_ok
+    | none =>
+      have : k < (getFrameWeights fIdx).length := by omega
+      rw [List.getElem?_eq_getElem this] at hw_get; cases hw_get
     | some w =>
-      rw [hw_get] at hk_ok
-      unfold checkLemma31Dir at hk_ok
-      rcases Bool.and_eq_true_iff.mp hk_ok with ⟨hw_len_b, hbudget_dec⟩
-      have hw_len : w.length = 17 := beq_iff_eq.mp hw_len_b
-      have hbudget := of_decide_eq_true hbudget_dec
+      have hk_ok := checkDirsListNat_get fr (frameActiveEdgesB fr.fa fr.fb) moving 0
+        (getFrameWeights fIdx) hdirs_ok k w hw_get
+      simp only [Nat.zero_add] at hk_ok
+      unfold checkLemma31DirNat at hk_ok
+      rcases hband _ _ hk_ok with ⟨hw_len_b, hbudget_nlt⟩
+      have hw_len : w.length = 17 := Nat.beq_eq.mp hw_len_b
+      have hbudget_raw :
+          l31ColsResMoving fr (frameActiveEdgesB fr.fa fr.fb) k w moving 0 0 +
+          (16 + 8 * fr.rad) * listSumNat w 0 < U * WEIGHT_SCALE := by
+        have hlt := l31_nlt_eq_true hbudget_nlt
+        simpa [Nat.add_eq, Nat.mul_eq] using hlt
       set edges := frameActiveEdges fr.fa fr.fb
+      have hbudget :
+          (List.range 16).foldl (fun acc col =>
+            let pt := moving.getD (col / 2) 0
+            let dAx := col % 2
+            let tot := (w.zip edges).foldl (fun s (coeff, ei, ej, sgn) =>
+              if pt == ei || pt == ej then
+                let other := ei + ej - pt
+                let cp := frameCenterAt fr pt
+                let co := frameCenterAt fr other
+                let delta : Int :=
+                  if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+                s + (coeff : Int) * sgn * 2 * delta
+              else s) (0 : Int)
+            let target : Int := if col == k / 2 then (if k % 2 == 0 then 1 else -1) else 0
+            acc + (Int.natAbs (tot - (U : Int) * (WEIGHT_SCALE : Int) * target) : Nat)) 0 +
+          (16 + 8 * fr.rad) * w.foldl (· + ·) 0 < U * WEIGHT_SCALE := by
+        have hres_mv := l31ColsResMoving_eq fr (frameActiveEdgesB fr.fa fr.fb) moving k w moving 0 0
+          (fun j hj => by simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj])
+        simp only [Nat.mul_zero, Nat.zero_add, hmv_len, List.map_id'] at hres_mv
+        rw [hres_mv, listSumNat_eq_foldl] at hbudget_raw
+        have hfn : (fun a col => a + l31ColResFast fr (frameActiveEdgesB fr.fa fr.fb)
+              (moving.getD (col / 2) 0) (col % 2) k col w) =
+            (fun acc col =>
+              let pt := moving.getD (col / 2) 0
+              let dAx := col % 2
+              let tot := (w.zip edges).foldl (fun s (coeff, ei, ej, sgn) =>
+                if pt == ei || pt == ej then
+                  let other := ei + ej - pt
+                  let cp := frameCenterAt fr pt
+                  let co := frameCenterAt fr other
+                  let delta : Int :=
+                    if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
+                  s + (coeff : Int) * sgn * 2 * delta
+                else s) (0 : Int)
+              let target : Int := if col == k / 2 then (if k % 2 == 0 then 1 else -1) else 0
+              acc + (Int.natAbs (tot - (U : Int) * (WEIGHT_SCALE : Int) * target) : Nat)) := by
+          funext acc col
+          rw [l31ColResFast_eq, ← frameActiveEdges_eq_map]
+        rwa [hfn] at hbudget_raw
       -- Every edge in `edges` has valid endpoints < 10, ei ≠ ej, sgn ∈ {-1, 1}, and satisfies hds ≤ 0
       have hedges_prop : ∀ e ∈ edges,
           e.1 < 10 ∧ e.2.1 < 10 ∧ e.1 ≠ e.2.1 ∧ (e.2.2 = -1 ∨ e.2.2 = 1) ∧

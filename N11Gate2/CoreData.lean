@@ -1041,45 +1041,152 @@ public structure CoreBox where
       | none => false
       | some cc => checkFrameCoordPt fr.fa fr.fb i cx cy cc
 
--- Pure integer Huang Lemma 3.1 32-direction LP weight check (matching verify_frames_exact)
+-- Pure Core-10 Nat Huang Lemma 3.1 32-direction LP weight check (zero Int / zero List.foldl!)
 @[expose] public def frameActiveEdges (fa fb : Nat) : List (Nat × Nat × Int) :=
   (unitEdges.map fun (i, j) => (i, j, (-1 : Int))) ++
   ((diamEdges.filter fun (i, j) => !(i == fa && j == fb)).map fun (i, j) => (i, j, (1 : Int)))
 
+@[expose] public def frameActiveEdgesB (fa fb : Nat) : List (Nat × Nat × Bool) :=
+  (unitEdges.map fun (i, j) => (i, j, false)) ++
+  ((diamEdges.filter fun (i, j) => !(i == fa && j == fb)).map fun (i, j) => (i, j, true))
+
 @[expose] public def frameMovingPts (fa fb : Nat) : List Nat :=
   (List.range 10).filter fun j => !(j == fa || j == fb)
 
-@[expose] public def checkLemma31Dir (fr : Frame10) (edges : List (Nat × Nat × Int))
-    (moving : List Nat) (k : Nat) (w : List Nat) : Bool :=
-  let res := (List.range 16).foldl (fun acc col =>
-    let pt := moving.getD (col / 2) 0
-    let dAx := col % 2
-    let tot := (w.zip edges).foldl (fun s (coeff, ei, ej, sgn) =>
-      if pt == ei || pt == ej then
-        let other := ei + ej - pt
+@[expose] public def l31ColSumNat (fr : Frame10) (pt dAx : Nat) :
+    List Nat → List (Nat × Nat × Bool) → Nat → Nat → Nat × Nat
+  | [], _, pos, neg => (pos, neg)
+  | coeff :: ws, es, pos, neg =>
+    match es with
+    | [] => (pos, neg)
+    | (ei, ej, isDiam) :: es' =>
+      let hit := match Nat.beq pt ei with | true => true | false => Nat.beq pt ej
+      match hit with
+      | false => l31ColSumNat fr pt dAx ws es' pos neg
+      | true =>
+        let other := Nat.sub (Nat.add ei ej) pt
         let cp := frameCenterAt fr pt
         let co := frameCenterAt fr other
-        let delta : Int :=
-          if dAx == 0 then (cp.x : Int) - (co.x : Int) else (cp.y : Int) - (co.y : Int)
-        s + (coeff : Int) * sgn * 2 * delta
-      else s) (0 : Int)
-    let target : Int := if col == k / 2 then (if k % 2 == 0 then 1 else -1) else 0
-    acc + (Int.natAbs (tot - (U : Int) * (WEIGHT_SCALE : Int) * target) : Nat)) 0
-  let sumW := w.foldl (· + ·) 0
-  (w.length == 17) && (res + (16 + 8 * fr.rad) * sumW < U * WEIGHT_SCALE)
+        let vp := match Nat.beq dAx (nat_lit 0) with | true => cp.x | false => cp.y
+        let vo := match Nat.beq dAx (nat_lit 0) with | true => co.x | false => co.y
+        match Nat.ble vo vp with
+        | true =>
+          let term := Nat.mul (Nat.mul (nat_lit 2) coeff) (Nat.sub vp vo)
+          match isDiam with
+          | true => l31ColSumNat fr pt dAx ws es' (Nat.add pos term) neg
+          | false => l31ColSumNat fr pt dAx ws es' pos (Nat.add neg term)
+        | false =>
+          let term := Nat.mul (Nat.mul (nat_lit 2) coeff) (Nat.sub vo vp)
+          match isDiam with
+          | true => l31ColSumNat fr pt dAx ws es' pos (Nat.add neg term)
+          | false => l31ColSumNat fr pt dAx ws es' (Nat.add pos term) neg
 
-@[expose] public def checkFrame32Weights (fIdx : Nat) : Bool :=
+@[expose] public def frameEdgesBLit (fIdx : Nat) : List (Nat × Nat × Bool) :=
+  let u := [(0, 8, false), (1, 9, false), (2, 6, false), (2, 9, false), (3, 7, false),
+    (4, 5, false), (4, 8, false), (5, 7, false), (6, 7, false), (7, 8, false),
+    (7, 9, false), (8, 9, false)]
+  match fIdx with
+  | 0 => u ++ [(0, 6, true), (1, 3, true), (1, 4, true), (1, 5, true), (2, 4, true)]
+  | 1 => u ++ [(0, 3, true), (1, 3, true), (1, 4, true), (1, 5, true), (2, 4, true)]
+  | 2 => u ++ [(0, 3, true), (0, 6, true), (1, 4, true), (1, 5, true), (2, 4, true)]
+  | 3 => u ++ [(0, 3, true), (0, 6, true), (1, 3, true), (1, 5, true), (2, 4, true)]
+  | 4 => u ++ [(0, 3, true), (0, 6, true), (1, 3, true), (1, 4, true), (2, 4, true)]
+  | _ => u ++ [(0, 3, true), (0, 6, true), (1, 3, true), (1, 4, true), (1, 5, true)]
+
+@[expose] public def frameMovingLit (fIdx : Nat) : List Nat :=
+  match fIdx with
+  | 0 => [1, 2, 4, 5, 6, 7, 8, 9]
+  | 1 => [1, 2, 3, 4, 5, 7, 8, 9]
+  | 2 => [0, 2, 4, 5, 6, 7, 8, 9]
+  | 3 => [0, 2, 3, 5, 6, 7, 8, 9]
+  | 4 => [0, 2, 3, 4, 6, 7, 8, 9]
+  | _ => [0, 1, 3, 5, 6, 7, 8, 9]
+
+@[expose] public noncomputable def l31ColSumAbs (fr : Frame10) (pt dAx : Nat)
+    (ws : List Nat) (es : List (Nat × Nat × Bool)) (pos neg : Nat) : Nat :=
+  @List.rec Nat (fun _ => List (Nat × Nat × Bool) → Nat → Nat → Nat)
+    (fun _ p n => natAbsDiff p n)
+    (fun coeff _ ih es0 p n =>
+      match es0 with
+      | [] => natAbsDiff p n
+      | (ei, ej, isDiam) :: es' =>
+        let hit := match Nat.beq pt ei with | true => true | false => Nat.beq pt ej
+        match hit with
+        | false => ih es' p n
+        | true =>
+          let other := Nat.sub (Nat.add ei ej) pt
+          let cp := frameCenterAt fr pt
+          let co := frameCenterAt fr other
+          let vp := match Nat.beq dAx (nat_lit 0) with | true => cp.x | false => cp.y
+          let vo := match Nat.beq dAx (nat_lit 0) with | true => co.x | false => co.y
+          match Nat.ble vo vp with
+          | true =>
+            let term := Nat.mul (Nat.mul (nat_lit 2) coeff) (Nat.sub vp vo)
+            match isDiam with
+            | true => ih es' (Nat.add p term) n
+            | false => ih es' p (Nat.add n term)
+          | false =>
+            let term := Nat.mul (Nat.mul (nat_lit 2) coeff) (Nat.sub vo vp)
+            match isDiam with
+            | true => ih es' p (Nat.add n term)
+            | false => ih es' (Nat.add p term) n)
+    ws es pos neg
+
+@[expose] public noncomputable def l31ColResFast (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (pt dAx k col : Nat) (w : List Nat) : Nat :=
+  let uw := Nat.mul U WEIGHT_SCALE
+  match Nat.beq col (Nat.div k (nat_lit 2)) with
+  | false => l31ColSumAbs fr pt dAx w edgesB (nat_lit 0) (nat_lit 0)
+  | true =>
+    match Nat.beq (Nat.mod k (nat_lit 2)) (nat_lit 0) with
+    | true => l31ColSumAbs fr pt dAx w edgesB (nat_lit 0) uw
+    | false => l31ColSumAbs fr pt dAx w edgesB uw (nat_lit 0)
+
+@[expose] public noncomputable def l31ColsResMoving (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (k : Nat) (w : List Nat) (ms : List Nat) (col acc : Nat) : Nat :=
+  @List.rec Nat (fun _ => Nat → Nat → Nat)
+    (fun _ a => a)
+    (fun pt _ ih c a =>
+      let r0 := l31ColResFast fr edgesB pt (nat_lit 0) k c w
+      let r1 := l31ColResFast fr edgesB pt (nat_lit 1) k (Nat.add c (nat_lit 1)) w
+      ih (Nat.add c (nat_lit 2)) (Nat.add (Nat.add a r0) r1))
+    ms col acc
+
+@[expose] public noncomputable def listSumNat (xs : List Nat) (acc : Nat) : Nat :=
+  @List.rec Nat (fun _ => Nat → Nat)
+    (fun a => a)
+    (fun x _ ih a => ih (Nat.add a x))
+    xs acc
+
+@[expose] public noncomputable def checkLemma31DirNat (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (moving : List Nat) (k : Nat) (w : List Nat) : Bool :=
+  let res := l31ColsResMoving fr edgesB k w moving (nat_lit 0) (nat_lit 0)
+  let sumW := listSumNat w (nat_lit 0)
+  band (Nat.beq w.length (nat_lit 17))
+    (nlt (Nat.add res (Nat.mul (Nat.add (nat_lit 16) (Nat.mul (nat_lit 8) fr.rad)) sumW))
+         (Nat.mul U WEIGHT_SCALE))
+
+@[expose] public noncomputable def checkDirsListNat (fr : Frame10) (edgesB : List (Nat × Nat × Bool))
+    (moving : List Nat) (k : Nat) (ws : List (List Nat)) : Bool :=
+  @List.rec (List Nat) (fun _ => Nat → Bool)
+    (fun _ => true)
+    (fun w _ ih k0 =>
+      match checkLemma31DirNat fr edgesB moving k0 w with
+      | false => false
+      | true => ih (Nat.add k0 (nat_lit 1)))
+    ws k
+
+@[expose] public noncomputable def checkFrame32WeightsNat (fIdx : Nat) : Bool :=
   match getFrame fIdx with
   | none => false
   | some fr =>
-    let edges := frameActiveEdges fr.fa fr.fb
-    let moving := frameMovingPts fr.fa fr.fb
+    let edgesB := frameEdgesBLit fIdx
+    let moving := frameMovingLit fIdx
     let ws := getFrameWeights fIdx
-    (edges.length == 17) && (moving.length == 8) && (ws.length == 32) &&
-    (List.range 32).all fun k =>
-      match ws[k]? with
-      | none => false
-      | some w => checkLemma31Dir fr edges moving k w
+    band (Nat.beq edgesB.length (nat_lit 17))
+      (band (Nat.beq moving.length (nat_lit 8))
+        (band (Nat.beq ws.length (nat_lit 32))
+          (checkDirsListNat fr edgesB moving (nat_lit 0) ws)))
 
 @[expose] public def checkCoreBox10 (i : Nat) : Bool :=
   let b := coreBoxAt i
@@ -1145,7 +1252,237 @@ public theorem all_core_boxes_ok : (List.range 10).all checkCoreBox10 = true := 
 public theorem all_inactive_pairs_ok : checkAllInactivePairs = true := rfl
 public theorem all_frame_centers_bounds_ok : (List.range 6).all checkFrameCentersBounds = true := rfl
 public theorem all_frame_coords_ok : (List.range 6).all checkFrameCoords = true := rfl
-public theorem all_frame_weights_ok : (List.range 6).all checkFrame32Weights = true := rfl
+public theorem frame_lit_eq (fIdx : Nat) (hf : fIdx < 6) :
+    match getFrame fIdx with
+    | none => False
+    | some fr =>
+      frameEdgesBLit fIdx = frameActiveEdgesB fr.fa fr.fb ∧
+      frameMovingLit fIdx = frameMovingPts fr.fa fr.fb := by
+  match fIdx with
+  | 0 => exact ⟨rfl, rfl⟩
+  | 1 => exact ⟨rfl, rfl⟩
+  | 2 => exact ⟨rfl, rfl⟩
+  | 3 => exact ⟨rfl, rfl⟩
+  | 4 => exact ⟨rfl, rfl⟩
+  | 5 => exact ⟨rfl, rfl⟩
+  | n + 6 => exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 6 n) hf)
+
+@[expose] public noncomputable def checkFramePair (fIdx k : Nat) : Bool :=
+  match getFrame fIdx with
+  | none => false
+  | some fr =>
+    match (getFrameWeights fIdx).drop k with
+    | w0 :: w1 :: _ => checkDirsListNat fr (frameEdgesBLit fIdx) (frameMovingLit fIdx) k [w0, w1]
+    | _ => false
+
+private theorem checkDirsListNat_cons2 {fr : Frame10} {edgesB : List (Nat × Nat × Bool)}
+    {moving : List Nat} {k : Nat} {w0 w1 : List Nat} {ws : List (List Nat)}
+    (h2 : checkDirsListNat fr edgesB moving k [w0, w1] = true)
+    (hr : checkDirsListNat fr edgesB moving (Nat.add (Nat.add k (nat_lit 1)) (nat_lit 1)) ws = true) :
+    checkDirsListNat fr edgesB moving k (w0 :: w1 :: ws) = true := by
+  change (match checkLemma31DirNat fr edgesB moving k w0 with
+    | false => false
+    | true => match checkLemma31DirNat fr edgesB moving (Nat.add k (nat_lit 1)) w1 with
+      | false => false
+      | true => true) = true at h2
+  change (match checkLemma31DirNat fr edgesB moving k w0 with
+    | false => false
+    | true => match checkLemma31DirNat fr edgesB moving (Nat.add k (nat_lit 1)) w1 with
+      | false => false
+      | true => checkDirsListNat fr edgesB moving (Nat.add (Nat.add k (nat_lit 1)) (nat_lit 1)) ws) = true
+  cases h0 : checkLemma31DirNat fr edgesB moving k w0
+  · rw [h0] at h2; cases h2
+  · rw [h0] at h2
+    cases h1 : checkLemma31DirNat fr edgesB moving (Nat.add k (nat_lit 1)) w1
+    · rw [h1] at h2; cases h2
+    · exact hr
+
+private theorem checkDirs_step2 {fr : Frame10} {edgesB : List (Nat × Nat × Bool)}
+    {moving : List Nat} {ws : List (List Nat)} {k : Nat}
+    (hp : (match ws.drop k with
+      | w0 :: w1 :: _ => checkDirsListNat fr edgesB moving k [w0, w1]
+      | _ => false) = true)
+    (hr : checkDirsListNat fr edgesB moving (Nat.add (Nat.add k (nat_lit 1)) (nat_lit 1))
+      (ws.drop (k + 2)) = true) :
+    checkDirsListNat fr edgesB moving k (ws.drop k) = true := by
+  cases hd : ws.drop k with
+  | nil => rw [hd] at hp; cases hp
+  | cons w0 t1 =>
+    cases t1 with
+    | nil => rw [hd] at hp; cases hp
+    | cons w1 rest =>
+      rw [hd] at hp
+      have hd2 : ws.drop (k + 2) = rest := by
+        rw [← List.drop_drop, hd]; rfl
+      rw [hd2] at hr
+      exact checkDirsListNat_cons2 hp hr
+
+private theorem checkFrame32_of_16 (fIdx : Nat) {fr : Frame10}
+    (hfr : getFrame fIdx = some fr)
+    (h17 : Nat.beq (frameEdgesBLit fIdx).length (nat_lit 17) = true)
+    (h8 : Nat.beq (frameMovingLit fIdx).length (nat_lit 8) = true)
+    (h32 : Nat.beq (getFrameWeights fIdx).length (nat_lit 32) = true)
+    (hEnd : (getFrameWeights fIdx).drop 32 = [])
+    (p0 : checkFramePair fIdx 0 = true) (p2 : checkFramePair fIdx 2 = true)
+    (p4 : checkFramePair fIdx 4 = true) (p6 : checkFramePair fIdx 6 = true)
+    (p8 : checkFramePair fIdx 8 = true) (p10 : checkFramePair fIdx 10 = true)
+    (p12 : checkFramePair fIdx 12 = true) (p14 : checkFramePair fIdx 14 = true)
+    (p16 : checkFramePair fIdx 16 = true) (p18 : checkFramePair fIdx 18 = true)
+    (p20 : checkFramePair fIdx 20 = true) (p22 : checkFramePair fIdx 22 = true)
+    (p24 : checkFramePair fIdx 24 = true) (p26 : checkFramePair fIdx 26 = true)
+    (p28 : checkFramePair fIdx 28 = true) (p30 : checkFramePair fIdx 30 = true) :
+    checkFrame32WeightsNat fIdx = true := by
+  unfold checkFrame32WeightsNat
+  rw [hfr]; dsimp only
+  rw [h17, h8, h32]; dsimp only [band]
+  unfold checkFramePair at p0 p2 p4 p6 p8 p10 p12 p14 p16 p18 p20 p22 p24 p26 p28 p30
+  rw [hfr] at p0 p2 p4 p6 p8 p10 p12 p14 p16 p18 p20 p22 p24 p26 p28 p30
+  dsimp only at p0 p2 p4 p6 p8 p10 p12 p14 p16 p18 p20 p22 p24 p26 p28 p30
+  change checkDirsListNat fr (frameEdgesBLit fIdx) (frameMovingLit fIdx) 0
+    ((getFrameWeights fIdx).drop 0) = true
+  refine checkDirs_step2 p0 (checkDirs_step2 p2 (checkDirs_step2 p4 (checkDirs_step2 p6
+    (checkDirs_step2 p8 (checkDirs_step2 p10 (checkDirs_step2 p12 (checkDirs_step2 p14
+    (checkDirs_step2 p16 (checkDirs_step2 p18 (checkDirs_step2 p20 (checkDirs_step2 p22
+    (checkDirs_step2 p24 (checkDirs_step2 p26 (checkDirs_step2 p28 (checkDirs_step2 p30 ?_)
+    ))))))))))))))
+  rw [hEnd]; rfl
+
+private theorem fw0_0 : checkFramePair 0 0 = true := by decide
+private theorem fw0_2 : checkFramePair 0 2 = true := by decide
+private theorem fw0_4 : checkFramePair 0 4 = true := by decide
+private theorem fw0_6 : checkFramePair 0 6 = true := by decide
+private theorem fw0_8 : checkFramePair 0 8 = true := by decide
+private theorem fw0_10 : checkFramePair 0 10 = true := by decide
+private theorem fw0_12 : checkFramePair 0 12 = true := by decide
+private theorem fw0_14 : checkFramePair 0 14 = true := by decide
+private theorem fw0_16 : checkFramePair 0 16 = true := by decide
+private theorem fw0_18 : checkFramePair 0 18 = true := by decide
+private theorem fw0_20 : checkFramePair 0 20 = true := by decide
+private theorem fw0_22 : checkFramePair 0 22 = true := by decide
+private theorem fw0_24 : checkFramePair 0 24 = true := by decide
+private theorem fw0_26 : checkFramePair 0 26 = true := by decide
+private theorem fw0_28 : checkFramePair 0 28 = true := by decide
+private theorem fw0_30 : checkFramePair 0 30 = true := by decide
+
+private theorem fw1_0 : checkFramePair 1 0 = true := by decide
+private theorem fw1_2 : checkFramePair 1 2 = true := by decide
+private theorem fw1_4 : checkFramePair 1 4 = true := by decide
+private theorem fw1_6 : checkFramePair 1 6 = true := by decide
+private theorem fw1_8 : checkFramePair 1 8 = true := by decide
+private theorem fw1_10 : checkFramePair 1 10 = true := by decide
+private theorem fw1_12 : checkFramePair 1 12 = true := by decide
+private theorem fw1_14 : checkFramePair 1 14 = true := by decide
+private theorem fw1_16 : checkFramePair 1 16 = true := by decide
+private theorem fw1_18 : checkFramePair 1 18 = true := by decide
+private theorem fw1_20 : checkFramePair 1 20 = true := by decide
+private theorem fw1_22 : checkFramePair 1 22 = true := by decide
+private theorem fw1_24 : checkFramePair 1 24 = true := by decide
+private theorem fw1_26 : checkFramePair 1 26 = true := by decide
+private theorem fw1_28 : checkFramePair 1 28 = true := by decide
+private theorem fw1_30 : checkFramePair 1 30 = true := by decide
+
+private theorem fw2_0 : checkFramePair 2 0 = true := by decide
+private theorem fw2_2 : checkFramePair 2 2 = true := by decide
+private theorem fw2_4 : checkFramePair 2 4 = true := by decide
+private theorem fw2_6 : checkFramePair 2 6 = true := by decide
+private theorem fw2_8 : checkFramePair 2 8 = true := by decide
+private theorem fw2_10 : checkFramePair 2 10 = true := by decide
+private theorem fw2_12 : checkFramePair 2 12 = true := by decide
+private theorem fw2_14 : checkFramePair 2 14 = true := by decide
+private theorem fw2_16 : checkFramePair 2 16 = true := by decide
+private theorem fw2_18 : checkFramePair 2 18 = true := by decide
+private theorem fw2_20 : checkFramePair 2 20 = true := by decide
+private theorem fw2_22 : checkFramePair 2 22 = true := by decide
+private theorem fw2_24 : checkFramePair 2 24 = true := by decide
+private theorem fw2_26 : checkFramePair 2 26 = true := by decide
+private theorem fw2_28 : checkFramePair 2 28 = true := by decide
+private theorem fw2_30 : checkFramePair 2 30 = true := by decide
+
+private theorem fw3_0 : checkFramePair 3 0 = true := by decide
+private theorem fw3_2 : checkFramePair 3 2 = true := by decide
+private theorem fw3_4 : checkFramePair 3 4 = true := by decide
+private theorem fw3_6 : checkFramePair 3 6 = true := by decide
+private theorem fw3_8 : checkFramePair 3 8 = true := by decide
+private theorem fw3_10 : checkFramePair 3 10 = true := by decide
+private theorem fw3_12 : checkFramePair 3 12 = true := by decide
+private theorem fw3_14 : checkFramePair 3 14 = true := by decide
+private theorem fw3_16 : checkFramePair 3 16 = true := by decide
+private theorem fw3_18 : checkFramePair 3 18 = true := by decide
+private theorem fw3_20 : checkFramePair 3 20 = true := by decide
+private theorem fw3_22 : checkFramePair 3 22 = true := by decide
+private theorem fw3_24 : checkFramePair 3 24 = true := by decide
+private theorem fw3_26 : checkFramePair 3 26 = true := by decide
+private theorem fw3_28 : checkFramePair 3 28 = true := by decide
+private theorem fw3_30 : checkFramePair 3 30 = true := by decide
+
+private theorem fw4_0 : checkFramePair 4 0 = true := by decide
+private theorem fw4_2 : checkFramePair 4 2 = true := by decide
+private theorem fw4_4 : checkFramePair 4 4 = true := by decide
+private theorem fw4_6 : checkFramePair 4 6 = true := by decide
+private theorem fw4_8 : checkFramePair 4 8 = true := by decide
+private theorem fw4_10 : checkFramePair 4 10 = true := by decide
+private theorem fw4_12 : checkFramePair 4 12 = true := by decide
+private theorem fw4_14 : checkFramePair 4 14 = true := by decide
+private theorem fw4_16 : checkFramePair 4 16 = true := by decide
+private theorem fw4_18 : checkFramePair 4 18 = true := by decide
+private theorem fw4_20 : checkFramePair 4 20 = true := by decide
+private theorem fw4_22 : checkFramePair 4 22 = true := by decide
+private theorem fw4_24 : checkFramePair 4 24 = true := by decide
+private theorem fw4_26 : checkFramePair 4 26 = true := by decide
+private theorem fw4_28 : checkFramePair 4 28 = true := by decide
+private theorem fw4_30 : checkFramePair 4 30 = true := by decide
+
+private theorem fw5_0 : checkFramePair 5 0 = true := by decide
+private theorem fw5_2 : checkFramePair 5 2 = true := by decide
+private theorem fw5_4 : checkFramePair 5 4 = true := by decide
+private theorem fw5_6 : checkFramePair 5 6 = true := by decide
+private theorem fw5_8 : checkFramePair 5 8 = true := by decide
+private theorem fw5_10 : checkFramePair 5 10 = true := by decide
+private theorem fw5_12 : checkFramePair 5 12 = true := by decide
+private theorem fw5_14 : checkFramePair 5 14 = true := by decide
+private theorem fw5_16 : checkFramePair 5 16 = true := by decide
+private theorem fw5_18 : checkFramePair 5 18 = true := by decide
+private theorem fw5_20 : checkFramePair 5 20 = true := by decide
+private theorem fw5_22 : checkFramePair 5 22 = true := by decide
+private theorem fw5_24 : checkFramePair 5 24 = true := by decide
+private theorem fw5_26 : checkFramePair 5 26 = true := by decide
+private theorem fw5_28 : checkFramePair 5 28 = true := by decide
+private theorem fw5_30 : checkFramePair 5 30 = true := by decide
+
+public theorem frame_weights_ok_0 : checkFrame32WeightsNat 0 = true :=
+  checkFrame32_of_16 0 rfl rfl rfl rfl rfl fw0_0 fw0_2 fw0_4 fw0_6 fw0_8 fw0_10 fw0_12 fw0_14
+    fw0_16 fw0_18 fw0_20 fw0_22 fw0_24 fw0_26 fw0_28 fw0_30
+
+public theorem frame_weights_ok_1 : checkFrame32WeightsNat 1 = true :=
+  checkFrame32_of_16 1 rfl rfl rfl rfl rfl fw1_0 fw1_2 fw1_4 fw1_6 fw1_8 fw1_10 fw1_12 fw1_14
+    fw1_16 fw1_18 fw1_20 fw1_22 fw1_24 fw1_26 fw1_28 fw1_30
+
+public theorem frame_weights_ok_2 : checkFrame32WeightsNat 2 = true :=
+  checkFrame32_of_16 2 rfl rfl rfl rfl rfl fw2_0 fw2_2 fw2_4 fw2_6 fw2_8 fw2_10 fw2_12 fw2_14
+    fw2_16 fw2_18 fw2_20 fw2_22 fw2_24 fw2_26 fw2_28 fw2_30
+
+public theorem frame_weights_ok_3 : checkFrame32WeightsNat 3 = true :=
+  checkFrame32_of_16 3 rfl rfl rfl rfl rfl fw3_0 fw3_2 fw3_4 fw3_6 fw3_8 fw3_10 fw3_12 fw3_14
+    fw3_16 fw3_18 fw3_20 fw3_22 fw3_24 fw3_26 fw3_28 fw3_30
+
+public theorem frame_weights_ok_4 : checkFrame32WeightsNat 4 = true :=
+  checkFrame32_of_16 4 rfl rfl rfl rfl rfl fw4_0 fw4_2 fw4_4 fw4_6 fw4_8 fw4_10 fw4_12 fw4_14
+    fw4_16 fw4_18 fw4_20 fw4_22 fw4_24 fw4_26 fw4_28 fw4_30
+
+public theorem frame_weights_ok_5 : checkFrame32WeightsNat 5 = true :=
+  checkFrame32_of_16 5 rfl rfl rfl rfl rfl fw5_0 fw5_2 fw5_4 fw5_6 fw5_8 fw5_10 fw5_12 fw5_14
+    fw5_16 fw5_18 fw5_20 fw5_22 fw5_24 fw5_26 fw5_28 fw5_30
+
+public theorem all_frame_weights_ok (fIdx : Nat) (hf : fIdx < 6) :
+    checkFrame32WeightsNat fIdx = true := by
+  match fIdx with
+  | 0 => exact frame_weights_ok_0
+  | 1 => exact frame_weights_ok_1
+  | 2 => exact frame_weights_ok_2
+  | 3 => exact frame_weights_ok_3
+  | 4 => exact frame_weights_ok_4
+  | 5 => exact frame_weights_ok_5
+  | n + 6 => exact False.elim (Nat.not_lt_of_ge (Nat.le_add_left 6 n) hf)
 
 end
 

@@ -1,0 +1,2993 @@
+module
+
+public import N11Gate2.GridBData
+public import N11Gate2.G2C4L19
+public import N11Gate2.G2C4L20
+public import N11Gate2.G2C4L21
+public import N11Gate2.G2C4L22
+public import N11Gate2.G2C4P0
+public import N11Gate2.G2C4P1
+public import N11Gate2.G2C4P10
+public import N11Gate2.G2C4P11
+public import N11Gate2.G2C4P12
+public import N11Gate2.G2C4P13
+public import N11Gate2.G2C4P14
+public import N11Gate2.G2C4P15
+public import N11Gate2.G2C4P16
+public import N11Gate2.G2C4P17
+public import N11Gate2.G2C4P18
+public import N11Gate2.G2C4P19
+public import N11Gate2.G2C4P2
+public import N11Gate2.G2C4P20
+public import N11Gate2.G2C4P21
+public import N11Gate2.G2C4P22
+public import N11Gate2.G2C4P23
+public import N11Gate2.G2C4P24
+public import N11Gate2.G2C4P25
+public import N11Gate2.G2C4P26
+public import N11Gate2.G2C4P27
+public import N11Gate2.G2C4P28
+public import N11Gate2.G2C4P29
+public import N11Gate2.G2C4P3
+public import N11Gate2.G2C4P30
+public import N11Gate2.G2C4P31
+public import N11Gate2.G2C4P32
+public import N11Gate2.G2C4P33
+public import N11Gate2.G2C4P34
+public import N11Gate2.G2C4P35
+public import N11Gate2.G2C4P4
+public import N11Gate2.G2C4P5
+public import N11Gate2.G2C4P6
+public import N11Gate2.G2C4P7
+public import N11Gate2.G2C4P8
+public import N11Gate2.G2C4P9
+
+/-! Gate 2A.2 Real Unified Cell `v0 = 4` (`PrefixCovered` Certificate, `W_max <= 700`). -/
+
+namespace N11Gate2
+
+public section
+
+@[expose] public def availCell4G2 : List Nat :=
+  ((List.range 28).drop 5).filter (isCompatV8 4)
+
+@[expose] public def stateCell4G2 : State11T :=
+  State11T.set initPrefixState 2 (gridBCellV8 4)
+
+private def g2c4r_st_0 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_1 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000055000004e000006000000580000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_2 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005000000480000055000004e000005cc665c580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_3 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e0000050000004bea96155000004e000005cc665c5800000545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000055000004e0000058000005000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_3 :
+    PrefixCovered 4 [8, 9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 5, 6, 7] g2c4r_st_3 :=
+  (verifyPrefix_covered 4 [8, 9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 5, 6, 7] g2c4r_st_3
+    (.prunedProp
+      (.blk1 (nat_lit
+        0x8ab0000022c3ef61a8)))
+    []
+    [] rfl
+    BoxListCovered.nil).1
+
+private def g2c4r_st_4 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e0000050000004bea96155000004e000005cc665c5800000545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e00000470000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_4 :
+    PrefixCovered 4 [9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 5, 6, 8] g2c4r_st_4 :=
+  (verifyPrefix_covered 4 [9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 5, 6, 8] g2c4r_st_4
+    (.prunedProp
+      (.big1
+        (hex_pack![
+          "48b000004b77bc58900000067dc67c090000002bb08aba90000002bb08aa9280000018b8f27028000001148bff",
+          "a10000002762c42210000001148bfe920000002762c43120000004d025f989000000692828c0900000029db5a3",
+          "a900000029db5a2928000000a3eaef02800000263e22a21000000263e22b120000004f0642d890000006bbf858",
+          "0900000025f9493a900000025f94929280000024b17aa2100000024b17ab120000006c8bec80900000024b66ab",
+          "a900000024b66aa928000007c289d00a8000001f1f723828"
+        ])))
+    []
+    [] rfl
+    BoxListCovered.nil).1
+
+private def g2c4r_st_5 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e0000050000004bea96155000004e000005cc665c5800000545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e00000470000060000005800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_6 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e0000050000004bea96155000005070a115b744025800000545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a00000000000004e000004700000580000050000004c573b747c7dc85f0a2745800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_6 :
+    PrefixCovered 5 [20, 21, 22, 23, 24, 25, 26, 27]
+      5 [4, 5, 6, 9, 13] g2c4r_st_6 :=
+  (verifyPrefix_covered 5 [20, 21, 22, 23, 24, 25, 26, 27]
+    5 [4, 5, 6, 9, 13] g2c4r_st_6
+    (.branch
+      (.big1
+        (hex_pack![
+          "27e7b633280000027e7b622b00000023fea4ba980000023fea4a9a800000258db938a8000007a66a7d02800000",
+          "68e3a150180000027de2fb3280000027de2fa2b00000023ebaffa980000023ebafe9a80000025717878a800000",
+          "7a806c502800000695a2690180000027b27073280000027b27062b0000002395bafa98000002395bae9a800000",
+          "251cd438a8000007af3695028000006b02bc9018000002731efb328000002731efa2b00000022a3127a9800000",
+          "2398a5f8a800000251071b32800000251071a2b0"
+        ]))
+      [
+      (.prunedProp
+        (.blk1 (nat_lit
+          0x6e3000002404fc7a98000002404fc69a8000002593d678a8000007a5dffd0280000068c28c5018))),
+      (.prunedProp
+        (.big1
+          (hex_pack![
+            "6e3000003df7bd9138000002404fc7a98000002404fc69a8000002593d678a8000007a5dffd0280000068c28c5",
+            "018"
+          ]))),
+      (.prunedProp
+        (.big1
+          (hex_pack![
+            "2ab00000264fb769a800000167867f1a800000292852f8a80000009170a60a8000007a5b7f10280000068b7669",
+            "0180000024065c3a980000024065c29a8000000eb7a4b1a8000002595dff8a8000007a5c1f10280000068b9cc5",
+            "018000006ed9ebdb98000001f1f7228380000027eae3b3280000027eae3a2b0000002404fc7a98000002404fc6",
+            "9a8000002593d678a8000007a5dffd0280000068c28c5018"
+          ]))),
+      (.branch
+        (.big1
+          (hex_pack![
+            "27ebdf33280000027ebdf22b0000002406f33a98000002406f329a80000025967e38a8000007a5b50d02800000",
+            "68b698d0180000027ebdaf3280000027ebdae2b0000002406eaba98000002406eaa9a80000025967638a800000",
+            "7a5b5c50280000068b6c510180000027ebce33280000027ebce22b0000002406d13a98000002406d129a800000",
+            "259650b8a8000007a5b7f10280000068b76690180000027eb93b3280000027eb93a2b00000024065c3a9800000",
+            "24065c29a8000002595dff8a8000007a5c1f10280000068b9cc5018000006d353f0938000005dc636113800000",
+            "1f1f7228b8000007ce66410380000027eae3b3280000027eae3a2b0000002404fc7a98000002404fc69a800000",
+            "2593d678a8000007a5dffd0280000068c28c5018"
+          ]))
+        [
+        (.branch
+          (.big1
+            (hex_pack![
+              "68b6891018000007bef7b09c00000027ebe073280000027ebe062b0000002406f5ba98000002406f5a9a800000",
+              "259681b8a8000007a5b4d50280000068b68950180000027ebe033280000027ebe022b0000002406f57a9800000",
+              "2406f569a80000025968178a8000007a5b4d90280000068b68a10180000027ebdff3280000027ebdfe2b000000",
+              "2406f4fa98000002406f4e9a800000259680f8a8000007a5b4e50280000068b68d1018"
+            ]))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x284cc93048000001f1f722cc0000001f1f723c480000022c3ef7048))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "68b0000014fe81b9200000025ee7b31200000077df559ba00000064330a9b900000054473b4390000002856c02",
+                  "8b80000026c926b5380000026c926a3d0000007f9f34c9d0000006a18f209380000059959f913800000236cee6",
+                  "8b80000026194134500000024d70c75380000024d70c63d00000080000009d0"
+                ]))),
+            .leaf
+            ]),
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "f2b000007d42aa49c800000625519c93800000541b24913800000287d4028b80000026b5837a980000026b5836",
+                "9a8000002a1198f218000002a1198e1a00000024bd0b2210000000d125f39200000024bd0b3120000000fb4d6a",
+                "c480000024b7da34480000028ecac74b80000028ecac63c8000007f001149c80000074d9f089c00000078a2955",
+                "ba00000065d3d01b900000055796d03900000065d3d009380000055796d11380000027477ee8b8000002447d12",
+                "4c0000002447d134480000026c926b4b80000026c926a3c8000007f9f34c9c8000007782d9c9c0000006a18f20",
+                "9380000059959f913800000236cee68b8000002401a9e4c0000002401a9f4480000024d70c74b80000024d70c6",
+                "3c80000080000009c8"
+              ]))),
+          .prunedCount
+          ]),
+        (.branch
+          (.big1
+            (hex_pack![
+              "68b68910180000027ebe073280000027ebe062b0000002406f5ba98000002406f5a9a800000259681b8a800000",
+              "7a5b4d50280000068b68950180000027ebe033280000027ebe022b0000002406f57a98000002406f569a800000",
+              "25968178a8000007a5b4d90280000068b68a10180000022c3ef70400000027ebdff3280000027ebdfe2b000000",
+              "2406f4fa98000002406f4e9a800000259680f8a8000007a5b4e50280000068b68d1018"
+            ]))
+          [
+          (.branch
+            (.big1
+              (hex_pack![
+                "27e23d34b80000027e23d23c8000007e96e449c800000680c425b9000000576a64c39000000680c42493800000",
+                "576a64d1380000025805c68b8000001f5ffabb20000001f5ffaaa300000022c3ef71200000027c97134b800000",
+                "27c97123c8000007eb47749c800000683d4bdb9000000579a10439000000683d4bc93800000579a10513800000",
+                "2553b468b8000001e0db03b20000001e0db02a300000022c3ef7120000002784d174b8000002784d163c800000",
+                "7f001149c80000068c20b1b9000000581f49c3900000068c20b093800000581f49d1380000024d5f368b800000",
+                "26c926b4b80000026c926a3c8000007f9f34c9c8000006a18f209380000059959f913800000236cee68b800000",
+                "24d70c74b80000024d70c63c80000080000009c8"
+              ]))
+            [
+            (.prunedProp
+              (.big4
+                (hex_pack![
+                  "242efab1200000026d8fded480000026d8fdfcd00000022c3ef6540000002a02f360d0000002a747bf4b800000",
+                  "2a747be3c8000007e345609c80000078f0879ba000000667b9e9b9000000560202439000000667b9e893800000",
+                  "56020251380000026cc4668b800000200b987b2000000200b986a300000022c3ef71200000025d3e0ed4800000",
+                  "25d3e0fcd00000022c3ef654000000284cbf60d00000029ec8af4b80000029ec8ae3c8000007e87ff49c800000",
+                  "67f4111b900000057532cc3900000067f41109380000057532cd1380000025960c28b8000001ffcf8fb2000000",
+                  "1ffcf8ea300000022c3ef71200000021bbd86d480000021bbd87cd00000022c3ef65400000022c3ef745000000",
+                  "22c3ef60d00000027eb28f4b80000027eb28e3c8000007e8bf5c9c80000067fa795b900000057594e039000000",
+                  "67fa7949380000057594e11380000025905368b8000001fd3febb20000001fd3feaa300000022c3ef7120"
+                ])
+                (hex_pack![
+                  "48b0000076fbda5ba000000633ad19b900000055194f839000000279d6128b8000002b31f8e1a00000024ce286",
+                  "210000000e4fe679200000024ce287120000005192a9581800000676e6c1018000002b6cfb74b8000002b6cfb6",
+                  "3c8000007cf1f989c8000007876599ba0000006492251b9000000558efe439000000649225093800000558efe5",
+                  "1380000027342168b80000025d1407a980000025d14069a80000029562832180000029562821a0000002487066",
+                  "210000000b266a392000000248706712000000271aacad4800000271aacbcd000000244dba3450000002a789b6",
+                  "0d0000001a49b8bcc0000002aa71974b8000002aa71963c8000007de0ac89c80000078c1121ba00000064feb61",
+                  "b900000055adce83900000064feb609380000055adce91380000027186768b800000240ae63b2000000240ae62",
+                  "a3000000242efaa210000000704783920"
+                ])
+                (nat_lit 0)
+                (nat_lit 0)))
+            ]),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      (.branch
+        (.big1
+          (hex_pack![
+            "27ebdf33280000027ebdf22b0000002406f33a98000002406f329a80000025967e38a8000007a5b50d02800000",
+            "68b698d0180000027ebdaf3280000027ebdae2b0000002406eaba98000002406eaa9a80000025967638a800000",
+            "7a5b5c50280000068b6c510180000027ebce33280000027ebce22b0000002406d13a98000002406d129a800000",
+            "259650b8a8000007a5b7f10280000068b76690180000027eb93b3280000027eb93a2b00000024065c3a9800000",
+            "24065c29a8000002595dff8a8000007a5c1f10280000068b9cc50180000027eae3b3280000027eae3a2b000000",
+            "2404fc7a98000002404fc69a8000002593d678a8000007a5dffd0280000068c28c5018"
+          ]))
+        [
+        (.branch
+          (.big1
+            (hex_pack![
+              "284cc93040000001f1f723bc000000284cc8f040000007bef7b09b8000002406f5ba98000002406f5a9a800000",
+              "259681b8a8000007a5b4d50280000068b6895018000001f1f723bc000000284cc87040000007bef7b09b800000",
+              "27ebe033280000027ebe022b0000002406f57a98000002406f569a80000025968178a8000007a5b4d902800000",
+              "68b68a1018000001f1f722c38000001f1f723bc00000022c3ef7040000007bef7b09b80000027ebdff32800000",
+              "27ebdfe2b0000002406f4fa98000002406f4e9a800000259680f8a8000007a5b4e50280000068b68d1018"
+            ]))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x291512b040000001f1f723bc0000007a32d649b80000026194124b80000026194133c80000080000009c8))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b000002b04b4a0d0000002ac26d3bc0000002acfeef04000000795f8049b8000002a77687cd000000299782",
+                  "e54000000299782f45000000299782e0d00000028a6e824b80000028a6e833c80000023f1ccac380000023f1cc",
+                  "bbc000000262ce3ad4800000262ce3bcd00000022c3ef65400000022c3ef74500000022c3ef60d0"
+                ])))
+            ]),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_1312
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_1312 (
+        BoxListCovered.nil)
+    )).1
+
+private def g2c4r_ps_5 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e0000050000004bea96155000005070a115b744025800000545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004c573b747c7dc85f0a2745800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_5 :
+    PrefixCovered 4 [10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 5, 6, 9] g2c4r_st_5 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_5) (code :=
+    (.big1
+      (hex_pack![
+        "6dd10090180000022a3127a980000022a31269a8000007c289d1028000006e2ed890180000022055b3a9800000",
+        "22055b29a8000001f1f7238a8000007ce6641028"
+      ]))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p0_cov) (
+    PrefixChildrenCovered.cons (g2c4_p1_cov) (
+    PrefixChildrenCovered.cons (g2c4_p2_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_6) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))
+
+private def g2c4r_ps_2 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e0000050000004bea96155000004e000005cc665c5800000545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_2 :
+    PrefixCovered 3 [7, 8, 9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 5, 6] g2c4r_st_2 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_2) (code :=
+    (.blk1 (nat_lit
+      0x516bcfd8900000022c3ef62100000022c3ef7120))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_3) (
+    PrefixChildrenCovered.cons (g2c4r_t_4) (
+    PrefixChildrenCovered.cons (g2c4r_t_5) (
+    PrefixChildrenCovered.cons (g2c4_p3_cov) (
+    PrefixChildrenCovered.cons (g2c4_p4_cov) (
+    PrefixChildrenCovered.cons (g2c4_p5_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))))
+
+private def g2c4r_st_7 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047000004800000400000055000004e000005cc665c580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_8 : State11T :=
+  unpackPState
+    (nat_lit 0x4c573b747c7dc8480000040f5d8c55000004e000005cc665c580000055000005070a114800000448bbfe)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004700000400000058000005000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_8 :
+    PrefixCovered 4 [13, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 5, 8, 12] g2c4r_st_8 :=
+  (verifyPrefix_covered 4 [13, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 5, 8, 12] g2c4r_st_8
+    (.branch
+      (.blk1 (nat_lit
+        0x22c3ef60a8))
+      [
+      (.branch
+        (.blk1 (nat_lit
+          0x251071a0a8000001f1f722b28000001f1f723ab0))
+        [
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x8b0000022a31269200000011ef87e120000008000001b90))),
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x8b0000022a312692000000193f7be120000007bef7b1b9000000277a784390))),
+        (.branch
+          (.blk1 (nat_lit
+            0x6ed9ebdb98000006ed9ebc9b8000007c289d00b8000001f1f722838))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x22a3126920000006ed9ebdc10000006ed9ebc9400000053a70dd140000001f1f7228c0000007ce6641040))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "26327024b80000026327033c8000006b19a59b980000058a05d1398000006b19a589b80000058a05d01b800000",
+                  "245ac2283800000200710eb2800000200710fab00000013e07321b0000002618c364b8000002618c373c800000",
+                  "6b43e4db980000058d0abd398000006b43e4c9b80000058d0abc1b800000242c4e68380000025d80c24b800000",
+                  "25d80c33c8000006bac9809b800000594bbc01b80000023b51aa8380000025363624b80000025363633c800000",
+                  "6ca7ec09b8000005a87cf01b800000227d2428380000023a8fae4b80000023a8faf3c8"
+                ]))
+              [
+              .leaf,
+              (.prunedProp
+              (.blk1 (nat_lit
+                0x134b00000251071a45000000263c9773c8000006b08d349b800000588d5741b800000246cffa838))),
+              (.prunedProp
+              (.big4
+                (hex_pack![
+                  "298b6e2ad00000028b9a9f3c8000006cb4e64940000004fac14514000000226bf628c00000067a86c89b800000",
+                  "572dd5c1b80000025b8d5a8380000025e7ceab280000025e7cebab00000022f62673180000022f62661b000000",
+                  "286cac20a8000001ea342ad480000017a2dca548000001ea342bcd00000017a2dcb4d00000023941f754000000",
+                  "23941f6450000002510efbd28000002510efaad0000002821cba4b8000002821cbb3c8000006b022a1b9800000",
+                  "5885d71398000006b022a09b8000005885d701b80000024742ee838000002510efab28000002510efbab000000",
+                  "1a4248a1b00000027202de0a800000145460ad48000001e3a22e4500000021bbd87d280000021bbd86ad000000",
+                  "22c3ef60d000000263c9764b800000263c9773c8000006b08d35b9800000588d575398000006b08d349b800000",
+                  "588d5741b800000246cffa8380000022829e2b280000022829e3ab00000016374021b00000025a7dea0a8"
+                ])
+                (nat_lit
+                  0x134b0000012edcdfc50000002827f52450)
+                (nat_lit 0)
+                (nat_lit 0)))
+              ]),
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef7048))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8b0000022a31269200000011897aa120000006bc4d59c10000004e2c28c410000002398a5e8c000000251071b5",
+                  "4000000251071a450"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b000001670b93c5000000248f2da45000000272c10aad000000097202a848000006a56a18940000004c1e7e",
+                  "5140000002525b6a8c0000001fcb016b28000001fcb017ab00000013c40421b00000022c3ef65480000021b761",
+                  "75400000021b76164500000026d3ff3d280000026d3ff2ad0000006cf72c494000000501c1f914000000221274",
+                  "68c0000001f1f723ab00000022c3ef6548000001da1303540000001da1302450000002494cc3d28000002494cc",
+                  "2ad0000001f1f723ab00000022c3ef65480000022c3ef74d0000001a120964500000021bbd87d280000021bbd8",
+                  "6ad00000022c3ef60d0"
+                ])))
+              ]),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8b0000022a31269200000011897aa120000006bc4d59c10000004e2c28c410000002398a5e8c000000251071b4",
+                  "c000000251071a448"
+                ]))),
+            .prunedCount
+            ]),
+          (.branch
+            (.big1
+              (hex_pack![
+                "26327024380000026327033c0000006b19a59b980000058a05d1398000006b19a589b80000058a05d01b800000",
+                "245ac2283800000200710eb2800000200710fab00000013e07321b0000002618c36438000002618c373c000000",
+                "6b43e4db980000058d0abd398000006b43e4c9b80000058d0abc1b800000242c4e68380000025d80c243800000",
+                "25d80c33c0000006bac9809b800000594bbc01b80000023b51aa8380000025363624380000025363633c000000",
+                "6ca7ec09b8000005a87cf01b800000227d2428380000023a8fae4380000023a8faf3c0"
+              ]))
+            [
+            (.branch
+              (.big4
+                (hex_pack![
+                  "26240b7ab00000020f3d133180000020f3d121b00000028ce9e60a80000025d15f6cc00000025d15f7c4800000",
+                  "187be8f4a800000187be8e2c8000002848bff0480000028b9a9e4380000028b9a9f3c00000069bd789b9800000",
+                  "572dd5d3980000069bd7889b800000572dd5c1b80000025b8d5a8380000025e7ceab280000025e7cebab000000",
+                  "1d83ebe1b000000286cac20a80000024c4f76cc00000024c4f77c480000026b0687048000002821cba43800000",
+                  "2821cbb3c0000006b022a1b98000005885d71398000006b022a09b8000005885d701b80000024742ee83800000",
+                  "2510efab28000002510efbab0000001a4248a1b00000027202de0a80000021bbd86cc00000021bbd87c4800000",
+                  "22c3ef704800000263c97643800000263c9773c0000006b08d35b9800000588d575398000006b08d349b800000",
+                  "588d5741b800000246cffa8380000022829e2b280000022829e3ab00000016374021b00000025a7dea0a8"
+                ])
+                (hex_pack![
+                  "263281ecc000000263281fc48000001ad35af4a8000001ad35ae2c80000028e677f0480000028eea6e43800000",
+                  "28eea6f3c00000067828a9b980000056ac3d13980000067828a89b80000056ac3d01b8000002630bbe83800000",
+                  "26341c6b280000026341c7ab00000022689833180000022689821b00000028e91f20a800000261df86cc000000",
+                  "261df87c48000001a565834a8000001a565822c80000028c4a470480000028e38964380000028e38973c000000",
+                  "68ab44db980000056c7e0d3980000068ab44c9b80000056c7e0c1b80000026174568380000026240b6b28"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))
+              [
+              (.prunedProp
+              (.big4
+                (hex_pack![
+                  "63cb3689b80000054eed881b80000027c31ba838000002639bc6b28000002639bc7ab000000247201b31800000",
+                  "247201a1b00000028f27020a8000001031282d40000001031283c500000022c3ef74500000072d7f5095000000",
+                  "27c2d22cc00000027c2d23c48000001afcc3f4a8000001afcc3e2c80000028f1c630480000028f256643800000",
+                  "28f25673c0000006639255b980000056a30553980000066392549b80000056a30541b800000263936a83800000",
+                  "2639722b28000002639723ab00000024176cb3180000024176ca1b00000028f1f520a80000022c3ef654000000",
+                  "22c3ef7450000002637eaacc0000002637eabc48000001af42b74a8000001af42b62c80000028ef6c704800000",
+                  "28f192a4380000028f192b3c00000066b4869b980000056a4ef93980000066b48689b80000056a4ef81b800000",
+                  "263773a838000002638566b28000002638567ab00000023758cb3180000023758ca1b00000028f01ee0a8"
+                ])
+                (hex_pack![
+                  "b4b00000279a7ef4a800000279a7ee2c80000029b405f048000002639cfeb28000000c559bf328000002639cff",
+                  "ab00000011217529b00000026f344e1b00000028f29060a80000015e22c7c500000022c3ef745000000281444f",
+                  "c48000001ce8a3f4a8000001ce8a3e2c8000002994927048000002994af33c00000063cb369b980000054eed89",
+                  "398"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))),
+              (.prunedProp
+              (.big4
+                (hex_pack![
+                  "2639bc6b28000002639bc7ab000000251071a3200000029434433180000029434421b00000028f27020a800000",
+                  "160385ed400000018f8bd34500000024c6637d280000024c6636ad000000263955fc48000001afcc3f4a800000",
+                  "28f1c630480000028f25664380000028f25673c0000006639255b980000056a30553980000066392549b800000",
+                  "56a30541b800000263936a838000002639722b28000002639723ab00000024176cb3180000024176ca1b000000",
+                  "28f1f520a80000022c3ef65480000014d6d0ad400000018ebe7b4500000024bed8fd280000024bed8ead000000",
+                  "22c3ef60d0000002637eaacc0000002637eabc48000001af42b74a8000001af42b62c80000028ef6c704800000",
+                  "28f192a4380000028f192b3c00000066b4869b980000056a4ef93980000066b48689b80000056a4ef81b800000",
+                  "263773a838000002638566b28000002638567ab00000023758cb3180000023758ca1b00000028f01ee0a8"
+                ])
+                (hex_pack![
+                  "b7fb6e120000007b878580a0000002188907820000006d5a14009000000259d9a2548000001ff6f7ad40000001",
+                  "ff6f7bc500000019f86c7450000002577b33d28000002577b32ad00000023c9e460d000000187593fbc8000001",
+                  "aff9af4a80000028f28d30480000028f29724380000028f29733c0000007cfe919c100000060da7a1b98000005",
+                  "6a26313980000060da7a09b80000056a26301b8000002639cba838000002639cfeb28000002639cffab0000002",
+                  "57c2aa320000002abd2ef318000002abd2ee1b00000028f29060a80000022c4983a100000022c4982920000007",
+                  "bff2e40a0000001fc2f338200000023c9e46548000001d52022d40000001d52023c500000018fc16f450000002",
+                  "4c85c3d280000024c85c2ad0000002639b4fc48000001aff0434a80000028f263f0480000028f289a438000002",
+                  "8f289b3c000000621c381b980000056a284939800000621c3809b80000056a28481b8000002639ace838"
+                ])
+                (hex_pack![
+                  "114b0000027d6716ad000000259d9a20d0000001cb9c3f4a8000002984f970480000028f413f3c0000007ca8ce",
+                  "494000000608a3c89b80000056a25a41b8000002639d3e838000002639d4eb28000002639d4fab0000002b19a5",
+                  "7318000002b19a561b00000028f298e0a8000002323a37a10000002323a36920"
+                ])
+                (nat_lit 0)))
+              ]),
+            (.branch
+              (.big4
+                (hex_pack![
+                  "55e80d13980000066f3a689b80000055e80d01b80000026e3cce8380000026240b6b280000026240b7ab000000",
+                  "21f8f4b3180000021f8f4a1b00000028ce9e60a80000022c3ef744800000767530c94800000275227a43800000",
+                  "275227b3c000000692165db9800000569699d39800000692165c9b800000569699c1b8000002644a0a83800000",
+                  "25e7ceab280000025e7cebab0000001d83ebe1b000000286cac20a80000022c3ef7448000007679e6894800000",
+                  "264099e43800000264099f3c0000006b022a1b98000005885d71398000006b022a09b8000005885d701b800000",
+                  "24742ee838000002510efab28000002510efbab0000001a4248a1b00000027202de0a80000022c3ef64c000000",
+                  "22c3ef744800000263c97643800000263c9773c0000006b08d35b9800000588d575398000006b08d349b800000",
+                  "588d5741b800000246cffa8380000022829e2b280000022829e3ab00000016374021b00000025a7dea0a8"
+                ])
+                (hex_pack![
+                  "22c3ef744800000737689c948000002978e7a438000002978e7b3c000000644cbf5b9800000553e04539800000",
+                  "644cbf49b800000553e0441b800000277ca968380000026341c6b280000026341c7ab000000245780731800000",
+                  "08829f29b00000024578061b00000028e91f20a80000022c3ef744800000752ef5494800000286a86243800000",
+                  "286a8633c00000066f3a69b98"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b000001d47017c5000000213dd474500000021bbd86ad0000001b06f572d00000022c3ef60d00000019c06e",
+                  "6cc00000019c06e7c480000022c3ef744800000716a6489480000029aed0f3c00000061ac8749b80000054a272",
+                  "41b8000002806a7e838000002655d3ab28000002655d3bab000000267d583318000000ef35e29b000000267d58",
+                  "21b00000029214520a8"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef7040))
+            [
+            (.branch
+              .empty
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "b4b0000028c4a460d0000002398a5eb28000001859933328000002398a5fab00000018599322b0000001d74b5a",
+                  "1b00000025d15f7cd0000002848bff4500000025d15f7d280000025d15f6ad0000002848bfe0d0000007fd40fd",
+                  "c9800000395fa45148000001f1f723ab00000024c4f76d480000024c4f77cd00000026b06865400000026b0687",
+                  "4500000024c4f77d280000024c4f76ad00000026b06860d0000001f1f723ab00000021bbd86d480000021bbd87",
+                  "cd00000022c3ef65400000022c3ef74500000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x22a3126920000006ed9ebdb90000006ed9ebc9380000053a70dd138000001f1f7228b8000007ce6641038))
+          [
+          (.branch
+            .empty
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x251071b048000001f1f722cc0000001f1f723c480000022c3ef7048))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "4e300000271a4568b80000027b3f075380000027b3f063d0000006bc4d58938000004e2c28d138000002398a5e",
+                  "8b80000022c3ef745000000251071b53800000251071a3d0"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b00000177d8d3bd00000022ec2023d00000026d3ff2ad0000002572717c480000027b3f07048000006b83c4",
+                  "8938000004dc9b211380000023e44ae8b80000022c3ef6548000001da1303538000001da13023d0000002494cc",
+                  "3d28000002494cc2ad0000002398a5ecc0000002398a5fc480000022c3ef65480000022c3ef74d0000001a1209",
+                  "63d00000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "4e300000271a4568b80000027b3f074b80000027b3f063c8000006bc4d58938000004e2c28d138000002398a5e",
+                  "8b80000022c3ef744800000251071b4b800000251071a3c8"
+                ]))),
+            .prunedCount
+            ]),
+          (.branch
+            .empty
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8b0000022a31269200000011897aa120000006bc4d59b90000004e2c28c390000002398a5e8b800000251071b4",
+                  "b800000251071a3c8"
+                ]))),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          .empty
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x251071b040000001f1f722c38000001f1f723bc00000022c3ef7040))
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef64b80000022c3ef73c8))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b0000026bbe8aad00000012c00a72d00000029cfe020d0000002a4a4273c80000079a1004948000002f9f66",
+                  "514800000299474ec3800000299474fbc00000027e143304000000285dfced4800000285dfcfcd00000027e143",
+                  "25400000027e143345000000258fb2fd2800000258fb2ead00000027e14320d00000027e14324b80000027e143",
+                  "33c80000023f1ccac380000023f1ccbbc00000023f1ccad480000023f1ccbcd00000022c3ef65400000022c3ef",
+                  "74500000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_1529
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_1529 (
+        BoxListCovered.nil)
+    )).1
+
+private def g2c4r_ps_7 : State11T :=
+  unpackPState
+    (nat_lit 0x4c573b747c7dc8480000040f5d8c55000004e000005cc665c580000055000005070a114800000448bbfe)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_7 :
+    PrefixCovered 3 [9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 5, 8] g2c4r_st_7 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_7) (code :=
+    (.blk1 (nat_lit
+      0x6dd10080900000022a3127a100000022a3126920000007c289d00a0000001f1f723820))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p6_cov) (
+    PrefixChildrenCovered.cons (g2c4_p7_cov) (
+    PrefixChildrenCovered.cons (g2c4_p8_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_8) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))
+
+private def g2c4r_st_9 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047000005000000480000055000004e000005cc665c580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_9 :
+    PrefixCovered 3 [12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 5, 11] g2c4r_st_9 :=
+  (verifyPrefix_covered 3 [12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+    3 [4, 5, 11] g2c4r_st_9
+    (.branch
+      .empty
+      [
+      .prunedMirror,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    []
+    [] rfl
+    BoxListCovered.nil).1
+
+private def g2c4r_ps_1 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000055000004e000005cc665c580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_1 :
+    PrefixCovered 2 [6, 7, 8, 9, 10, 11, 12, 13, 20, 21, 22, 23, 24, 25, 26, 27]
+      2 [4, 5] g2c4r_st_1 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_1) (code :=
+    (.blk1 (nat_lit
+      0x7319971018000007319970090))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_2) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedMirror rfl) (
+    PrefixChildrenCovered.cons (g2c4r_t_7) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedMirror rfl) (
+    PrefixChildrenCovered.cons (g2c4_p9_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_9) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))))))
+
+private def g2c4r_st_10 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000055000004e000005000000480000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_11 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000500000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_12 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000549b91e55000004e000004f4f0434bea961537c83f4e00000469e08643399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e00000470000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_12 :
+    PrefixCovered 4 [9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 6, 7, 8] g2c4r_st_12 :=
+  (verifyPrefix_covered 4 [9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 6, 7, 8] g2c4r_st_12
+    (.prunedProp
+      (.big1
+        (hex_pack![
+          "24300000126dbb39900000026df34219000000126dbb29180000026df343118000006b6c34409000000267a8ab",
+          "a9000000267a8aa928000007c289d00a8000001f1f723828"
+        ])))
+    []
+    [] rfl
+    BoxListCovered.nil).1
+
+private def g2c4r_st_13 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000549b91e55000004e000004f4f0434bea961537c83f4e00000469e08643399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e00000470000060000005800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_14 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000549b91e55000004e000004f4f0434bea961537c83f4e00000469e08643399a4)
+    (nat_lit 0x80000000000000a00000000000004e000004700000580000050000004e0000047c7dc85f0a2745800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_14 :
+    PrefixCovered 5 [18, 20, 21, 22, 23, 24, 25, 26, 27]
+      5 [4, 6, 7, 9, 13] g2c4r_st_14 :=
+  (verifyPrefix_covered 5 [18, 20, 21, 22, 23, 24, 25, 26, 27]
+    5 [4, 6, 7, 9, 13] g2c4r_st_14
+    (.branch
+      (.big1
+        (hex_pack![
+          "22c3ef62b0000007b798e90280000021bbd878a80000022c3ef73280000022c3ef62b0000001f1f723b2000000",
+          "1f1f722a30"
+        ]))
+      [
+      (.prunedProp
+        (.blk1 (nat_lit
+          0x68b0000029ac4371180000075a58bdba00000037f3f513a0000007f09ab9b98000008000001b90))),
+      (.prunedProp
+        (.blk1 (nat_lit
+          0x68b0000029ac437118000007eaa871ba0000008000001b98000007fe165db90))),
+      (.prunedProp
+        (.blk1 (nat_lit
+          0x68b0000029af327118000008000001ba0000007ff85a5b98000007a5fcb9b90))),
+      (.branch
+        (.blk1 (nat_lit
+          0x7c289d00b8000001f1f722838))
+        [
+        (.branch
+          (.blk1 (nat_lit
+            0x6b77ef1c10000006b77ef0940000005dc6361140000001f1f7228c0000007ce6641040))
+          [
+          (.branch
+            (.big1
+              (hex_pack![
+                "6a93225c100000073bc23dba0000001f1f722a3000000243eb1621800000243eb171a00000022c3ef619000000",
+                "6acdccdc100000073ca4bdba0000001f1f722a30000002420b02218000002420b031a00000022c3ef619000000",
+                "73f3d65ba0000001f1f722a300000023c82ee2180000023c82ef1a00000022c3ef73c800000746c211ba000000",
+                "7b798e80b80000021bbd868380000022c3ef64b80000022c3ef73c8"
+              ]))
+            [
+            (.prunedProp
+              (.big4
+                (hex_pack![
+                  "7a315dc0b800000261df8683800000162b212a280000013662f722800000228059f8a800000261df86d4800000",
+                  "261df87cd00000028c4a470500000028c4a464b80000028c4a473c8000007085c31ba0000007085c30a3800000",
+                  "7a492840b80000025d15f68380000023ace333280000023ace322b0000001f1f722a3000000162b212a2800000",
+                  "251071a21800000251071b1a00000025d15f6d480000025d15f7cd0000002848bff050000002848bfe4b800000",
+                  "2848bff3c80000071c4d2dba00000071c4d2ca38000007a9ae840b80000024c4f76838000001f1f722a3000000",
+                  "244d75221800000244d7531a00000024c4f76d480000024c4f77cd00000026b06870500000026b06864b800000",
+                  "26b06873c80000073b5b5dba0000001f1f722a3000000244c4b221800000244c4b31a00000021bbd86d4800000",
+                  "21bbd87cd00000022c3ef70500000073b7565ba0000001f1f722a30000002448da6218000002448da71a0"
+                ])
+                (hex_pack![
+                  "8e300000263955e838000001e7ffebaa0000002073bf22a0000001e7ffeaa28000002073bf3228000002ae3d4f",
+                  "8a800000793a6bd0280000028f7f5f1a00000028f1c624b80000028f1c633c8000006479e5c2b8000006fc26dd",
+                  "ba0000006fc26dca38000002637eaa838000001931387aa0000001e2983e2a0000001931386a28000001e2983f",
+                  "228000002914f7b8a8000007a50e590280000025ccc022180000025ccc031a0000002637eaad48000002637eab",
+                  "cd00000028ef6c70500000028ef6c64b80000028ef6c73c800000670e5f82b800000702fae5ba000000702fae4",
+                  "a3800000263281e838000001689127aa0000001689126a280000019cf09b2280000025b85078a8000007b43369",
+                  "02800000263281ed4800000263281fcd00000028e677f0500000028e677e4b80000028e677f3c80000070423cd",
+                  "ba00000070423cca38"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "30b000001330643d400000027b3f07540000001330642c500000027b3f064500000066e929c940000005968ec5",
+                  "140000002398a5e8c00000022c3ef61900000022c3ef74d000000251071b54000000251071a450000006a7f269",
+                  "c10000006a7f268940000005dc6361140000002448da6218000002448da71a00000022c3ef6190"
+                ]))),
+            .leaf
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef7048))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "68b00000144afcf91800000250a0e7118000007715981c1800000643c339c100000056b1e3c41000000262b886",
+                  "8c000000712bed9ba0000001f747a3aa0000001f747a2a280000026147922180000026147931a00000023fbece",
+                  "190000000a07bd79180000023fbecf1180000028daf3b5400000028daf3a45000000786e141c180000064f6109",
+                  "c100000056dd0ec4100000064f61089400000056dd0ed140000002603b868c00000022c3ef71a0000002350d7e",
+                  "190000002350d7f118000002899c8f540000002899c8e4500000078bfe11c18000006612c6dc10000005779458",
+                  "410000006612c6c9400000057794591400000025727168c00000027b3f075400000027b3f064500000068046b4",
+                  "940000005968ec5140000002398a5e8c000000251071b54000000251071a450"
+                ]))),
+            .leaf
+            ]),
+          (.branch
+            (.big1
+              (hex_pack![
+                "7715981c1800000643c339c100000056b1e3c41000000262b8868c000000712bed9ba0000001f747a3aa000000",
+                "1f747a2a280000026147922180000026147931a00000023fbece190000000a07bd79180000023fbecf11800000",
+                "28daf3b4c00000028daf3a44800000786e141c180000064f6109c100000056dd0ec4100000064f610894000000",
+                "56dd0ed140000002603b868c00000022c3ef71a0000002350d7e190000002350d7f118000002899c8f4c000000",
+                "2899c8e4480000078bfe11c18000006612c6dc10000005779458410000006612c6c94000000577945914000000",
+                "25727168c00000027b3f074c00000027b3f064480000068046b4940000005968ec5140000002398a5e8c000000",
+                "251071b4c000000251071a448"
+              ]))
+            [
+            (.prunedProp
+              (.blk1 (nat_lit
+                0x68b00000144afcf91800000250a0e7118)))
+            ]),
+          .prunedCount
+          ]),
+        (.branch
+          (.big1
+            (hex_pack![
+              "73bc23dba0000001f1f722a3000000243eb1621800000243eb171a00000073ca4bdba0000001f1f722a3000000",
+              "2420b02218000002420b031a00000073f3d65ba0000001f1f722a300000023c82ee2180000023c82ef1a000000",
+              "22c3ef73c000000746c211ba0000007b798e80b80000021bbd868380000022c3ef64380000022c3ef73c0"
+            ]))
+          [
+          (.branch
+            (.big4
+              (hex_pack![
+                "7a315dc0b800000261df8683800000162b212a280000013662f722800000228059f8a800000261df86cc000000",
+                "261df87c480000028c4a470480000028c4a464380000028c4a473c0000007085c31ba0000007085c30a3800000",
+                "7a492840b80000025d15f68380000023ace333280000023ace322b0000001f1f722a3000000162b212a2800000",
+                "251071a21800000251071b1a00000025d15f6cc00000025d15f7c48000002848bff048000002848bfe43800000",
+                "2848bff3c00000071c4d2dba00000071c4d2ca38000007a9ae840b80000024c4f76838000001f1f722a3000000",
+                "244d75221800000244d7531a00000024c4f76cc00000024c4f77c480000026b06870480000026b068643800000",
+                "26b06873c00000073b5b5dba0000001f1f722a3000000244c4b221800000244c4b31a00000021bbd86cc000000",
+                "21bbd87c480000022c3ef70480000073b7565ba0000001f1f722a30000002448da6218000002448da71a0"
+              ])
+              (hex_pack![
+                "263281ecc000000263281fc480000028e677f0480000028e677e4380000028e677f3c00000070423cdba000000",
+                "70423cca38"
+              ])
+              (nat_lit 0)
+              (nat_lit 0))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8e30000027c2d22838000001e7ffebaa0000002073bf22a0000001e7ffeaa28000002073bf3228000002ae3d4f",
+                  "8a800000793a6bd0280000028f7f5f1a00000028f1c624380000028f1c633c0000006479e5c2b8000006fc26dd",
+                  "ba0000006fc26dca38000002637eaa838000001931387aa0000001e2983e2a0000001931386a28000001e2983f",
+                  "228000002914f7b8a8000007a50e590280000025ccc022180000025ccc031a00000022c3ef65400000022c3ef7",
+                  "450000002637eaacc0000002637eabc480000028ef6c70480000028ef6c64380000028ef6c73c000000670e5f8",
+                  "2b800000702fae5ba000000702fae4a3800000263281e838000001689127aa0000001689126a280000019cf09b",
+                  "2280000025b85078a8000007b43369028"
+                ]))),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8e300000263955e838000001e7ffebaa0000002073bf22a0000001e7ffeaa28000002073bf3228000002ae3d4f",
+                  "8a800000793a6bd0280000028f7f5f1a00000028f1c624380000028f1c633c0000006479e5c2b8000006fc26dd",
+                  "ba0000006fc26dca38000002637eaa838000001931387aa0000001e2983e2a0000001931386a28000001e2983f",
+                  "228000002914f7b8a8000007a50e590280000025ccc022180000025ccc031a0000002637eaacc0000002637eab",
+                  "c480000028ef6c70480000028ef6c64380000028ef6c73c000000670e5f82b800000702fae5ba000000702fae4",
+                  "a3800000263281e838000001689127aa0000001689126a280000019cf09b2280000025b85078a8000007b43369",
+                  "028"
+                ])))
+            ]),
+          (.branch
+            (.big1
+              (hex_pack![
+                "2417cbe438000002417cbf3c0000007163ac1ba0000007163ac0a38000007a9c9100b80000024bf6ea83800000",
+                "2375e33328000002375e322b0000001f1f722a3000000162b212a280000023e470a4380000023e470b3c000000",
+                "71a9ae5ba00000071a9ae4a38000007ab8a040b80000024614be838000001f1f722a3000000251071a21800000",
+                "251071b1a000000235e03a43800000235e03b3c000000725bcfdba000000725bcfca38000007ad976c0b800000",
+                "23f1cca838000001f1f722a3000000244d75221800000244d7531a00000022c3ef64380000073b5b5dba000000",
+                "1f1f722a3000000244c4b221800000244c4b31a00000022c3ef64c00000022c3ef74480000073b7565ba000000",
+                "1f1f722a30000002448da6218000002448da71a0"
+              ]))
+            [
+            (.prunedProp
+              (.big4
+                (hex_pack![
+                  "17f40e2a28000001795eaf22800000265be978a8000007aa8d710280000025538562180000025538571a000000",
+                  "247eb8e43800000247eb8f3c0000007139025ba0000007139024a38000007a8be340b80000024f6e6e83800000",
+                  "16ee287aa00000016ee286a28000001470b1b22800000249661b8a8000007b076510280000024359ea43800000",
+                  "24359eb3c000000713a801ba000000713a800a38000007a8c7740b80000024f4fca8380000016a3a9aa2800000",
+                  "11b275f22800000235356b8a8000007b339d1028000002432caa438000002432cab3c000000713e6b9ba000000",
+                  "713e6b8a38000007a8dfc80b80000024eff1a838000001673542a28000000ffb0172280000022b7e538a800000",
+                  "7b4fe5902800000242b5aa43800000242b5ab3c0000007148b75ba0000007148b74a38000007a91fe00b800000",
+                  "24e2a468380000023f113f3280000023f113e2b0000001f1f722a3000000162b212a28000002252e8b8a8"
+                ])
+                (hex_pack![
+                  "8ab000002a438df8a8000007986b3d028000002969c0b1a0000006ee42ddba000000481ffb13a0000002667e82",
+                  "838000001b25adbaa0000001af3a6e2a0000001b25adaa28000001af3a6f2280000028312038a8000007a1dfa1",
+                  "0280000027043122180000027043131a000000267bbfe43800000267bbff3c00000070eea7dba00000070eea7c",
+                  "a38000007a7d0a80b8000002527fba8380000017f40e3aa0"
+                ])
+                (nat_lit 0)
+                (nat_lit 0)))
+            ]),
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x22c3ef7040))
+          [
+          (.branch
+            .empty
+            [
+            .leaf
+            ]),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      (.branch
+        (.blk1 (nat_lit
+          0x6b77ef1b90000006b77ef0938000005dc6361138000001f1f7228b8000007ce6641038))
+        [
+        (.branch
+          .empty
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x251071b048000001f1f722cc0000001f1f723c480000022c3ef7048))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "68b0000012e81c79180000025392e31180000077bdb5db980000063ebb81b900000055abbc039000000271a456",
+                  "8b80000027b3f075380000027b3f063d00000068046b4938000005968ec5138000002398a5e8b80000022c3ef7",
+                  "45000000251071b53800000251071a3d0"
+                ]))),
+            .leaf
+            ]),
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "68b0000012e81c79180000025392e31180000077bdb5db980000063ebb81b900000055abbc039000000271a456",
+                "8b80000027b3f074b80000027b3f063c80000068046b4938000005968ec5138000002398a5e8b80000022c3ef7",
+                "44800000251071b4b800000251071a3c8"
+              ]))),
+          .prunedCount
+          ]),
+        (.branch
+          .empty
+          [
+          (.branch
+            (.big1
+              (hex_pack![
+                "7715981b9800000643c339b900000056b1e3c39000000262b8868b8000001f747a3aa0000001f747a2a2800000",
+                "26147922180000026147931a00000023fbece190000000a07bd79180000023fbecf1180000028daf3b4b800000",
+                "28daf3a3c800000786e141b980000064f6109b900000056dd0ec3900000064f61089380000056dd0ed13800000",
+                "2603b868b80000022c3ef71a0000002350d7e190000002350d7f118000002899c8f4b8000002899c8e3c800000",
+                "78bfe11b98000006612c6db90000005779458390000006612c6c9380000057794591380000025727168b800000",
+                "27b3f074b80000027b3f063c80000068046b4938000005968ec5138000002398a5e8b800000251071b4b800000",
+                "251071a3c8"
+              ]))
+            [
+            (.prunedProp
+              (.blk1 (nat_lit
+                0x68b00000144afcf91800000250a0e7118)))
+            ]),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      (.branch
+        .empty
+        [
+        (.branch
+          (.blk1 (nat_lit
+            0x251071b040000001f1f722c38000001f1f723bc00000022c3ef7040))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef64b80000022c3ef73c8))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "34b000000af32d7c50000002aab87f450000002a7ab5a0d0000002ae3957bc00000004d675a840000002a3ee0b",
+                  "040000002a489ffcd00000029cfe025400000029cfe034500000029cfe020d00000029cfe024b80000029cfe03",
+                  "3c800000299474ec3800000299474fbc00000027e143304000000285dfced4800000285dfcfcd00000027e1432",
+                  "5400000027e14334500000027e14320d00000027e14324b80000027e14333c80000023f1ccac380000023f1ccb",
+                  "bc00000023f1ccad480000023f1ccbcd00000022c3ef65400000022c3ef74500000022c3ef60d0"
+                ])))
+            ]),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_1653, g2c4_k_1654, g2c4_k_1655, g2c4_k_1656
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_1653 (
+      BoxListCovered.cons g2c4_cov_1654 (
+      BoxListCovered.cons g2c4_cov_1655 (
+      BoxListCovered.cons g2c4_cov_1656 (
+        BoxListCovered.nil))))
+    )).1
+
+private def g2c4r_ps_13 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000549b91e55000004e000004f4f0434bea961537c83f4e00000469e08643399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e0000047c7dc85f0a2745800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_13 :
+    PrefixCovered 4 [10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 6, 7, 9] g2c4r_st_13 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_13) (code :=
+    (.blk1 (nat_lit
+      0x7c289d1028000001f1f7238a8000007ce6641028))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p10_cov) (
+    PrefixChildrenCovered.cons (g2c4_p11_cov) (
+    PrefixChildrenCovered.cons (g2c4_p12_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_14) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))
+
+private def g2c4r_st_15 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000549b91e55000004e000004f4f0434bea961537c83f4e00000469e08643399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004700000400000058000005000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_15 :
+    PrefixCovered 4 [13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 6, 7, 12] g2c4r_st_15 :=
+  (verifyPrefix_covered 4 [13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 6, 7, 12] g2c4r_st_15
+    (.branch
+      (.blk1 (nat_lit
+        0x22c3ef60a8))
+      [
+      (.branch
+        (.blk1 (nat_lit
+          0x1f1f723b200000026faae60a8000001f1f722b28000001f1f723ab0000001f1f723b20000001f1f722a30))
+        [
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x8e3))),
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x68b0000029ac437118000007eaa871ba0000008000001b98000007fe165db90))),
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x68b0000029af327118000008000001ba0000007ff85a5b98000007a5fcb9b90))),
+        (.branch
+          (.blk1 (nat_lit
+            0x75a58bca38000007c289d00b8000001f1f722838))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x6b77ef1c10000006b77ef0940000005dc6361140000001f1f7228c0000007ce6641040))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "2672fca4b8000002672fcb3c80000070ec76dba00000070ec76ca38000007ac67040b800000243293683800000",
+                  "1f1f722b28000001f1f722a300000028f75d20a80000026b98ee2180000026b98ef1a00000022c3ef619000000",
+                  "25e0b9e4b80000025e0b9f3c8000006a804c1c100000071dd971ba00000071dd970a38000007aee9100b800000",
+                  "23a95d6838000001f1f722b28000001f1f722a300000027ff5720a80000025a723a2180000025a723b1a000000",
+                  "22c3ef61900000025269764b80000025269773c80000072fe531ba00000072fe530a38000007b1dffc0b800000",
+                  "23043de838000001f1f722b28000001f1f722a3000000243cf9621800000243cf971a00000024509664b800000",
+                  "24509673c8000007434615ba0000007434614a38000007b5d0b40b80000022238a283800000233d4a24b800000",
+                  "233d4a33c8"
+                ]))
+              [
+              (.prunedProp
+              (.big4
+                (hex_pack![
+                  "d9b26e2b0000001f1f723b20000001f1f722a300000010eda32230000002af7bba0a80000025d15f6d48000002",
+                  "5d15f7cd0000001fcbf67528000001fcbf662d0000002848bff0500000028c515e4b80000028c515f3c8000006",
+                  "f75981ba0000006f75980a38000004fd0c482380000025d25de838000002055446b28000002055447ab0000001",
+                  "f1f722a30000002a81ca20a80000024c4f76d480000024c4f77cd0000001a88c43528000001a88c422d0000002",
+                  "6b068705000000284a55a4b800000284a55b3c8000007056919ba0000007056918a38000005119f9c238000002",
+                  "4c849a838000001f1f722b28000001f1f722a30000002a3996e0a80000021bbd86d480000021bbd87cd0000002",
+                  "2c3ef70500000026b53c24b80000026b53c33c800000707aa69ba000000707aa68a38000007aa7a500b8000002",
+                  "49a63a838000001f1f722b28000001f1f722a300000029b05a20a80000026faae62180000026faae71a0"
+                ])
+                (hex_pack![
+                  "8e3000002632942838000001f1f723b20000001d47537320000001f1f722a30000001d475362300000027a163f",
+                  "1a00000028e69624b80000028e69633c8000006f2fef1ba0000006f2fef0a38000004de39e023800000261e3da",
+                  "83800000275f9ebab0"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b0000029f6d0ead00000064dcb4c940000005968ec5140000002398a5e8c0000001f1f722b28000001f1f72",
+                  "2a30000002a3996e0a80000022c3ef619000000487f3c58900000022c3ef74d000000251071b54000000251071",
+                  "a4500000026b53c33c80000068ccfbc940000005dc636114000000707aa69ba000000707aa68a38000007aa7a5",
+                  "00b800000249a63a838000001f1f722b28000001f1f722a300000029b05a20a80000026faae62180000026faae",
+                  "71a00000022c3ef6190000004a08599890"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b00000278855e450000002879ceead000000284a55b3c8000006793c70940000005c6bd6514000000208e8d",
+                  "a8c0000007056918a38000005119f9c2380000024c849a838000001f1f722b28000001f1f723ab0000001f1f72",
+                  "2a30000002a3996e0a80000022c3ef619000000487f3c589000000161fa4ed4800000195807a54800000195807",
+                  "b4d0000002175cc7540000002175cc64500000021bbd87d280000021bbd86ad00000022c3ef60d00000026b53c",
+                  "24b80000026b53c33c80000068ccfbc940000005dc636114000000707aa69ba000000707aa68a38000007aa7a5",
+                  "00b800000249a63a838000001f1f722b28000001f1f722a300000029b05a20a80000026faae62180000026faae",
+                  "71a00000022c3ef6190000004a08599890"
+                ])))
+              ]),
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef7048))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "68b00000176508f91800000258069b11800000766202dc1800000643c339c100000056b1e3c41000000262b886",
+                  "8c000000703bd15ba00000027d27de2180000027d27df1a00000023fbece190000000a07bd79180000023fbecf",
+                  "1180000028daf3b5400000028daf3a45000000786e141c180000064f6109c100000056dd0ec4100000064f6108",
+                  "9400000056dd0ed140000002603b868c00000022c3ef71a0000002350d7e190000002350d7f118000002899c8f",
+                  "540000002899c8e4500000078bfe11c18000006612c6dc10000005779458410000006612c6c940000005779459",
+                  "1400000025727168c00000027b3f075400000027b3f064500000068046b4940000005968ec5140000002398a5e",
+                  "8c000000251071b54000000251071a450"
+                ]))),
+              .leaf
+              ]),
+            (.branch
+              (.big1
+                (hex_pack![
+                  "766202dc1800000643c339c100000056b1e3c41000000262b8868c000000703bd15ba00000027d27de21800000",
+                  "27d27df1a00000023fbece190000000a07bd79180000023fbecf1180000028daf3b4c00000028daf3a44800000",
+                  "786e141c180000064f6109c100000056dd0ec4100000064f61089400000056dd0ed140000002603b868c000000",
+                  "22c3ef71a0000002350d7e190000002350d7f118000002899c8f4c0000002899c8e4480000078bfe11c1800000",
+                  "6612c6dc10000005779458410000006612c6c9400000057794591400000025727168c00000027b3f074c000000",
+                  "27b3f064480000068046b4940000005968ec5140000002398a5e8c000000251071b4c000000251071a448"
+                ]))
+              [
+              (.prunedProp
+              (.blk1 (nat_lit
+                0x68b00000176508f91800000258069b118)))
+              ]),
+            .prunedCount
+            ]),
+          (.branch
+            (.big1
+              (hex_pack![
+                "2672fca438000002672fcb3c00000070ec76dba00000070ec76ca38000007ac67040b800000243293683800000",
+                "1f1f722b28000001f1f722a300000028f75d20a80000026b98ee2180000026b98ef1a00000025e0b9e43800000",
+                "25e0b9f3c00000071dd971ba00000071dd970a38000007aee9100b80000023a95d6838000001f1f722b2800000",
+                "1f1f722a300000027ff5720a80000025a723a2180000025a723b1a00000025269764380000025269773c000000",
+                "72fe531ba00000072fe530a38000007b1dffc0b80000023043de838000001f1f722b28000001f1f722a3000000",
+                "243cf9621800000243cf971a00000024509664380000024509673c0000007434615ba0000007434614a3800000",
+                "7b5d0b40b80000022238a283800000233d4a243800000233d4a33c0"
+              ]))
+            [
+            (.prunedProp
+              (.big4
+                (hex_pack![
+                  "d9b26e2b0000001f1f723b20000001f1f722a300000010eda32230000002af7bba0a80000025d15f6cc0000002",
+                  "5d15f7c48000001fcbf674a8000001fcbf662c8000002848bff0480000028c515e4380000028c515f3c0000006",
+                  "f75981ba0000006f75980a38000004fd0c482380000025d25de838000002055446b28000002055447ab0000001",
+                  "f1f722a30000002a81ca20a80000024c4f76cc00000024c4f77c48000001a88c434a8000001a88c422c8000002",
+                  "6b068704800000284a55a43800000284a55b3c0000007056919ba0000007056918a38000005119f9c238000002",
+                  "4c849a838000001f1f722b28000001f1f722a30000002a3996e0a80000021bbd86cc00000021bbd87c48000002",
+                  "2c3ef70480000026b53c24380000026b53c33c000000707aa69ba000000707aa68a38000007aa7a500b8000002",
+                  "49a63a838000001f1f722b28000001f1f722a300000029b05a20a80000026faae62180000026faae71a0"
+                ])
+                (hex_pack![
+                  "8e3000002632942838000001f1f723b20000001d47537320000001f1f722a30000001d475362300000027a163f",
+                  "1a00000028e69624380000028e69633c0000006f2fef1ba0000006f2fef0a38000004de39e023800000261e3da",
+                  "83800000275f9ebab0"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "acb000001f1f722a30000001f273ca230000002c99bfa0a8000006e3a4b5ba0000002713f1683800000272defa",
+                  "b2800000119632732800000272defbab00000011963262b0000001f1f722a30000001196326230000002a9bbce",
+                  "0a80000027a876a4380000027a876b3c0000006ebc835ba0000006ebc834a38000004ed95a4238000002695c4e",
+                  "838000001f1f722b28000001f1f722a30000002a81ca20a80000026c9df64380000026c9df73c0000007056919",
+                  "ba0000007056918a38000005119f9c2380000024c849a838000001f1f722b28000001f1f722a30000002a3996e",
+                  "0a80000022c3ef64c00000022c3ef74480000026b53c24380000026b53c33c000000707aa69ba000000707aa68",
+                  "a38000007aa7a500b800000249a63a838000001f1f722b28000001f1f722a300000029b05a20a80000026faae7",
+                  "1a0"
+                ]))),
+            .prunedCount
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef7040))
+            [
+            (.branch
+              .empty
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8cb00000281999f1b0000002a76eb3a98000000afa50aa180000027cc8d62180000027cc8d71a00000027d4fc3",
+                  "1180000025d15f7d28000001538c3a5280000025d15f6ad0000001538c3b2d0000002848bfe0d0000008000001",
+                  "ca0000007fef5d5c980000079f4f89c90000001f1f722b28000001977cc2328000001f1f723ab0000001977cc3",
+                  "2b0000001f1f723b20000001f1f722a3000000241403e21800000241403f1a000000241994e19000000241994f",
+                  "1180000024c4f76d480000024c4f77cd00000026b06874500000024c4f77d280000024c4f76ad00000026b0686",
+                  "0d0000008000001ca0000007ff85a5c98000007a5fcb9c90000001f1f723ab00000021bbd86d480000021bbd87",
+                  "cd00000022c3ef65400000022c3ef74500000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x6b77ef0938000005dc6361138000001f1f7228b8000007ce6641038))
+          [
+          (.branch
+            .empty
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x251071b048000001f1f722cc0000001f1f723c480000022c3ef7048))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "68b0000012e81c79180000025392e31180000077bdb5db980000063ebb81b900000055abbc039000000271a456",
+                  "8b80000027b3f075380000027b3f063d00000068046b4938000005968ec5138000002398a5e8b80000022c3ef7",
+                  "45000000251071b53800000251071a3d0"
+                ]))),
+              .leaf
+              ]),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "68b0000012e81c79180000025392e31180000077bdb5db980000063ebb81b900000055abbc039000000271a456",
+                  "8b80000027b3f074b80000027b3f063c80000068046b4938000005968ec5138000002398a5e8b80000022c3ef7",
+                  "44800000251071b4b800000251071a3c8"
+                ]))),
+            .prunedCount
+            ]),
+          (.branch
+            .empty
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "766202db9800000643c339b900000056b1e3c39000000262b8868b80000027d27de2180000027d27df1a000000",
+                  "23fbece190000000a07bd79180000023fbecf1180000028daf3b4b80000028daf3a3c800000786e141b9800000",
+                  "64f6109b900000056dd0ec3900000064f61089380000056dd0ed138000002603b868b80000022c3ef71a000000",
+                  "2350d7e190000002350d7f118000002899c8f4b8000002899c8e3c80000078bfe11b98000006612c6db9000000",
+                  "5779458390000006612c6c9380000057794591380000025727168b80000027b3f074b80000027b3f063c800000",
+                  "68046b4938000005968ec5138000002398a5e8b800000251071b4b800000251071a3c8"
+                ]))
+              [
+              (.prunedProp
+              (.blk1 (nat_lit
+                0x68b00000176508f91800000258069b118)))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          .empty
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x251071b040000001f1f722c38000001f1f723bc00000022c3ef7040))
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef64b80000022c3ef73c8))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b0000027e143345000000258fb2ead00000027e14320d00000027e14333c80000023f1ccac380000023f1cc",
+                  "bbc00000023f1ccad480000023f1ccbcd00000022c3ef65400000022c3ef74500000021bbd87d280000021bbd8",
+                  "6ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_1694, g2c4_k_1695
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_1694 (
+      BoxListCovered.cons g2c4_cov_1695 (
+        BoxListCovered.nil))
+    )).1
+
+private def g2c4r_ps_11 : State11T :=
+  unpackPState
+    (nat_lit 0x55000004e000005800000549b91e55000004e000004f4f0434bea961537c83f4e00000469e08643399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_11 :
+    PrefixCovered 3 [8, 9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 6, 7] g2c4r_st_11 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_11) (code :=
+    (.blk1 (nat_lit
+      0x4df20fd8900000022c3ef61900000022c3ef62180000022c3ef71a0))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_12) (
+    PrefixChildrenCovered.cons (g2c4r_t_13) (
+    PrefixChildrenCovered.cons (g2c4_p13_cov) (
+    PrefixChildrenCovered.cons (g2c4_p14_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_15) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))))
+
+private def g2c4r_st_16 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047000004800000400000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_16 :
+    PrefixCovered 3 [9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 6, 8] g2c4r_st_16 :=
+  (verifyPrefix_covered 3 [9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+    3 [4, 6, 8] g2c4r_st_16
+    (.prunedProp
+      (.big1
+        (hex_pack![
+          "46b000004b77bc58900000067dc67c090000002bb08aba10000002bb08aa9200000018b8f27020000001148bff",
+          "990000002762c42190000001148bfe918000002762c43118000004d025f989000000692828c0900000029db5a3",
+          "a100000029db5a2920000000a3eaef02000000263e22a19000000263e22b118000004f0642d890000006bbf858",
+          "0900000025f9493a100000025f94929200000024b17aa1900000024b17ab118000006c8bec80900000024b66ab",
+          "a100000024b66aa920000007c289d00a0000001f1f723820"
+        ])))
+    []
+    [] rfl
+    BoxListCovered.nil).1
+
+private def g2c4r_st_17 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047000006000000580000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_18 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004700000400000050000004800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_ps_18 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000047000004000000500000048b0fbd)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_18 :
+    PrefixCovered 4 [11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 6, 9, 10] g2c4r_st_18 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_18) (code :=
+    (.blk1 (nat_lit
+      0x22c3ef7028))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p15_cov) (
+    PrefixChildrenCovered.cons (g2c4_p16_cov) (
+    PrefixChildrenCovered.cons (g2c4_p17_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))
+
+private def g2c4r_ps_17 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_17 :
+    PrefixCovered 3 [10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 6, 9] g2c4r_st_17 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_17) (code :=
+    (.blk1 (nat_lit
+      0x7c289d1020000001f1f7238a0000007ce6641020))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_18) (
+    PrefixChildrenCovered.cons (g2c4_p18_cov) (
+    PrefixChildrenCovered.cons (g2c4_p19_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))
+
+private def g2c4r_ps_10 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000055000004e0000050000004bea961545af3f4e00000474f04343399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_10 :
+    PrefixCovered 2 [7, 8, 9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      2 [4, 6] g2c4r_st_10 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_10) (code :=
+    (.blk1 (nat_lit
+      0x516bcfd8900000022c3ef61900000022c3ef7118000007319970090))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_11) (
+    PrefixChildrenCovered.cons (g2c4r_t_16) (
+    PrefixChildrenCovered.cons (g2c4r_t_17) (
+    PrefixChildrenCovered.cons (g2c4_p20_cov) (
+    PrefixChildrenCovered.cons (g2c4_p21_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))))))
+
+private def g2c4r_st_19 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000055000004e000005800000500000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_20 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047000004800000400000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_21 : State11T :=
+  unpackPState
+    (nat_lit 0x4c573b747c7dc8480000040f5d8c55000004e000005800000500000055000005070a114800000448bbfe)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004700000400000058000005000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_21 :
+    PrefixCovered 4 [13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 7, 8, 12] g2c4r_st_21 :=
+  (verifyPrefix_covered 4 [13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 7, 8, 12] g2c4r_st_21
+    (.branch
+      (.blk1 (nat_lit
+        0x22c3ef60a8))
+      [
+      (.branch
+        (.blk1 (nat_lit
+          0x1f1f723b180000026faae60a8000001f1f722b28000001f1f723ab0000001f1f723b18000001f1f7229b0))
+        [
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x8b0000022a31269200000011ef87e120000008000001b90))),
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x8b0000022a31269200000011ef87e120000008000001b90))),
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x8b0000022a312692000000193f7be120000007bef7b1b9000000277a784390))),
+        (.branch
+          (.blk1 (nat_lit
+            0x7c289d00b8000001f1f722838))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x22a3126920000006ed9ebdc10000006ed9ebc9400000053a70dd140000001f1f7228c0000007ce6641040))
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef73c8000007b798e80b80000021bbd868380000022c3ef64b80000022c3ef73c8))
+              [
+              .leaf,
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b0000078e4cd8950000006bc4d58940000004e2c28d140000002398a5e8c00000022c3ef74d000000251071",
+                  "b54000000251071a450"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "5030000024132e28c00000015886260c0000002bb6f17a10000002bb6f1692000000181c2e70200000025b56f7",
+                  "540000000b9674bc500000025b56f6450000006da1021c10000004b1bd08410000006da1020940000004b1bd09",
+                  "14000000211ebde8c00000027676f3a100000027676f2920000000b0663b020000002212687540000002212686",
+                  "450000006dd011dc10000006dd011c94000000519ecd91400000020d74ba8c00000022a31269200000021c4133",
+                  "5400000021c4132450000006e2ba19c10000006e2ba1894000000524bdf91400000020470668c000000212a3d3",
+                  "54000000212a3d24500000024f7aa2ad0000001defe2a4500000021bbd87d280000021bbd86ad00000022c3ef6",
+                  "0d0"
+                ])))
+              ]),
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef7048))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8b0000022a31269200000011897aa120000006bc4d59c10000004e2c28c410000002398a5e8c000000251071b5",
+                  "4000000251071a450"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b000002828c7ead000000698af34940000004b1635d1400000025e72a28c00000022e3c535400000022e3c5",
+                  "245000000270038fd2800000270038ead00000022c3ef74d0000001defe2a4500000021bbd87d280000021bbd8",
+                  "6ad00000022c3ef60d0"
+                ])))
+              ]),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8b0000022a31269200000011897aa120000006bc4d59c10000004e2c28c410000002398a5e8c000000251071b4",
+                  "c000000251071a448"
+                ]))),
+            .prunedCount
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef73c0000007b798e80b80000021bbd868380000022c3ef64380000022c3ef73c0))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "263281ecc000000263281fc480000028e677f0480000028e677e4380000028e677f3c0000007955869b9800000",
+                  "7a315dc0b800000261df86838000001f1f722b28000001f1f7229b000000261df86cc000000261df87c4800000",
+                  "28c4a470480000028c4a464380000028c4a473c000000797ee11b98000007a492840b80000025d15f683800000",
+                  "25d15f6cc00000025d15f7c48000002848bff048000002848bfe438000002848bff3c0000007a9ae840b800000",
+                  "24c4f768380000024c4f76cc00000024c4f77c480000026b06870480000026b06864380000026b06873c000000",
+                  "21bbd86cc00000021bbd87c480000022c3ef7048"
+                ]))
+              [
+              (.prunedProp
+              (.big4
+                (hex_pack![
+                  "78129d9b980000079903b00b800000281444e83800000217acaeb2800000217acafab0000001f1f7229b000000",
+                  "277d4f60a80000022c3ef74500000076055a495000000281444ecc000000281444fc480000018e4f3b4a800000",
+                  "18e4f3a2c80000029949270480000029949264380000029949273c000000784e405b980000079aaf740b800000",
+                  "27c2d22838000001f1f722b28000001f1f7229b0000002778dce0a80000022c3ef74500000076070c895000000",
+                  "27c2d22cc00000027c2d23c480000028f1c630480000028f1c624380000028f1c633c00000079471e5b9800000",
+                  "7a2942c0b8000002637eaa838000001f1f722b28000001f1f7229b0000002767f020a80000022c3ef654000000",
+                  "22c3ef7450000002637eaacc0000002637eabc480000028ef6c70480000028ef6c64380000028ef6c73c000000",
+                  "794a23db98000007a2af3c0b800000263281e838000001f1f722b28000001f1f7229b000000272846a0a8"
+                ])
+                (hex_pack![
+                  "28dfeeecc00000028dfeefc480000024f4c0f4a8000000c485a2ac80000024f4c0e2c80000029baf5304800000",
+                  "29baf524380000029baf533c0000007804cfdb98000004244b39398000007804cfc9b800000798a3880b800000",
+                  "28267aa838000002793ceab28000002793cebab0000001f1f723b18000001f1f7229b0000002b5a97a0a800000",
+                  "245418a54000000245418b4500000028b19d2ad00000075713209500000028267aacc00000028267abc4800000",
+                  "23ed1034a80000023ed1022c80000029b9e070480000029b9e064380000029b9e073c0000007806fb5b9800000",
+                  "499306d398000007806fb49b800000798b2940b8000002823a2283800000263cb62b2800000263cb63ab000000",
+                  "1f1f723b18000001f1f7229b00000029b1efe0a80000022c3ef745000000758a598950000002823a22cc000000",
+                  "2823a23c48000001f435a34a8000001f435a22c80000029b405f0480000029b405e4380000029b405f3c0"
+                ])
+                (hex_pack![
+                  "2a5cbaaad00000073beccc9500000029bdbbecc00000029bdbbfc48000000ef9967ca80000027b36b34a800000",
+                  "0ef9966ac80000027b36b22c8000002a39ae3048000002a39ae2438000002a39ae33c00000076d1131b9800000",
+                  "76d11309b80000079142340b8000002985446838000002980112b28000002980113ab0000001f1f723b1800000",
+                  "1610c12318000001f1f7229b0000001610c131b0000002bb8f9a0a80000025f41de5400000025f41df45000000",
+                  "2980112ad0000007424e90950000002985446cc0000002985447c4800000258f2134a8000000e34592ac800000",
+                  "258f2122c80000029ff90b0480000029ff90a4380000029ff90b3c000000776d135b98000003ebad7139800000",
+                  "776d1349b800000794c57c0b80000028dfeee8380000027bf54ab280000027bf54bab0000001f1f723b1800000",
+                  "1f1f7229b0000002baee020a800000259c46e54000000259c46f450000002924fd6ad00000074bba70950"
+                ])
+                (hex_pack![
+                  "112b00000108da9eac80000028d16822c8000002a4ce0f048000002a964fb3c0000007fbdf649c00000076962f",
+                  "09b8000007900b780b80000029bdbbe838000002a5cbaab28000002a5cbabab0000001f1f723b18000001aab82",
+                  "e318000001f1f7229b0000001aab82f1b0000002c3e55a0a800000281f51254000000281f513450"
+                ]))),
+              .leaf
+              ]),
+            (.branch
+              (.big1
+                (hex_pack![
+                  "78aca549480000022c3ef74480000022c3ef73c0000007ad976c0b80000023f1cca8380000078e4cd894800000",
+                  "22c3ef64380000022c3ef64c00000022c3ef7448"
+                ]))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "523000002803c93a100000011cda1b210000002803c929200000011cda1a120000000c37083020000001fd1a3a",
+                  "d48000001998073548000001fd1a3bcd00000019980724d00000024f7aa2ad000000758bc35c90000003f4ed68",
+                  "49000000758bc34948000003f4ed691480000022a3126920000001f1f722d480000012aa4335480000012aa432",
+                  "4d000000241e9e7d2800000241e9e6ad00000025c528a0d000000239cc0f4480000078aca55c90000001f1f722",
+                  "d48000001f1f723cd00000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef7040))
+            [
+            (.branch
+              .empty
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "6cb000008000001c98000001f1f723ab0000001977cc32b0000001f1f723b18000001f1f7229b00000024c4f76",
+                  "d480000024c4f77cd00000026b06874500000024c4f77d280000024c4f76ad00000026b06860d0000008000001",
+                  "c98000003ee9275148000001f1f723ab00000021bbd86d480000021bbd87cd00000022c3ef65400000022c3ef7",
+                  "4500000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x22a3126920000006ed9ebdb90000006ed9ebc9380000053a70dd138000001f1f7228b8000007ce6641038))
+          [
+          (.branch
+            .empty
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x251071b048000001f1f722cc0000001f1f723c480000022c3ef7048))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "4e300000271a4568b80000027b3f075380000027b3f063d0000006bc4d58938000004e2c28d138000002398a5e",
+                  "8b80000022c3ef745000000251071b53800000251071a3d0"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "4e300000273d6528b80000022e3c535380000022e3c523d000000270038ead00000022c3ef74d0000001defe2a",
+                  "3d00000021bbd87d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "4e300000271a4568b80000027b3f074b80000027b3f063c8000006bc4d58938000004e2c28d138000002398a5e",
+                  "8b80000022c3ef744800000251071b4b800000251071a3c8"
+                ]))),
+            .prunedCount
+            ]),
+          (.branch
+            .empty
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8b0000022a31269200000011897aa120000006bc4d59b90000004e2c28c390000002398a5e8b800000251071b4",
+                  "b800000251071a3c8"
+                ]))),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          .empty
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x251071b040000001f1f722c38000001f1f723bc00000022c3ef7040))
+            [
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef64b80000022c3ef73c8))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b0000027e143345000000258fb2ead00000027e14320d00000027e14333c8000003ad25cd1480000023f1cc",
+                  "ac380000023f1ccbbc00000023f1ccad480000023f1ccbcd00000022c3ef65400000022c3ef74500000021bbd8",
+                  "7d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_2287, g2c4_k_2288
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_2287 (
+      BoxListCovered.cons g2c4_cov_2288 (
+        BoxListCovered.nil))
+    )).1
+
+private def g2c4r_ps_20 : State11T :=
+  unpackPState
+    (nat_lit 0x4c573b747c7dc8480000040f5d8c55000004e000005800000500000055000005070a114800000448bbfe)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_20 :
+    PrefixCovered 3 [9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 7, 8] g2c4r_st_20 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_20) (code :=
+    (.blk1 (nat_lit
+      0x6dd10080900000022a3127a100000022a3126920000007c289d00a0000001f1f723820))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p22_cov) (
+    PrefixChildrenCovered.cons (g2c4_p23_cov) (
+    PrefixChildrenCovered.cons (g2c4_p24_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_21) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))))
+
+private def g2c4r_st_22 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047000006000000580000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_23 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004700000400000050000004800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_ps_23 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000047000004000000500000048b0fbd)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_23 :
+    PrefixCovered 4 [11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 7, 9, 10] g2c4r_st_23 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_23) (code :=
+    (.blk1 (nat_lit
+      0x22c3ef7028))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p25_cov) (
+    PrefixChildrenCovered.cons (g2c4_p26_cov) (
+    PrefixChildrenCovered.cons (g2c4_p27_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))
+
+private def g2c4r_st_24 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004700000400000058000005000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_24 :
+    PrefixCovered 4 [13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 7, 9, 12] g2c4r_st_24 :=
+  (verifyPrefix_covered 4 [13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+    4 [4, 7, 9, 12] g2c4r_st_24
+    (.branch
+      (.blk1 (nat_lit
+        0x22c3ef60a8))
+      [
+      (.branch
+        (.big1
+          (hex_pack![
+            "2716f4ab28000002716f4bab000000294c1fb32000000294c1fa230000001f1f723b18000002a71dba0a800000",
+            "26630778a0000007a30cd902000000270de22b2800000270de23ab000000293775332000000293775223000000",
+            "1f1f723b18000002a617020a800000261fc738a0000007a9ae850200000026dbdb2b280000026dbdb3ab000000",
+            "28c79bb3200000028c79ba230000001f1f723b18000002a0803a0a80000024c4f778a0000007b798e902000000",
+            "25d8076b280000025d8077ab00000026b06873200000026b0686230000001f1f723b180000028536060a800000",
+            "21bbd878a00000021bbd86b280000021bbd87ab00000022c3ef73200000022c3ef6230000001f1f723b1800000",
+            "1f1f7229b0"
+          ]))
+        [
+        (.prunedProp
+          (.blk1 (nat_lit
+            0x6e3000001f1f723b18))),
+        (.prunedProp
+          (.big1
+            (hex_pack![
+              "6cb000008000001b9800000155117939800000271894fab000000294fd7a230000001f1f723b18000002a74cee",
+              "0a800000266f43f8a0000007a1bbd9020"
+            ]))),
+        (.prunedProp
+          (.big1
+            (hex_pack![
+              "6cb000001d7006e2180000026717638a0000007a17e41020000008000001b9800000271894fab000000294fd7b",
+              "32000000294fd7a230000001f1f723b18000002a74cee0a800000266f43f8a0000007a1bbd9020"
+            ]))),
+        (.branch
+          (.big1
+            (hex_pack![
+              "2718efab28000002718efbab0000002950a6f320000002950a6e230000001f1f723b18000002a757360a800000",
+              "2671eff8a0000007a170dd020000002718ef2b28000002718ef3ab0000002950a5f320000002950a5e23000000",
+              "1f1f723b18000002a757260a8000002671ecb8a0000007a17139020000002718ecab28000002718ecbab000000",
+              "2950a07320000002950a06230000001f1f723b18000002a756e20a8000002671dab8a0000007a1733102000000",
+              "2718df6b28000002718df7ab000000295081f32000000295081e230000001f1f723b18000002a7555e0a800000",
+              "26717638a0000007a17e41020000007c289d00b8000001f1f72283800000271894eb2800000271894fab000000",
+              "294fd7b32000000294fd7a230000001f1f723b18000002a74cee0a800000266f43f8a0000007a1bbd9020"
+            ]))
+          [
+          (.branch
+            (.big1
+              (hex_pack![
+                "7c289d1040000002950a6e230000007a170c9020000006ed9ebc940000001f1f7228c0000007ce664104000000",
+                "7bef7b09b8000002950a6e230000001f1f723b18000002671f078a0000007a170cd020"
+              ]))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "258a4564b800000258a4573c8000007a5f9089b8000007ad94d40b80000023f259e8380000025889e64b800000",
+                  "25889e73c8000007a6221c9b8000007adb1b80b80000023ec2de8380000025803e64b80000025803e73c800000",
+                  "7a6f1f09b8000007ae44cc0b80000023ccaee838000002555c0e4b8000002555c0f3c8000007ab07049b800000",
+                  "7b141200b800000232713a83800000247cdee4b800000247cdef3c8"
+                ]))
+              [
+              (.prunedProp
+              (.big4
+                (hex_pack![
+                  "2625bd3b18000002625bd29b0000002b3c87e0a800000261df86d4800000261df87cd00000021b0fbb52800000",
+                  "21b0fba2d00000028c4a47050000002940b1a4b8000002940b1b3c80000080000009c800000795f561b9800000",
+                  "3fd5fdd39800000795f5609b8000007a36f080b800000260c162838000002718efab280000021cd1cbb1800000",
+                  "21cd1ca9b00000025d15f6d480000025d15f7cd0000001e0c903528000001e0c9022d0000002848bff05000000",
+                  "28a765e4b80000028a765f3c800000450a5dd3980000079a0ab89b8000007a5d3180b800000259058e83800000",
+                  "24c4f76d480000024c4f77cd0000001a54b73528000001a54b722d00000026b06870500000027e245a4b800000",
+                  "27e245b3c8000007a5ef549b8000007ad8e040b80000023f3cea8380000021bbd86d480000021bbd87cd000000",
+                  "22c3ef705000000258a98e4b800000258a98f3c8000007a5f0ec9b8000007ad8f240b80000023f3912838"
+                ])
+                (hex_pack![
+                  "f2b0000080000009c80000078990609b8000002bf2bfc1b8000002755faa83800000295df57b1800000295df56",
+                  "9b000000266cdead4800000266cdebcd0000000a18c2aad0000002677c962d000000294811f050000002ae5b96",
+                  "4b8000002ae5b973c80000080000009c800000792b919b980000036d941139800000792b9189b80000036d9410",
+                  "1b800000266881683800000278411ab2800000278411bab0"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "503000002a9a3ba8c0000002536363540000002536362450000006ca7ec0940000005a87cf114000000227d242",
+                  "8c00000022c3ef74d00000023a8faf5400000023a8fae45000000258a98f3c8000007a5f0ec9b8000007ad8f24",
+                  "0b80000023f3912838"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "f2b000007e325089c800000719dad49b8000003e22e601b80000023f3daa838000001f1f723b180000015693bf",
+                  "3180000015693be1b000000258aa924b800000258aa933c8000007a5ef549b8000007ad8e040b80000023f3cea",
+                  "838000002718efbab00000021bbd87d280000021bbd86ad00000022c3ef60d000000258a98e4b800000258a98f",
+                  "3c8000007a5f0ec9b8000007ad8f240b80000023f3912838"
+                ])))
+              ]),
+            (.branch
+              (.blk1 (nat_lit
+                0x22c3ef7048))
+              [
+              .leaf,
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b0000027ca792ad0000000fb806f2d0000001e10e774a8000001e10e762c800000284aa2f048000007fe982",
+                  "c9c00000059a96451400000023598b68c00000022c3ef65480000022c3ef74d0000001f35f73540000001f35f7",
+                  "24500000021d47ffd280000021d47fead00000015279f7bc800000130cc7f3c8000007feb24c9c00000059ccc6",
+                  "1140000002336c3a8c0000007bd046104000000130cc7f0380000022c3ef6548000001f09177540000001f0917",
+                  "6450000007ffe2249c0000002077ed68c0000007452ed89b8000004621e3c1b8000001f1f723b180000015693b",
+                  "f3180000015693be1b0000001bd5e0f540000002718efbab00000022c3ef65480000022c3ef74d00000021bbd8",
+                  "7d280000021bbd86ad00000022c3ef60d0"
+                ])))
+              ]),
+            (.branch
+              (.big1
+                (hex_pack![
+                  "26327034c0000002632702448000006b19a589400000058a05d114000000245ac228c0000002618c374c000000",
+                  "2618c36448000006b43e4c9400000058d0abd14000000242c4e68c00000025d80c34c00000025d80c244800000",
+                  "6bac98094000000594bbc11400000023b51aa8c00000025363634c0000002536362448000006ca7ec094000000",
+                  "5a87cf114000000227d2428c00000023a8faf4c00000023a8fae448"
+                ]))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b00000200a8924500000021bbd86ad00000022c3ef60d000000263c9774c000000263c976448000006b08d3",
+                  "494000000588d57514000000246cffa8c0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          (.branch
+            (.big1
+              (hex_pack![
+                "258a45643800000258a4573c0000007a5f9089b8000007ad94d40b80000023f259e8380000025889e643800000",
+                "25889e73c0000007a6221c9b8000007adb1b80b80000023ec2de8380000025803e64380000025803e73c000000",
+                "7a6f1f09b8000007ae44cc0b80000023ccaee838000002555c0e438000002555c0f3c0000007ab07049b800000",
+                "7b141200b800000232713a838000002950a6e230000007a170c902000000247cdee43800000247cdef3c000000",
+                "7bef7b09b8000002950a6e230000001f1f723b18000002671f078a0000007a170cd020"
+              ]))
+            [
+            (.branch
+              (.big4
+                (hex_pack![
+                  "2625bd3b18000002625bd29b0000002b3c87e0a800000261df86cc000000261df87c480000021b0fbb4a800000",
+                  "21b0fba2c80000028c4a47048000002940b1a438000002940b1b3c00000080000009c000000795f561b9800000",
+                  "3fd5fdd39800000795f5609b8000007a36f080b800000260c162838000002718efab280000021cd1cbb1800000",
+                  "21cd1ca9b00000025d15f6cc00000025d15f7c48000001e0c9034a8000001e0c9022c8000002848bff04800000",
+                  "28a765e4380000028a765f3c000000450a5dd3980000079a0ab89b8000007a5d3180b800000259058e83800000",
+                  "24c4f76cc00000024c4f77c48000001a54b734a8000001a54b722c80000026b06870480000027e245a43800000",
+                  "27e245b3c0000007a5ef549b8000007ad8e040b80000023f3cea8380000021bbd86cc00000021bbd87c4800000",
+                  "22c3ef704800000258a98e43800000258a98f3c0000007a5f0ec9b8000007ad8f240b80000023f3912838"
+                ])
+                (hex_pack![
+                  "266cdeacc000000266cdebc48000000a18c2aac8000002677c962c800000294811f048000002ae5b9643800000",
+                  "2ae5b973c00000080000009c000000792b919b980000036d941139800000792b9189b80000036d94101b800000",
+                  "266881683800000278411ab2800000278411bab0"
+                ])
+                (nat_lit 0)
+                (nat_lit 0))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "f0b0000080000009c00000078990609b8000002bf2bfc1b8000002755faa83800000295df57b1800000295df56",
+                  "9b0"
+                ]))),
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "f0b0000080000009c00000078990609b8000002bf2bfc1b8000002755faa83800000295df57b1800000295df56",
+                  "9b0"
+                ])))
+              ]),
+            (.branch
+              (.big1
+                (hex_pack![
+                  "789fa01b980000032bd0d539800000274bfde8380000027a65e6b280000027a65e7ab000000271ebafb1800000",
+                  "271ebae9b0000002b7e53a0a800000280f36e43800000280f36f3c0000007ff85a49c000000794d91db9800000",
+                  "3e5c50139800000794d91c9b8000007a2ce100b800000262c586838000002718efab28000002282d83b1800000",
+                  "2282d829b00000026185b64380000026185b73c000000797cf09b9800000449eab939800000797cf089b800000",
+                  "7a480640b80000025d509283800000258aa9243800000258aa933c0000007a5ef549b8000007ad8e040b800000",
+                  "23f3cea8380000022c3ef64c00000022c3ef744800000258a98e43800000258a98f3c0000007a5f0ec9b800000",
+                  "7ad8f240b80000023f3912838"
+                ]))
+              [
+              (.prunedProp
+              (.blk1 (nat_lit
+                0xacb0000029896aa23000000295df569b0000000ffd63b1b0000002c6ceba0a8)))
+              ]),
+            .prunedCount
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef7040))
+            [
+            (.branch
+              .empty
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "b4b0000026b06860d00000021bbd87cd00000022c3ef74500000021bbd87d280000021bbd86ad00000022c3ef6",
+                  "0d0"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          (.big1
+            (hex_pack![
+              "2718efab28000002718efbab0000002950a6f320000002950a6e230000001f1f723b18000002a757360a800000",
+              "2671eff8a0000007a170dd020000002718ef2b28000002718ef3ab0000002950a5f320000002950a5e23000000",
+              "1f1f723b18000002a757260a8000002671ecb8a0000007a17139020000002718ecab28000002718ecbab000000",
+              "2950a07320000002950a06230000001f1f723b18000002a756e20a8000002671dab8a0000007a1733102000000",
+              "7c289d1038000002718df6b28000002718df7ab000000295081f32000000295081e230000001f1f723b1800000",
+              "2a7555e0a80000026717638a0000007a17e41020000006ed9ebc938000001f1f7228b8000007ce664103800000",
+              "271894eb2800000271894fab000000294fd7b32000000294fd7a230000001f1f723b18000002a74cee0a800000",
+              "266f43f8a0000007a1bbd9020"
+            ]))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x2950a6e230000007a170c9020000002950a6e230000001f1f723b18000002671f078a0000007a170cd020))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "2459c26cc0000002459c27c48000001ba1e934a8000001ba1e922c800000273db470480000022b8b7ecc000000",
+                  "22b8b7fc4800000197ca562c8000002656287048000002121d36cc0000002121d37c480000017a05f22c800000",
+                  "2593fb7048000001fe7efecc0000001fe7effc480000016527022c800000251071b048000001f1f722cc000000",
+                  "1f1f723c480000022c3ef7048"
+                ]))
+              [
+              .leaf,
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "b4b000000c18bff328000002718efbab0000000c18bfe2b00000022c3ef74d00000020627463d00000025e8977",
+                  "d280000025e8976ad00000022c3ef60d00000025aa18fc48000001d951db4a8000001d951da2c8000002814e23",
+                  "048"
+                ])))
+              ]),
+            (.branch
+              (.big1
+                (hex_pack![
+                  "27ce4e34b80000027ce4e23c8000006833b989380000055c065d138000002707a428b80000027923db4b800000",
+                  "27923da3c80000068a86949380000056273651380000026aa7828b80000026ed9af4b80000026ed9ae3c800000",
+                  "69d879c938000005748e5d13800000259fa228b80000025363634b80000025363623c8000006ca7ec093800000",
+                  "5a87cf113800000227d2428b80000022c3ef74480000023a8faf4b80000023a8fae3c8"
+                ]))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b0000022b358a3d00000021bbd86ad00000022c3ef60d00000027e3fd74b80000027e3fd63c8000006808c6",
+                  "093800000559ba85138000002728be68b8"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef7040))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "26327034b80000026327023c8000006b19a589380000058a05d113800000245ac228b8000002618c374b800000",
+                  "2618c363c8000006b43e4c9380000058d0abd13800000242c4e68b80000025d80c34b80000025d80c23c800000",
+                  "6bac98093800000594bbc11380000023b51aa8b80000025363634b80000025363623c8000006ca7ec093800000",
+                  "5a87cf113800000227d2428b80000023a8faf4b80000023a8fae3c8"
+                ]))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b0000022c3ef745000000200a8923d00000021bbd86ad00000022c3ef60d000000263c9774b800000263c97",
+                  "63c8000006b08d3493800000588d57513800000246cffa8b8"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        (.branch
+          (.big1
+            (hex_pack![
+              "2718efab28000002718efbab0000002950a6e230000002a757360a8000002671eff8a0000007a170dd02000000",
+              "2718ef2b28000002718ef3ab0000002950a5f320000002950a5e230000002a757260a8000002671ecb8a000000",
+              "7a17139020000002718ecab28000002718ecbab0000002950a07320000002950a06230000002a756e20a800000",
+              "2671dab8a0000007a17331020000002718df6b28000002718df7ab000000295081f32000000295081e23000000",
+              "2a7555e0a80000026717638a0000007a17e4102000000271894eb2800000271894fab000000294fd7b32000000",
+              "294fd7a230000002a74cee0a800000266f43f8a0000007a1bbd9020"
+            ]))
+          [
+          (.branch
+            (.big1
+              (hex_pack![
+                "2459c26c38000002459c27bc0000001ba1e93428000001ba1e922c000000273db470400000022b8b7ec3800000",
+                "22b8b7fbc000000197ca562c0000002656287040000002121d36c38000002121d37bc00000017a05f22c000000",
+                "2593fb7040000001fe7efec38000001fe7effbc00000016527022c000000251071b040000001f1f722c3800000",
+                "1f1f723bc00000022c3ef7040"
+              ]))
+            [
+            (.branch
+              (.big1
+                (hex_pack![
+                  "276ce7ec3800000276ce7fbc000000209b3af42800000209b3ae2c0000002964fa304000000274af42c3800000",
+                  "274af43bc000000205bc6342800000205bc622c00000029498eb040000002707a26c38000002707a27bc000000",
+                  "1fe0b6f428000001fe0b6e2c00000029143f704000000268821ec3800000268821fbc0000001f00fab42800000",
+                  "1f00faa2c00000028b30970400000022c3ef64b80000022c3ef73c80000025aa18ec380000025aa18fbc000000",
+                  "1d951db428000001d951da2c0000002814e23040"
+                ]))
+              [
+              (.prunedProp
+              (.big1
+                (hex_pack![
+                  "134b0000022c3ef745000000206c2e73d0000002718efaad00000022c3ef60d000000277da16c3800000277da1",
+                  "7bc00000020bad8b4280000020bad8a2c00000029729e3040"
+                ])))
+              ]),
+            .prunedCount
+            ]),
+          .prunedCount,
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_2774, g2c4_k_2775
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_2774 (
+      BoxListCovered.cons g2c4_cov_2775 (
+        BoxListCovered.nil))
+    )).1
+
+private def g2c4r_ps_22 : State11T :=
+  unpackPState
+    (nat_lit 0x4e0000047c7dc85f0a274580000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_22 :
+    PrefixCovered 3 [10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 7, 9] g2c4r_st_22 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_22) (code :=
+    (.blk1 (nat_lit
+      0x7c289d1020000001f1f7238a0000007ce6641020))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_23) (
+    PrefixChildrenCovered.cons (g2c4_p28_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_24) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))
+
+private def g2c4r_st_25 : State11T :=
+  unpackPState
+    (nat_lit 0x470000040000005000000480000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_ps_25 : State11T :=
+  unpackPState
+    (nat_lit 0x47000004000000500000048b0fbd55000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_25 :
+    PrefixCovered 3 [11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 7, 10] g2c4r_st_25 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_25) (code :=
+    (.blk1 (nat_lit
+      0x22c3ef7020))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p29_cov) (
+    PrefixChildrenCovered.cons (g2c4_p30_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))
+
+private def g2c4r_ps_19 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000055000004e000005800000500000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_19 :
+    PrefixCovered 2 [8, 9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      2 [4, 7] g2c4r_st_19 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_19) (code :=
+    (.blk1 (nat_lit
+      0x7319970090))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_20) (
+    PrefixChildrenCovered.cons (g2c4r_t_22) (
+    PrefixChildrenCovered.cons (g2c4r_t_25) (
+    PrefixChildrenCovered.cons (g2c4_p31_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))))
+
+private def g2c4r_st_26 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a00000000000004e0000047000006000000580000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_27 : State11T :=
+  unpackPState
+    (nat_lit 0x47000004000000500000048000004e0000047c7dc85f0a274580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_28 : State11T :=
+  unpackPState
+    (nat_lit 0x47000004000000500000048b0fbd4e0000047c7dc85f0a274580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e00000470000050000004800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private def g2c4r_st_29 : State11T :=
+  unpackPState
+    (nat_lit 0x46382384000000500000049441c64e0000047c7dc85f0a274580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a00000000000004e000004700000580000050000004e0000047c7dc850000004800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_29 :
+    PrefixCovered 5 [18, 20, 21, 22, 23, 24, 25, 26, 27]
+      5 [4, 9, 10, 11, 13] g2c4r_st_29 :=
+  (verifyPrefix_covered 5 [18, 20, 21, 22, 23, 24, 25, 26, 27]
+    5 [4, 9, 10, 11, 13] g2c4r_st_29
+    (.branch
+      (.big1
+        (hex_pack![
+          "22c3ef63280000022c3ef61b0000007ad976d0180000022c3ef63280000022c3ef61b00000023f1ccb89800000",
+          "7b798e90180000022c3ef73180000021bbd878980000022c3ef63280000022c3ef72b00000022c3ef731800000",
+          "22c3ef61b0"
+        ]))
+      [
+      (.prunedProp
+        (.big1
+          (hex_pack![
+            "8ab000002660eae9280000014baf47128000006e6855c0900000025ee82a3280000025ee82b2b00000026c480b",
+            "a3000000287393a1b0000002077766aa00000016d3ec72a0000002077767a280000016d3ec62280000021a3bc3",
+            "a900000011ef87e2900000021a3bc29280000011ef87f1280000027fcf178980000070924680900000066e04bd",
+            "b980000056c5d9d39800000251071a32800000251071b2b00000027374533180000027374521b0000001f1f722",
+            "aa0000000e8e21f2a0000001dccfdfa900000011ef87e290000001dccfde9280000026e1517020000002619243",
+            "898000006953219b980000024f1f223280000024f1f232b00000025f8cab3180000025f8caa1b0000001f1f722",
+            "aa00000012f23da928000006b77ef1b9800000590d3bd398000008000001b90"
+          ]))),
+      (.branch
+        (.big1
+          (hex_pack![
+            "251071a3280000022c3ef61b00000029005bb02000000258769f898000007a65f910180000022c3ef731800000",
+            "1f1f722aa000000173a3369280000028ea8b3020000002573b3f89800000251071a32800000251071b2b000000",
+            "22c3ef7318000001f1f722aa0000001707dba9280000026e15170200000024f1f223280000024f1f232b000000",
+            "1f1f722aa00000012f23da928000008000001b90000008000000938"
+          ]))
+        [
+        (.prunedProp
+          (.big1
+            (hex_pack![
+              "4ab000007681a95c10000002819f26328000002819f272b000000246419ba2800000193f7be2900000017fd35e",
+              "92800000193f7bf12800000294e4ab0200000029ac4373c0000007bef7b1c10000007bef7b094000000251071a",
+              "3280000022c3ef61b0000001f1f722aa00000017f3b9a928000007a5fef5018"
+            ]))),
+        (.branch
+          (.big1
+            (hex_pack![
+              "29522c7020000001f1f722aa00000017fd35e92800000294e4ab020000007c289d00c0000001f1f72284000000",
+              "251071a3280000022c3ef61b0000001f1f722aa00000017f3b9a928000007a5fef5018"
+            ]))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x7c289d1048000006ed9ebc948000001f1f7228c8000007ce6641048))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "f4b00000252d1eaa50000000c4e9722500000020690934380000020690923c0000006a53f1c1c0000007f4876c",
+                  "9380000026cd88d1380000022c3ef731800000271ae62aa00000011126c72a000000271ae63a280000011126c6",
+                  "228000001b85f1ba90000001d929aa290000001b85f1a928000001d929ab128000002b9a907020000001f1f723",
+                  "bd0000007fe432db90000007fe432c938000002790b76328000002790b772b0000002354abaaa0000002354abb",
+                  "a280000017d11ba2900000017fd35e9280000017d11bb1280000022c3ef7450000007b798e80c00000021bbd86",
+                  "840000008000001b900000022c3ef65400000022c3ef7450000001f1f722d38000001f1f723bd0"
+                ]))),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b0000022fb7cfbd0000001ba0e363d00000021bbd86a50000001cc05ba250000001f9a68b438000001f9a68",
+                  "a3c0000007f740f8938000002a4f8d11380000025e7bd2aa00000016e61e72a00000025e7bd3a280000016e61e",
+                  "6228000001bf2bdba90000001b86272290000001bf2bda928000001b862731280000027e6fe23280000027e6fe",
+                  "32b0000000e53d272a0000001f1f723a28000000e53d262280000021bbd87d200000021bbd86a500000022c3ef",
+                  "7050"
+                ]))),
+            (.prunedProp
+              (.big4
+                (hex_pack![
+                  "66a8c9dc9000000564b1a84900000024c9f9e8c80000027bd5e23280000027bd5e32b00000023ab093a2800000",
+                  "19b8b73a900000017b06962900000019b8b729280000017b0697128000002a1676f0200000026b7b0f54800000",
+                  "26b7b0e4d0000006a377b5c900000058a05d0490000006a377b49480000058a05d114800000245ac228c800000",
+                  "25a7dea3280000025a7deb2b000000200710eaa000000200710fa280000013e0732290000001830a3a92800000",
+                  "13e0733128000002955a5b020000002618c37548000002618c364d0000006b43e4dc900000058d0abc49000000",
+                  "6b43e4c9480000058d0abd14800000242c4e68c8000001f1f722aa00000017fd35e9280000025d80c354800000",
+                  "25d80c24d0000006bac981c90000006bac98094800000594bbc11480000023b51aa8c800000253636354800000",
+                  "25363624d0000006ca7ec0948000005a87cf114800000227d2428c80000023a8faf5480000023a8fae4d0"
+                ])
+                (nat_lit
+                  0x4ab)
+                (nat_lit 0)
+                (nat_lit 0))),
+            .leaf
+            ]),
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "f2b00000252d1eaa48000000c4e9722480000020690934380000020690923c0000006a53f1c1c0000007f4876c",
+                "9380000026cd88d1380000022c3ef731800000271ae62aa00000011126c72a000000271ae63a280000011126c6",
+                "228000001b85f1ba90000001d929aa290000001b85f1a928000001d929ab128000002b9a907020000001f1f723",
+                "bc8000007fe432db90000007fe432c938000002790b76328000002790b772b0000002354abaaa0000002354abb",
+                "a280000017d11ba2900000017fd35e9280000017d11bb1280000022c3ef7448000007b798e80c00000021bbd86",
+                "840000008000001b900000022c3ef64c00000022c3ef7448000001f1f722cb8000001f1f723bc8"
+              ]))),
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "112b0000022fb7cfbc8000001ba0e363c80000021bbd86a48000001cc05ba248000001f9a68b438000001f9a68",
+                "a3c0000007f740f8938000002a4f8d11380000025e7bd2aa00000016e61e72a00000025e7bd3a280000016e61e",
+                "6228000001bf2bdba90000001b86272290000001bf2bda928000001b862731280000027e6fe23280000027e6fe",
+                "32b0000000e53d272a0000001f1f723a28000000e53d262280000021bbd87ca00000021bbd86a480000022c3ef",
+                "7048"
+              ]))),
+          (.branch
+            .empty
+            [
+            .leaf
+            ]),
+          .prunedCount
+          ]),
+        (.branch
+          (.big1
+            (hex_pack![
+              "29522c7020000007c289d1040000001f1f722aa00000017fd35e92800000294e4ab020000006ed9ebc94000000",
+              "1f1f7228c0000007ce664104000000251071a3280000022c3ef61b0000001f1f722aa00000017f3b9a92800000",
+              "7a5fef5018"
+            ]))
+          [
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "f2b000001f1f722a48000000c4e972248000007f4876c9380000026cd88d13800000271ae62aa00000011126c7",
+                "2a000000271ae63a280000011126c6228000001b85f1ba90000001d929aa290000001b85f1a928000001d929ab",
+                "128000002b9a907020000001f1f723bc8000007fe432db90000007fe432c938000002790b76328000002790b77",
+                "2b0000002354abaaa0000002354abba280000017d11ba2900000017fd35e9280000017d11bb128000008000001",
+                "b90000001f1f722cb8000001f1f723bc8"
+              ]))),
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "4ab0000044fd381890000006e61f7c0900000025e7bd3a280000016e61e6228000001bf2bdba90000001b86272",
+                "290000001bf2bda928000001b862731280000027e6fe23280000027e6fe32b0000000e53d272a0000001f1f723",
+                "a28000000e53d262280000021bbd87ca00000021bbd86a480000022c3ef7048"
+              ]))),
+          (.branch
+            (.big1
+              (hex_pack![
+                "26b7b0f4c00000026b7b0e448000006a377b5c100000058a05d0410000006a377b49400000058a05d114000000",
+                "245ac228c00000025a7dea3280000025a7deb2b000000200710eaa000000200710fa280000013e073229000000",
+                "1830a3a9280000013e0733128000002955a5b020000002618c374c0000002618c36448000006b43e4dc1000000",
+                "58d0abc410000006b43e4c9400000058d0abd14000000242c4e68c0000001f1f722aa00000017fd35e92800000",
+                "25d80c34c00000025d80c2448000006bac981c10000006bac98094000000594bbc11400000023b51aa8c000000",
+                "25363634c0000002536362448000006ca7ec0940000005a87cf114000000227d2428c00000023a8faf4c000000",
+                "23a8fae448"
+              ]))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "4ab0000066a8c9dc1000000564b1a84100000024c9f9e8c00000027bd5e23280000027bd5e32b00000023ab093",
+                  "a280000019b8b73a900000017b06962900000019b8b729280000017b0697128000002a1676f020"
+                ])))
+            ]),
+          .prunedCount
+          ]),
+        (.prunedProp
+          (.big1
+            (hex_pack![
+              "f0b000001f1f722a40000000c4e972240000007f4876c9380000026cd88d13800000271ae62aa00000011126c7",
+              "2a000000271ae63a280000011126c6228000001b85f1ba90000001d929aa290000001b85f1a928000001d929ab",
+              "128000002b9a907020000001f1f723bc0000007fe432db90000007fe432c938000002790b76328000002790b77",
+              "2b0000002354abaaa0000002354abba280000017d11ba2900000017fd35e9280000017d11bb1280000029522c7",
+              "020000008000001b90000001f1f722aa00000017fd35e92800000294e4ab020000001f1f722c38000001f1f723",
+              "bc000000251071a3280000022c3ef61b0000001f1f722aa00000017f3b9a928000007a5fef5018"
+            ]))),
+        (.prunedProp
+          (.big1
+            (hex_pack![
+              "4ab0000044fd381890000006e61f7c0900000025e7bd3a280000016e61e6228000001bf2bdba90000001b86272",
+              "290000001bf2bda928000001b862731280000027e6fe23280000027e6fe32b0000001f1f722aa0000000e53d27",
+              "2a0000001f1f723a28000000e53d262280000017fd35e92800000294e4ab0200000021bbd87c200000021bbd86",
+              "a400000022c3ef704000000251071a3280000022c3ef61b0000001f1f722aa00000017f3b9a928000007a5fef5",
+              "018"
+            ]))),
+        .prunedCount,
+        .prunedCount
+        ]),
+      (.prunedProp
+        (.big1
+          (hex_pack![
+            "8ab000001aae5c69280000020a0fbf128000002ad301f020000007ada9b9b9000000276580a32800000276580b",
+            "2b000000246419aaa000000246419ba2800000193f7be2900000012f23da92800000193f7bf128000007bef7b1",
+            "b90"
+          ]))),
+      (.branch
+        (.blk1 (nat_lit
+          0x7c289d00b8000001f1f722838))
+        [
+        (.branch
+          (.blk1 (nat_lit
+            0x7c289d1040000006ed9ebdc10000006ed9ebc940000001f1f7228c0000007ce6641040))
+          [
+          (.branch
+            (.blk1 (nat_lit
+              0x22c3ef73c8000007b798e80b80000021bbd868380000022c3ef64b80000022c3ef73c8))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "94b0000028c4a470500000025cc9b2aa00000014895db2a00000025cc9b3a280000014895da228000001b5abef",
+                  "1280000025d15f7cd0000002398a5fd20000002848bff050000002848bff3c8000007a9ae840b80000024c4f76",
+                  "838000001f1f723a280000024c4f76d480000024c4f77cd0000002398a5fd20000002398a5ea500000026b0687",
+                  "0500000026b06864b80000026b06873c8000001f1f723a280000021bbd86d480000021bbd87cd00000021bbd87",
+                  "d200000021bbd86a500000022c3ef7050"
+                ]))),
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "114b0000064807e49400000053116b11400000029626168c0000002536363540000002536362450000006ca7ec",
+                  "0940000005a87cf114000000227d2428c00000022c3ef74d00000023a8faf5400000023a8fae450"
+                ]))),
+            .leaf
+            ]),
+          (.branch
+            (.blk1 (nat_lit
+              0x1f1f723a280000021bbd87ca00000021bbd86a480000022c3ef7048))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "50300000250a8ba8c0000001434027a9000000228d2c229000000143402692800000228d2c3128000002716aa7",
+                  "540000002716aa645000000698eab5c1000000698eab494000000594bbc11400000023b51aa8c0000002360f56",
+                  "328000002360f572b00000023da413a280000018819a22900000012f23da9280000018819a3128000002536363",
+                  "540000002536362450000006ca7ec1c10000006ca7ec0940000005a87cf114000000227d2428c00000023a8faf",
+                  "5400000023a8fae450"
+                ]))),
+            .leaf
+            ]),
+          (.branch
+            (.big1
+              (hex_pack![
+                "26889374c0000002688936448000006a88d05c100000058a05d0410000006a88d049400000058a05d114000000",
+                "245ac228c00000025a7dea3280000025a7deb2b00000022c3ef731800000200710eaa000000200710fa2800000",
+                "13e073229000000176ff829280000013e073312800000279485f02000000246363b898000002618c374c000000",
+                "2618c36448000006b43e4dc100000058d0abc410000006b43e4c9400000058d0abd14000000242c4e68c000000",
+                "251071a32800000251071b2b00000022c3ef7318000001f1f722aa000000143402692800000259351f02000000",
+                "25d80c34c00000025d80c2448000006bac981c10000006bac98094000000594bbc11400000023b51aa8c000000",
+                "2360f56328000002360f572b0000001f1f722aa00000012f23da9280000025363634c000000253636244800000",
+                "6ca7ec1c10000006ca7ec0940000005a87cf114000000227d2428c00000023a8faf4c00000023a8fae448"
+              ]))
+            [
+            (.prunedProp
+              (.big1
+                (hex_pack![
+                  "8ab000001dfe56e928000001f8ac4b128000002b88adb020000006785f21c1000000572d4604100000024a96c2",
+                  "8c000000278930a32800000278930b2b00000022c3ef61b00000023464a2aa00000023464a3a28000001908deb",
+                  "a9000000172c88e290000001908dea92800000172c88f1280000029d06bf02000000258769f898000007ab8015",
+                  "018"
+                ])))
+            ]),
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x22c3ef73c0000007b798e80b80000021bbd868380000022c3ef64380000022c3ef73c0))
+          [
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "92b0000028c4a4704800000258eed2aa00000014895db2a000000258eed3a280000014895da228000001af9a63",
+                "1280000025d15f7c48000002398a5fca0000002848bff048000002848bff3c0000007f81ffdc10000007a9ae84",
+                "0b80000024c4f76838000001f1f723a280000024c4f76cc00000024c4f77c48000002398a5fca0000002398a5e",
+                "a480000026b06870480000026b06864380000026b06873c0000001f1f723a280000021bbd86cc00000021bbd87",
+                "c480000021bbd87ca00000021bbd86a480000022c3ef7048"
+              ]))),
+          (.branch
+            (.big1
+              (hex_pack![
+                "22c3ef74480000022c3ef73c0000007ad976c0b80000023f1cca8380000022c3ef64380000022c3ef64c000000",
+                "22c3ef7448"
+              ]))
+            [
+            .leaf
+            ]),
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x1f1f723a280000021bbd87c200000021bbd86a400000022c3ef7040))
+          [
+          (.branch
+            .empty
+            [
+            .leaf
+            ]),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      (.branch
+        (.blk1 (nat_lit
+          0x7c289d1038000006ed9ebdb90000006ed9ebc938000001f1f7228b8000007ce6641038))
+        [
+        (.branch
+          .empty
+          [
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "112b000002a601be3c8000002398a5ea480000068f06ec938000004f47fc91380000028d587eaa00000028d587",
+                "fa2800000177b7a7a90000001e9c6ee29000000177b7a6928000001e9c6ef12800000277ab430200000070a501",
+                "8090000001f1f722cc0000002398a5ea48000006d7fb29b9000000232abeeaa000000232abefa280000012f23d",
+                "ba9000000179b26a29000000179b26b128000001f1f723a28000001f1f722cc0000002398a5fca0000002398a5",
+                "ea4800000251071b048000001f1f723a28000001f1f722cc0000001f1f723c480000021bbd87ca00000021bbd8",
+                "6a480000022c3ef7048"
+              ]))),
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "4ab0000065a1dc1b9000000547a1203900000026aa7828b8000002917b92328000002917b932b000000201844f",
+                "a3000000269050eaa0000000f8aabb2a000000269050fa28000000f8aaba228000001a6044fa900000018d331e",
+                "290000001a6044e9280000018d331f12800000259351f0200000026ed9af4b80000026ed9ae3c80000069d879d",
+                "b90000005748e5c3900000069d879c938000005748e5d13800000259fa228b8000002360f56328000002360f57",
+                "2b0000001f1f722aa00000012f23da9280000025363634b80000025363623c8000006ca7ec1b90000006ca7ec0",
+                "938000005a87cf113800000227d2428b80000022c3ef74480000023a8faf4b80000023a8fae3c8"
+              ]))),
+          .prunedCount
+          ]),
+        (.branch
+          (.blk1 (nat_lit
+            0x1f1f723a280000021bbd87c200000021bbd86a400000022c3ef7040))
+          [
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "4e300000250a8ba8b8000001434027a9000000228d2c229000000143402692800000228d2c3128000002716aa7",
+                "4b8000002716aa63c800000698eab5b9000000698eab493800000594bbc11380000023b51aa8b8000002360f56",
+                "328000002360f572b00000023da413a280000018819a22900000012f23da9280000018819a3128000002536363",
+                "4b80000025363623c8000006ca7ec1b90000006ca7ec0938000005a87cf113800000227d2428b80000023a8faf",
+                "4b80000023a8fae3c8"
+              ]))),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      (.branch
+        .empty
+        [
+        (.branch
+          (.big1
+            (hex_pack![
+              "177b7a7a900000070a50180900000012f23dba90000001f1f723a28000002398a5fc20000002398a5ea4000000",
+              "251071b040000001f1f723a28000001f1f723bc00000021bbd87c200000021bbd86a400000022c3ef7040"
+            ]))
+          [
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "8ab0000021979ca928000001741a6f128000002873f4f02000000698fb1409000000243f8ce32800000243f8cf",
+                "2b000000232dc6aaa000000232dc6ba28000001df2bdfa90000001df2bde92800000104dedf1280000025764db",
+                "020000006bc87dc0900000022c3ef72b0000001fb9e46aa0000001fb9e47a28000001b3332fa90000000eac923",
+                "128000006e1378c090"
+              ]))),
+          .prunedCount
+          ]),
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    [
+      g2c4_k_2875, g2c4_k_2876, g2c4_k_2877, g2c4_k_2878, g2c4_k_2879, g2c4_k_2880
+    ]
+    [] rfl
+    (
+      BoxListCovered.cons g2c4_cov_2875 (
+      BoxListCovered.cons g2c4_cov_2876 (
+      BoxListCovered.cons g2c4_cov_2877 (
+      BoxListCovered.cons g2c4_cov_2878 (
+      BoxListCovered.cons g2c4_cov_2879 (
+      BoxListCovered.cons g2c4_cov_2880 (
+        BoxListCovered.nil))))))
+    )).1
+
+private def g2c4r_ps_28 : State11T :=
+  unpackPState
+    (nat_lit 0x46382384000000500000049441c64e0000047c7dc85f0a274580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a00000000000004e0000047c7dc850000004800000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_28 :
+    PrefixCovered 4 [12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      4 [4, 9, 10, 11] g2c4r_st_28 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_28) (code :=
+    (.blk1 (nat_lit
+      0x251071b020000001f1f722aa0000001f1f723a28))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4_p33_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_29) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))
+
+private def g2c4r_ps_27 : State11T :=
+  unpackPState
+    (nat_lit 0x47000004000000500000048b0fbd4e0000047c7dc85f0a274580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_27 :
+    PrefixCovered 3 [11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      3 [4, 9, 10] g2c4r_st_27 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_27) (code :=
+    (.blk1 (nat_lit
+      0x22c3ef7020))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_28) (
+    PrefixChildrenCovered.cons (g2c4_p34_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))
+
+private def g2c4r_ps_26 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a00000000000004e0000047c7dc85f0a274580000055000004e00000480000043399a4)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_26 :
+    PrefixCovered 2 [10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      2 [4, 9] g2c4r_st_26 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_26) (code :=
+    (.blk1 (nat_lit
+      0x7c289d1018000001f1f723898000007ce6641018000007319970090))
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_27) (
+    PrefixChildrenCovered.cons (g2c4_p35_cov) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil))))))))))))))
+
+private def g2c4r_st_30 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a0000000000000470000040000005000000480000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+
+private theorem g2c4r_t_30 :
+    PrefixCovered 2 [11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      2 [4, 10] g2c4r_st_30 :=
+  (verifyPrefix_covered 2 [11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+    2 [4, 10] g2c4r_st_30
+    (.branch
+      (.blk1 (nat_lit
+        0x22c3ef7018))
+      [
+      (.branch
+        (.blk1 (nat_lit
+          0x251071b018000001f1f722a18000001f1f7239a0))
+        [
+        (.branch
+          (.big1
+            (hex_pack![
+              "22c3ef71a80000027e14330180000022c3ef71a80000023f1ccaa180000023f1ccb9a00000027b3f0701800000",
+              "2398a5ea18000002398a5f9a00000022c3ef62980000022c3ef71a80000022c3ef60a8"
+            ]))
+          [
+          (.prunedProp
+            (.big1
+              (hex_pack![
+                "6b000000b219e3a98000002abe482298000000b219e29a8000002abe4831a8000002a869060a8000002b213a2a",
+                "18000002b213a39a00000009fb19b818000002a3ee0b018000002a6d8dab28000002a6d8dbab0000002a3ee0a3",
+                "20000002a3ee0b230000002a3ee0a298000002a3ee0b1a8000002a3ee0a0a800000299474ea1800000299474f9",
+                "a000000299474eb2800000299474fab00000027e14323200000027e14332300000027e14322980000027e14331",
+                "a80000027e14320a80000023f1ccab280000023f1ccbab00000022c3ef63200000022c3ef7230"
+              ]))),
+          .prunedUpper,
+          .prunedUpper,
+          .prunedUpper,
+          .prunedUpper,
+          .prunedUpper,
+          .prunedCount,
+          .prunedCount,
+          .prunedCount,
+          .prunedCount
+          ]),
+        .prunedUpper,
+        .prunedUpper,
+        .prunedUpper,
+        .prunedUpper,
+        .prunedUpper,
+        .prunedCount,
+        .prunedCount,
+        .prunedCount,
+        .prunedCount,
+        .prunedCount
+        ]),
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedUpper,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount,
+      .prunedCount
+      ])
+    []
+    [] rfl
+    BoxListCovered.nil).1
+
+private def g2c4r_ps_0 : State11T :=
+  unpackPState
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000055000004e0000048000004000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+    (nat_lit 0x80000000000000a000000000000080000000000000a000000000000080000000000000a0000000000000)
+private theorem g2c4r_t_0 :
+    PrefixCovered 1 [5, 6, 7, 8, 9, 10, 11, 12, 13, 18, 20, 21, 22, 23, 24, 25, 26, 27]
+      1 [4] g2c4r_st_0 :=
+  PrefixCovered.branchEq (post := g2c4r_ps_0) (code :=
+    .empty
+  ) rfl rfl rfl (
+    PrefixChildrenCovered.cons (g2c4r_t_1) (
+    PrefixChildrenCovered.cons (g2c4r_t_10) (
+    PrefixChildrenCovered.cons (g2c4r_t_19) (
+    PrefixChildrenCovered.cons (g2c4_p32_cov) (
+    PrefixChildrenCovered.cons (g2c4r_t_26) (
+    PrefixChildrenCovered.cons (g2c4r_t_30) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedUpperB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.cons (PrefixCovered.prunedCountB rfl) (
+    PrefixChildrenCovered.nil)))))))))))))))))))
+
+public theorem prefix_cell4_g2_covered :
+    PrefixCovered 1 availCell4G2 (if isUpperV8 4 then 1 else 0) [4] stateCell4G2 :=
+  g2c4r_t_0
+
+end
+
+end N11Gate2

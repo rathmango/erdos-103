@@ -29,6 +29,40 @@ public section
 @[expose] public def SHIFT_180 : Nat :=
   nat_lit 0x1000000000000000000000000000000000000000000000
 
+/-- Pure-syntax multi-line hex literal packer (`<= 100` chars/line, expands to raw `nat_lit`,
+zero extra axioms, erased completely before kernel typechecking and `.ndjson` export). -/
+syntax "hex_pack![" str,+ "]" : term
+
+macro_rules
+  | `(hex_pack![$ss,*]) => do
+    let mut acc : Nat := 0
+    for s in ss.getElems do
+      for c in s.getString.toList do
+        let d :=
+          if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat
+          else if 'a' ≤ c && c ≤ 'f' then c.toNat - 'a'.toNat + 10
+          else if 'A' ≤ c && c ≤ 'F' then c.toNat - 'A'.toNat + 10
+          else 0
+        acc := acc * 16 + d
+    let lit := Lean.Syntax.mkNumLit (toString acc)
+    `(nat_lit $lit)
+
+@[expose] public def SHIFT_360 : Nat := hex_pack![
+  "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+]
+
+@[expose] public def SHIFT_720 : Nat := hex_pack![
+  "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+]
+
+@[expose] public def SHIFT_1440 : Nat := hex_pack![
+  "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+  "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+]
+
 @[expose] public def nmin (a b : Nat) : Nat :=
   match Nat.ble a b with | true => a | false => b
 
@@ -887,57 +921,121 @@ public structure VMState where
     | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
     | v1 => runWord180 v1 hi
 
+@[expose] public def runWord720 (vm : VMState) (w720 : Nat) : VMState :=
+  match Nat.beq w720 (nat_lit 0) with
+  | true => vm
+  | false =>
+    let lo := Nat.mod w720 SHIFT_360
+    let hi := Nat.div w720 SHIFT_360
+    match runWord360 vm lo with
+    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+    | v1 => runWord360 v1 hi
+
+@[expose] public def runWord1440 (vm : VMState) (w1440 : Nat) : VMState :=
+  match Nat.beq w1440 (nat_lit 0) with
+  | true => vm
+  | false =>
+    let lo := Nat.mod w1440 SHIFT_720
+    let hi := Nat.div w1440 SHIFT_720
+    match runWord720 vm lo with
+    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+    | v1 => runWord720 v1 hi
+
+@[expose] public def runWord2880 (vm : VMState) (w2880 : Nat) : VMState :=
+  match Nat.beq w2880 (nat_lit 0) with
+  | true => vm
+  | false =>
+    let lo := Nat.mod w2880 SHIFT_1440
+    let hi := Nat.div w2880 SHIFT_1440
+    match runWord1440 vm lo with
+    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+    | v1 => runWord1440 v1 hi
+
 public inductive Code360 where
   | empty : Code360
   | blk1  (w0 : Nat) : Code360
   | blk4  (w0 w1 w2 w3 : Nat) : Code360
   | blk8  (w0 w1 w2 w3 w4 w5 w6 w7 : Nat) : Code360
+  | big1  (w0 : Nat) : Code360
+  | big4  (w0 w1 w2 w3 : Nat) : Code360
+  | big8  (w0 w1 w2 w3 w4 w5 w6 w7 : Nat) : Code360
   | node2 (a b : Code360) : Code360
   | node4 (a b c d : Code360) : Code360
 
-@[expose] public def runCode360S (vm : VMState) : Code360 → VMState
-  | .empty => vm
-  | .node2 a b =>
-    match runCode360S vm a with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => runCode360S v1 b
-  | .node4 a b c d =>
-    match runCode360S vm a with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => match runCode360S v1 b with
+@[expose] public noncomputable def runCode360S (vm : VMState) (code : Code360) : VMState :=
+  @Code360.rec (fun _ => VMState → VMState)
+    (fun v => v)
+    (fun w0 v => runWord360 v w0)
+    (fun w0 w1 w2 w3 v =>
+      match runWord360 v w0 with
       | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v2 => match runCode360S v2 c with
+      | v1 => match runWord360 v1 w1 with
         | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v3 => runCode360S v3 d
-  | .blk1 w0 => runWord360 vm w0
-  | .blk4 w0 w1 w2 w3 =>
-    match runWord360 vm w0 with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => match runWord360 v1 w1 with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v2 => match runWord360 v2 w2 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v3 => runWord360 v3 w3
-  | .blk8 w0 w1 w2 w3 w4 w5 w6 w7 =>
-    match runWord360 vm w0 with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => match runWord360 v1 w1 with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v2 => match runWord360 v2 w2 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v3 => match runWord360 v3 w3 with
+        | v2 => match runWord360 v2 w2 with
           | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-          | v4 => match runWord360 v4 w4 with
+          | v3 => runWord360 v3 w3)
+    (fun w0 w1 w2 w3 w4 w5 w6 w7 v =>
+      match runWord360 v w0 with
+      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+      | v1 => match runWord360 v1 w1 with
+        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+        | v2 => match runWord360 v2 w2 with
+          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+          | v3 => match runWord360 v3 w3 with
             | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-            | v5 => match runWord360 v5 w5 with
+            | v4 => match runWord360 v4 w4 with
               | ⟨false, _, cur, _, _, _, _⟩ =>
                 ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-              | v6 => match runWord360 v6 w6 with
+              | v5 => match runWord360 v5 w5 with
                 | ⟨false, _, cur, _, _, _, _⟩ =>
                   ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-                | v7 => runWord360 v7 w7
+                | v6 => match runWord360 v6 w6 with
+                  | ⟨false, _, cur, _, _, _, _⟩ =>
+                    ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+                  | v7 => runWord360 v7 w7)
+    (fun w0 v => runWord2880 v w0)
+    (fun w0 w1 w2 w3 v =>
+      match runWord2880 v w0 with
+      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+      | v1 => match runWord2880 v1 w1 with
+        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+        | v2 => match runWord2880 v2 w2 with
+          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+          | v3 => runWord2880 v3 w3)
+    (fun w0 w1 w2 w3 w4 w5 w6 w7 v =>
+      match runWord2880 v w0 with
+      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+      | v1 => match runWord2880 v1 w1 with
+        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+        | v2 => match runWord2880 v2 w2 with
+          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+          | v3 => match runWord2880 v3 w3 with
+            | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+            | v4 => match runWord2880 v4 w4 with
+              | ⟨false, _, cur, _, _, _, _⟩ =>
+                ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+              | v5 => match runWord2880 v5 w5 with
+                | ⟨false, _, cur, _, _, _, _⟩ =>
+                  ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+                | v6 => match runWord2880 v6 w6 with
+                  | ⟨false, _, cur, _, _, _, _⟩ =>
+                    ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+                  | v7 => runWord2880 v7 w7)
+    (fun _ _ iha ihb v =>
+      match iha v with
+      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+      | v1 => ihb v1)
+    (fun _ _ _ _ iha ihb ihc ihd v =>
+      match iha v with
+      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+      | v1 => match ihb v1 with
+        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+        | v2 => match ihc v2 with
+          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+          | v3 => ihd v3)
+    code vm
 
-@[expose] public def verifyChunk360 (root : BoxKey) (deps : List BoxKey)
+@[expose] public noncomputable def verifyChunk360 (root : BoxKey) (deps : List BoxKey)
     (code : Code360) : Bool :=
   vmAccepted (runCode360S (vmInit root deps) code)
 
@@ -946,9 +1044,11 @@ public inductive Batch360 where
   | leaf (root : BoxKey) (deps : List BoxKey) (code : Code360) : Batch360
   | node (a b : Batch360) : Batch360
 
-@[expose] public def verifyBatch360 : Batch360 → Bool
-  | .leaf r ds c => verifyChunk360 r ds c
-  | .node a b => band (verifyBatch360 a) (verifyBatch360 b)
+@[expose] public noncomputable def verifyBatch360 (b : Batch360) : Bool :=
+  @Batch360.rec (fun _ => Bool)
+    (fun r ds c => verifyChunk360 r ds c)
+    (fun _ _ ba bb => band ba bb)
+    b
 
 /-! ### Pure `Init` Soundness Stitching Predicate (`BoxCovered`, Zero Axioms / Zero `packState`) -/
 
