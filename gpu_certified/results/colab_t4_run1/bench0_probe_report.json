@@ -1,0 +1,295 @@
+{
+  "benchmark0_compute": {
+    "cpu_calibration": {
+      "backend": "numpy_fp64_matmul",
+      "elapsed_sec": 0.045633,
+      "fp64_gflops": 58.825,
+      "matrix_dim": 512,
+      "repeats": 10,
+      "wall_sec": 0.063601
+    },
+    "gpu_benchmark_skip_reason": null,
+    "gpu_benchmarked": true,
+    "gpu_fp32_gflops": 3998.41,
+    "gpu_fp64_gflops": 251.25,
+    "gpu_fp64_to_fp32_ratio": 0.0628,
+    "gpu_pairwise_ms": {
+      "chunk_size": 64,
+      "per_eval_ms": {
+        "100": {
+          "fp32": 1.8455,
+          "fp64": 3.4158
+        },
+        "217": {
+          "fp32": 8.4697,
+          "fp64": 16.3443
+        },
+        "30": {
+          "fp32": 1.0886,
+          "fp64": 1.5426
+        }
+      },
+      "replicas": 1024
+    },
+    "gpu_peak_memory_mib": 392.12,
+    "gpu_sku_fp64_class": "FP64_THROTTLED_SKU",
+    "matmul_precision": "ieee_fp32_fp64",
+    "pcie_d2h_16mib_gbps": 12.405,
+    "pcie_d2h_4mib_gbps": 8.524,
+    "pcie_h2d_16mib_gbps": 12.136,
+    "pcie_h2d_4mib_gbps": 11.102,
+    "pcie_wave_ms": {
+      "d2h_16mib_ms": 1.3524,
+      "d2h_4mib_ms": 0.492,
+      "h2d_16mib_ms": 1.3824,
+      "h2d_4mib_ms": 0.3778
+    },
+    "scope_note": "Measures IEEE FP32 (TF32 off) vs FP64 GEMM, chunked all-pairs distance, and serialized pinned H2D/D2H transfers; directed-rounding CUDA and 5x5 Gram kernels belong to Probe 0.4b.",
+    "tf32_disabled": true
+  },
+  "benchmark1_grid_b_calibration": {
+    "L_12_exact_check": {
+      "L_12": 133020603725856,
+      "exact_integer_verified": true
+    },
+    "all_checks_pass": true,
+    "grid_b_v4_enumeration": {
+      "n10": {
+        "burnside_verified": true,
+        "elapsed_sec": 1.025,
+        "incompat_pairs": 54,
+        "k_free": 8,
+        "legacy_canon_roots": 72658,
+        "legacy_even_k_dupes": 10932,
+        "matches_expected_c051": true,
+        "orbit_sizes": {
+          "1": 6,
+          "2": 320,
+          "4": 61400
+        },
+        "total_cliques": 246246,
+        "v4_canon_roots": 61726,
+        "valid_cells": 28
+      },
+      "n11": {
+        "burnside_verified": true,
+        "elapsed_sec": 1.3778,
+        "incompat_pairs": 54,
+        "k_free": 9,
+        "legacy_canon_roots": 75790,
+        "legacy_even_k_dupes": 0,
+        "matches_expected_c051": true,
+        "orbit_sizes": {
+          "1": 0,
+          "2": 0,
+          "4": 75790
+        },
+        "total_cliques": 303160,
+        "v4_canon_roots": 75790,
+        "valid_cells": 28
+      },
+      "n12": {
+        "burnside_verified": true,
+        "elapsed_sec": 1.4763,
+        "incompat_pairs": 54,
+        "k_free": 10,
+        "legacy_canon_roots": 85888,
+        "legacy_even_k_dupes": 10774,
+        "matches_expected_c051": true,
+        "orbit_sizes": {
+          "1": 0,
+          "2": 364,
+          "4": 74750
+        },
+        "total_cliques": 299728,
+        "v4_canon_roots": 75114,
+        "valid_cells": 28
+      },
+      "n9": {
+        "burnside_verified": true,
+        "elapsed_sec": 0.6604,
+        "incompat_pairs": 54,
+        "k_free": 7,
+        "legacy_canon_roots": 39988,
+        "legacy_even_k_dupes": 0,
+        "matches_expected_c051": true,
+        "orbit_sizes": {
+          "1": 0,
+          "2": 0,
+          "4": 39988
+        },
+        "total_cliques": 159952,
+        "v4_canon_roots": 39988,
+        "valid_cells": 28
+      }
+    },
+    "n11_frozen_core_algebra_readonly": {
+      "L_11": 136932555224861,
+      "active_edges_exact_mod_P11": {
+        "diam": 6,
+        "unit": 12
+      },
+      "frozen_cert_gz_sha256": "7daa2eceb2ad0408860f218006682eb78da3a793f29a23f4c8918017a72e335b",
+      "present": true,
+      "verified": true
+    }
+  },
+  "budget_caps": {
+    "cu_per_hour": 1.32,
+    "max_cu": 0.5,
+    "max_wall_sec": 900.0
+  },
+  "cumulative_estimated_cu": 0.010133,
+  "cumulative_wall_sec": 27.634706,
+  "elapsed_total_sec": 27.6104,
+  "estimated_cu": 0.010124,
+  "failure_reasons": [],
+  "finished_at_utc": "2026-12-09T13:13:50Z",
+  "invocation_count": 1,
+  "n_unknown": 0,
+  "primal_layer0_to_layer1_skeleton": {
+    "backend": "torch_cuda_fp64",
+    "note": "Skeleton Layer-0->Layer-1 handoff verification only (NOT a competitive primal optimization run).",
+    "quantization_scale_Q": 1000000000,
+    "results_by_n": {
+      "n16": {
+        "elapsed_sec": 0.4062,
+        "exact_D2_float_display": 40.40087115,
+        "exact_D2_upper_bound_decimal_ceil_1e12": "40.400871146935",
+        "layer1_exact_int_verified": true,
+        "max_d2_int": "38123607614664604057",
+        "min_d2_int": "943633306222835600",
+        "n": 16,
+        "n_degenerate_replicas": 0,
+        "n_nonfinite_replicas": 0,
+        "replicas": 1024,
+        "steps": 120
+      },
+      "n21": {
+        "elapsed_sec": 0.1524,
+        "exact_D2_float_display": 76.16379745,
+        "exact_D2_upper_bound_decimal_ceil_1e12": "76.163797448463",
+        "layer1_exact_int_verified": true,
+        "max_d2_int": "67220177456048061965",
+        "min_d2_int": "882573869843261570",
+        "n": 21,
+        "n_degenerate_replicas": 0,
+        "n_nonfinite_replicas": 0,
+        "replicas": 1024,
+        "steps": 120
+      },
+      "n22": {
+        "elapsed_sec": 0.1288,
+        "exact_D2_float_display": 76.39261025,
+        "exact_D2_upper_bound_decimal_ceil_1e12": "76.392610248822",
+        "layer1_exact_int_verified": true,
+        "max_d2_int": "72888174985996183873",
+        "min_d2_int": "954125991356869673",
+        "n": 22,
+        "n_degenerate_replicas": 0,
+        "n_nonfinite_replicas": 0,
+        "replicas": 1024,
+        "steps": 120
+      },
+      "n29": {
+        "elapsed_sec": 0.2231,
+        "exact_D2_float_display": 94.2474946,
+        "exact_D2_upper_bound_decimal_ceil_1e12": "94.247494598894",
+        "layer1_exact_int_verified": true,
+        "max_d2_int": "88811658842847599941",
+        "min_d2_int": "942323816891045250",
+        "n": 29,
+        "n_degenerate_replicas": 0,
+        "n_nonfinite_replicas": 0,
+        "replicas": 1024,
+        "steps": 120
+      }
+    },
+    "witness_file": "primal_witnesses.json"
+  },
+  "primal_witnesses_sha256": "2fa21bc7bed1bafda454dfe3354a09e1390e59e370fa0b6edc4491e641d0c668",
+  "require_gpu": true,
+  "schema_version": "project103.gpu_certified.benchmark0.v11",
+  "sealed_inputs_sha256": {
+    "benchmark0_colab_probe.py": "5ba9b770fd825d3efcb0d07436ca8e1f357b92863e909709bef5aa7ac122820e",
+    "research/seals/007-gpu-certified-geometry-phase0-v11.seal.json": "45f35e34dce26063ada92c731100852e7dc99d82b4d45f848257581dc0c242a4",
+    "research/specs/007-gpu-certified-geometry-phase0.spec.md": "ed15f2b270754a7d7999c90cbab9a6f467ea24b5470e6863cdd5977ecc363002"
+  },
+  "shard_and_checkpoint": {
+    "elapsed_sec": 0.2201,
+    "executed_bounded_prefix": [
+      0,
+      2000
+    ],
+    "full_shard_range": [
+      0,
+      75114
+    ],
+    "is_full_shard_coverage": false,
+    "main_run": {
+      "completed": true,
+      "d0_interval_pruned": 2000,
+      "d0_survived": 0,
+      "end_idx": 2000,
+      "input_roots_sha256": "7253aa49d690cd03bb6f363ff8d3ee84e9ae5b04a1a4d4f327de17a2fafe2cad",
+      "next_idx": 2000,
+      "output_digest_sha256": "b3d0e0d4c339a70871ac5fff9a9115f63165a01762fc96979b252e6bfd42da70",
+      "prefix_verified_on_resume": false,
+      "processed_this_invocation": 2000,
+      "processed_total": 2000,
+      "resumed_from_idx": null,
+      "start_idx": 0
+    },
+    "n12_total_v4_roots": 75114,
+    "partition_bijection_verified": true,
+    "resume_self_test": {
+      "baseline_digest_sha256": "b3d0e0d4c339a70871ac5fff9a9115f63165a01762fc96979b252e6bfd42da70",
+      "parity_pass": true,
+      "part1_next_idx": 1017,
+      "preempted_after_items": 1017,
+      "prefix_verified_on_resume": true,
+      "resumed_digest_sha256": "b3d0e0d4c339a70871ac5fff9a9115f63165a01762fc96979b252e6bfd42da70",
+      "skipped_reason": null,
+      "tested": true,
+      "unaligned_to_checkpoint_every": true
+    }
+  },
+  "started_at_utc": "2026-12-09T13:13:23Z",
+  "status": "PASS",
+  "telemetry": {
+    "cpu_logical_cores": 2,
+    "git_branch": "",
+    "git_sha": "4f072a2d4294ba98da7cadb8b963dfa3cfa48b33",
+    "gpu": {
+      "backend": "torch_cuda",
+      "compute_capability": "7.5",
+      "cuda_available": true,
+      "cuda_version": "13.0",
+      "driver_version": "580.82.07",
+      "gpu_sku": "Tesla T4",
+      "nvcc_available": true,
+      "nvidia_smi_raw": "Tesla T4, 15360 MiB, 580.82.07, 7.5",
+      "sm_count": 40,
+      "vram_gib": 14.563
+    },
+    "machine_arch": "x86_64",
+    "mode": "full",
+    "os_platform": "Linux",
+    "packages": {
+      "cupy": "14.0.1",
+      "numba": "0.64.0",
+      "numpy": "2.4.6",
+      "scipy": "1.16.3",
+      "torch": "2.14.1+cu130"
+    },
+    "python_version": "3.13.16",
+    "schema_version": "project103.gpu_certified.benchmark0.v11",
+    "seed": 103001,
+    "shard_spec": {
+      "num_shards": 1,
+      "shard_id": 0
+    }
+  },
+  "unknown_fields": [],
+  "unrated_wall_sec": 0.0
+}
