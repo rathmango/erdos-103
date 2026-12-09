@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v6 (remediates L3 Audits 009-013 Blockers 5-6)
+Schema: project103.gpu_certified.benchmark0.v7 (remediates L3 Audits 009-014 Blockers 5-6)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -45,9 +45,9 @@ import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v6"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v6"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v6"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v7"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v7"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v7"
 BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v2"
 INFLIGHT_LEASE_SCHEMA = "project103.gpu_certified.budget_inflight.v1"
 INFLIGHT_LEASE_FILENAME = ".budget_inflight.json"
@@ -201,13 +201,14 @@ class BudgetGuard:
         self.max_cu = max_cu
         self.cu_per_hour = cu_per_hour
         self.prior_wall_sec = 0.0
-        self.prior_cu = 0.0
+        self.prior_cu: float | None = None
         self._timer_armed = False
         self._prev_handler: Any = None
 
-    def load_prior_usage(self, prior_wall_sec: float, prior_cu: float) -> None:
+    def load_prior_usage(self, prior_wall_sec: float, prior_cu: float | None) -> None:
         self.prior_wall_sec = max(self.prior_wall_sec, float(prior_wall_sec))
-        self.prior_cu = max(self.prior_cu, float(prior_cu))
+        if prior_cu is not None:
+            self.prior_cu = float(prior_cu) if self.prior_cu is None else max(self.prior_cu, float(prior_cu))
         self.check("startup_prior_budget")
 
     def arm_os_timer(self) -> None:
@@ -245,9 +246,11 @@ class BudgetGuard:
         return self.prior_wall_sec + (time.perf_counter() - self.t_start)
 
     def cumulative_cu(self) -> float | None:
-        if self.cu_per_hour is None:
-            return None
-        return self.prior_cu + ((time.perf_counter() - self.t_start) / 3600.0) * self.cu_per_hour
+        if self.cu_per_hour is not None:
+            base = self.prior_cu if self.prior_cu is not None else 0.0
+            return base + ((time.perf_counter() - self.t_start) / 3600.0) * self.cu_per_hour
+        # Never erase previously metered CU across an unrated/uncapped retry!
+        return self.prior_cu
 
     def remaining_sec(self, default_sec: float = 10.0) -> float:
         rem = default_sec
@@ -282,14 +285,14 @@ def load_startup_budget_ledger(
     shard_ckpt_path: Path | None,
     fresh: bool,
     cur_cu_per_hour: float | None,
-) -> tuple[float, float, int]:
+) -> tuple[float, float | None, int]:
     """
     Load cumulative prior wall/CU usage BEFORE telemetry or new compute.
     Checks both `budget_ledger.json` and the two-phase crash-recovery lease
     `.budget_inflight.json` (cleared only AFTER `run_receipt.sha256` commits).
-    If the previous invocation was interrupted at ANY point (early compute or
-    late receipt finalization, e.g. via SIGKILL), conservatively accrues the
-    elapsed wall/CU time since its latest heartbeat before telemetry/compute.
+    Pairs each snapshot's total strictly with its OWN heartbeat (never mixing a
+    newer total with an older heartbeat) and preserves previously metered CU
+    across rate changes or uncapped retries.
     """
     ledger_path = ckpt_dir / "budget_ledger.json"
     lease_path = ckpt_dir / INFLIGHT_LEASE_FILENAME
@@ -298,13 +301,17 @@ def load_startup_budget_ledger(
             ledger_path.unlink()
         if lease_path.exists():
             lease_path.unlink()
-        return 0.0, 0.0, 0
-    prior_wall = 0.0
-    prior_cu = 0.0
+        return 0.0, None, 0
+
+    ledger_snap: dict[str, Any] | None = None
+    lease_snap: dict[str, Any] | None = None
     inv_count = 0
-    inflight_hb: float | None = None
-    inflight_cap_hint: float | None = None
-    inflight_rate: float | None = None
+    max_recorded_cu: float | None = None
+
+    def _note_cu(val: float | None) -> None:
+        nonlocal max_recorded_cu
+        if val is not None:
+            max_recorded_cu = val if max_recorded_cu is None else max(max_recorded_cu, val)
 
     if ledger_path.exists():
         _require(ledger_path.stat().st_size > 0, "budget_ledger.json is empty")
@@ -319,6 +326,8 @@ def load_startup_budget_ledger(
         w = raw.get("cumulative_wall_sec")
         c = raw.get("cumulative_estimated_cu")
         cnt = raw.get("invocation_count")
+        hb = raw.get("last_heartbeat_epoch_sec")
+        status = raw.get("last_status")
         _require(
             isinstance(w, (int, float)) and not isinstance(w, bool) and math.isfinite(w) and w >= 0.0,
             "Invalid budget_ledger cumulative_wall_sec",
@@ -329,32 +338,35 @@ def load_startup_budget_ledger(
         )
         _require(_is_strict_int(cnt) and cnt >= 0, "Invalid budget_ledger invocation_count")
         _require(
-            raw.get("last_status") in {"IN_FLIGHT", "PASS", "FAIL", "BUDGET_EXCEEDED", "VERIFICATION_FAILED"},
-            f"Invalid budget_ledger last_status: {raw.get('last_status')}",
+            status in {"IN_FLIGHT", "PASS", "FAIL", "BUDGET_EXCEEDED", "VERIFICATION_FAILED"},
+            f"Invalid budget_ledger last_status: {status}",
         )
-        prior_wall = max(prior_wall, float(w))
-        prior_cu = max(prior_cu, float(c or 0.0))
-        inv_count = cnt
-
-        if raw.get("last_status") == "IN_FLIGHT":
-            hb = raw.get("last_heartbeat_epoch_sec")
-            _require(
-                isinstance(hb, (int, float)) and not isinstance(hb, bool) and math.isfinite(hb) and hb > 0.0,
-                "Invalid budget_ledger last_heartbeat_epoch_sec for IN_FLIGHT record",
-            )
-            inflight_hb = float(hb)
-            cap_h = raw.get("in_flight_max_wall_sec")
-            inflight_cap_hint = (
+        _require(
+            isinstance(hb, (int, float)) and not isinstance(hb, bool) and math.isfinite(hb) and hb > 0.0,
+            "Invalid budget_ledger last_heartbeat_epoch_sec",
+        )
+        cap_h = raw.get("in_flight_max_wall_sec")
+        rt = raw.get("in_flight_cu_per_hour")
+        c_val = float(c) if c is not None else None
+        _note_cu(c_val)
+        inv_count = max(inv_count, cnt)
+        ledger_snap = {
+            "inv": cnt,
+            "hb": float(hb),
+            "wall": float(w),
+            "cu": c_val,
+            "status": status,
+            "cap_hint": (
                 float(cap_h)
                 if isinstance(cap_h, (int, float)) and not isinstance(cap_h, bool) and math.isfinite(cap_h) and cap_h > 0.0
                 else None
-            )
-            rt = raw.get("in_flight_cu_per_hour")
-            inflight_rate = (
+            ),
+            "rate": (
                 float(rt)
                 if isinstance(rt, (int, float)) and not isinstance(rt, bool) and math.isfinite(rt) and rt >= 0.0
                 else None
-            )
+            ),
+        }
 
     if lease_path.exists():
         _require(lease_path.stat().st_size > 0, f"{INFLIGHT_LEASE_FILENAME} is empty")
@@ -383,31 +395,63 @@ def load_startup_budget_ledger(
             isinstance(lhb, (int, float)) and not isinstance(lhb, bool) and math.isfinite(lhb) and lhb > 0.0,
             f"Invalid {INFLIGHT_LEASE_FILENAME} last_heartbeat_epoch_sec",
         )
-        prior_wall = max(prior_wall, float(lw))
-        prior_cu = max(prior_cu, float(lc or 0.0))
+        cap_h = lease.get("in_flight_max_wall_sec")
+        rt = lease.get("in_flight_cu_per_hour")
+        lc_val = float(lc) if lc is not None else None
+        _note_cu(lc_val)
         inv_count = max(inv_count, lcnt)
-        if inflight_hb is None or float(lhb) >= inflight_hb:
-            inflight_hb = float(lhb)
-            cap_h = lease.get("in_flight_max_wall_sec")
-            inflight_cap_hint = (
+        lease_snap = {
+            "inv": lcnt,
+            "hb": float(lhb),
+            "wall": float(lw),
+            "cu": lc_val,
+            "status": "IN_FLIGHT",
+            "cap_hint": (
                 float(cap_h)
                 if isinstance(cap_h, (int, float)) and not isinstance(cap_h, bool) and math.isfinite(cap_h) and cap_h > 0.0
                 else None
-            )
-            rt = lease.get("in_flight_cu_per_hour")
-            inflight_rate = (
+            ),
+            "rate": (
                 float(rt)
                 if isinstance(rt, (int, float)) and not isinstance(rt, bool) and math.isfinite(rt) and rt >= 0.0
                 else None
-            )
+            ),
+        }
 
-    if inflight_hb is not None:
-        gap = max(0.0, time.time() - inflight_hb)
-        gap = min(gap, inflight_cap_hint if inflight_cap_hint is not None else 900.0)
-        prior_wall += gap
-        rate = inflight_rate if inflight_rate is not None else cur_cu_per_hour
+    was_interrupted = (lease_snap is not None) or (
+        ledger_snap is not None and ledger_snap["status"] == "IN_FLIGHT"
+    )
+    prior_wall = 0.0
+    prior_cu: float | None = None
+
+    if was_interrupted:
+        # Pair EACH snapshot's total strictly with its OWN heartbeat by selecting the
+        # single newest snapshot of the interrupted invocation (zero double-counting!).
+        active_snaps: list[dict[str, Any]] = []
+        if lease_snap is not None:
+            active_snaps.append(lease_snap)
+        if ledger_snap is not None and (
+            ledger_snap["status"] == "IN_FLIGHT"
+            or (lease_snap is not None and ledger_snap["inv"] >= lease_snap["inv"])
+        ):
+            active_snaps.append(ledger_snap)
+        best = max(active_snaps, key=lambda s: (s["inv"], s["hb"]))
+        gap = max(0.0, time.time() - best["hb"])
+        gap = min(gap, best["cap_hint"] if best["cap_hint"] is not None else 900.0)
+        prior_wall = best["wall"] + gap
+        if ledger_snap is not None:
+            prior_wall = max(prior_wall, ledger_snap["wall"])
+        base_cu = best["cu"] if best["cu"] is not None else max_recorded_cu
+        rate = best["rate"] if best["rate"] is not None else cur_cu_per_hour
         if rate is not None:
-            prior_cu += (gap / 3600.0) * float(rate)
+            prior_cu = (base_cu if base_cu is not None else 0.0) + (gap / 3600.0) * float(rate)
+        else:
+            prior_cu = base_cu
+        if max_recorded_cu is not None:
+            prior_cu = max_recorded_cu if prior_cu is None else max(prior_cu, max_recorded_cu)
+    elif ledger_snap is not None:
+        prior_wall = ledger_snap["wall"]
+        prior_cu = ledger_snap["cu"]
 
     # Also respect any pre-existing shard checkpoint prior usage before running telemetry/work!
     if shard_ckpt_path is not None and shard_ckpt_path.exists() and shard_ckpt_path.stat().st_size > 0:
@@ -419,7 +463,7 @@ def load_startup_budget_ledger(
                 if isinstance(w, (int, float)) and not isinstance(w, bool) and math.isfinite(w) and w >= 0.0:
                     prior_wall = max(prior_wall, float(w))
                 if isinstance(c, (int, float)) and not isinstance(c, bool) and math.isfinite(c) and c >= 0.0:
-                    prior_cu = max(prior_cu, float(c))
+                    prior_cu = float(c) if prior_cu is None else max(prior_cu, float(c))
         except Exception:
             pass
     return prior_wall, prior_cu, inv_count
@@ -1948,7 +1992,7 @@ def _finite_pos_float(raw: str) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v6)"
+        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v7)"
     )
     parser.add_argument("--mode", choices=["smoke", "full"], default="smoke")
     parser.add_argument("--checkpoint-dir", type=Path, default=None)
@@ -2164,7 +2208,7 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0-v6.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v7.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
