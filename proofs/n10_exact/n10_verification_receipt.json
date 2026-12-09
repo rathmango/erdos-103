@@ -1,0 +1,58 @@
+{
+  "status": "PASS",
+  "schema": "erdos103_spec008_verification_receipt_v1",
+  "verifier": "gpu_certified/phase1/verify_exact_cert.py (python3 -B -I -S, zero third-party deps, zero float proof trust)",
+  "theorem": "D(10) = sqrt(z_10*) and h(10) = 1 where z_10* is the unique root in [z_lo, z_hi] of monic irreducible degree-22 P_10(z) (17x17 rational Krawczyk + Kronecker RUR + V_4 Grid B)",
+  "n": 10,
+  "k_free": 8,
+  "certificate_filename": "n10_certificate.json.gz",
+  "certificate_gz_sha256": "696c8bcd9bd7dbbc5955907c9bd166b14fd72b0e14812c5612f4a66d2b7f67aa",
+  "certificate_raw_sha256": "d4598ed1717bba855e81ac5917ea14d83f1559067662e368912a03073b5f7576",
+  "grid_U": 33554432,
+  "L_n": 145965703161741,
+  "active_degrees": [
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    3,
+    3,
+    4,
+    3
+  ],
+  "min_active_degree": 3,
+  "z0_active_degree_zero_vertices": 0,
+  "k3_unit_triangles": 2,
+  "frame_radii_R_f": [
+    "1/500",
+    "1/500",
+    "1/500",
+    "1/500",
+    "1/500"
+  ],
+  "global_proof": {
+    "total_cliques": 246246,
+    "v4_canonical_cliques": 61726,
+    "roots": 61726,
+    "nontrivial_count": 4510,
+    "total_leaves": 328224,
+    "depth": 67,
+    "counts": {
+      "interval": 156446,
+      "cone": 42142,
+      "dual": 129623,
+      "local": 13,
+      "split": 266498
+    },
+    "local_leaves_by_frame": {
+      "0": 3,
+      "1": 3,
+      "2": 1,
+      "3": 4,
+      "4": 2
+    }
+  },
+  "elapsed_ms": 62346
+}

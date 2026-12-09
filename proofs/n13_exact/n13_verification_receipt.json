@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "schema": "erdos103_spec008_verification_receipt_v1",
+  "verifier": "gpu_certified/phase1/verify_exact_cert.py (python3 -B -I -S, zero third-party deps, zero float proof trust)",
+  "theorem": "D(13) = sqrt(z_13*) and h(13) = 1 where z_13* is the unique root in [z_lo, z_hi] of monic irreducible degree-18 P_13(z) (7x7 Eisenstein + 23x23 Frame-0 Krawczyk + Kronecker RUR + V_4 4x9)",
+  "n": 13,
+  "k_free": 11,
+  "certificate_filename": "n13_certificate.json.gz",
+  "certificate_gz_sha256": "f7f7a74890610092decab54ec89403ddc510c06bc26097456fb13985245e658c",
+  "certificate_raw_sha256": "e508dd55eea769ce62afa363fe8a58d4c278de09395e7104962d07e7c1c970ce",
+  "grid_U": 301989888,
+  "L_n": 9184044689683951,
+  "active_degrees": [
+    3,
+    5,
+    3,
+    4,
+    4,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "min_active_degree": 3,
+  "z0_active_degree_zero_vertices": 0,
+  "k3_unit_triangles": 2,
+  "frame_radii_R_f": [
+    "1/400",
+    "1/400",
+    "1/400",
+    "1/400",
+    "1/400",
+    "1/400"
+  ],
+  "global_proof": {
+    "total_cliques": 4534920,
+    "v4_canonical_cliques": 1133982,
+    "roots": 132528,
+    "nontrivial_count": 33660,
+    "total_leaves": 1357092,
+    "depth": 97,
+    "counts": {
+      "interval": 893895,
+      "cone": 77345,
+      "dual": 385829,
+      "local": 23,
+      "split": 1224564
+    },
+    "local_leaves_by_frame": {
+      "0": 9,
+      "1": 7,
+      "2": 0,
+      "3": 0,
+      "4": 7,
+      "5": 0
+    }
+  },
+  "elapsed_ms": 559281
+}

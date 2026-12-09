@@ -1,0 +1,1464 @@
+{
+  "schema": "project103.gpu_certified.phase1.spec008_n12_n10_n13_certification_summary.v1",
+  "spec": "research/specs/008-cpu-direct-n12-n10-n13-exact-certification.spec.md",
+  "generated_at_utc": "2026-12-09T18:45:41Z",
+  "compute_envelope": "Local 18-core Apple M5 Pro CPU (0.0 Colab GPU CUs)",
+  "colab_cu_spent": 0.0,
+  "execution_order": [
+    12,
+    10,
+    13
+  ],
+  "readonly_input_sha256": {
+    "huang_zenodo_v1_ppl083_results": "d4a1cf9ad9c1ffdcd9c5a215802b2261908f8799994d76d7afb9e03bc780eb8f",
+    "gate0_n12_n10_n13_feasibility": "acdcab944b6394f77aa8d8772e8f03dcec462d585e15ad357cff013c945cf571"
+  },
+  "cpp_compilation": {
+    "compile_o3_sec": 4.2933,
+    "compile_ubsan_sec": 6.5034
+  },
+  "per_size": {
+    "n12": {
+      "n": 12,
+      "status": "PASS",
+      "certificate_relpath": "proofs/n12_exact/n12_certificate.json.gz",
+      "receipt_relpath": "proofs/n12_exact/n12_verification_receipt.json",
+      "certificate_gz_bytes": 323867,
+      "certificate_gz_mib": 0.3089,
+      "certificate_gz_sha256": "175e88672382823f2184c9def4302f167331235c6bd74c4f8fc2f59b29324002",
+      "certificate_raw_sha256": "d64c195a5c8ff2a91458ec0b4b25c4b8f70c6faa6d0048325005412771fec4cd",
+      "receipt_sha256": "f83220f3b0697f9ea58a8b0e0ec74b78f728268260f78023d29471dfaf327b89",
+      "header_build_sec": 0.1574,
+      "L_n": 133020603725856,
+      "grid_U": 33554432,
+      "min_active_degree": 4,
+      "k3_unit_triangles": 7,
+      "frame_radii_R_f": [
+        "1/100",
+        "1/100",
+        "1/100",
+        "1/100",
+        "1/100",
+        "1/100"
+      ],
+      "generation": {
+        "status": "CLOSED",
+        "n": 12,
+        "threads_used": 18,
+        "grid_U": 33554432,
+        "L_n": 133020603725856,
+        "total_cliques": 299728,
+        "v4_canonical_cliques": 75114,
+        "roots": 75114,
+        "nontrivial_count": 1644,
+        "total_leaves": 89824,
+        "total_splits": 14710,
+        "max_depth": 37,
+        "n_capped_roots": 0,
+        "n_unresolved_unit_boxes": 0,
+        "min_split_width_grid_units": 432037,
+        "counts": {
+          "interval": 85651,
+          "cone": 456,
+          "dual": 3712,
+          "local": 5,
+          "split": 14710
+        },
+        "local_leaves_by_frame": [
+          5,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "farkas_stats": {
+          "n_lp_infeasible_attempts": 3554,
+          "n_exact_int_verified": 3554,
+          "farkas_recovery_rate": 1.0
+        },
+        "huang_non_exclusion": {
+          "frames_tested": 6,
+          "v4_placements_tested": 24,
+          "distinct_canonical_roots_hit": 1,
+          "local_terminal_branches": 24,
+          "false_exclusions": 0
+        },
+        "timings_sec": {
+          "root_enum_sec": 0.002051,
+          "bnb_production_sec": 0.304733,
+          "non_exclusion_audit_sec": 0.020811,
+          "gzip_write_sec": 0.039304,
+          "total_generate_wall_sec": 0.990333
+        },
+        "generator_peak_rss_mib": 35.796875,
+        "top10_roots_by_leaves": [
+          {
+            "root_idx": 71774,
+            "leaves": 1394,
+            "max_depth": 37
+          },
+          {
+            "root_idx": 71942,
+            "leaves": 556,
+            "max_depth": 21
+          },
+          {
+            "root_idx": 71770,
+            "leaves": 379,
+            "max_depth": 24
+          },
+          {
+            "root_idx": 72346,
+            "leaves": 302,
+            "max_depth": 19
+          },
+          {
+            "root_idx": 71767,
+            "leaves": 277,
+            "max_depth": 18
+          },
+          {
+            "root_idx": 72347,
+            "leaves": 272,
+            "max_depth": 18
+          },
+          {
+            "root_idx": 72294,
+            "leaves": 234,
+            "max_depth": 14
+          },
+          {
+            "root_idx": 72437,
+            "leaves": 224,
+            "max_depth": 14
+          },
+          {
+            "root_idx": 72364,
+            "leaves": 201,
+            "max_depth": 14
+          },
+          {
+            "root_idx": 62692,
+            "leaves": 186,
+            "max_depth": 12
+          }
+        ]
+      },
+      "python_stdlib_verifier": {
+        "command": "python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n12_exact/n12_certificate.json.gz",
+        "status": "PASS",
+        "elapsed_sec": 10.8693
+      },
+      "cpp_streaming_verifiers": {
+        "o3_1t": {
+          "build": "o3",
+          "threads": 1,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 1.071,
+          "wait4_peak_rss_bytes": 5865472,
+          "wait4_peak_rss_mib": 5.5938,
+          "within_50mib_ceiling": true
+        },
+        "o3_18t": {
+          "build": "o3",
+          "threads": 18,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 0.9572,
+          "wait4_peak_rss_bytes": 7503872,
+          "wait4_peak_rss_mib": 7.1562,
+          "within_50mib_ceiling": true
+        },
+        "ubsan_1t": {
+          "build": "ubsan",
+          "threads": 1,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 2.1208,
+          "wait4_peak_rss_bytes": 16351232,
+          "wait4_peak_rss_mib": 15.5938,
+          "within_50mib_ceiling": true
+        },
+        "ubsan_18t": {
+          "build": "ubsan",
+          "threads": 18,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 1.7009,
+          "wait4_peak_rss_bytes": 17842176,
+          "wait4_peak_rss_mib": 17.0156,
+          "within_50mib_ceiling": true
+        }
+      },
+      "exact_dual_parity_tol_0": true,
+      "tamper_suite_8_of_8": {
+        "mutations_tested": 8,
+        "mutations_rejected_all_modes": 8,
+        "total_verifier_runs": 40,
+        "elapsed_sec": 42.4456,
+        "cases": [
+          {
+            "tamper_id": "T1_deleted_root",
+            "description": "Delete nontrivial root 20634 (with adjusted header counts)",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded implicit interval root 20634"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 20634"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 20634"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 20634"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 20634"
+              }
+            }
+          },
+          {
+            "tamper_id": "T2_weakened_L_n",
+            "description": "Weaken exact cutoff L_n -> L_n - 1",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) failed"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              }
+            }
+          },
+          {
+            "tamper_id": "T3_invalid_farkas_weight",
+            "description": "Negate Farkas weight at root 20634",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas code/weight out of range"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              }
+            }
+          },
+          {
+            "tamper_id": "T4_corrupted_split_cover",
+            "description": "Corrupt split cut outside box at root 20634",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box at root 20634"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              }
+            }
+          },
+          {
+            "tamper_id": "T5_out_of_ball_local_leaf",
+            "description": "Flip V_4 sx orientation on local leaf at root 71774",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              }
+            }
+          },
+          {
+            "tamper_id": "T6_invalid_pi_non_bijection",
+            "description": "Duplicate pi[0] into pi[1] at root 71774",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              }
+            }
+          },
+          {
+            "tamper_id": "T7_2pow32_wrapped_slot_label",
+            "description": "Wrap local perm pi[0] 5 -> 4294967301 (+2^32)",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              }
+            }
+          },
+          {
+            "tamper_id": "T8_tampered_lemma31_weight",
+            "description": "Zero out Lemma 3.1 weight row 0 on frame 0",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              }
+            }
+          }
+        ]
+      },
+      "total_size_wall_sec": 60.3722
+    },
+    "n10": {
+      "n": 10,
+      "status": "PASS",
+      "certificate_relpath": "proofs/n10_exact/n10_certificate.json.gz",
+      "receipt_relpath": "proofs/n10_exact/n10_verification_receipt.json",
+      "certificate_gz_bytes": 6841118,
+      "certificate_gz_mib": 6.5242,
+      "certificate_gz_sha256": "696c8bcd9bd7dbbc5955907c9bd166b14fd72b0e14812c5612f4a66d2b7f67aa",
+      "certificate_raw_sha256": "d4598ed1717bba855e81ac5917ea14d83f1559067662e368912a03073b5f7576",
+      "receipt_sha256": "af24dd17b3cf8e51aaa7a943b373a064f5f23e8652660ed5b4700b0fe3e2ac3b",
+      "header_build_sec": 39.2048,
+      "L_n": 145965703161741,
+      "grid_U": 33554432,
+      "min_active_degree": 3,
+      "k3_unit_triangles": 2,
+      "frame_radii_R_f": [
+        "1/500",
+        "1/500",
+        "1/500",
+        "1/500",
+        "1/500"
+      ],
+      "generation": {
+        "status": "CLOSED",
+        "n": 10,
+        "threads_used": 18,
+        "grid_U": 33554432,
+        "L_n": 145965703161741,
+        "total_cliques": 246246,
+        "v4_canonical_cliques": 61726,
+        "roots": 61726,
+        "nontrivial_count": 4510,
+        "total_leaves": 328224,
+        "total_splits": 266498,
+        "max_depth": 67,
+        "n_capped_roots": 0,
+        "n_unresolved_unit_boxes": 0,
+        "min_split_width_grid_units": 74821,
+        "counts": {
+          "interval": 156446,
+          "cone": 42142,
+          "dual": 129623,
+          "local": 13,
+          "split": 266498
+        },
+        "local_leaves_by_frame": [
+          3,
+          3,
+          1,
+          4,
+          2
+        ],
+        "farkas_stats": {
+          "n_lp_infeasible_attempts": 128855,
+          "n_exact_int_verified": 128855,
+          "farkas_recovery_rate": 1.0
+        },
+        "huang_non_exclusion": {
+          "frames_tested": 5,
+          "v4_placements_tested": 20,
+          "distinct_canonical_roots_hit": 5,
+          "local_terminal_branches": 20,
+          "false_exclusions": 0
+        },
+        "timings_sec": {
+          "root_enum_sec": 0.000769,
+          "bnb_production_sec": 2.190574,
+          "non_exclusion_audit_sec": 0.019118,
+          "gzip_write_sec": 0.677415,
+          "total_generate_wall_sec": 5.942251
+        },
+        "generator_peak_rss_mib": 93.359375,
+        "top10_roots_by_leaves": [
+          {
+            "root_idx": 55884,
+            "leaves": 16712,
+            "max_depth": 44
+          },
+          {
+            "root_idx": 55613,
+            "leaves": 12994,
+            "max_depth": 44
+          },
+          {
+            "root_idx": 56015,
+            "leaves": 7811,
+            "max_depth": 38
+          },
+          {
+            "root_idx": 55485,
+            "leaves": 7309,
+            "max_depth": 39
+          },
+          {
+            "root_idx": 55409,
+            "leaves": 6029,
+            "max_depth": 30
+          },
+          {
+            "root_idx": 55715,
+            "leaves": 5578,
+            "max_depth": 25
+          },
+          {
+            "root_idx": 55591,
+            "leaves": 3680,
+            "max_depth": 26
+          },
+          {
+            "root_idx": 55771,
+            "leaves": 3161,
+            "max_depth": 63
+          },
+          {
+            "root_idx": 44142,
+            "leaves": 3073,
+            "max_depth": 55
+          },
+          {
+            "root_idx": 55873,
+            "leaves": 2859,
+            "max_depth": 28
+          }
+        ]
+      },
+      "python_stdlib_verifier": {
+        "command": "python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n10_exact/n10_certificate.json.gz",
+        "status": "PASS",
+        "elapsed_sec": 62.429
+      },
+      "cpp_streaming_verifiers": {
+        "o3_1t": {
+          "build": "o3",
+          "threads": 1,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 5.3147,
+          "wait4_peak_rss_bytes": 7077888,
+          "wait4_peak_rss_mib": 6.75,
+          "within_50mib_ceiling": true
+        },
+        "o3_18t": {
+          "build": "o3",
+          "threads": 18,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 3.5679,
+          "wait4_peak_rss_bytes": 10633216,
+          "wait4_peak_rss_mib": 10.1406,
+          "within_50mib_ceiling": true
+        },
+        "ubsan_1t": {
+          "build": "ubsan",
+          "threads": 1,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 10.2779,
+          "wait4_peak_rss_bytes": 17203200,
+          "wait4_peak_rss_mib": 16.4062,
+          "within_50mib_ceiling": true
+        },
+        "ubsan_18t": {
+          "build": "ubsan",
+          "threads": 18,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 8.8007,
+          "wait4_peak_rss_bytes": 20561920,
+          "wait4_peak_rss_mib": 19.6094,
+          "within_50mib_ceiling": true
+        }
+      },
+      "exact_dual_parity_tol_0": true,
+      "tamper_suite_8_of_8": {
+        "mutations_tested": 8,
+        "mutations_rejected_all_modes": 8,
+        "total_verifier_runs": 40,
+        "elapsed_sec": 271.4448,
+        "cases": [
+          {
+            "tamper_id": "T1_deleted_root",
+            "description": "Delete nontrivial root 11788 (with adjusted header counts)",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded implicit interval root 11788"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 11788"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 11788"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 11788"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 11788"
+              }
+            }
+          },
+          {
+            "tamper_id": "T2_weakened_L_n",
+            "description": "Weaken exact cutoff L_n -> L_n - 1",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) failed"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              }
+            }
+          },
+          {
+            "tamper_id": "T3_invalid_farkas_weight",
+            "description": "Negate Farkas weight at root 11788",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas code/weight out of range"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              }
+            }
+          },
+          {
+            "tamper_id": "T4_corrupted_split_cover",
+            "description": "Corrupt split cut outside box at root 12114",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box at root 12114"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              }
+            }
+          },
+          {
+            "tamper_id": "T5_out_of_ball_local_leaf",
+            "description": "Flip V_4 sx orientation on local leaf at root 44142",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              }
+            }
+          },
+          {
+            "tamper_id": "T6_invalid_pi_non_bijection",
+            "description": "Duplicate pi[0] into pi[1] at root 44142",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              }
+            }
+          },
+          {
+            "tamper_id": "T7_2pow32_wrapped_slot_label",
+            "description": "Wrap local perm pi[0] 2 -> 4294967298 (+2^32)",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              }
+            }
+          },
+          {
+            "tamper_id": "T8_tampered_lemma31_weight",
+            "description": "Zero out Lemma 3.1 weight row 0 on frame 0",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              }
+            }
+          }
+        ]
+      },
+      "total_size_wall_sec": 407.7294
+    },
+    "n13": {
+      "n": 13,
+      "status": "PASS",
+      "certificate_relpath": "proofs/n13_exact/n13_certificate.json.gz",
+      "receipt_relpath": "proofs/n13_exact/n13_verification_receipt.json",
+      "certificate_gz_bytes": 31101366,
+      "certificate_gz_mib": 29.6606,
+      "certificate_gz_sha256": "f7f7a74890610092decab54ec89403ddc510c06bc26097456fb13985245e658c",
+      "certificate_raw_sha256": "e508dd55eea769ce62afa363fe8a58d4c278de09395e7104962d07e7c1c970ce",
+      "receipt_sha256": "f5959aaa90033bb6f082f17973aeb2cbe9006c511a3fc0b1fabcff6dc3c7ba14",
+      "header_build_sec": 19.1155,
+      "L_n": 9184044689683951,
+      "grid_U": 301989888,
+      "min_active_degree": 3,
+      "k3_unit_triangles": 2,
+      "frame_radii_R_f": [
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400"
+      ],
+      "generation": {
+        "status": "CLOSED",
+        "n": 13,
+        "threads_used": 18,
+        "grid_U": 301989888,
+        "L_n": 9184044689683951,
+        "total_cliques": 4534920,
+        "v4_canonical_cliques": 1133982,
+        "roots": 132528,
+        "nontrivial_count": 33660,
+        "total_leaves": 1357092,
+        "total_splits": 1224564,
+        "max_depth": 97,
+        "n_capped_roots": 0,
+        "n_unresolved_unit_boxes": 0,
+        "min_split_width_grid_units": 868797,
+        "counts": {
+          "interval": 893895,
+          "cone": 77345,
+          "dual": 385829,
+          "local": 23,
+          "split": 1224564
+        },
+        "local_leaves_by_frame": [
+          9,
+          7,
+          0,
+          0,
+          7,
+          0
+        ],
+        "farkas_stats": {
+          "n_lp_infeasible_attempts": 379716,
+          "n_exact_int_verified": 379716,
+          "farkas_recovery_rate": 1.0
+        },
+        "huang_non_exclusion": {
+          "frames_tested": 6,
+          "v4_placements_tested": 24,
+          "distinct_canonical_roots_hit": 3,
+          "local_terminal_branches": 24,
+          "false_exclusions": 0
+        },
+        "timings_sec": {
+          "root_enum_sec": 0.965691,
+          "bnb_production_sec": 8.856318,
+          "non_exclusion_audit_sec": 0.180381,
+          "gzip_write_sec": 2.694931,
+          "total_generate_wall_sec": 30.941109
+        },
+        "generator_peak_rss_mib": 311.25,
+        "top10_roots_by_leaves": [
+          {
+            "root_idx": 122824,
+            "leaves": 25572,
+            "max_depth": 39
+          },
+          {
+            "root_idx": 123175,
+            "leaves": 20155,
+            "max_depth": 34
+          },
+          {
+            "root_idx": 123072,
+            "leaves": 16813,
+            "max_depth": 35
+          },
+          {
+            "root_idx": 122838,
+            "leaves": 16014,
+            "max_depth": 97
+          },
+          {
+            "root_idx": 112125,
+            "leaves": 14244,
+            "max_depth": 39
+          },
+          {
+            "root_idx": 122874,
+            "leaves": 12550,
+            "max_depth": 37
+          },
+          {
+            "root_idx": 123224,
+            "leaves": 12161,
+            "max_depth": 29
+          },
+          {
+            "root_idx": 122890,
+            "leaves": 11324,
+            "max_depth": 93
+          },
+          {
+            "root_idx": 123405,
+            "leaves": 11314,
+            "max_depth": 31
+          },
+          {
+            "root_idx": 110787,
+            "leaves": 8744,
+            "max_depth": 41
+          }
+        ]
+      },
+      "python_stdlib_verifier": {
+        "command": "python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n13_exact/n13_certificate.json.gz",
+        "status": "PASS",
+        "elapsed_sec": 559.4845
+      },
+      "cpp_streaming_verifiers": {
+        "o3_1t": {
+          "build": "o3",
+          "threads": 1,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 42.1169,
+          "wait4_peak_rss_bytes": 9306112,
+          "wait4_peak_rss_mib": 8.875,
+          "within_50mib_ceiling": true
+        },
+        "o3_18t": {
+          "build": "o3",
+          "threads": 18,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 29.2037,
+          "wait4_peak_rss_bytes": 15482880,
+          "wait4_peak_rss_mib": 14.7656,
+          "within_50mib_ceiling": true
+        },
+        "ubsan_1t": {
+          "build": "ubsan",
+          "threads": 1,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 85.6176,
+          "wait4_peak_rss_bytes": 19316736,
+          "wait4_peak_rss_mib": 18.4219,
+          "within_50mib_ceiling": true
+        },
+        "ubsan_18t": {
+          "build": "ubsan",
+          "threads": 18,
+          "status": "PASS",
+          "ubsan_errors": 0,
+          "elapsed_wall_sec": 69.6176,
+          "wait4_peak_rss_bytes": 25313280,
+          "wait4_peak_rss_mib": 24.1406,
+          "within_50mib_ceiling": true
+        }
+      },
+      "exact_dual_parity_tol_0": true,
+      "tamper_suite_8_of_8": {
+        "mutations_tested": 8,
+        "mutations_rejected_all_modes": 8,
+        "total_verifier_runs": 40,
+        "elapsed_sec": 2332.1133,
+        "cases": [
+          {
+            "tamper_id": "T1_deleted_root",
+            "description": "Delete nontrivial root 192 (with adjusted header counts)",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded implicit interval root 192"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 192"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 192"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 192"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: unexcluded interval leaf at root 192"
+              }
+            }
+          },
+          {
+            "tamper_id": "T2_weakened_L_n",
+            "description": "Weaken exact cutoff L_n -> L_n - 1",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) failed"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 1 exact cutoff L_n = floor(U_n^2 / z_n*) check failed"
+              }
+            }
+          },
+          {
+            "tamper_id": "T3_invalid_farkas_weight",
+            "description": "Negate Farkas weight at root 208",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas code/weight out of range"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Farkas multiplier non-positive or negative code"
+              }
+            }
+          },
+          {
+            "tamper_id": "T4_corrupted_split_cover",
+            "description": "Corrupt split cut outside box at root 192",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box at root 192"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: split cut outside contracted box interval"
+              }
+            }
+          },
+          {
+            "tamper_id": "T5_out_of_ball_local_leaf",
+            "description": "Flip V_4 sx orientation on local leaf at root 10979",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local leaf x-interval exceeds certified outward Q_f* radius R_f"
+              }
+            }
+          },
+          {
+            "tamper_id": "T6_invalid_pi_non_bijection",
+            "description": "Duplicate pi[0] into pi[1] at root 10979",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi is not a bijection"
+              }
+            }
+          },
+          {
+            "tamper_id": "T7_2pow32_wrapped_slot_label",
+            "description": "Wrap local perm pi[0] 3 -> 4294967299 (+2^32)",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: local perm pi entry out of range"
+              }
+            }
+          },
+          {
+            "tamper_id": "T8_tampered_lemma31_weight",
+            "description": "Zero out Lemma 3.1 weight row 0 on frame 0",
+            "all_5_modes_rejected": true,
+            "verifiers": {
+              "python_stdlib": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+              },
+              "cpp_o3_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_o3_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_ubsan_1t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              },
+              "cpp_ubsan_18t": {
+                "rejected": true,
+                "returncode": 1,
+                "ubsan_clean": true,
+                "reason": "REJECT: Lock 4 interval-tolerant Lemma 3.1 check E_v + R_f * sum(qf_e * w_e) < 1 failed"
+              }
+            }
+          }
+        ]
+      },
+      "total_size_wall_sec": 3171.248
+    }
+  },
+  "total_driver_wall_sec": 3650.1583
+}

@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "schema": "erdos103_spec008_verification_receipt_v1",
+  "verifier": "gpu_certified/phase1/verify_exact_cert.py (python3 -B -I -S, zero third-party deps, zero float proof trust)",
+  "theorem": "D(12) = sqrt(5 + 2*sqrt(3)) and h(12) = 1 (exact Q(sqrt(3)) + interval-tolerant Lemma 3.1 + V_4 Grid B verification)",
+  "n": 12,
+  "k_free": 10,
+  "certificate_filename": "n12_certificate.json.gz",
+  "certificate_gz_sha256": "175e88672382823f2184c9def4302f167331235c6bd74c4f8fc2f59b29324002",
+  "certificate_raw_sha256": "d64c195a5c8ff2a91458ec0b4b25c4b8f70c6faa6d0048325005412771fec4cd",
+  "grid_U": 33554432,
+  "L_n": 133020603725856,
+  "active_degrees": [
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5
+  ],
+  "min_active_degree": 4,
+  "z0_active_degree_zero_vertices": 0,
+  "k3_unit_triangles": 7,
+  "frame_radii_R_f": [
+    "1/100",
+    "1/100",
+    "1/100",
+    "1/100",
+    "1/100",
+    "1/100"
+  ],
+  "global_proof": {
+    "total_cliques": 299728,
+    "v4_canonical_cliques": 75114,
+    "roots": 75114,
+    "nontrivial_count": 1644,
+    "total_leaves": 89824,
+    "depth": 37,
+    "counts": {
+      "interval": 85651,
+      "cone": 456,
+      "dual": 3712,
+      "local": 5,
+      "split": 14710
+    },
+    "local_leaves_by_frame": {
+      "0": 5,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0
+    }
+  },
+  "elapsed_ms": 10806
+}
