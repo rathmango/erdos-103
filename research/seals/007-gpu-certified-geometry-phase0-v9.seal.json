@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "seal_id": "007-gpu-certified-geometry-phase0-v9",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-09T07:51:47Z",
+  "base": "git_root",
+  "note": "Pre-execution Spec 007 v9 seal (adds checkpoint unrated_wall_sec & metered rate conservation in Cell 4; 0 Colab CUs spent; zero edits to frozen n=11)",
+  "git_head": "fad14a64a9ba8ae96b6b650816e3b43305e190bb",
+  "git_dirty": false,
+  "entries": [
+    {
+      "path": "research/specs/007-gpu-certified-geometry-phase0.spec.md",
+      "bytes": 40047,
+      "sha256": "8482fcfedc973a819c4545e303239f4314e9de9a5320b6806ed46d3f9ba785c9"
+    },
+    {
+      "path": "research/oracle.md",
+      "bytes": 8596,
+      "sha256": "297f1fac76ad36b2d0e26628c6ebe50522a25fe7d7647dd35f44798169a398ab"
+    },
+    {
+      "path": "gpu_certified/docs/01_literature_and_reusability_survey.md",
+      "bytes": 14567,
+      "sha256": "b6ca751cc013f2a841fe852af9dfaf162e751f95f91d833556208369cfd2f7dc"
+    },
+    {
+      "path": "gpu_certified/docs/02_human_gate_design_and_benchmarks.md",
+      "bytes": 27168,
+      "sha256": "f5f22c40bd78e400027806258db6c3073c7cd390b494564f1fde02517343ce8d"
+    },
+    {
+      "path": "gpu_certified/colab/benchmark0_colab_probe.py",
+      "bytes": 97562,
+      "sha256": "0ce3314efef5866971371a3d0c988ebae0d17258cbdb9663950d442a7a29a8b8"
+    },
+    {
+      "path": "gpu_certified/colab/phase0_colab_starter.ipynb",
+      "bytes": 28843,
+      "sha256": "77c73952fcea92707077bd1ef8cedc78fe3fc1cbbdf34279493537b31cf273e2"
+    },
+    {
+      "path": "gpu_certified/README.md",
+      "bytes": 8025,
+      "sha256": "e9e09661a49f53469f3cf6f96bf1b4b0a4ac970cdd4598aa6e88f50a866eda65"
+    },
+    {
+      "path": "proofs/n11_exact/n11_verification_receipt.json",
+      "bytes": 949,
+      "sha256": "8b0d04b920b834fffd48a7d191b2388af260a5d8b44eb68496d024834ab5a4df"
+    }
+  ]
+}
