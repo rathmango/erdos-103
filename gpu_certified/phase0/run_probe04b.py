@@ -398,7 +398,10 @@ def compile_cpu_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[s
     src = repo_root / "gpu_certified" / "phase0" / "probe04b_kernel_g1.cpp"
     out_bin = scratch_dir / "probe04b_kernel_g1_cpu"
 
-    cxx = shutil.which("clang++") or shutil.which("g++")
+    if platform.system() == "Darwin":
+        cxx = shutil.which("clang++") or shutil.which("g++")
+    else:
+        cxx = shutil.which("g++") or shutil.which("clang++")
     _require(cxx is not None, "No C++20 compiler (clang++ or g++) found on PATH")
     assert cxx is not None
 
