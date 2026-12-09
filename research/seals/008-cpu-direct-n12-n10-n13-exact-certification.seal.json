@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "seal_id": "008-cpu-direct-n12-n10-n13-exact-certification",
+  "tool": "assay 0.1.0",
+  "sealed_at_utc": "2026-12-09T14:11:38Z",
+  "base": "git_root",
+  "git_head": "19bfdf13d63bf437e66d79b677323bcd451186c0",
+  "git_dirty": false,
+  "entries": [
+    {
+      "path": "research/specs/008-cpu-direct-n12-n10-n13-exact-certification.spec.md",
+      "bytes": 10373,
+      "sha256": "8cfa9b1f04986b5423603ee5412d70f175580326085eb26f7a07e5f8af7f4ef3"
+    },
+    {
+      "path": "gpu_certified/results/gate0_n12_n10_n13_feasibility.json",
+      "bytes": 23270,
+      "sha256": "acdcab944b6394f77aa8d8772e8f03dcec462d585e15ad357cff013c945cf571"
+    }
+  ]
+}
