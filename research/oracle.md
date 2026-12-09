@@ -12,6 +12,7 @@
 | S2-Flagship | `flagship-v1.0.0:ChallengeFlagship.lean` | `630a49a397ebb8477e675833d50602ac7a4a03c72d9e3d12f6ac0c4e1bcc651a` | `propext, Quot.sound, Classical.choice` | 0 |
 | S3-Cycle28-PocketSwitch | `research/specs/001-cycle28-lean-blueprint.spec.md` | `f7a330668e14e98039aa56913bc6c2fd7059e249f87f3e5ee49fac396e2249e3` | `propext, Quot.sound, Classical.choice` | 0 |
 | S4-Cycle29-SectorPatch | `research/specs/003-cycle29-lean-blueprint.spec.md` | `8c596c8f527bc725bdf073415b079aa614a90b4d18fe52962edcea80e7cbf3c6` | `propext, Quot.sound, Classical.choice` | 0 |
+| S5-N11-Gate2B | `N11Gate2/N11FullChallenge.lean` | `01b2fc6e713070d12a73f0a156e3c1f720f90725982461c8ad051dd269afb80d` | `propext, Quot.sound, Classical.choice` | 0 |
 
 ## Empirical: Splits and Exposure (`I5.c`)
 
