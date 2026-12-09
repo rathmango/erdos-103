@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v2 (remediates L3 Audit 009 Blockers 5-6)
+Schema: project103.gpu_certified.benchmark0.v3 (remediates L3 Audits 009-010 Blockers 5-6)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -44,9 +44,9 @@ import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v2"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v2"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v2"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v3"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v3"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v3"
 
 U = 1 << 25  # 33,554,432 (Huang / Grid B integer scale)
 U2 = U * U
@@ -183,7 +183,7 @@ def atomic_write_json(path: Path, obj: Any) -> str:
 
 
 class BudgetGuard:
-    """Hard wall-clock and CU stop enforced across phases and inner loops."""
+    """Hard cumulative wall-clock and CU stop enforced across telemetry, compute, and writes."""
 
     def __init__(
         self,
@@ -196,18 +196,47 @@ class BudgetGuard:
         self.max_wall_sec = max_wall_sec
         self.max_cu = max_cu
         self.cu_per_hour = cu_per_hour
+        self.prior_wall_sec = 0.0
+        self.prior_cu = 0.0
+
+    def add_prior_usage(self, prior_wall_sec: float, prior_cu: float) -> None:
+        self.prior_wall_sec = max(self.prior_wall_sec, prior_wall_sec)
+        self.prior_cu = max(self.prior_cu, prior_cu)
+        self.check("prior_usage_load")
+
+    def cumulative_wall_sec(self) -> float:
+        return self.prior_wall_sec + (time.perf_counter() - self.t_start)
+
+    def cumulative_cu(self) -> float | None:
+        if self.cu_per_hour is None:
+            return None
+        return self.prior_cu + ((time.perf_counter() - self.t_start) / 3600.0) * self.cu_per_hour
+
+    def remaining_sec(self, default_sec: float = 10.0) -> float:
+        rem = default_sec
+        if self.max_wall_sec is not None:
+            rem = min(rem, max(0.05, self.max_wall_sec - self.cumulative_wall_sec()))
+        if self.max_cu is not None and self.cu_per_hour is not None and self.cu_per_hour > 0.0:
+            rem_cu = self.max_cu - (self.cumulative_cu() or 0.0)
+            rem = min(rem, max(0.05, (rem_cu / self.cu_per_hour) * 3600.0))
+        return rem
 
     def check(self, stage: str) -> None:
-        elapsed = time.perf_counter() - self.t_start
+        elapsed = self.cumulative_wall_sec()
         if self.max_wall_sec is not None and elapsed > self.max_wall_sec:
             raise BudgetExceededError(
-                f"Wall-clock cap exceeded at {stage}: {elapsed:.2f}s > {self.max_wall_sec:.2f}s"
+                f"Wall-clock cap exceeded at {stage}: {elapsed:.3f}s > {self.max_wall_sec:.3f}s"
             )
-        if self.max_cu is not None and self.cu_per_hour is not None:
-            used_cu = (elapsed / 3600.0) * self.cu_per_hour
+        if self.max_cu is not None:
+            _require(
+                self.cu_per_hour is not None,
+                "Internal invariant: --max-cu requires --cu-per-hour",
+            )
+            used_cu = self.cumulative_cu()
+            assert used_cu is not None
             if used_cu > self.max_cu:
                 raise BudgetExceededError(
-                    f"Compute-Unit cap exceeded at {stage}: {used_cu:.4f} CU > {self.max_cu:.4f} CU"
+                    f"Cumulative CU cap exceeded at {stage}: {used_cu:.6f} CU > {self.max_cu:.6f} CU"
                 )
 
 
@@ -225,14 +254,16 @@ def compute_shard_range(total_items: int, shard_id: int, num_shards: int) -> tup
     return start, end
 
 
-def run_cmd_capture(cmd: list[str], timeout_sec: int = 10) -> str | None:
+def run_cmd_capture(cmd: list[str], timeout_sec: float = 10.0) -> str | None:
     if not cmd or shutil.which(cmd[0]) is None:
         return None
     try:
         out = subprocess.check_output(
-            cmd, stderr=subprocess.DEVNULL, text=True, timeout=timeout_sec
+            cmd, stderr=subprocess.DEVNULL, text=True, timeout=max(0.05, float(timeout_sec))
         )
         return out.strip()
+    except subprocess.TimeoutExpired:
+        return None
     except Exception:
         return None
 
@@ -241,17 +272,27 @@ def run_cmd_capture(cmd: list[str], timeout_sec: int = 10) -> str | None:
 # 1. Hardware, SKU & Environment Telemetry
 # ---------------------------------------------------------------------------
 
-def collect_telemetry(seed: int, mode: str, shard_id: int, num_shards: int) -> dict[str, Any]:
-    git_sha = run_cmd_capture(["git", "rev-parse", "HEAD"])
-    git_branch = run_cmd_capture(["git", "branch", "--show-current"])
-    nvcc_ver = run_cmd_capture(["nvcc", "--version"])
+def collect_telemetry(
+    seed: int, mode: str, shard_id: int, num_shards: int, guard: BudgetGuard
+) -> dict[str, Any]:
+    guard.check("telemetry_start")
+    git_sha = run_cmd_capture(["git", "rev-parse", "HEAD"], timeout_sec=guard.remaining_sec(5.0))
+    guard.check("telemetry_git_sha")
+    git_branch = run_cmd_capture(
+        ["git", "branch", "--show-current"], timeout_sec=guard.remaining_sec(5.0)
+    )
+    guard.check("telemetry_git_branch")
+    nvcc_ver = run_cmd_capture(["nvcc", "--version"], timeout_sec=guard.remaining_sec(5.0))
+    guard.check("telemetry_nvcc")
     nvidia_smi = run_cmd_capture(
         [
             "nvidia-smi",
             "--query-gpu=name,memory.total,driver_version,compute_cap",
             "--format=csv,noheader",
-        ]
+        ],
+        timeout_sec=guard.remaining_sec(5.0),
     )
+    guard.check("telemetry_nvidia_smi")
 
     pkg_versions: dict[str, str | None] = {}
     for mod_name in ("numpy", "torch", "cupy", "numba", "scipy"):
@@ -971,6 +1012,8 @@ def _build_checkpoint_record(
     rolling_digest: str,
     input_roots_sha: str,
     lo: int,
+    cumulative_wall_sec: float = 0.0,
+    cumulative_estimated_cu: float | None = None,
 ) -> dict[str, Any]:
     payload = {
         "schema_version": CHECKPOINT_SCHEMA_VERSION,
@@ -983,6 +1026,12 @@ def _build_checkpoint_record(
         "survived": survived,
         "input_roots_sha256": input_roots_sha,
         "rolling_digest_sha256": rolling_digest,
+        "cumulative_wall_sec": round(float(cumulative_wall_sec), 6),
+        "cumulative_estimated_cu": (
+            round(float(cumulative_estimated_cu), 6)
+            if cumulative_estimated_cu is not None
+            else None
+        ),
     }
     payload_sha = sha256_bytes(canonical_json_bytes(payload))
     record = dict(payload)
@@ -998,7 +1047,11 @@ def load_and_validate_checkpoint(
     expected_lo: int,
 ) -> dict[str, Any]:
     """Strictly validates checkpoint schema, input binding, invariants, and self-hash."""
-    raw = json.loads(ckpt_path.read_text(encoding="utf-8"))
+    _require(ckpt_path.exists() and ckpt_path.stat().st_size > 0, f"Checkpoint missing or empty: {ckpt_path}")
+    try:
+        raw = json.loads(ckpt_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise VerificationError(f"Checkpoint JSON parse failed: {exc}") from exc
     _require(isinstance(raw, dict), "Checkpoint JSON must be an object")
     _require(
         raw.get("schema_version") == CHECKPOINT_SCHEMA_VERSION,
@@ -1011,6 +1064,18 @@ def load_and_validate_checkpoint(
     )
     for k in ("start_idx", "end_idx", "next_idx", "pruned", "survived"):
         _require(_is_strict_int(raw.get(k)), f"Checkpoint field {k} must be literal int")
+
+    c_wall = raw.get("cumulative_wall_sec")
+    _require(
+        isinstance(c_wall, (int, float)) and not isinstance(c_wall, bool) and math.isfinite(c_wall) and c_wall >= 0.0,
+        "Checkpoint cumulative_wall_sec must be finite >= 0",
+    )
+    c_cu = raw.get("cumulative_estimated_cu")
+    _require(
+        c_cu is None
+        or (isinstance(c_cu, (int, float)) and not isinstance(c_cu, bool) and math.isfinite(c_cu) and c_cu >= 0.0),
+        "Checkpoint cumulative_estimated_cu must be null or finite >= 0",
+    )
 
     start_idx = raw["start_idx"]
     end_idx = raw["end_idx"]
@@ -1095,6 +1160,11 @@ def run_exact_d0_shard(
         survived = state["survived"]
         rolling_digest = state["rolling_digest_sha256"]
         resumed_from_idx = cursor
+        if stop_after is None:
+            guard.add_prior_usage(
+                float(state["cumulative_wall_sec"]),
+                float(state["cumulative_estimated_cu"] or 0.0),
+            )
 
         if verify_prefix_on_resume and cursor > start_idx:
             # Independent exact prefix replay catches even fully forged checkpoints!
@@ -1117,7 +1187,7 @@ def run_exact_d0_shard(
     while cursor < end_idx:
         if stop_after is not None and processed_now >= stop_after:
             break
-        if processed_now % 100 == 0:
+        if processed_now % 50 == 0:
             guard.check("shard_d0_loop")
         is_p, rolling_digest = step_item(cursor, rolling_digest)
         if is_p:
@@ -1133,19 +1203,39 @@ def run_exact_d0_shard(
             or (stop_after is not None and processed_now == stop_after)
         )
         if is_boundary and ckpt_path is not None:
+            guard.check("before_checkpoint_write")
             atomic_write_json(
                 ckpt_path,
                 _build_checkpoint_record(
-                    start_idx, end_idx, cursor, pruned, survived, rolling_digest, input_roots_sha, lo
+                    start_idx,
+                    end_idx,
+                    cursor,
+                    pruned,
+                    survived,
+                    rolling_digest,
+                    input_roots_sha,
+                    lo,
+                    cumulative_wall_sec=guard.cumulative_wall_sec(),
+                    cumulative_estimated_cu=guard.cumulative_cu(),
                 ),
             )
 
     # Ensure even empty or already-complete runs persist a valid checkpoint record if absent
     if ckpt_path is not None and not ckpt_path.exists():
+        guard.check("before_empty_checkpoint_write")
         atomic_write_json(
             ckpt_path,
             _build_checkpoint_record(
-                start_idx, end_idx, cursor, pruned, survived, rolling_digest, input_roots_sha, lo
+                start_idx,
+                end_idx,
+                cursor,
+                pruned,
+                survived,
+                rolling_digest,
+                input_roots_sha,
+                lo,
+                cumulative_wall_sec=guard.cumulative_wall_sec(),
+                cumulative_estimated_cu=guard.cumulative_cu(),
             ),
         )
 
@@ -1340,8 +1430,58 @@ def verify_primal_witness_exact_int(int_coords: list[list[int]] | list[tuple[int
     }
 
 
+def verify_checkpoint_file(
+    ckpt_path: Path, mode: str, shard_id: int, num_shards: int, replay_prefix: bool = True
+) -> dict[str, Any]:
+    """Standalone Layer-1 validator for a persisted shard checkpoint file."""
+    verify_exact_L12()
+    res12 = enumerate_grid_b_v4_exact(10, EXPECTED_N12_L12, collect_roots=True)
+    roots = res12["_roots"]
+    cells = res12["_cells"]
+    pool = res12["_pool"]
+    ends = res12["_ends"]
+    shard_start, shard_end = compute_shard_range(len(roots), shard_id, num_shards)
+    active_limit = 400 if mode == "smoke" else min(2000, shard_end - shard_start)
+    run_end = min(shard_end, shard_start + active_limit)
+    expected_sha = _hash_root_slice(roots, shard_start, run_end, EXPECTED_N12_L12)
+    state = load_and_validate_checkpoint(
+        ckpt_path, shard_start, run_end, expected_sha, EXPECTED_N12_L12
+    )
+    if replay_prefix and state["next_idx"] > shard_start:
+        chk_p = 0
+        chk_s = 0
+        chk_d = _init_rolling_digest(shard_start, run_end, expected_sha)
+        for idx in range(shard_start, state["next_idx"]):
+            boxes = list(ends) + [cells[pool[v]] for v in roots[idx]]
+            out = propagate_exact_int(boxes, EXPECTED_N12_L12, U2)
+            if out is None:
+                chk_p += 1
+                rec = f"{idx}:P"
+            else:
+                chk_s += 1
+                flat = ",".join(f"{b[0][0]}:{b[0][1]}:{b[1][0]}:{b[1][1]}" for b in out)
+                rec = f"{idx}:S:{flat}"
+            chk_d = sha256_bytes(f"{chk_d}\n{rec}".encode("utf-8"))
+        _require(
+            chk_p == state["pruned"]
+            and chk_s == state["survived"]
+            and chk_d == state["rolling_digest_sha256"],
+            "Standalone checkpoint prefix replay failed",
+        )
+    return {
+        "status": "PASS",
+        "checkpoint": str(ckpt_path),
+        "start_idx": state["start_idx"],
+        "end_idx": state["end_idx"],
+        "next_idx": state["next_idx"],
+        "completed": state["next_idx"] == state["end_idx"],
+        "prefix_replayed": replay_prefix,
+    }
+
+
 def verify_witness_file(witness_path: Path) -> dict[str, Any]:
     """Standalone Layer-1 verifier for exported `primal_witnesses.json`."""
+    _require(witness_path.exists() and witness_path.stat().st_size > 0, "Witness file missing or empty")
     data = json.loads(witness_path.read_text(encoding="utf-8"))
     _require(
         isinstance(data, dict) and data.get("schema_version") == WITNESS_SCHEMA_VERSION,
@@ -1352,8 +1492,10 @@ def verify_witness_file(witness_path: Path) -> dict[str, Any]:
     replayed: dict[str, Any] = {}
     for key, rec in witnesses.items():
         _require(isinstance(rec, dict), f"Witness entry {key} must be an object")
+        _require(_is_strict_int(rec.get("n")), f"{key}: stored n must be literal int")
         coords = rec.get("coords_int")
         checked = verify_primal_witness_exact_int(coords)
+        _require(checked["n"] == rec["n"], f"{key}: stored n={rec['n']} != len(coords)={checked['n']}")
         _require(checked["min_d2_int"] == rec.get("min_d2_int"), f"{key}: min_d2_int mismatch")
         _require(checked["max_d2_int"] == rec.get("max_d2_int"), f"{key}: max_d2_int mismatch")
         _require(
@@ -1599,15 +1741,39 @@ def main() -> int:
         default=None,
         help="Standalone Layer-1 mode: independently replay a primal_witnesses.json file and exit.",
     )
+    parser.add_argument(
+        "--verify-checkpoint",
+        type=Path,
+        default=None,
+        help="Standalone Layer-1 mode: validate and prefix-replay a shard checkpoint JSON and exit.",
+    )
     args = parser.parse_args()
 
     if args.verify_witnesses is not None:
-        res = verify_witness_file(args.verify_witnesses)
-        print(json.dumps(res, indent=2, allow_nan=False))
-        return 0
+        try:
+            res = verify_witness_file(args.verify_witnesses)
+            print(json.dumps(res, indent=2, allow_nan=False))
+            return 0
+        except VerificationError as exc:
+            print(json.dumps({"status": "VERIFICATION_FAILED", "error": str(exc)}, indent=2, allow_nan=False))
+            return 1
+
+    if args.verify_checkpoint is not None:
+        try:
+            res = verify_checkpoint_file(
+                args.verify_checkpoint, args.mode, args.shard_id, args.num_shards, replay_prefix=True
+            )
+            print(json.dumps(res, indent=2, allow_nan=False))
+            return 0
+        except VerificationError as exc:
+            print(json.dumps({"status": "VERIFICATION_FAILED", "error": str(exc)}, indent=2, allow_nan=False))
+            return 1
+
+    if args.max_cu is not None and args.cu_per_hour is None:
+        parser.error("--max-cu requires --cu-per-hour so CU limits are enforceable (without a rate, CU spend is [U])")
 
     if args.checkpoint_dir is None:
-        parser.error("--checkpoint-dir is required unless --verify-witnesses is used")
+        parser.error("--checkpoint-dir is required unless --verify-witnesses or --verify-checkpoint is used")
 
     t_start = time.perf_counter()
     started_utc = utc_now_iso()
@@ -1617,7 +1783,7 @@ def main() -> int:
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
     try:
-        telemetry = collect_telemetry(args.seed, args.mode, args.shard_id, args.num_shards)
+        telemetry = collect_telemetry(args.seed, args.mode, args.shard_id, args.num_shards, guard)
         bench0 = run_benchmark0_compute(telemetry, args.mode, guard)
         bench1, n12_bundle = run_benchmark1_grid_b_calibration(repo_root, guard)
         shard_res, shard_files = run_shard_and_resume_test(
@@ -1641,27 +1807,41 @@ def main() -> int:
         return 1
 
     elapsed_total = time.perf_counter() - t_start
+    cumulative_wall_total = guard.cumulative_wall_sec()
     finished_utc = utc_now_iso()
     estimated_cu = (
         round((elapsed_total / 3600.0) * args.cu_per_hour, 6)
         if args.cu_per_hour is not None
         else None
     )
+    cumulative_cu = (
+        round(guard.cumulative_cu(), 6) if guard.cumulative_cu() is not None else None
+    )
 
-    # Complete, honest null/unknown enumeration (I6.a, I6.c)
+    # Complete, honest null/unknown enumeration across ALL telemetry & benchmark metrics (I6.a, I6.c)
     unknown_fields: list[str] = []
     for fname, fval in (
         ("gpu_sku", telemetry["gpu"]["gpu_sku"]),
+        ("vram_gib", telemetry["gpu"]["vram_gib"]),
+        ("sm_count", telemetry["gpu"]["sm_count"]),
+        ("compute_capability", telemetry["gpu"]["compute_capability"]),
+        ("cuda_version", telemetry["gpu"]["cuda_version"]),
+        ("driver_version", telemetry["gpu"]["driver_version"]),
+        ("tf32_disabled", bench0["tf32_disabled"]),
+        ("matmul_precision", bench0["matmul_precision"]),
         ("gpu_fp32_gflops", bench0["gpu_fp32_gflops"]),
         ("gpu_fp64_gflops", bench0["gpu_fp64_gflops"]),
         ("gpu_fp64_to_fp32_ratio", bench0["gpu_fp64_to_fp32_ratio"]),
+        ("gpu_sku_fp64_class", bench0["gpu_sku_fp64_class"]),
         ("pcie_h2d_4mib_gbps", bench0["pcie_h2d_4mib_gbps"]),
         ("pcie_d2h_4mib_gbps", bench0["pcie_d2h_4mib_gbps"]),
         ("pcie_h2d_16mib_gbps", bench0["pcie_h2d_16mib_gbps"]),
         ("pcie_d2h_16mib_gbps", bench0["pcie_d2h_16mib_gbps"]),
+        ("pcie_wave_ms", bench0["pcie_wave_ms"]),
         ("gpu_pairwise_ms", bench0["gpu_pairwise_ms"]),
         ("gpu_peak_memory_mib", bench0["gpu_peak_memory_mib"]),
         ("estimated_cu", estimated_cu),
+        ("cumulative_estimated_cu", cumulative_cu),
     ):
         if fval is None:
             unknown_fields.append(fname)
@@ -1686,93 +1866,103 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v3.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
         if cand.exists():
             sealed_inputs[rel] = sha256_file(cand)
 
-    witness_path = ckpt_dir / "primal_witnesses.json"
-    witness_sha = atomic_write_json(witness_path, witness_doc)
-    # Self-verify exported witness file immediately from disk (Layer 1 check)
-    _ = verify_witness_file(witness_path)
+    try:
+        guard.check("before_witness_write")
+        witness_path = ckpt_dir / "primal_witnesses.json"
+        witness_sha = atomic_write_json(witness_path, witness_doc)
+        _ = verify_witness_file(witness_path)
 
-    probe_report = {
-        "schema_version": SCHEMA_VERSION,
-        "status": "PASS" if overall_pass else "FAIL",
-        "failure_reasons": failure_reasons,
-        "require_gpu": args.require_gpu,
-        "started_at_utc": started_utc,
-        "finished_at_utc": finished_utc,
-        "elapsed_total_sec": round(elapsed_total, 4),
-        "budget_caps": {
-            "max_wall_sec": args.max_wall_sec,
-            "max_cu": args.max_cu,
-            "cu_per_hour": args.cu_per_hour,
-        },
-        "estimated_cu": estimated_cu,
-        "sealed_inputs_sha256": sealed_inputs,
-        "telemetry": telemetry,
-        "benchmark0_compute": bench0,
-        "benchmark1_grid_b_calibration": bench1,
-        "shard_and_checkpoint": shard_res,
-        "primal_layer0_to_layer1_skeleton": primal_summary,
-        "primal_witnesses_sha256": witness_sha,
-        "n_unknown": len(unknown_fields),
-        "unknown_fields": unknown_fields,
-    }
-
-    report_path = ckpt_dir / "probe_report.json"
-    report_sha = atomic_write_json(report_path, probe_report)
-
-    # Inventory ONLY the exact files created by THIS run (never arbitrary stale files!)
-    run_artifact_paths = [report_path, witness_path, *shard_files]
-    artifacts: dict[str, dict[str, Any]] = {}
-    required_artifacts: list[str] = []
-    for p in run_artifact_paths:
-        artifacts[p.name] = {
-            "bytes": p.stat().st_size,
-            "sha256": sha256_file(p),
+        probe_report = {
+            "schema_version": SCHEMA_VERSION,
+            "status": "PASS" if overall_pass else "FAIL",
+            "failure_reasons": failure_reasons,
+            "require_gpu": args.require_gpu,
+            "started_at_utc": started_utc,
+            "finished_at_utc": finished_utc,
+            "elapsed_total_sec": round(elapsed_total, 4),
+            "cumulative_wall_sec": round(cumulative_wall_total, 4),
+            "budget_caps": {
+                "max_wall_sec": args.max_wall_sec,
+                "max_cu": args.max_cu,
+                "cu_per_hour": args.cu_per_hour,
+            },
+            "estimated_cu": estimated_cu,
+            "cumulative_estimated_cu": cumulative_cu,
+            "sealed_inputs_sha256": sealed_inputs,
+            "telemetry": telemetry,
+            "benchmark0_compute": bench0,
+            "benchmark1_grid_b_calibration": bench1,
+            "shard_and_checkpoint": shard_res,
+            "primal_layer0_to_layer1_skeleton": primal_summary,
+            "primal_witnesses_sha256": witness_sha,
+            "n_unknown": len(unknown_fields),
+            "unknown_fields": unknown_fields,
         }
-        required_artifacts.append(p.name)
 
-    manifest = {
-        "schema_version": SCHEMA_VERSION,
-        "status": "PASS" if overall_pass else "FAIL",
-        "failure_reasons": failure_reasons,
-        "created_at_utc": finished_utc,
-        "git_sha": telemetry["git_sha"],
-        "mode": args.mode,
-        "require_gpu": args.require_gpu,
-        "seed": args.seed,
-        "shard_spec": telemetry["shard_spec"],
-        "gpu_sku": telemetry["gpu"]["gpu_sku"],
-        "gpu_benchmarked": bench0["gpu_benchmarked"],
-        "estimated_cu": estimated_cu,
-        "n_unknown": len(unknown_fields),
-        "unknown_fields": unknown_fields,
-        "all_exact_geometry_checks_pass": bench1["all_checks_pass"],
-        "resume_parity_pass": shard_res["resume_self_test"]["parity_pass"],
-        "sealed_inputs_sha256": sealed_inputs,
-        "probe_report_sha256": report_sha,
-        "primal_witnesses_sha256": witness_sha,
-        "required_artifacts": required_artifacts,
-        "artifacts": artifacts,
-    }
-    manifest_path = ckpt_dir / "run_manifest.json"
-    manifest_sha = atomic_write_json(manifest_path, manifest)
+        guard.check("before_report_write")
+        report_path = ckpt_dir / "probe_report.json"
+        report_sha = atomic_write_json(report_path, probe_report)
 
-    # Write independent compact SHA-256 receipt file for external verification
-    receipt_lines = [
-        f"{manifest_sha}  run_manifest.json",
-        f"{report_sha}  probe_report.json",
-        f"{witness_sha}  primal_witnesses.json",
-    ]
-    for p in shard_files:
-        receipt_lines.append(f"{artifacts[p.name]['sha256']}  {p.name}")
-    receipt_path = ckpt_dir / "run_receipt.sha256"
-    atomic_write_bytes(receipt_path, ("\n".join(receipt_lines) + "\n").encode("utf-8"))
+        run_artifact_paths = [report_path, witness_path, *shard_files]
+        artifacts: dict[str, dict[str, Any]] = {}
+        required_artifacts: list[str] = []
+        for p in run_artifact_paths:
+            artifacts[p.name] = {
+                "bytes": p.stat().st_size,
+                "sha256": sha256_file(p),
+            }
+            required_artifacts.append(p.name)
+
+        manifest = {
+            "schema_version": SCHEMA_VERSION,
+            "status": "PASS" if overall_pass else "FAIL",
+            "failure_reasons": failure_reasons,
+            "created_at_utc": finished_utc,
+            "git_sha": telemetry["git_sha"],
+            "mode": args.mode,
+            "require_gpu": args.require_gpu,
+            "seed": args.seed,
+            "shard_spec": telemetry["shard_spec"],
+            "gpu_sku": telemetry["gpu"]["gpu_sku"],
+            "gpu_benchmarked": bench0["gpu_benchmarked"],
+            "estimated_cu": estimated_cu,
+            "cumulative_estimated_cu": cumulative_cu,
+            "n_unknown": len(unknown_fields),
+            "unknown_fields": unknown_fields,
+            "all_exact_geometry_checks_pass": bench1["all_checks_pass"],
+            "resume_parity_pass": shard_res["resume_self_test"]["parity_pass"],
+            "sealed_inputs_sha256": sealed_inputs,
+            "probe_report_sha256": report_sha,
+            "primal_witnesses_sha256": witness_sha,
+            "required_artifacts": required_artifacts,
+            "artifacts": artifacts,
+        }
+        guard.check("before_manifest_write")
+        manifest_path = ckpt_dir / "run_manifest.json"
+        manifest_sha = atomic_write_json(manifest_path, manifest)
+
+        receipt_lines = [
+            f"{manifest_sha}  run_manifest.json",
+            f"{report_sha}  probe_report.json",
+            f"{witness_sha}  primal_witnesses.json",
+        ]
+        for p in shard_files:
+            receipt_lines.append(f"{artifacts[p.name]['sha256']}  {p.name}")
+        guard.check("before_receipt_write")
+        receipt_path = ckpt_dir / "run_receipt.sha256"
+        receipt_sha = atomic_write_bytes(
+            receipt_path, ("\n".join(receipt_lines) + "\n").encode("utf-8")
+        )
+    except BudgetExceededError as exc:
+        print(json.dumps({"status": "BUDGET_EXCEEDED", "error": str(exc)}, indent=2, allow_nan=False))
+        return 2
 
     print(
         json.dumps(
@@ -1791,6 +1981,7 @@ def main() -> int:
                 "n_unknown": len(unknown_fields),
                 "elapsed_total_sec": round(elapsed_total, 4),
                 "manifest_sha256": manifest_sha,
+                "receipt_sha256": receipt_sha,
             },
             indent=2,
             allow_nan=False,
