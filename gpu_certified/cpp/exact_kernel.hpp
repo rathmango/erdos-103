@@ -158,9 +158,10 @@ inline int64_t exact_ceil_isqrt(int64_t x) {
     return exact_isqrt(x - 1) + 1;
 }
 
-// Overflow-free exact floor((a + b) / 2) matching Python `(a + b) // 2` for all signed ints
+// Overflow-free exact floor((a + b) / 2) matching Python `(a + b) // 2` for all signed int64_t
 inline int64_t floor_midpoint(int64_t lo, int64_t hi) {
-    return lo + (hi - lo) / 2;
+    const i128 sum = static_cast<i128>(lo) + static_cast<i128>(hi);
+    return static_cast<int64_t>((sum >= 0) ? (sum / 2) : ((sum - 1) / 2));
 }
 
 inline Seg narrow_axis_exact(const Seg& interval, const Seg& other,
@@ -408,11 +409,14 @@ inline int verify_local_n9_exact(const BoxState& st, const std::vector<LocalFram
         const int64_t tx = sx ? (U - cx) : cx;
         const int64_t ty = sy ? (-cy) : cy;
         const PtBox& p = st.pts[slot];
-        int64_t err = std::max({
-            std::abs(p.x.lo - tx), std::abs(p.x.hi - tx),
-            std::abs(p.y.lo - ty), std::abs(p.y.hi - ty)
+        i128 err = std::max({
+            abs128(sub128(static_cast<i128>(p.x.lo), static_cast<i128>(tx))),
+            abs128(sub128(static_cast<i128>(p.x.hi), static_cast<i128>(tx))),
+            abs128(sub128(static_cast<i128>(p.y.lo), static_cast<i128>(ty))),
+            abs128(sub128(static_cast<i128>(p.y.hi), static_cast<i128>(ty)))
         });
-        verify_check(err + 1 <= f.radius, "n=9 local leaf outside rigid neighborhood");
+        verify_check(add128(err, 1) <= static_cast<i128>(f.radius),
+                     "n=9 local leaf outside rigid neighborhood");
     }
     return f_idx;
 }
@@ -447,11 +451,14 @@ inline int verify_local_general_exact(const BoxState& st, const std::vector<Loca
         const int64_t tx = sx ? (U - cx) : cx;
         const int64_t ty = sy ? (-cy) : cy;
         const PtBox& p = st.pts[slot];
-        int64_t err = std::max({
-            std::abs(p.x.lo - tx), std::abs(p.x.hi - tx),
-            std::abs(p.y.lo - ty), std::abs(p.y.hi - ty)
+        i128 err = std::max({
+            abs128(sub128(static_cast<i128>(p.x.lo), static_cast<i128>(tx))),
+            abs128(sub128(static_cast<i128>(p.x.hi), static_cast<i128>(tx))),
+            abs128(sub128(static_cast<i128>(p.y.lo), static_cast<i128>(ty))),
+            abs128(sub128(static_cast<i128>(p.y.hi), static_cast<i128>(ty)))
         });
-        verify_check(err + 1 <= f.radius, "local leaf outside certified Lemma 3.1 neighborhood");
+        verify_check(add128(err, 1) <= static_cast<i128>(f.radius),
+                     "local leaf outside certified Lemma 3.1 neighborhood");
     }
     return static_cast<int>(f_idx);
 }
@@ -1111,6 +1118,204 @@ inline GridEnumResult enumerate_canonical_roots(int n, int64_t U, int64_t lo, in
     return GridEnumResult{
         n, k_free, nx, ny, U, lo, dx, dy, ymax_U, m, incompat_pairs, total_cliques,
         std::move(cells), std::move(pool), std::move(cid_to_pos), std::move(roots)
+    };
+}
+
+// Compact canonical root table (~1.01 MiB for 75,790 n=11 roots instead of ~39.7 MiB BoxState vector)
+struct CompactRootGrid {
+    int n = 0;
+    int k_free = 0;
+    int64_t U = 0;
+    PtBox end0{};
+    PtBox end1{};
+    std::vector<PtBox> pool_cells;
+    std::vector<std::array<uint8_t, MAX_N - 2>> root_tuples;
+
+    size_t size() const { return root_tuples.size(); }
+
+    BoxState materialize(size_t r_idx) const {
+        BoxState st;
+        st.n = n;
+        st.pts[0] = end0;
+        st.pts[1] = end1;
+        const auto& tup = root_tuples[r_idx];
+        for (int i = 0; i < k_free; ++i) {
+            st.pts[i + 2] = pool_cells[tup[static_cast<size_t>(i)]];
+        }
+        return st;
+    }
+};
+
+inline CompactRootGrid enumerate_canonical_roots_compact(int n, int64_t U, int64_t lo, int mode) {
+    verify_check(2 <= n && n <= MAX_N, "n out of range for CompactRootGrid");
+    const int k_free = n - 2;
+    const int64_t U2 = U * U;
+    const int nx = 4;
+    const int ny = 8;
+    int64_t dx = 0, dy = 0, ymax_U = 0;
+    if (mode == 0) {
+        verify_check(n == 9 && U % 4 == 0, "Huang n=9 grid U%4");
+        dx = U / 4;
+        dy = U / 4;
+        ymax_U = U;
+        verify_check(U2 < 8 * lo, "Huang n=9 distinct cell diagonal check");
+    } else {
+        verify_check(U % 32 == 0, "Grid B requires 32 | U");
+        dx = U / 4;
+        dy = (7 * U) / 32;
+        ymax_U = (7 * U) / 8;
+        verify_check(4 * mul128(ymax_U, ymax_U) > 3 * static_cast<i128>(U2), "Grid B height check");
+        verify_check(mul128(dx, dx) + mul128(dy, dy) < static_cast<i128>(lo), "Grid B cell diag^2 < lo");
+    }
+
+    const PtBox end0{Seg{0, 0}, Seg{0, 0}};
+    const PtBox end1{Seg{U, U}, Seg{0, 0}};
+
+    std::vector<PtBox> cells;
+    cells.reserve(nx * ny);
+    for (int ix = 0; ix < nx; ++ix) {
+        for (int iy = 0; iy < ny; ++iy) {
+            cells.push_back(PtBox{
+                Seg{ix * dx, (ix + 1) * dx},
+                Seg{-ymax_U + iy * dy, -ymax_U + (iy + 1) * dy}
+            });
+        }
+    }
+
+    std::vector<int> pool;
+    std::vector<PtBox> pool_cells;
+    std::vector<int> cid_to_pos(nx * ny, -1);
+    for (int cid = 0; cid < nx * ny; ++cid) {
+        if (possible_box(cells[cid], end0, lo, U2) && possible_box(cells[cid], end1, lo, U2)) {
+            cid_to_pos[cid] = static_cast<int>(pool.size());
+            pool.push_back(cid);
+            pool_cells.push_back(cells[static_cast<size_t>(cid)]);
+        }
+    }
+
+    const int m = static_cast<int>(pool.size());
+    verify_check(m <= 62, "pool size exceeds 64-bit bitmask");
+    std::vector<uint64_t> compat(static_cast<size_t>(m), 0ULL);
+    for (int a = 0; a < m; ++a) {
+        for (int b = a + 1; b < m; ++b) {
+            if (possible_box(pool_cells[static_cast<size_t>(a)], pool_cells[static_cast<size_t>(b)], lo, U2)) {
+                compat[static_cast<size_t>(a)] |= (1ULL << b);
+                compat[static_cast<size_t>(b)] |= (1ULL << a);
+            }
+        }
+    }
+
+    const int half_y = ny / 2;
+    const int need_upper = (k_free + 1) / 2;
+    std::vector<int> is_upper(static_cast<size_t>(m), 0);
+    std::vector<int> rx_pos(static_cast<size_t>(m), 0), ry_pos(static_cast<size_t>(m), 0), rxy_pos(static_cast<size_t>(m), 0);
+    for (int a = 0; a < m; ++a) {
+        int cid = pool[static_cast<size_t>(a)];
+        int ix = cid / ny;
+        int iy = cid % ny;
+        is_upper[static_cast<size_t>(a)] = (iy >= half_y) ? 1 : 0;
+        rx_pos[static_cast<size_t>(a)] = cid_to_pos[static_cast<size_t>(ny * ((nx - 1) - ix) + iy)];
+        ry_pos[static_cast<size_t>(a)] = cid_to_pos[static_cast<size_t>(ny * ix + ((ny - 1) - iy))];
+        verify_check(rx_pos[static_cast<size_t>(a)] >= 0 && ry_pos[static_cast<size_t>(a)] >= 0,
+                     "Grid symmetry mapped outside valid pool");
+    }
+    for (int a = 0; a < m; ++a) {
+        rxy_pos[static_cast<size_t>(a)] = rx_pos[static_cast<size_t>(ry_pos[static_cast<size_t>(a)])];
+        verify_check(rx_pos[static_cast<size_t>(rx_pos[static_cast<size_t>(a)])] == a &&
+                     ry_pos[static_cast<size_t>(ry_pos[static_cast<size_t>(a)])] == a &&
+                     rx_pos[static_cast<size_t>(ry_pos[static_cast<size_t>(a)])] ==
+                         ry_pos[static_cast<size_t>(rx_pos[static_cast<size_t>(a)])],
+                     "V_4 involutions failed");
+    }
+
+    int64_t total_cliques = 0;
+    int64_t orbit_1 = 0, orbit_2 = 0, orbit_4 = 0;
+    std::vector<std::array<uint8_t, MAX_N - 2>> root_tuples;
+    root_tuples.reserve(76000);
+    std::array<int, MAX_N> chosen{};
+
+    auto lex_ge = [&](const std::array<int, MAX_N>& a, const std::array<int, MAX_N>& b) -> bool {
+        for (int i = 0; i < k_free; ++i) {
+            if (a[static_cast<size_t>(i)] != b[static_cast<size_t>(i)]) {
+                return a[static_cast<size_t>(i)] > b[static_cast<size_t>(i)];
+            }
+        }
+        return true;
+    };
+    auto lex_eq = [&](const std::array<int, MAX_N>& a, const std::array<int, MAX_N>& b) -> bool {
+        for (int i = 0; i < k_free; ++i) {
+            if (a[static_cast<size_t>(i)] != b[static_cast<size_t>(i)]) return false;
+        }
+        return true;
+    };
+
+    auto push_tuple = [&]() {
+        std::array<uint8_t, MAX_N - 2> tup{};
+        for (int i = 0; i < k_free; ++i) {
+            tup[static_cast<size_t>(i)] = static_cast<uint8_t>(chosen[static_cast<size_t>(i)]);
+        }
+        root_tuples.push_back(tup);
+    };
+
+    auto dfs = [&](auto& self, int depth, uint64_t avail, int ucnt) -> void {
+        const int need = k_free - depth;
+        if (depth == k_free) {
+            ++total_cliques;
+            if (mode == 0 || mode == 1) {
+                if (ucnt >= need_upper) {
+                    std::array<int, MAX_N> tx{};
+                    for (int i = 0; i < k_free; ++i) {
+                        tx[static_cast<size_t>(i)] = rx_pos[static_cast<size_t>(chosen[static_cast<size_t>(i)])];
+                    }
+                    std::sort(tx.begin(), tx.begin() + k_free);
+                    if (lex_ge(tx, chosen)) push_tuple();
+                }
+            } else {
+                std::array<int, MAX_N> tx{}, ty{}, txy{};
+                for (int i = 0; i < k_free; ++i) {
+                    size_t cv = static_cast<size_t>(chosen[static_cast<size_t>(i)]);
+                    tx[static_cast<size_t>(i)] = rx_pos[cv];
+                    ty[static_cast<size_t>(i)] = ry_pos[cv];
+                    txy[static_cast<size_t>(i)] = rxy_pos[cv];
+                }
+                std::sort(tx.begin(), tx.begin() + k_free);
+                std::sort(ty.begin(), ty.begin() + k_free);
+                std::sort(txy.begin(), txy.begin() + k_free);
+                if (lex_ge(tx, chosen) && lex_ge(ty, chosen) && lex_ge(txy, chosen)) {
+                    int stab = 1;
+                    if (lex_eq(tx, chosen)) ++stab;
+                    if (lex_eq(ty, chosen)) ++stab;
+                    if (lex_eq(txy, chosen)) ++stab;
+                    int orb_sz = 4 / stab;
+                    if (orb_sz == 1) ++orbit_1;
+                    else if (orb_sz == 2) ++orbit_2;
+                    else ++orbit_4;
+                    push_tuple();
+                }
+            }
+            return;
+        }
+        uint64_t tmp = avail;
+        while (tmp) {
+            int v = __builtin_ctzll(tmp);
+            tmp &= (tmp - 1ULL);
+            uint64_t nxt = tmp & compat[static_cast<size_t>(v)];
+            if (__builtin_popcountll(nxt) >= need - 1) {
+                chosen[static_cast<size_t>(depth)] = v;
+                self(self, depth + 1, nxt, ucnt + is_upper[static_cast<size_t>(v)]);
+            }
+        }
+    };
+
+    dfs(dfs, 0, (1ULL << m) - 1ULL, 0);
+    if (mode == 2) {
+        verify_check(orbit_1 * 1 + orbit_2 * 2 + orbit_4 * 4 == total_cliques,
+                     "Burnside V_4 orbit sum mismatch");
+    }
+    root_tuples.shrink_to_fit();
+
+    return CompactRootGrid{
+        n, k_free, U, end0, end1, std::move(pool_cells), std::move(root_tuples)
     };
 }
 

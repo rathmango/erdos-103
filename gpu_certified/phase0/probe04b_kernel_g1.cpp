@@ -1062,9 +1062,9 @@ static CliqueDfsControlStats run_bitboard_clique_dfs_control(
         uint32_t avail;
     };
     std::vector<SeedPair> seeds;
-    const uint32_t full_mask = (g.m_pool == 32) ? 0xFFFFFFFFU : ((1U << g.m_pool) - 1U);
-    for (int v0 = 0; v0 < g.m_pool; ++v0) {
-        const uint32_t rem0 = full_mask & (~((1U << (v0 + 1)) - 1U));
+    const uint32_t full_mask = static_cast<uint32_t>((1ULL << g.m_pool) - 1ULL);
+    for (int v0 = 0; v0 <= g.m_pool - 11; ++v0) {
+        const uint32_t rem0 = full_mask & static_cast<uint32_t>(~((1ULL << (v0 + 1)) - 1ULL));
         uint32_t av1 = rem0 & g.compat[v0];
         while (popcount32(av1) >= 10) {
             const uint32_t lsb1 = av1 & (~av1 + 1U);

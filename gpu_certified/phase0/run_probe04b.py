@@ -464,32 +464,118 @@ def compile_cuda_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[
 def evaluate_gate_p0_3a(
     grids_report: dict[str, Any],
     estimated_cu: float | None,
+    gpu_benchmark_wall_sec: float | None = None,
+    max_cu: float = 2.0,
+    max_wall_sec: float = 1800.0,
+    budget_cap_triggered: bool = False,
 ) -> dict[str, Any]:
     """
-    Evaluates Gate P0-3A strictly top-to-bottom per Spec 007 v11 §4:
-      Priority 1 (Rule 0): missing GPU metrics / n_gpu_claimed_pruned == 0 -> BLOCKED / [U]
+    Evaluates Gate P0-3A strictly top-to-bottom per Spec 007 v11 §4 (Global Rule 0 + P0-3A):
+      Priority 1 (Rule 0): budget_cap_triggered, estimated_cu is None / non-finite / > max_cu (2.0),
+                           gpu_benchmark_wall_sec is None / non-finite / > max_wall_sec (1800.0),
+                           missing GPU metrics, or n_gpu_claimed_pruned == 0 -> BLOCKED / [U]
       Priority 2: false_exclusions > 0 OR r_rej > 0.05 OR max_grid(R_gpu) < 3.0 -> HARD KILL
       Priority 3: max_grid(R_gpu) >= 5.0 -> PASS (winning grid recorded)
       Priority 4: 3.0 <= max_grid(R_gpu) < 5.0 -> MARGINAL / [U]
     """
+    if budget_cap_triggered:
+        return {
+            "priority_matched": 1,
+            "verdict": "BLOCKED / [U]",
+            "reason": "Rule 0 triggered: hard wall-clock or CU budget cap exceeded before completion",
+            "winning_grid": None,
+            "max_R_gpu_med": None,
+            "estimated_cu": estimated_cu,
+            "gpu_benchmark_wall_sec": gpu_benchmark_wall_sec,
+        }
+    if (
+        estimated_cu is None
+        or isinstance(estimated_cu, bool)
+        or not isinstance(estimated_cu, (int, float))
+        or not math.isfinite(float(estimated_cu))
+        or float(estimated_cu) < 0.0
+        or float(estimated_cu) > max_cu
+    ):
+        return {
+            "priority_matched": 1,
+            "verdict": "BLOCKED / [U]",
+            "reason": (
+                f"Rule 0 triggered: estimated_cu={estimated_cu!r} "
+                f"(requires finite 0 <= estimated_cu <= {max_cu})"
+            ),
+            "winning_grid": None,
+            "max_R_gpu_med": None,
+            "estimated_cu": estimated_cu,
+            "gpu_benchmark_wall_sec": gpu_benchmark_wall_sec,
+        }
+    if (
+        gpu_benchmark_wall_sec is None
+        or isinstance(gpu_benchmark_wall_sec, bool)
+        or not isinstance(gpu_benchmark_wall_sec, (int, float))
+        or not math.isfinite(float(gpu_benchmark_wall_sec))
+        or float(gpu_benchmark_wall_sec) <= 0.0
+        or float(gpu_benchmark_wall_sec) > max_wall_sec
+    ):
+        return {
+            "priority_matched": 1,
+            "verdict": "BLOCKED / [U]",
+            "reason": (
+                f"Rule 0 triggered: gpu_benchmark_wall_sec={gpu_benchmark_wall_sec!r} "
+                f"(requires finite 0 < wall <= {max_wall_sec}s)"
+            ),
+            "winning_grid": None,
+            "max_R_gpu_med": None,
+            "estimated_cu": estimated_cu,
+            "gpu_benchmark_wall_sec": gpu_benchmark_wall_sec,
+        }
+
     r_gpus: dict[str, float] = {}
     max_r_rej = 0.0
     total_false_excl = 0
     for gname in ("4x9", "5x8", "4x10"):
-        g = grids_report.get(gname, {})
-        claimed = g.get("n_gpu_claimed_pruned")
-        rg = g.get("R_gpu_med")
-        if not claimed or rg is None or not math.isfinite(rg):
+        g = grids_report.get(gname)
+        if not isinstance(g, dict):
             return {
                 "priority_matched": 1,
                 "verdict": "BLOCKED / [U]",
-                "reason": f"Rule 0 triggered on grid {gname} (missing GPU metrics or zero claimed pruned)",
+                "reason": f"Rule 0 triggered: missing grid {gname}",
                 "winning_grid": None,
                 "max_R_gpu_med": None,
+                "estimated_cu": estimated_cu,
+                "gpu_benchmark_wall_sec": gpu_benchmark_wall_sec,
+            }
+        claimed = g.get("n_gpu_claimed_pruned")
+        rg = g.get("R_gpu_med")
+        r_rej_val = g.get("r_rej")
+        fe_val = g.get("false_exclusions")
+        if (
+            not isinstance(claimed, int)
+            or isinstance(claimed, bool)
+            or claimed <= 0
+            or rg is None
+            or isinstance(rg, bool)
+            or not math.isfinite(float(rg))
+            or float(rg) <= 0.0
+            or r_rej_val is None
+            or isinstance(r_rej_val, bool)
+            or not math.isfinite(float(r_rej_val))
+            or float(r_rej_val) < 0.0
+            or fe_val is None
+            or isinstance(fe_val, bool)
+            or int(fe_val) < 0
+        ):
+            return {
+                "priority_matched": 1,
+                "verdict": "BLOCKED / [U]",
+                "reason": f"Rule 0 triggered on grid {gname} (missing/non-finite GPU metrics or zero claimed pruned)",
+                "winning_grid": None,
+                "max_R_gpu_med": None,
+                "estimated_cu": estimated_cu,
+                "gpu_benchmark_wall_sec": gpu_benchmark_wall_sec,
             }
         r_gpus[gname] = float(rg)
-        max_r_rej = max(max_r_rej, float(g.get("r_rej", 1.0)))
-        total_false_excl += int(g.get("false_exclusions", 0))
+        max_r_rej = max(max_r_rej, float(r_rej_val))
+        total_false_excl += int(fe_val)
 
     winning_grid = max(r_gpus, key=lambda k: r_gpus[k])
     max_rg = r_gpus[winning_grid]
@@ -504,16 +590,21 @@ def evaluate_gate_p0_3a(
             ),
             "winning_grid": winning_grid,
             "max_R_gpu_med": round(max_rg, 4),
-            "estimated_cu": estimated_cu,
+            "estimated_cu": float(estimated_cu),
+            "gpu_benchmark_wall_sec": float(gpu_benchmark_wall_sec),
         }
     if max_rg >= 5.0:
         return {
             "priority_matched": 3,
             "verdict": "PASS",
-            "reason": f"max_grid(R_gpu)={max_rg:.4f} >= 5.0 on {winning_grid} with 0 false exclusions and r_rej={max_r_rej:.6f}",
+            "reason": (
+                f"max_grid(R_gpu)={max_rg:.4f} >= 5.0 on {winning_grid} with 0 false exclusions, "
+                f"r_rej={max_r_rej:.6f}, estimated_cu={float(estimated_cu):.6f} <= {max_cu}"
+            ),
             "winning_grid": winning_grid,
             "max_R_gpu_med": round(max_rg, 4),
-            "estimated_cu": estimated_cu,
+            "estimated_cu": float(estimated_cu),
+            "gpu_benchmark_wall_sec": float(gpu_benchmark_wall_sec),
         }
     return {
         "priority_matched": 4,
@@ -521,7 +612,87 @@ def evaluate_gate_p0_3a(
         "reason": f"3.0 <= max_grid(R_gpu)={max_rg:.4f} < 5.0 on {winning_grid}",
         "winning_grid": winning_grid,
         "max_R_gpu_med": round(max_rg, 4),
-        "estimated_cu": estimated_cu,
+        "estimated_cu": float(estimated_cu),
+        "gpu_benchmark_wall_sec": float(gpu_benchmark_wall_sec),
+    }
+
+
+def run_gate_p0_3a_self_test() -> dict[str, Any]:
+    """Isolated guard self-test for Spec 007 v11 §4 Gate P0-3A priority order & Rule 0 caps."""
+    def _mk_grids(rg_4x9: float = 8.5, r_rej: float = 0.0, false_excl: int = 0) -> dict[str, Any]:
+        return {
+            "4x9": {
+                "n_gpu_claimed_pruned": 1978835,
+                "R_gpu_med": rg_4x9,
+                "r_rej": r_rej,
+                "false_exclusions": false_excl,
+            },
+            "5x8": {
+                "n_gpu_claimed_pruned": 1987603,
+                "R_gpu_med": 6.2,
+                "r_rej": 0.0,
+                "false_exclusions": 0,
+            },
+            "4x10": {
+                "n_gpu_claimed_pruned": 1988130,
+                "R_gpu_med": 5.4,
+                "r_rej": 0.0,
+                "false_exclusions": 0,
+            },
+        }
+
+    c_null_cu = evaluate_gate_p0_3a(_mk_grids(), estimated_cu=None, gpu_benchmark_wall_sec=10.0)
+    _require(c_null_cu["verdict"] == "BLOCKED / [U]" and c_null_cu["priority_matched"] == 1, "null CU must BLOCK")
+
+    c_over_cu = evaluate_gate_p0_3a(_mk_grids(), estimated_cu=3.0, gpu_benchmark_wall_sec=10.0)
+    _require(c_over_cu["verdict"] == "BLOCKED / [U]" and c_over_cu["priority_matched"] == 1, "3.0 CU (>2.0) must BLOCK")
+
+    c_over_wall = evaluate_gate_p0_3a(_mk_grids(), estimated_cu=0.5, gpu_benchmark_wall_sec=1800.1)
+    _require(c_over_wall["verdict"] == "BLOCKED / [U]" and c_over_wall["priority_matched"] == 1, ">1800s wall must BLOCK")
+
+    c_cap_trig = evaluate_gate_p0_3a(
+        _mk_grids(), estimated_cu=0.5, gpu_benchmark_wall_sec=10.0, budget_cap_triggered=True
+    )
+    _require(c_cap_trig["verdict"] == "BLOCKED / [U]" and c_cap_trig["priority_matched"] == 1, "cap_triggered must BLOCK")
+
+    c_false_excl = evaluate_gate_p0_3a(_mk_grids(false_excl=1), estimated_cu=0.5, gpu_benchmark_wall_sec=10.0)
+    _require(c_false_excl["verdict"] == "HARD KILL" and c_false_excl["priority_matched"] == 2, "false_excl>0 must HARD KILL")
+
+    c_r_rej = evaluate_gate_p0_3a(_mk_grids(r_rej=0.0501), estimated_cu=0.5, gpu_benchmark_wall_sec=10.0)
+    _require(c_r_rej["verdict"] == "HARD KILL" and c_r_rej["priority_matched"] == 2, "r_rej>0.05 must HARD KILL")
+
+    c_slow = evaluate_gate_p0_3a(
+        {"4x9": {**_mk_grids()["4x9"], "R_gpu_med": 2.9}, "5x8": {**_mk_grids()["5x8"], "R_gpu_med": 2.5}, "4x10": {**_mk_grids()["4x10"], "R_gpu_med": 2.1}},
+        estimated_cu=0.5,
+        gpu_benchmark_wall_sec=10.0,
+    )
+    _require(c_slow["verdict"] == "HARD KILL" and c_slow["priority_matched"] == 2, "R_gpu<3.0 must HARD KILL")
+
+    c_marg = evaluate_gate_p0_3a(
+        {"4x9": {**_mk_grids()["4x9"], "R_gpu_med": 4.2}, "5x8": {**_mk_grids()["5x8"], "R_gpu_med": 3.8}, "4x10": {**_mk_grids()["4x10"], "R_gpu_med": 3.1}},
+        estimated_cu=0.5,
+        gpu_benchmark_wall_sec=10.0,
+    )
+    _require(c_marg["verdict"] == "MARGINAL / [U]" and c_marg["priority_matched"] == 4, "3<=R_gpu<5 must be MARGINAL")
+
+    c_pass = evaluate_gate_p0_3a(_mk_grids(rg_4x9=8.5), estimated_cu=2.0, gpu_benchmark_wall_sec=1800.0)
+    _require(c_pass["verdict"] == "PASS" and c_pass["priority_matched"] == 3, "valid >=5.0x within 2.0 CU must PASS")
+
+    return {
+        "status": "PASS",
+        "gate": "Gate P0-3A",
+        "checks_passed": 9,
+        "cases": {
+            "estimated_cu_null": c_null_cu["verdict"],
+            "estimated_cu_3_0_gt_2_0": c_over_cu["verdict"],
+            "wall_gt_1800s": c_over_wall["verdict"],
+            "budget_cap_triggered": c_cap_trig["verdict"],
+            "false_exclusions_gt_0": c_false_excl["verdict"],
+            "r_rej_gt_0_05": c_r_rej["verdict"],
+            "max_r_gpu_lt_3_0": c_slow["verdict"],
+            "max_r_gpu_marginal_4_2": c_marg["verdict"],
+            "valid_pass_within_2_0_cu": c_pass["verdict"],
+        },
     }
 
 
@@ -529,22 +700,39 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Project 103 Phase 0 / Probe 0.4b Equal-Work Kernel G1 Orchestrator"
     )
-    parser.add_argument("--backend", choices=["cpu", "cuda"], required=True)
+    parser.add_argument("--backend", choices=["cpu", "cuda"], default=None)
     parser.add_argument("--reps", type=int, default=5)
     parser.add_argument("--threads", type=int, default=None)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--cpu-baseline-json", type=Path, default=None)
     parser.add_argument("--scratch-dir", type=Path, default=None)
     parser.add_argument("--cu-per-hour", type=float, default=None)
+    parser.add_argument("--max-cu", type=float, default=2.0)
+    parser.add_argument("--max-wall-sec", type=float, default=1800.0)
     parser.add_argument("--verify-dumped-witnesses", action="store_true")
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
 
+    if args.self_test:
+        st_res = run_gate_p0_3a_self_test()
+        print(json.dumps(st_res, indent=2, sort_keys=True, allow_nan=False))
+        return 0
+
+    if args.backend is None:
+        parser.error("--backend {cpu,cuda} is required unless --self-test is passed")
     _require(args.reps >= 1, "--reps must be >= 1")
+    _require(args.max_cu > 0.0 and math.isfinite(args.max_cu), "--max-cu must be finite > 0")
+    _require(args.max_wall_sec > 0.0 and math.isfinite(args.max_wall_sec), "--max-wall-sec must be finite > 0")
+    if args.cu_per_hour is not None:
+        _require(
+            args.cu_per_hour > 0.0 and math.isfinite(args.cu_per_hour),
+            "--cu-per-hour must be finite > 0 when provided",
+        )
     repo_root = Path(__file__).resolve().parents[2]
     scratch_dir = (
         args.scratch_dir.resolve()
         if args.scratch_dir is not None
-        else (repo_root / "scratch" / "phase0_gpu")
+        else (repo_root / "scratch" / "phase0_l3_fixes" / "probe04b")
     )
     default_cpu_json = repo_root / "gpu_certified" / "results" / "probe04b_cpu_baseline.json"
     out_path = (
@@ -643,9 +831,70 @@ def main() -> int:
             witness_dump_dir.mkdir(parents=True, exist_ok=True)
             run_args.extend(["--dump-witness-dir", str(witness_dump_dir)])
 
+        binding_wall_limit_sec = float(args.max_wall_sec)
+        if args.cu_per_hour is not None:
+            binding_wall_limit_sec = min(
+                binding_wall_limit_sec,
+                (float(args.max_cu) / float(args.cu_per_hour)) * 3600.0,
+            )
+
         t_gpu_wall_0 = time.perf_counter()
-        raw_cuda = subprocess.check_output(run_args, text=True)
+        budget_cap_triggered = False
+        try:
+            proc_cuda = subprocess.run(
+                run_args,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=binding_wall_limit_sec,
+            )
+            raw_cuda = proc_cuda.stdout
+        except subprocess.TimeoutExpired:
+            budget_cap_triggered = True
+            t_gpu_wall = time.perf_counter() - t_gpu_wall_0
+            elapsed_wall = time.perf_counter() - t0
+            estimated_cu = (
+                round((t_gpu_wall / 3600.0) * args.cu_per_hour, 6)
+                if args.cu_per_hour is not None
+                else None
+            )
+            gate_p0_3a = evaluate_gate_p0_3a(
+                {},
+                estimated_cu=estimated_cu,
+                gpu_benchmark_wall_sec=t_gpu_wall,
+                max_cu=args.max_cu,
+                max_wall_sec=args.max_wall_sec,
+                budget_cap_triggered=True,
+            )
+            blocked_doc = {
+                "schema_version": SCHEMA_VERSION,
+                "status": "BLOCKED",
+                "backend": "cuda",
+                "started_at_utc": started_utc,
+                "finished_at_utc": utc_now_iso(),
+                "elapsed_total_sec": round(elapsed_wall, 4),
+                "gpu_benchmark_wall_sec": round(t_gpu_wall, 4),
+                "binding_wall_limit_sec": round(binding_wall_limit_sec, 4),
+                "max_cu": args.max_cu,
+                "max_wall_sec": args.max_wall_sec,
+                "budget_cap_triggered": True,
+                "estimated_cu": estimated_cu,
+                "grids": {},
+                "gate_p0_3a_evaluation": gate_p0_3a,
+                "n_unknown": 4,
+                "unknown_fields": ["grids_4x9", "grids_5x8", "grids_4x10", "gpu_telemetry"],
+            }
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(
+                json.dumps(blocked_doc, indent=2, sort_keys=True, allow_nan=False) + "\n",
+                encoding="utf-8",
+            )
+            print(f"Probe 0.4b CUDA halted by binding wall/CU budget cap -> {out_path}", file=sys.stderr)
+            return 2
+
         t_gpu_wall = time.perf_counter() - t_gpu_wall_0
+        if t_gpu_wall > binding_wall_limit_sec:
+            budget_cap_triggered = True
         cuda_report = json.loads(raw_cuda)
 
         # Cross-verify exact counts against 18-core Apple M5 Pro CPU baseline (`tol = 0`)
@@ -685,22 +934,34 @@ def main() -> int:
             cg["exact_cpu_parity_verified"] = True
 
             if args.verify_dumped_witnesses:
+                rem_verify = max(1.0, binding_wall_limit_sec - (time.perf_counter() - t_gpu_wall_0))
                 bin_file = witness_dump_dir / f"g1_witness_{gname}.bin"
                 v_out = subprocess.check_output(
                     [str(cpu_bin), "--verify-binary-witness", str(idx), str(bin_file)],
                     text=True,
+                    timeout=rem_verify,
                 )
                 cg["standalone_cpp20_binary_replay"] = json.loads(v_out)
 
             grids_merged[gname] = cg
 
+        t_gpu_wall = time.perf_counter() - t_gpu_wall_0
+        if t_gpu_wall > binding_wall_limit_sec:
+            budget_cap_triggered = True
         elapsed_wall = time.perf_counter() - t0
         estimated_cu = (
             round((t_gpu_wall / 3600.0) * args.cu_per_hour, 6)
             if args.cu_per_hour is not None
             else None
         )
-        gate_p0_3a = evaluate_gate_p0_3a(grids_merged, estimated_cu)
+        gate_p0_3a = evaluate_gate_p0_3a(
+            grids_merged,
+            estimated_cu=estimated_cu,
+            gpu_benchmark_wall_sec=t_gpu_wall,
+            max_cu=args.max_cu,
+            max_wall_sec=args.max_wall_sec,
+            budget_cap_triggered=budget_cap_triggered,
+        )
 
         unknown_fields = []
         if estimated_cu is None:

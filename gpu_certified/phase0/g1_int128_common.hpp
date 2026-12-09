@@ -376,7 +376,7 @@ G1_HD bool g1_pass0_clique_check(uint32_t mask, const uint32_t compat[32], uint8
         const uint32_t bad = rem & (~compat[va]);
         if (bad != 0U) {
             const int vb = ctz32(bad);
-            const uint32_t before_vb = rem & ((1U << vb) - 1U);
+            const uint32_t before_vb = rem & static_cast<uint32_t>((1ULL << vb) - 1ULL);
             const int b = a + 1 + popcount32(before_vb);
             *out_pt_i = static_cast<uint8_t>(2 + a);
             *out_pt_j = static_cast<uint8_t>(2 + b);

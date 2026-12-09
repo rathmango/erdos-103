@@ -14,6 +14,7 @@ Hard boundaries enforced:
 
 from __future__ import annotations
 
+import argparse
 import copy
 from datetime import datetime, timezone
 from fractions import Fraction
@@ -23,18 +24,22 @@ import json
 import math
 from pathlib import Path
 import random
+import re
 import subprocess
 import sys
 import time
 from typing import Any
 
-import mpmath as mp
-import numpy as np
-import scipy.optimize as opt
+try:
+    import mpmath as mp
+    import numpy as np
+    import scipy.optimize as opt
+except ImportError:
+    mp = np = opt = None  # type: ignore[assignment]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CPP_DIR = REPO_ROOT / "gpu_certified" / "cpp"
-SCRATCH_DIR = REPO_ROOT / "scratch" / "phase0_cpp"
+SCRATCH_DIR = REPO_ROOT / "scratch" / "phase0_l3_fixes" / "cpp"
 CLI_BIN = SCRATCH_DIR / "phase0_cli"
 
 HUANG_JSON_PATH = REPO_ROOT / "papers_local" / "huang_2026" / "zenodo_v1" / "ppl083_results.json"
@@ -189,7 +194,7 @@ def enumerate_n11_grid_b_roots_py(lo: int):
             v = lsb.bit_length() - 1
             tmp ^= lsb
             nxt = tmp & compat[v]
-            if nxt.bit_count() >= need - 1:
+            if bin(nxt).count("1") >= need - 1:
                 chosen[depth] = v
                 dfs(depth + 1, nxt, ucnt + is_upper[v])
     dfs(0, (1 << m) - 1, 0)
@@ -1207,7 +1212,62 @@ def verify_no_binaries_in_gpu_certified() -> None:
                 )
 
 
+def measure_standalone_verify_n11_rss(cli_bin: Path, cert_path: Path, threads: int) -> dict[str, Any]:
+    """
+    Measures standalone `verify-n11` peak RSS using `/usr/bin/time -l` (macOS bytes)
+    or `/usr/bin/time -v` (Linux KiB) in an isolated process and enforces `< 50.0 MiB`.
+    """
+    time_bin = Path("/usr/bin/time")
+    _require(time_bin.exists(), "/usr/bin/time not found")
+    is_darwin = sys.platform == "darwin"
+    flag = "-l" if is_darwin else "-v"
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        [str(time_bin), flag, str(cli_bin), "verify-n11", str(cert_path), str(threads)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    wall_sec = round(time.perf_counter() - t0, 6)
+    _require(proc.stdout.strip() == "PASS", f"Unexpected verify-n11 stdout: {proc.stdout!r}")
+
+    if is_darwin:
+        m = re.search(r"(\d+)\s+maximum resident set size", proc.stderr)
+        _require(m is not None, f"Failed parsing maximum resident set size from:\n{proc.stderr}")
+        assert m is not None
+        rss_bytes = int(m.group(1))
+        rss_mib = round(rss_bytes / (1024.0 * 1024.0), 6)
+    else:
+        m = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)", proc.stderr)
+        _require(m is not None, f"Failed parsing Linux RSS from:\n{proc.stderr}")
+        assert m is not None
+        rss_bytes = int(m.group(1)) * 1024
+        rss_mib = round(rss_bytes / (1024.0 * 1024.0), 6)
+
+    _require(
+        rss_mib < 50.0,
+        f"Standalone verify-n11 ({threads}t) exceeded sealed 50 MiB Layer-1 RSS ceiling: {rss_mib:.3f} MiB",
+    )
+    return {
+        "threads": threads,
+        "status": "PASS",
+        "elapsed_wall_sec": wall_sec,
+        "peak_rss_bytes": rss_bytes,
+        "peak_rss_mib": rss_mib,
+        "sealed_ceiling_mib": 50.0,
+        "within_sealed_50mib_contract": True,
+    }
+
+
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Project 103 Phase 0 Local Driver (Probe 0.2 & Probe 0.3)")
+    parser.add_argument(
+        "--probe02-only",
+        action="store_true",
+        help="Run Probe 0.2 (Benchmark 1 + standalone verify-n11 RSS check) only, keeping Probe 0.3 output intact.",
+    )
+    args = parser.parse_args()
+
     t_all = time.perf_counter()
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -1219,11 +1279,23 @@ def main() -> int:
     n11_receipt = json.loads(N11_RECEIPT_PATH.read_text(encoding="utf-8"))
     huang_data = json.loads(HUANG_JSON_PATH.read_text(encoding="utf-8"))
 
-    # 2. Compile C++20 + OpenMP + Native HiGHS engine into scratch/phase0_cpp/phase0_cli
-    print("[Build] Compiling 18-core C++20 + OpenMP + HiGHS engine into scratch/phase0_cpp/...", flush=True)
-    subprocess.run(["make", "-C", str(CPP_DIR)], check=True)
+    # 2. Compile C++20 + OpenMP + Native HiGHS engine into scratch/phase0_l3_fixes/cpp/phase0_cli
+    print("[Build] Compiling 18-core C++20 + OpenMP + HiGHS engine into scratch/phase0_l3_fixes/cpp/...", flush=True)
+    subprocess.run(["make", "-C", str(CPP_DIR), f"BUILD_DIR={SCRATCH_DIR}"], check=True)
     _require(CLI_BIN.exists(), f"Expected compiled binary at {CLI_BIN}")
     verify_no_binaries_in_gpu_certified()
+
+    # 2b. Measure standalone streaming `verify-n11` peak RSS (< 50 MiB contract, Spec 007 §2.3)
+    print("[Probe 0.2] Measuring standalone streaming verify-n11 peak RSS (< 50 MiB contract)...", flush=True)
+    standalone_1t = measure_standalone_verify_n11_rss(CLI_BIN, N11_CERT_GZ_PATH, 1)
+    standalone_18t = measure_standalone_verify_n11_rss(CLI_BIN, N11_CERT_GZ_PATH, 18)
+    print(
+        f"  -> verify-n11 (1t): PASS in {standalone_1t['elapsed_wall_sec']:.3f}s, "
+        f"peak RSS = {standalone_1t['peak_rss_mib']:.3f} MiB (< 50.0 MiB)\n"
+        f"  -> verify-n11 (18t): PASS in {standalone_18t['elapsed_wall_sec']:.3f}s, "
+        f"peak RSS = {standalone_18t['peak_rss_mib']:.3f} MiB (< 50.0 MiB)",
+        flush=True,
+    )
 
     # 3. Build T1..T10 tamper fixtures in scratch/phase0_cpp/tamper/
     print("[Probe 0.2] Generating 10 concrete tamper fixtures T1..T10 in scratch/phase0_cpp/tamper/...", flush=True)
@@ -1276,6 +1348,11 @@ def main() -> int:
         },
         "elapsed_wall_sec": p02_wall_sec,
         "gate_p0_0": gate_p0_0,
+        "standalone_verify_n11_streaming_rss": {
+            "contract_ceiling_mib": 50.0,
+            "single_thread_1t": standalone_1t,
+            "multi_thread_18t": standalone_18t,
+        },
         "n_unknown": 0,
         "unknown_fields": [],
         **raw_p02,
@@ -1296,6 +1373,10 @@ def main() -> int:
     # 5. Strictly gate Probe 0.3 on Gate P0-0 == PASS!
     if gate_p0_0["verdict"] != "PASS":
         raise RuntimeError(f"Gate P0-0 did not PASS ({gate_p0_0['verdict']}); halting before Probe 0.3!")
+
+    if args.probe02_only:
+        verify_no_binaries_in_gpu_certified()
+        return 0
 
     v_18c_total = float(raw_p02["clock_1b"]["n11"]["production_plus_replay_leaves_per_sec_18t"])
     v_18c_nontriv = float(raw_p02["clock_1b"]["n11"]["nontrivial_leaves_per_sec_18t"])

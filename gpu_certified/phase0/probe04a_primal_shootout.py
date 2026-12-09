@@ -26,7 +26,7 @@ Key Invariants:
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, TimeoutError as FuturesTimeoutError, as_completed
 from datetime import datetime, timezone
 from fractions import Fraction
 import hashlib
@@ -41,8 +41,14 @@ import sys
 import time
 from typing import Any
 
-import numpy as np
-from scipy.optimize import least_squares, linprog, lsq_linear, minimize
+try:
+    import numpy as np
+    from scipy.optimize import least_squares, linprog, lsq_linear, minimize
+    _HAS_NUMPY_SCIPY = True
+except ImportError:  # Allows stdlib-only `--verify-witnesses` & `--self-test` on minimal Python installs
+    np = None  # type: ignore[assignment]
+    least_squares = linprog = lsq_linear = minimize = None  # type: ignore[assignment]
+    _HAS_NUMPY_SCIPY = False
 
 SCHEMA_VERSION = "project103.gpu_certified.probe04a.v1"
 WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v11"
@@ -126,6 +132,24 @@ HOP_CONTINUATION_STAGES: list[tuple[float, float, int]] = [
     (16384.0, 300000.0, 85),
 ]
 
+# Matched protocol constants shared identically across CPU and CUDA backends
+ELITE_POLISH_PER_WAVE = 18
+SLP_POLISH_ITERS = 35
+
+
+class _DeadlineReached(Exception):
+    """Internal control-flow signal raised when hard per-size wall-clock deadline triggers."""
+
+
+def trajectory_seed(base_seed: int, traj_index: int) -> int:
+    """Deterministic trajectory seed schedule shared identically by CPU and CUDA."""
+    return base_seed * 1_000_000 + traj_index
+
+
+def hop_count_for_size(n: int) -> int:
+    """Matched per-trajectory contact-perturbation hop count shared by CPU and CUDA."""
+    return 2 if n >= 16 else 1
+
 
 class VerificationError(RuntimeError):
     """Raised when any exact Layer-1 integer witness check fails."""
@@ -165,52 +189,147 @@ def run_cmd_capture(cmd: list[str]) -> str | None:
 # 1. Exact Reference Target Precedence & Layer-1 Integer Witness Certifier
 # ---------------------------------------------------------------------------
 
-def get_size_reference_spec(n: int) -> dict[str, Any]:
+def load_and_verify_a5_archive_receipt(receipt_path: Path) -> dict[int, dict[str, Any]]:
     """
-    Spec 007 v11 §3 Probe 0.4a Reference Precedence:
-      - If a >= 12-digit certified coordinate reference is archived (`C029` n in 10..20),
-        precedence target is `exact_D2_ub <= D_ref^2 + 10^-9` (`z_hi + 10^-9`), and
-        strict improvement requires `exact_D2_ub < z_lo - 10^-9`.
-      - Otherwise (`n in {21, 22, 29}` from `B1`), precedence target is display-quality
-        bound `exact_D2_ub <= T_B1`, and strict improvement requires `< (T_B1 - 10^-5) - 10^-9`.
+    Loads and Layer-1 exact-integer verifies an explicit `--a5-archive-receipt` JSON:
+      {
+        "archive_path": "...",        # optional external archive file whose SHA-256 is verified
+        "archive_sha256": "<64-hex>", # SHA-256 of archive_path (or self-contained witnesses)
+        "records": {
+          "21": {"coords_int": [[x, y], ...]}
+        }
+      }
+    Every archived A5 record MUST carry replayable exact integer coordinates (`coords_int`),
+    verified via `verify_primal_witness_exact_int` (`min_d2 > 0`, exact `Fraction(max_d2, min_d2)`).
+    Display-only rounded decimals without replayable coordinates are strictly rejected!
+    """
+    _require(receipt_path.exists() and receipt_path.stat().st_size > 0, f"A5 receipt missing: {receipt_path}")
+    raw = json.loads(receipt_path.read_text(encoding="utf-8"))
+    _require(isinstance(raw, dict), "A5 archive receipt must be a JSON object")
+
+    arch_path_str = raw.get("archive_path")
+    arch_sha = raw.get("archive_sha256")
+    if arch_path_str is not None:
+        ap = Path(arch_path_str)
+        if not ap.is_absolute():
+            ap = (receipt_path.parent / ap).resolve()
+        _require(ap.exists(), f"A5 archive_path does not exist: {ap}")
+        actual_sha = sha256_file(ap)
+        _require(
+            isinstance(arch_sha, str) and len(arch_sha) == 64 and actual_sha == arch_sha,
+            f"A5 archive_path SHA-256 mismatch: got {actual_sha}, expected {arch_sha!r}",
+        )
+    else:
+        _require(
+            isinstance(arch_sha, str) and len(arch_sha) == 64,
+            "A5 receipt requires 64-hex archive_sha256",
+        )
+
+    records = raw.get("records")
+    _require(isinstance(records, dict) and len(records) > 0, "A5 receipt must have non-empty records map")
+    verified: dict[int, dict[str, Any]] = {}
+    for k, rec in records.items():
+        n_val = int(str(k).lstrip("n"))
+        _require(isinstance(rec, dict) and "coords_int" in rec, f"A5 record n={n_val} lacks replayable coords_int")
+        checked = verify_primal_witness_exact_int(rec["coords_int"])
+        _require(checked["n"] == n_val, f"A5 record n={n_val} coordinate count mismatch ({checked['n']})")
+        ratio_frac: Fraction = checked["_exact_ratio_frac"]
+        verified[n_val] = {
+            "n": n_val,
+            "source": f"Verified_A5_Archive_Receipt:{arch_sha[:16]}",
+            "archive_sha256": arch_sha,
+            "ref_lo_frac": ratio_frac,
+            "ref_hi_frac": ratio_frac,
+        }
+    return verified
+
+
+def get_size_reference_spec(
+    n: int,
+    extra_a5_records: dict[int, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """
+    Spec 007 v11 §3 Probe 0.4a & §4 Gate P0-4 Reference Precedence:
+      - `C029` (`n in 10..20`) or verified `--a5-archive-receipt` provides an archived
+        replayable/exact `A5` reference (`has_archived_replayable_a5_ref = True`), unlocking
+        `strict_record_improved_vs_archived_a5` (`exact_D2_ub < a5_ref_lo - 10^-9`) and
+        setting precedence target `<= D_ref^2 + 10^-9`.
+      - Display-only 5-decimal `B1` Table 1 entries (`n in {21, 22, 29}` without an archived
+        replayable A5 receipt) set `has_archived_replayable_a5_ref = False`: they define the
+        `B1` display precedence target `<= T_B1`, and `strict_record_improved_vs_b1_display`
+        is tracked separately for telemetry ONLY — NEVER counted as an archived A5 improvement!
     """
     b1_str = B1_DISPLAY_BOUNDS_STR.get(n)
     b1_frac = Fraction(b1_str) if b1_str is not None else None
+    b1_strict_imp_frac = (b1_frac - Fraction(1, 10**5) - MATCH_TOL) if b1_frac is not None else None
+    extra_rec = extra_a5_records.get(n) if extra_a5_records is not None else None
 
     if n in HUANG_C029_BRACKETS:
         n_lo, n_hi, den = HUANG_C029_BRACKETS[n]
         z_lo = Fraction(n_lo, den)
         z_hi = Fraction(n_hi, den)
+        src = "Huang_2026_C029_Krawczyk_exact"
+        if extra_rec is not None and extra_rec["ref_lo_frac"] < z_lo:
+            z_lo = extra_rec["ref_lo_frac"]
+            z_hi = extra_rec["ref_hi_frac"]
+            src = extra_rec["source"]
         prec_target = z_hi + MATCH_TOL
         strict_imp = z_lo - MATCH_TOL
         return {
             "n": n,
             "is_b1_size": n in B1_DISPLAY_BOUNDS_STR,
-            "reference_source": "Huang_2026_C029_Krawczyk_exact",
+            "reference_source": src,
+            "has_archived_replayable_a5_ref": True,
+            "a5_ref_lo_frac": z_lo,
+            "a5_strict_improvement_frac": strict_imp,
             "ref_lo_frac": z_lo,
             "ref_hi_frac": z_hi,
             "precedence_target_frac": prec_target,
-            "strict_improvement_frac": strict_imp,
             "b1_display_str": b1_str,
             "b1_display_frac": b1_frac,
+            "b1_display_strict_improvement_frac": b1_strict_imp_frac,
+            "precedence_target_display": f"{float(prec_target):.12f}",
+            "ref_D2_midpoint_display": f"{float((z_lo + z_hi) / 2):.15f}",
+        }
+
+    if extra_rec is not None:
+        z_lo = extra_rec["ref_lo_frac"]
+        z_hi = extra_rec["ref_hi_frac"]
+        prec_target = z_hi + MATCH_TOL
+        strict_imp = z_lo - MATCH_TOL
+        return {
+            "n": n,
+            "is_b1_size": n in B1_DISPLAY_BOUNDS_STR,
+            "reference_source": extra_rec["source"],
+            "has_archived_replayable_a5_ref": True,
+            "a5_ref_lo_frac": z_lo,
+            "a5_strict_improvement_frac": strict_imp,
+            "ref_lo_frac": z_lo,
+            "ref_hi_frac": z_hi,
+            "precedence_target_frac": prec_target,
+            "b1_display_str": b1_str,
+            "b1_display_frac": b1_frac,
+            "b1_display_strict_improvement_frac": b1_strict_imp_frac,
             "precedence_target_display": f"{float(prec_target):.12f}",
             "ref_D2_midpoint_display": f"{float((z_lo + z_hi) / 2):.15f}",
         }
 
     _require(b1_frac is not None and b1_str is not None, f"Missing reference for n={n}")
     assert b1_frac is not None and b1_str is not None
-    # B1 Table 1 values are rounded upward to 5 decimals: true pre-ceiling value in (T - 10^-5, T].
     ref_lo_b1 = b1_frac - Fraction(1, 10**5)
     return {
         "n": n,
         "is_b1_size": True,
         "reference_source": "Berthold_2026_B1_Table1_ceil_5dec",
+        "has_archived_replayable_a5_ref": False,
+        "a5_ref_lo_frac": None,
+        "a5_strict_improvement_frac": None,
         "ref_lo_frac": ref_lo_b1,
         "ref_hi_frac": b1_frac,
         "precedence_target_frac": b1_frac,
-        "strict_improvement_frac": ref_lo_b1 - MATCH_TOL,
         "b1_display_str": b1_str,
         "b1_display_frac": b1_frac,
+        "b1_display_strict_improvement_frac": b1_strict_imp_frac,
         "precedence_target_display": b1_str,
         "ref_D2_midpoint_display": b1_str,
     }
@@ -350,8 +469,8 @@ def _square_lattice_patch(radius: int = 8) -> np.ndarray:
     )
 
 
-HEX_PATCH = _hex_lattice_patch(8)
-SQ_PATCH = _square_lattice_patch(8)
+HEX_PATCH = _hex_lattice_patch(8) if _HAS_NUMPY_SCIPY else None
+SQ_PATCH = _square_lattice_patch(8) if _HAS_NUMPY_SCIPY else None
 
 
 def generate_initial_point_cloud(n: int, traj_seed: int) -> np.ndarray:
@@ -408,14 +527,22 @@ def eval_smooth_minimax_np(
     iu_j: np.ndarray,
     beta: float,
     rho: float,
+    deadline: float | None = None,
 ) -> tuple[float, np.ndarray]:
-    """C^1 smooth log-sum-exp diameter + quadratic unit-separation barrier and exact gradient."""
+    """
+    Smooth log-sum-exp diameter + quadratic unit-separation barrier and exact gradient.
+    Pairs below the `-80.0` exponent cutoff contribute identically zero to both objective
+    and gradient so analytical derivatives match everywhere.
+    """
+    if deadline is not None and time.perf_counter() >= deadline:
+        raise _DeadlineReached()
     X = x_flat.reshape(n, 2)
     diff = X[iu_i] - X[iu_j]
     d2_pairs = np.sum(diff * diff, axis=1)
     dmax = float(np.max(d2_pairs))
-    e = np.exp(np.clip(beta * (d2_pairs - dmax), -80.0, 0.0))
-    se = float(np.sum(e))
+    arg = beta * (d2_pairs - dmax)
+    e = np.where(arg > -80.0, np.exp(np.clip(arg, -80.0, 0.0)), 0.0)
+    se = max(float(np.sum(e)), 1e-30)
     smax = dmax + math.log(se) / beta
     w_max = e / se
 
@@ -488,7 +615,11 @@ def contact_perturbation_hop_np(
     return Xc
 
 
-def slp_highs_polish(X_in: np.ndarray, n_iters: int = 35) -> tuple[float, np.ndarray]:
+def slp_highs_polish(
+    X_in: np.ndarray,
+    n_iters: int = SLP_POLISH_ITERS,
+    deadline: float | None = None,
+) -> tuple[float, np.ndarray]:
     """Trust-region Sequential Linear Programming (HiGHS) active-set minimax polish (~1e-14 accuracy)."""
     X = np.asarray(X_in, dtype=np.float64).copy()
     n = X.shape[0]
@@ -504,6 +635,8 @@ def slp_highs_polish(X_in: np.ndarray, n_iters: int = 35) -> tuple[float, np.nda
     c_lp[2 * n] = 1.0
 
     for _ in range(n_iters):
+        if deadline is not None and time.perf_counter() >= deadline:
+            break
         X -= np.mean(X, axis=0, keepdims=True)
         diff = X[iu_i] - X[iu_j]
         d2 = np.sum(diff * diff, axis=1)
@@ -574,6 +707,7 @@ def check_kkt_stationarity_50_steps(
     X_best: np.ndarray,
     grad_tol: float = 1e-12,
     required_consecutive: int = 50,
+    deadline: float | None = None,
 ) -> tuple[bool, int, float, np.ndarray]:
     """
     Polishes `X_best` via 65-step HiGHS SLP + Trust-Region Gauss-Newton (`least_squares('trf')`),
@@ -581,9 +715,13 @@ def check_kkt_stationarity_50_steps(
     (`sum(mu^*) = 1`, `A(X^*)^T [lambda^*, mu^*] = 0`, handling both first-order and
     Connelly second-order rigid tensegrities!), and runs 55 genuine Rockafellar-Powell
     C^1 Augmented-Lagrangian gradient steps on `(X, t)` verifying `grad_inf_norm < 1e-12`
-    for `50` consecutive steps.
+    for `50` consecutive steps. Strictly honors `deadline` when set.
     """
-    _, X = slp_highs_polish(X_best, n_iters=65)
+    if deadline is not None and time.perf_counter() >= deadline:
+        return False, 0, float("inf"), X_best
+    _, X = slp_highs_polish(X_best, n_iters=65, deadline=deadline)
+    if deadline is not None and time.perf_counter() >= deadline:
+        return False, 0, float("inf"), X
     n = X.shape[0]
     iu_i, iu_j = np.triu_indices(n, k=1)
     m = len(iu_i)
@@ -637,8 +775,10 @@ def check_kkt_stationarity_50_steps(
     u_act = np.where(lam0 > 1e-9)[0]
     d_act = np.where(mu0 > 1e-9)[0]
 
-    if len(u_act) + len(d_act) >= 1:
+    if len(u_act) + len(d_act) >= 1 and (deadline is None or (deadline - time.perf_counter()) > 0.12):
         def active_res(xt: np.ndarray) -> np.ndarray:
+            if deadline is not None and time.perf_counter() >= deadline:
+                raise _DeadlineReached()
             Xp = xt[: 2 * n].reshape(n, 2)
             tv = xt[2 * n]
             d2p = np.sum((Xp[iu_i] - Xp[iu_j]) ** 2, axis=1)
@@ -652,6 +792,7 @@ def check_kkt_stationarity_50_steps(
                 ftol=1e-15,
                 xtol=1e-15,
                 gtol=1e-15,
+                max_nfev=200,
             )
             X_cand = ls.x[: 2 * n].reshape(n, 2)
             r_cand = exact_float_ratio(X_cand, iu_i, iu_j)
@@ -662,6 +803,8 @@ def check_kkt_stationarity_50_steps(
         except Exception:
             pass
 
+    if deadline is not None and time.perf_counter() >= deadline:
+        return False, 0, float("inf"), X
     kkt1 = solve_kkt_nnls(X)
     if kkt1 is None:
         return False, 0, float("inf"), X
@@ -672,6 +815,8 @@ def check_kkt_stationarity_50_steps(
     consec = 0
     last_g_inf = float("inf")
     for _ in range(required_consecutive + 5):
+        if deadline is not None and time.perf_counter() >= deadline:
+            break
         Xp = xt[: 2 * n].reshape(n, 2)
         tv = float(xt[2 * n])
         d2p = np.sum((Xp[iu_i] - Xp[iu_j]) ** 2, axis=1)
@@ -699,34 +844,61 @@ def check_kkt_stationarity_50_steps(
 
 
 # ---------------------------------------------------------------------------
-# 3. 18-Core CPU Multi-Start Worker & Orchestrator (`--backend cpu`)
+# 3. Matched 18-Core CPU Multi-Start Worker & Orchestrator (`--backend cpu`)
 # ---------------------------------------------------------------------------
 
-def _cpu_worker_batch(args: tuple[int, list[int], int]) -> dict[str, Any]:
-    """Runs smooth-minimax L-BFGS-B continuation + 2 contact-perturbation hops + SLP polish."""
-    n, seeds, n_hops = args
+def _cpu_warmup_noop(worker_idx: int) -> int:
+    """Pre-warms spawned worker processes (imports numpy/scipy) before per-size wall-clock timers start."""
+    return worker_idx
+
+
+def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[str, Any]:
+    """
+    Matched per-trajectory relaxation worker (shared protocol with CUDA wave):
+      1. `generate_initial_point_cloud(n, seed)`
+      2. `SMOOTH_CONTINUATION_STAGES`
+      3. `n_hops = hop_count_for_size(n)` rounds of `contact_perturbation_hop_np`
+         (`rng = default_rng(seed + 777777 + h)`) + `HOP_CONTINUATION_STAGES`
+    Enforces strict hard deadline (`local_deadline`, accounting for IPC queue delay)
+    inside every L-BFGS callback.
+    """
+    n, seeds, n_hops, budget_sec, submit_wall_epoch = args
+    ipc_delay = max(0.0, time.time() - submit_wall_epoch)
+    eff_budget = budget_sec - ipc_delay
+    if eff_budget <= 0.002:
+        return {"candidates": [], "n_nonfinite": 0, "n_degen": 0, "n_trajectories": 0}
+    local_deadline = time.perf_counter() + eff_budget
     iu_i, iu_j = np.triu_indices(n, k=1)
-    best_r = float("inf")
-    best_X: np.ndarray | None = None
+    candidates: list[tuple[float, list[list[float]]]] = []
     n_nonfinite = 0
     n_degen = 0
     n_trajectories = 0
 
     for seed in seeds:
+        if time.perf_counter() >= local_deadline:
+            break
         n_trajectories += 1
         X0 = generate_initial_point_cloud(n, seed)
         x = X0.ravel()
         valid = True
+        aborted = False
         for beta, rho, maxit in SMOOTH_CONTINUATION_STAGES:
-            res = minimize(
-                eval_smooth_minimax_np,
-                x,
-                args=(n, iu_i, iu_j, beta, rho),
-                method="L-BFGS-B",
-                jac=True,
-                options={"maxiter": maxit, "ftol": 1e-14, "gtol": 1e-12},
-            )
-            Xc = res.x.reshape(n, 2)
+            if time.perf_counter() >= local_deadline:
+                aborted = True
+                break
+            try:
+                res = minimize(
+                    eval_smooth_minimax_np,
+                    x,
+                    args=(n, iu_i, iu_j, beta, rho, local_deadline),
+                    method="L-BFGS-B",
+                    jac=True,
+                    options={"maxiter": maxit, "ftol": 1e-14, "gtol": 1e-12},
+                )
+                Xc = res.x.reshape(n, 2)
+            except _DeadlineReached:
+                aborted = True
+                break
             if not np.all(np.isfinite(Xc)):
                 n_nonfinite += 1
                 valid = False
@@ -739,36 +911,48 @@ def _cpu_worker_batch(args: tuple[int, list[int], int]) -> dict[str, Any]:
                 break
             x = (Xc / dmin).ravel()
 
+        if aborted:
+            n_trajectories -= 1
+            break
         if not valid:
             continue
 
-        r_pol, X_pol = slp_highs_polish(x.reshape(n, 2), n_iters=32)
-        if not math.isfinite(r_pol):
+        X_cur = x.reshape(n, 2)
+        r_cur = exact_float_ratio(X_cur, iu_i, iu_j)
+        if not math.isfinite(r_cur):
             n_degen += 1
             continue
 
-        if r_pol < best_r:
-            best_r = r_pol
-            best_X = X_pol.copy()
+        X_best_traj = X_cur.copy()
+        r_best_traj = r_cur
+        X_anchor = X_cur.copy()
+        r_anchor = r_cur
 
-        # Contact-perturbation hops on promising basins
-        rng_hop = np.random.default_rng(seed + 777777)
-        X_anchor = X_pol
-        r_anchor = r_pol
         for h in range(n_hops):
+            if time.perf_counter() >= local_deadline:
+                break
+            rng_hop = np.random.default_rng(seed + 777777 + h)
             Xh = contact_perturbation_hop_np(X_anchor, rng_hop, h)
             xh = Xh.ravel()
             ok_h = True
+            hop_aborted = False
             for beta, rho, maxit in HOP_CONTINUATION_STAGES:
-                res_h = minimize(
-                    eval_smooth_minimax_np,
-                    xh,
-                    args=(n, iu_i, iu_j, beta, rho),
-                    method="L-BFGS-B",
-                    jac=True,
-                    options={"maxiter": maxit, "ftol": 1e-14, "gtol": 1e-12},
-                )
-                Xc_h = res_h.x.reshape(n, 2)
+                if time.perf_counter() >= local_deadline:
+                    hop_aborted = True
+                    break
+                try:
+                    res_h = minimize(
+                        eval_smooth_minimax_np,
+                        xh,
+                        args=(n, iu_i, iu_j, beta, rho, local_deadline),
+                        method="L-BFGS-B",
+                        jac=True,
+                        options={"maxiter": maxit, "ftol": 1e-14, "gtol": 1e-12},
+                    )
+                    Xc_h = res_h.x.reshape(n, 2)
+                except _DeadlineReached:
+                    hop_aborted = True
+                    break
                 if not np.all(np.isfinite(Xc_h)):
                     ok_h = False
                     break
@@ -778,139 +962,79 @@ def _cpu_worker_batch(args: tuple[int, list[int], int]) -> dict[str, Any]:
                     ok_h = False
                     break
                 xh = (Xc_h / dm_h).ravel()
+            if hop_aborted:
+                break
             if not ok_h:
                 continue
-            rh, Xh_pol = slp_highs_polish(xh.reshape(n, 2), n_iters=32)
+            Xh_fin = xh.reshape(n, 2)
+            rh = exact_float_ratio(Xh_fin, iu_i, iu_j)
             if math.isfinite(rh):
                 if rh < r_anchor:
                     r_anchor = rh
-                    X_anchor = Xh_pol
-                if rh < best_r:
-                    best_r = rh
-                    best_X = Xh_pol.copy()
+                    X_anchor = Xh_fin.copy()
+                if rh < r_best_traj:
+                    r_best_traj = rh
+                    X_best_traj = Xh_fin.copy()
+
+        candidates.append((r_best_traj, X_best_traj.tolist()))
 
     return {
-        "best_r": best_r,
-        "best_X": best_X.tolist() if best_X is not None else None,
+        "candidates": candidates,
         "n_nonfinite": n_nonfinite,
         "n_degen": n_degen,
         "n_trajectories": n_trajectories,
     }
 
 
-def run_size_cpu_18core(
-    n: int,
-    cap_sec: float,
-    max_workers: int,
-    executor: ProcessPoolExecutor,
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    ref = get_size_reference_spec(n)
-    base_seed = BASE_SEED_OFFSET + n
-    t0 = time.perf_counter()
-
-    best_cert: dict[str, Any] | None = None
-    best_coords_int: list[list[int]] | None = None
-    best_X_float: np.ndarray | None = None
-    best_ratio_frac: Fraction | None = None
-
-    time_to_first_verified_target: float | None = None
-    time_to_first_b1_display: float | None = None
-
-    total_trajectories = 0
-    total_nonfinite = 0
-    total_degen = 0
-    waves_completed = 0
-
-    stopped_reason = "cap_sec_reached"
-    kkt_converged = False
-    consec_low_grad = 0
-    final_grad_inf: float | None = None
-
-    # Each wave dispatches `max_workers` tasks x `3` starts = `54` starts (+ 2 hops each = 162 basin relaxations)
-    starts_per_task = 3
-    n_hops = 2 if n >= 16 else 1
-    next_seed_cursor = 0
-
-    while (time.perf_counter() - t0) < cap_sec:
-        futures = []
-        for w in range(max_workers):
-            seeds = [
-                base_seed * 100000 + next_seed_cursor + s
-                for s in range(starts_per_task)
-            ]
-            next_seed_cursor += starts_per_task
-            futures.append(executor.submit(_cpu_worker_batch, (n, seeds, n_hops)))
-
-        for fut in as_completed(futures):
-            res = fut.result()
-            total_trajectories += int(res["n_trajectories"])
-            total_nonfinite += int(res["n_nonfinite"])
-            total_degen += int(res["n_degen"])
-            if res["best_X"] is not None:
-                X_cand = np.asarray(res["best_X"], dtype=np.float64)
-                c_int = quantize_coords_q12(X_cand)
-                cert = verify_primal_witness_exact_int(c_int)
-                r_frac: Fraction = cert.pop("_exact_ratio_frac")
-                now_dt = time.perf_counter() - t0
-
-                if (
-                    time_to_first_verified_target is None
-                    and r_frac <= ref["precedence_target_frac"]
-                    and now_dt <= cap_sec
-                ):
-                    time_to_first_verified_target = round(now_dt, 4)
-                if (
-                    ref["b1_display_frac"] is not None
-                    and time_to_first_b1_display is None
-                    and r_frac <= ref["b1_display_frac"]
-                    and now_dt <= cap_sec
-                ):
-                    time_to_first_b1_display = round(now_dt, 4)
-
-                if best_ratio_frac is None or r_frac < best_ratio_frac:
-                    best_ratio_frac = r_frac
-                    best_cert = cert
-                    best_coords_int = c_int
-                    best_X_float = X_cand
-
-        waves_completed += 1
-
-        # Check early-stop criterion ONLY after >= 2 waves AND verified precedence target met
-        if (
-            waves_completed >= 2
-            and best_ratio_frac is not None
-            and best_X_float is not None
-            and best_ratio_frac <= ref["precedence_target_frac"]
-        ):
-            ok_kkt, c_steps, g_inf, X_snapped = check_kkt_stationarity_50_steps(best_X_float)
-            c_int2 = quantize_coords_q12(X_snapped)
-            cert2 = verify_primal_witness_exact_int(c_int2)
-            r_frac2: Fraction = cert2.pop("_exact_ratio_frac")
-            if r_frac2 <= best_ratio_frac:
-                best_ratio_frac = r_frac2
-                best_cert = cert2
-                best_coords_int = c_int2
-                best_X_float = X_snapped
-            consec_low_grad = c_steps
-            final_grad_inf = g_inf
-            if ok_kkt and best_ratio_frac <= ref["precedence_target_frac"]:
-                kkt_converged = True
-                stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
-                break
-
-    elapsed_sec = round(time.perf_counter() - t0, 4)
-    _require(
-        best_cert is not None and best_coords_int is not None and best_ratio_frac is not None,
-        f"No valid non-degenerate primal configuration found for n={n}",
+def _cpu_polish_worker(args: tuple[list[list[float]], int, float, float]) -> list[list[float]] | None:
+    """Runs `slp_highs_polish` on one elite wave candidate under a strict local deadline."""
+    X_list, n_iters, budget_sec, submit_wall_epoch = args
+    eff_budget = budget_sec - max(0.0, time.time() - submit_wall_epoch)
+    if eff_budget <= 0.005:
+        return None
+    local_deadline = time.perf_counter() + eff_budget
+    r_pol, X_pol = slp_highs_polish(
+        np.asarray(X_list, dtype=np.float64),
+        n_iters=n_iters,
+        deadline=local_deadline,
     )
-    assert best_cert is not None and best_coords_int is not None and best_ratio_frac is not None
+    if not math.isfinite(r_pol) or time.perf_counter() >= local_deadline + 0.05:
+        return None
+    return X_pol.tolist()
 
-    # Final KKT stationarity telemetry if cap_sec hit before early stop
-    if final_grad_inf is None and best_X_float is not None:
-        _, consec_low_grad, final_grad_inf, _ = check_kkt_stationarity_50_steps(best_X_float)
 
+def _build_size_summary_and_witness(
+    *,
+    n: int,
+    base_seed: int,
+    cap_sec: float,
+    elapsed_sec: float,
+    stopped_reason: str,
+    replicas_per_wave: int,
+    total_trajectories: int,
+    waves_completed: int,
+    total_nonfinite: int,
+    total_degen: int,
+    ref: dict[str, Any],
+    best_cert: dict[str, Any],
+    best_coords_int: list[list[int]],
+    best_ratio_frac: Fraction,
+    time_to_first_verified_target: float | None,
+    time_to_first_b1_display: float | None,
+    kkt_converged: bool,
+    consec_low_grad: int,
+    final_grad_inf: float | None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
     target_met = bool(best_ratio_frac <= ref["precedence_target_frac"])
-    strict_improved = bool(best_ratio_frac < ref["strict_improvement_frac"])
+    has_a5_ref = bool(ref["has_archived_replayable_a5_ref"])
+    a5_imp_frac = ref["a5_strict_improvement_frac"]
+    strict_improved_a5 = bool(
+        has_a5_ref and a5_imp_frac is not None and best_ratio_frac < a5_imp_frac
+    )
+    b1_imp_frac = ref["b1_display_strict_improvement_frac"]
+    strict_improved_b1 = (
+        bool(best_ratio_frac < b1_imp_frac) if b1_imp_frac is not None else None
+    )
     b1_display_met = (
         bool(best_ratio_frac <= ref["b1_display_frac"])
         if ref["b1_display_frac"] is not None
@@ -923,17 +1047,22 @@ def run_size_cpu_18core(
         "cap_sec": cap_sec,
         "elapsed_sec": elapsed_sec,
         "stopped_reason": stopped_reason,
+        "replicas_per_wave": replicas_per_wave,
         "trajectories_evaluated": total_trajectories,
         "waves_completed": waves_completed,
         "n_nonfinite_replicas": total_nonfinite,
         "n_degenerate_replicas": total_degen,
         "reference_source": ref["reference_source"],
+        "has_archived_replayable_a5_ref": has_a5_ref,
         "reference_D2_midpoint_display": ref["ref_D2_midpoint_display"],
         "precedence_target_D2_display": ref["precedence_target_display"],
         "b1_display_target_D2": ref["b1_display_str"],
         "precedence_target_verified": target_met,
         "b1_display_target_verified": b1_display_met,
-        "strict_record_improved": strict_improved,
+        "strict_record_improved_vs_archived_a5": strict_improved_a5,
+        "strict_record_improved_vs_b1_display": strict_improved_b1,
+        # Kept as exact alias of `strict_record_improved_vs_archived_a5` (NEVER true on B1-display-only!)
+        "strict_record_improved": strict_improved_a5,
         "time_to_first_verified_target_sec": time_to_first_verified_target if target_met else None,
         "time_to_first_b1_display_target_sec": time_to_first_b1_display,
         "kkt_grad_lt_1e12_50steps": kkt_converged,
@@ -953,6 +1082,233 @@ def run_size_cpu_18core(
     return size_summary, witness_entry
 
 
+def run_size_cpu_18core(
+    n: int,
+    cap_sec: float,
+    max_workers: int,
+    executor: ProcessPoolExecutor,
+    extra_a5_records: dict[int, dict[str, Any]] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    ref = get_size_reference_spec(n, extra_a5_records)
+    base_seed = BASE_SEED_OFFSET + n
+    t0 = time.perf_counter()
+    hard_deadline = t0 + cap_sec
+    safety_margin = min(1.80, max(0.25, 0.12 * cap_sec))
+    work_deadline = max(t0 + 0.05, hard_deadline - safety_margin)
+
+    best_cert: dict[str, Any] | None = None
+    best_coords_int: list[list[int]] | None = None
+    best_X_float: np.ndarray | None = None
+    best_ratio_frac: Fraction | None = None
+
+    time_to_first_verified_target: float | None = None
+    time_to_first_b1_display: float | None = None
+
+    total_trajectories = 0
+    total_nonfinite = 0
+    total_degen = 0
+    waves_completed = 0
+
+    stopped_reason = "cap_sec_reached"
+    kkt_converged = False
+    consec_low_grad = 0
+    final_grad_inf: float | None = None
+
+    starts_per_task = 3
+    replicas_per_wave = max_workers * starts_per_task
+    n_hops = hop_count_for_size(n)
+    next_seed_cursor = 0
+
+    def _consider_candidate(X_cand: np.ndarray) -> None:
+        nonlocal best_cert, best_coords_int, best_X_float, best_ratio_frac
+        nonlocal time_to_first_verified_target, time_to_first_b1_display
+        if time.perf_counter() >= hard_deadline and best_cert is not None:
+            return
+        c_int = quantize_coords_q12(X_cand)
+        cert = verify_primal_witness_exact_int(c_int)
+        r_frac: Fraction = cert.pop("_exact_ratio_frac")
+        now_dt = time.perf_counter() - t0
+        if now_dt > cap_sec and best_cert is not None:
+            return
+        if (
+            time_to_first_verified_target is None
+            and r_frac <= ref["precedence_target_frac"]
+            and now_dt <= cap_sec
+        ):
+            time_to_first_verified_target = round(now_dt, 4)
+        if (
+            ref["b1_display_frac"] is not None
+            and time_to_first_b1_display is None
+            and r_frac <= ref["b1_display_frac"]
+            and now_dt <= cap_sec
+        ):
+            time_to_first_b1_display = round(now_dt, 4)
+        if best_ratio_frac is None or r_frac < best_ratio_frac:
+            best_ratio_frac = r_frac
+            best_cert = cert
+            best_coords_int = c_int
+            best_X_float = X_cand
+
+    while True:
+        now = time.perf_counter()
+        if best_cert is not None and now >= work_deadline - 0.15:
+            break
+        if now >= hard_deadline:
+            break
+
+        rem_relax = work_deadline - 0.12 - now
+        if rem_relax <= 0.02:
+            break
+        submit_ts = time.time()
+        futures = []
+        for _w in range(max_workers):
+            seeds = [
+                trajectory_seed(base_seed, next_seed_cursor + s)
+                for s in range(starts_per_task)
+            ]
+            next_seed_cursor += starts_per_task
+            futures.append(executor.submit(_cpu_relax_worker, (n, seeds, n_hops, rem_relax, submit_ts)))
+
+        wave_candidates: list[tuple[float, list[list[float]]]] = []
+        wait_cap = max(0.02, work_deadline - time.perf_counter())
+        try:
+            for fut in as_completed(futures, timeout=wait_cap):
+                res = fut.result()
+                total_trajectories += int(res["n_trajectories"])
+                total_nonfinite += int(res["n_nonfinite"])
+                total_degen += int(res["n_degen"])
+                for r_val, x_list in res["candidates"]:
+                    wave_candidates.append((float(r_val), x_list))
+        except FuturesTimeoutError:
+            for fut in futures:
+                if fut.done():
+                    try:
+                        res = fut.result(timeout=0.0)
+                        total_trajectories += int(res["n_trajectories"])
+                        total_nonfinite += int(res["n_nonfinite"])
+                        total_degen += int(res["n_degen"])
+                        for r_val, x_list in res["candidates"]:
+                            wave_candidates.append((float(r_val), x_list))
+                    except Exception:
+                        pass
+
+        if wave_candidates:
+            wave_candidates.sort(key=lambda item: item[0])
+            # Guarantee at least one certified witness immediately before optional polish
+            if best_cert is None:
+                _consider_candidate(np.asarray(wave_candidates[0][1], dtype=np.float64))
+
+            top_k = min(ELITE_POLISH_PER_WAVE, len(wave_candidates))
+            rem_pol = work_deadline - time.perf_counter()
+            if top_k > 0 and rem_pol > 0.05:
+                pol_ts = time.time()
+                pol_futs = [
+                    executor.submit(
+                        _cpu_polish_worker,
+                        (
+                            wave_candidates[i][1],
+                            SLP_POLISH_ITERS,
+                            max(0.02, work_deadline - time.perf_counter()),
+                            pol_ts,
+                        ),
+                    )
+                    for i in range(top_k)
+                ]
+                pol_wait = max(0.02, work_deadline - time.perf_counter())
+                try:
+                    for pf in as_completed(pol_futs, timeout=pol_wait):
+                        pol_x = pf.result()
+                        if pol_x is not None:
+                            _consider_candidate(np.asarray(pol_x, dtype=np.float64))
+                except FuturesTimeoutError:
+                    for pf in pol_futs:
+                        if pf.done():
+                            try:
+                                pol_x = pf.result(timeout=0.0)
+                                if pol_x is not None:
+                                    _consider_candidate(np.asarray(pol_x, dtype=np.float64))
+                            except Exception:
+                                pass
+
+        waves_completed += 1
+
+        # Matched early-stop criterion (waves_completed >= 1 on BOTH CPU and CUDA!)
+        if (
+            waves_completed >= 1
+            and best_ratio_frac is not None
+            and best_X_float is not None
+            and best_ratio_frac <= ref["precedence_target_frac"]
+            and (work_deadline - time.perf_counter()) > 0.08
+        ):
+            ok_kkt, c_steps, g_inf, X_snapped = check_kkt_stationarity_50_steps(
+                best_X_float,
+                deadline=work_deadline,
+            )
+            _consider_candidate(X_snapped)
+            consec_low_grad = c_steps
+            final_grad_inf = g_inf
+            if ok_kkt and best_ratio_frac <= ref["precedence_target_frac"]:
+                kkt_converged = True
+                stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
+                break
+
+    # Final KKT stationarity telemetry strictly INSIDE work_deadline (before elapsed_sec is measured!)
+    if (
+        final_grad_inf is None
+        and best_X_float is not None
+        and (work_deadline - time.perf_counter()) > 0.12
+    ):
+        _, consec_low_grad, final_grad_inf, X_snapped_end = check_kkt_stationarity_50_steps(
+            best_X_float,
+            deadline=work_deadline,
+        )
+        _consider_candidate(X_snapped_end)
+
+    # Fallback emergency seed if a tiny smoke-test cap (< 0.1s) finished before wave 1 returned
+    if best_cert is None:
+        X_em = generate_initial_point_cloud(n, trajectory_seed(base_seed, 0))
+        c_em = quantize_coords_q12(X_em)
+        cert_em = verify_primal_witness_exact_int(c_em)
+        r_em: Fraction = cert_em.pop("_exact_ratio_frac")
+        best_cert = cert_em
+        best_coords_int = c_em
+        best_ratio_frac = r_em
+
+    elapsed_sec = round(time.perf_counter() - t0, 4)
+    _require(
+        best_cert is not None and best_coords_int is not None and best_ratio_frac is not None,
+        f"No valid non-degenerate primal configuration found for n={n}",
+    )
+    if cap_sec >= 1.0:
+        _require(
+            elapsed_sec <= cap_sec,
+            f"Hard per-size wall-clock cap violated on CPU n={n}: {elapsed_sec:.4f}s > {cap_sec:.4f}s",
+        )
+    assert best_cert is not None and best_coords_int is not None and best_ratio_frac is not None
+
+    return _build_size_summary_and_witness(
+        n=n,
+        base_seed=base_seed,
+        cap_sec=cap_sec,
+        elapsed_sec=elapsed_sec,
+        stopped_reason=stopped_reason,
+        replicas_per_wave=replicas_per_wave,
+        total_trajectories=total_trajectories,
+        waves_completed=waves_completed,
+        total_nonfinite=total_nonfinite,
+        total_degen=total_degen,
+        ref=ref,
+        best_cert=best_cert,
+        best_coords_int=best_coords_int,
+        best_ratio_frac=best_ratio_frac,
+        time_to_first_verified_target=time_to_first_verified_target,
+        time_to_first_b1_display=time_to_first_b1_display,
+        kkt_converged=kkt_converged,
+        consec_low_grad=consec_low_grad,
+        final_grad_inf=final_grad_inf,
+    )
+
+
 # ---------------------------------------------------------------------------
 # 4. 10,000-Replica PyTorch/CUDA Batched Two-Loop L-BFGS + Contact-Perturbation
 # ---------------------------------------------------------------------------
@@ -964,8 +1320,13 @@ def _torch_batched_f_grad(X: Any, eye: Any, beta: float, rho: float) -> tuple[An
     d2 = (diff * diff).sum(dim=-1)
     d2_max_m = d2.masked_fill(eye, -1.0)
     dmax = d2_max_m.amax(dim=(1, 2), keepdim=True)
-    e = torch.exp(torch.clamp(beta * (d2 - dmax), min=-80.0, max=0.0)).masked_fill(eye, 0.0)
-    se_pairs = 0.5 * e.sum(dim=(1, 2), keepdim=True) + 1e-30
+    arg = beta * (d2 - dmax)
+    e = torch.where(
+        arg > -80.0,
+        torch.exp(torch.clamp(arg, min=-80.0, max=0.0)),
+        torch.zeros_like(arg),
+    ).masked_fill(eye, 0.0)
+    se_pairs = torch.clamp(0.5 * e.sum(dim=(1, 2), keepdim=True), min=1e-30)
     smax = dmax[:, 0, 0] + torch.log(se_pairs[:, 0, 0]) / beta
     w_max = (0.5 * e) / se_pairs
 
@@ -985,8 +1346,12 @@ def _torch_batched_lbfgs_stage(
     rho: float,
     max_iter: int,
     m_hist: int = 8,
+    deadline: float | None = None,
 ) -> Any:
     import torch  # type: ignore
+
+    if deadline is not None and time.perf_counter() >= deadline:
+        return X
 
     B, n, _ = X.shape
     D = 2 * n
@@ -1005,6 +1370,8 @@ def _torch_batched_lbfgs_stage(
     hlen = 0
 
     for it in range(max_iter):
+        if deadline is not None and time.perf_counter() >= deadline:
+            break
         q = g.clone()
         k_cnt = min(it, m_hist)
         alphas = []
@@ -1053,6 +1420,8 @@ def _torch_batched_lbfgs_stage(
         g_new = g.clone()
 
         for ls in range(6):
+            if deadline is not None and time.perf_counter() >= deadline:
+                break
             active = ~accepted
             if not bool(active.any().item()):
                 break
@@ -1086,60 +1455,46 @@ def _torch_batched_lbfgs_stage(
     return x.view(B, n, 2)
 
 
-def _init_gpu_population(n: int, replicas: int, seed_base: int, wave: int, device: Any, dtype: Any) -> Any:
+def _init_gpu_population(
+    n: int,
+    replicas: int,
+    base_seed: int,
+    start_cursor: int,
+    device: Any,
+    dtype: Any,
+    deadline: float | None = None,
+) -> tuple[Any, int]:
+    """
+    Uses the EXACT SAME `generate_initial_point_cloud(n, trajectory_seed(base_seed, idx))`
+    generator as the 18-core CPU baseline, guaranteeing bit-identical initial point clouds.
+    """
     import torch  # type: ignore
 
-    # Generate deterministic matched seed batch via vectorized/seeded NumPy, upload H2D once per wave
-    pts_np = np.empty((replicas, n, 2), dtype=np.float64)
-    offset = seed_base * 100000 + wave * replicas
-    # Fast vectorized mix of the 6 seed families
-    rng = np.random.default_rng(offset)
-    n_hex = HEX_PATCH.shape[0]
-    n_sq = SQ_PATCH.shape[0]
+    pts_list: list[np.ndarray] = []
     for b in range(replicas):
-        m = (offset + b) % 6
-        if m == 0:
-            c = rng.uniform(-0.6, 0.6, size=2)
-            d2 = np.sum((HEX_PATCH - c) ** 2, axis=1)
-            pts_np[b] = HEX_PATCH[np.argpartition(d2, n)[:n]] + rng.normal(0.0, 0.16, size=(n, 2))
-        elif m == 1:
-            c = rng.uniform(-0.6, 0.6, size=2)
-            th = float(rng.uniform(0.0, math.pi))
-            ct, st = math.cos(th), math.sin(th)
-            px = (HEX_PATCH[:, 0] - c[0]) * ct + (HEX_PATCH[:, 1] - c[1]) * st
-            py = -(HEX_PATCH[:, 0] - c[0]) * st + (HEX_PATCH[:, 1] - c[1]) * ct
-            ax, ay = rng.uniform(0.76, 1.24, size=2)
-            d2 = (px * ax) ** 2 + (py * ay) ** 2
-            pts_np[b] = HEX_PATCH[np.argpartition(d2, n)[:n]] + rng.normal(0.0, 0.20, size=(n, 2))
-        elif m == 2:
-            c = rng.uniform(-0.5, 0.5, size=2)
-            d2 = np.sum((HEX_PATCH - c) ** 2, axis=1)
-            pts_np[b, : n - 1] = HEX_PATCH[np.argpartition(d2, n - 1)[: n - 1]] + rng.normal(
-                0.0, 0.14, size=(n - 1, 2)
-            )
-            pts_np[b, n - 1] = rng.uniform(-1.1, 1.1, size=2)
-        elif m == 3:
-            c = rng.uniform(-0.5, 0.5, size=2)
-            sh = float(rng.uniform(-0.45, 0.45))
-            sy = float(rng.uniform(0.84, 1.08))
-            sx_p = SQ_PATCH[:, 0] + sh * SQ_PATCH[:, 1]
-            sy_p = sy * SQ_PATCH[:, 1]
-            d2 = (sx_p - c[0]) ** 2 + (sy_p - c[1]) ** 2
-            idx = np.argpartition(d2, min(n, n_sq - 1))[:n]
-            pts_np[b, :, 0] = sx_p[idx]
-            pts_np[b, :, 1] = sy_p[idx]
-            pts_np[b] += rng.normal(0.0, 0.18, size=(n, 2))
-        elif m == 4:
-            idx = np.arange(n, dtype=np.float64)
-            ang = idx * (math.pi * (3.0 - math.sqrt(5.0))) + float(rng.uniform(0.0, 2.0 * math.pi))
-            rad = np.sqrt((idx + 0.5) / n) * math.sqrt(n) * 0.62
-            pts_np[b, :, 0] = rad * np.cos(ang)
-            pts_np[b, :, 1] = rad * np.sin(ang)
-            pts_np[b] += rng.normal(0.0, 0.20, size=(n, 2))
-        else:
-            pts_np[b] = rng.normal(0.0, 0.56 * math.sqrt(n), size=(n, 2))
-        _ = n_hex
-    return torch.tensor(pts_np, device=device, dtype=dtype)
+        if deadline is not None and b > 0 and (b % 256 == 0) and time.perf_counter() >= deadline:
+            break
+        pts_list.append(generate_initial_point_cloud(n, trajectory_seed(base_seed, start_cursor + b)))
+    if not pts_list:
+        pts_list.append(generate_initial_point_cloud(n, trajectory_seed(base_seed, start_cursor)))
+    pts_np = np.stack(pts_list, axis=0)
+    return torch.tensor(pts_np, device=device, dtype=dtype), len(pts_list)
+
+
+def _torch_eval_ratios(X64: Any, eye: Any) -> tuple[Any, Any, int, int]:
+    import torch  # type: ignore
+
+    B = X64.shape[0]
+    finite_mask = torch.isfinite(X64).view(B, -1).all(dim=1)
+    n_nf = int((~finite_mask).sum().item())
+    diff = X64.unsqueeze(2) - X64.unsqueeze(1)
+    d2_all = (diff * diff).sum(dim=-1)
+    min_d2 = d2_all.masked_fill(eye, 1e18).amin(dim=(1, 2))
+    max_d2 = d2_all.amax(dim=(1, 2))
+    valid_mask = finite_mask & (min_d2 > 1e-12)
+    n_dg = int((finite_mask & ~(min_d2 > 1e-12)).sum().item())
+    ratios = torch.where(valid_mask, max_d2 / min_d2, torch.full_like(max_d2, float("inf")))
+    return ratios, valid_mask, n_nf, n_dg
 
 
 def run_size_cuda(
@@ -1147,14 +1502,26 @@ def run_size_cuda(
     cap_sec: float,
     replicas: int,
     precision: str,
-) -> tuple[dict[str, Any], dict[str, Any]]:
+    extra_a5_records: dict[int, dict[str, Any]] | None = None,
+    suite_deadline: float | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], bool]:
     import torch  # type: ignore
 
     device = torch.device("cuda:0")
-    ref = get_size_reference_spec(n)
+    ref = get_size_reference_spec(n, extra_a5_records)
     base_seed = BASE_SEED_OFFSET + n
     torch.manual_seed(base_seed)
     t0 = time.perf_counter()
+    per_size_hard_deadline = t0 + cap_sec
+    suite_clipped = False
+    if suite_deadline is not None and suite_deadline < per_size_hard_deadline:
+        hard_deadline = suite_deadline
+        suite_clipped = True
+    else:
+        hard_deadline = per_size_hard_deadline
+    eff_cap = max(0.05, hard_deadline - t0)
+    safety_margin = min(0.65, max(0.08, 0.08 * eff_cap))
+    work_deadline = max(t0 + 0.04, hard_deadline - safety_margin)
 
     eye = torch.eye(n, device=device, dtype=torch.bool).unsqueeze(0)
     warm_dtype = torch.float32 if precision == "fp32_fp64" else torch.float64
@@ -1176,95 +1543,144 @@ def run_size_cuda(
     kkt_converged = False
     consec_low_grad = 0
     final_grad_inf: float | None = None
+    budget_cap_hit = False
 
-    while (time.perf_counter() - t0) < cap_sec:
-        X = _init_gpu_population(n, replicas, base_seed, waves_completed, device, warm_dtype)
-        # Seed top elite perturbations into last 25% of replicas on waves >= 1
-        if waves_completed >= 1 and best_X_float is not None:
-            n_elite_clones = replicas // 4
-            rng_e = np.random.default_rng(base_seed * 999 + waves_completed)
-            clones = np.empty((n_elite_clones, n, 2), dtype=np.float64)
-            for k in range(n_elite_clones):
-                clones[k] = contact_perturbation_hop_np(best_X_float, rng_e, k)
-            X[-n_elite_clones:] = torch.tensor(clones, device=device, dtype=warm_dtype)
+    n_hops = hop_count_for_size(n)
+    next_seed_cursor = 0
+
+    def _consider_candidate(X_cand: np.ndarray) -> None:
+        nonlocal best_cert, best_coords_int, best_X_float, best_ratio_frac
+        nonlocal time_to_first_verified_target, time_to_first_b1_display
+        if time.perf_counter() >= hard_deadline and best_cert is not None:
+            return
+        c_int = quantize_coords_q12(X_cand)
+        cert = verify_primal_witness_exact_int(c_int)
+        r_frac: Fraction = cert.pop("_exact_ratio_frac")
+        now_dt = time.perf_counter() - t0
+        if now_dt > cap_sec and best_cert is not None:
+            return
+        if (
+            time_to_first_verified_target is None
+            and r_frac <= ref["precedence_target_frac"]
+            and now_dt <= cap_sec
+        ):
+            time_to_first_verified_target = round(now_dt, 4)
+        if (
+            ref["b1_display_frac"] is not None
+            and time_to_first_b1_display is None
+            and r_frac <= ref["b1_display_frac"]
+            and now_dt <= cap_sec
+        ):
+            time_to_first_b1_display = round(now_dt, 4)
+        if best_ratio_frac is None or r_frac < best_ratio_frac:
+            best_ratio_frac = r_frac
+            best_cert = cert
+            best_coords_int = c_int
+            best_X_float = X_cand
+
+    while True:
+        now = time.perf_counter()
+        if best_cert is not None and now >= work_deadline - 0.15:
+            break
+        if now >= hard_deadline:
+            break
+
+        wave_start_cursor = next_seed_cursor
+        X, b_actual = _init_gpu_population(
+            n, replicas, base_seed, wave_start_cursor, device, warm_dtype, deadline=work_deadline
+        )
+        next_seed_cursor += b_actual
 
         for st_idx, (beta, rho, iters) in enumerate(SMOOTH_CONTINUATION_STAGES):
+            if time.perf_counter() >= work_deadline:
+                break
             if precision == "fp32_fp64" and st_idx == 2:
                 X = X.to(dtype=torch.float64)
-            X = _torch_batched_lbfgs_stage(X, beta, rho, max_iter=iters, m_hist=8)
+            X = _torch_batched_lbfgs_stage(X, beta, rho, max_iter=iters, m_hist=8, deadline=work_deadline)
             diff = X.unsqueeze(2) - X.unsqueeze(1)
             d2 = (diff * diff).sum(dim=-1).masked_fill(eye, 1e18)
             dmin = torch.sqrt(torch.clamp(d2.amin(dim=(1, 2), keepdim=True), min=1e-12))
             X = X / dmin
-            if (time.perf_counter() - t0) >= cap_sec:
-                break
 
-        X64 = X.to(dtype=torch.float64)
+        X64_best = X.to(dtype=torch.float64)
         torch.cuda.synchronize()
-        total_trajectories += replicas
-
-        finite_mask = torch.isfinite(X64).view(replicas, -1).all(dim=1)
-        n_nf = int((~finite_mask).sum().item())
+        total_trajectories += b_actual
+        best_wave_ratios, valid_mask, n_nf, n_dg = _torch_eval_ratios(X64_best, eye)
         total_nonfinite += n_nf
-
-        diff = X64.unsqueeze(2) - X64.unsqueeze(1)
-        d2_all = (diff * diff).sum(dim=-1)
-        min_d2 = d2_all.masked_fill(eye, 1e18).amin(dim=(1, 2))
-        max_d2 = d2_all.amax(dim=(1, 2))
-        valid_mask = finite_mask & (min_d2 > 1e-12)
-        n_dg = int((finite_mask & ~(min_d2 > 1e-12)).sum().item())
         total_degen += n_dg
 
-        ratios = torch.where(valid_mask, max_d2 / min_d2, torch.full_like(max_d2, float("inf")))
-        top_k = min(20, int(valid_mask.sum().item()))
-        if top_k > 0:
-            top_idx = torch.topk(ratios, k=top_k, largest=False).indices
-            elites_np = X64[top_idx].detach().cpu().numpy()
-            for e_idx in range(top_k):
-                if (time.perf_counter() - t0) >= cap_sec and best_cert is not None:
+        # Matched per-trajectory perturbation hops (`contact_perturbation_hop_np` + `HOP_CONTINUATION_STAGES`)
+        X_anchor_np = X64_best.detach().cpu().numpy()
+        r_anchor_np = best_wave_ratios.detach().cpu().numpy().copy()
+        for h in range(n_hops):
+            if time.perf_counter() >= work_deadline - 0.25:
+                break
+            hop_np = np.empty_like(X_anchor_np)
+            aborted_hop_init = False
+            for b in range(b_actual):
+                if (b % 256 == 0) and time.perf_counter() >= work_deadline - 0.15:
+                    aborted_hop_init = True
                     break
-                _, X_pol = slp_highs_polish(elites_np[e_idx], n_iters=35)
-                c_int = quantize_coords_q12(X_pol)
-                cert = verify_primal_witness_exact_int(c_int)
-                r_frac: Fraction = cert.pop("_exact_ratio_frac")
-                now_dt = time.perf_counter() - t0
+                seed_b = trajectory_seed(base_seed, wave_start_cursor + b)
+                rng_hop = np.random.default_rng(seed_b + 777777 + h)
+                if math.isfinite(r_anchor_np[b]):
+                    hop_np[b] = contact_perturbation_hop_np(X_anchor_np[b], rng_hop, h)
+                else:
+                    hop_np[b] = generate_initial_point_cloud(n, seed_b)
+            if aborted_hop_init:
+                break
+            Xh = torch.tensor(hop_np, device=device, dtype=torch.float64)
+            for beta, rho, iters in HOP_CONTINUATION_STAGES:
+                if time.perf_counter() >= work_deadline:
+                    break
+                Xh = _torch_batched_lbfgs_stage(Xh, beta, rho, max_iter=iters, m_hist=8, deadline=work_deadline)
+                diff_h = Xh.unsqueeze(2) - Xh.unsqueeze(1)
+                d2_h = (diff_h * diff_h).sum(dim=-1).masked_fill(eye, 1e18)
+                dm_h = torch.sqrt(torch.clamp(d2_h.amin(dim=(1, 2), keepdim=True), min=1e-12))
+                Xh = Xh / dm_h
+            torch.cuda.synchronize()
+            hop_ratios, hop_valid, _, _ = _torch_eval_ratios(Xh, eye)
+            improved = hop_valid & (hop_ratios < best_wave_ratios)
+            if bool(improved.any().item()):
+                X64_best = torch.where(improved.view(-1, 1, 1), Xh, X64_best)
+                best_wave_ratios = torch.where(improved, hop_ratios, best_wave_ratios)
+                valid_mask = valid_mask | hop_valid
+                imp_cpu = improved.detach().cpu().numpy()
+                xh_cpu = Xh.detach().cpu().numpy()
+                hr_cpu = hop_ratios.detach().cpu().numpy()
+                X_anchor_np[imp_cpu] = xh_cpu[imp_cpu]
+                r_anchor_np[imp_cpu] = hr_cpu[imp_cpu]
 
-                if (
-                    time_to_first_verified_target is None
-                    and r_frac <= ref["precedence_target_frac"]
-                    and now_dt <= cap_sec
-                ):
-                    time_to_first_verified_target = round(now_dt, 4)
-                if (
-                    ref["b1_display_frac"] is not None
-                    and time_to_first_b1_display is None
-                    and r_frac <= ref["b1_display_frac"]
-                    and now_dt <= cap_sec
-                ):
-                    time_to_first_b1_display = round(now_dt, 4)
-
-                if best_ratio_frac is None or r_frac < best_ratio_frac:
-                    best_ratio_frac = r_frac
-                    best_cert = cert
-                    best_coords_int = c_int
-                    best_X_float = X_pol
+        top_k = min(ELITE_POLISH_PER_WAVE, int(valid_mask.sum().item()))
+        if top_k > 0:
+            top_idx = torch.topk(best_wave_ratios, k=top_k, largest=False).indices
+            elites_np = X64_best[top_idx].detach().cpu().numpy()
+            if best_cert is None:
+                _consider_candidate(elites_np[0])
+            for e_idx in range(top_k):
+                if time.perf_counter() >= work_deadline and best_cert is not None:
+                    break
+                _, X_pol = slp_highs_polish(
+                    elites_np[e_idx],
+                    n_iters=SLP_POLISH_ITERS,
+                    deadline=work_deadline,
+                )
+                _consider_candidate(X_pol)
 
         waves_completed += 1
 
         if (
-            best_ratio_frac is not None
+            waves_completed >= 1
+            and best_ratio_frac is not None
             and best_X_float is not None
             and best_ratio_frac <= ref["precedence_target_frac"]
+            and (work_deadline - time.perf_counter()) > 0.08
         ):
-            ok_kkt, c_steps, g_inf, X_snapped = check_kkt_stationarity_50_steps(best_X_float)
-            c_int2 = quantize_coords_q12(X_snapped)
-            cert2 = verify_primal_witness_exact_int(c_int2)
-            r_frac2: Fraction = cert2.pop("_exact_ratio_frac")
-            if r_frac2 <= best_ratio_frac:
-                best_ratio_frac = r_frac2
-                best_cert = cert2
-                best_coords_int = c_int2
-                best_X_float = X_snapped
+            ok_kkt, c_steps, g_inf, X_snapped = check_kkt_stationarity_50_steps(
+                best_X_float,
+                deadline=work_deadline,
+            )
+            _consider_candidate(X_snapped)
             consec_low_grad = c_steps
             final_grad_inf = g_inf
             if ok_kkt and best_ratio_frac <= ref["precedence_target_frac"]:
@@ -1272,63 +1688,68 @@ def run_size_cuda(
                 stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
                 break
 
+    if (
+        final_grad_inf is None
+        and best_X_float is not None
+        and (work_deadline - time.perf_counter()) > 0.12
+    ):
+        _, consec_low_grad, final_grad_inf, X_snapped_end = check_kkt_stationarity_50_steps(
+            best_X_float,
+            deadline=work_deadline,
+        )
+        _consider_candidate(X_snapped_end)
+
+    if best_cert is None:
+        X_em = generate_initial_point_cloud(n, trajectory_seed(base_seed, 0))
+        c_em = quantize_coords_q12(X_em)
+        cert_em = verify_primal_witness_exact_int(c_em)
+        r_em: Fraction = cert_em.pop("_exact_ratio_frac")
+        best_cert = cert_em
+        best_coords_int = c_em
+        best_ratio_frac = r_em
+
+    if suite_clipped and not kkt_converged:
+        budget_cap_hit = True
+        stopped_reason = "suite_wall_or_cu_budget_cap_reached"
+
     elapsed_sec = round(time.perf_counter() - t0, 4)
     _require(
         best_cert is not None and best_coords_int is not None and best_ratio_frac is not None,
         f"No valid non-degenerate GPU primal configuration found for n={n}",
     )
+    if cap_sec >= 1.0:
+        _require(
+            elapsed_sec <= cap_sec,
+            f"Hard per-size wall-clock cap violated on CUDA n={n}: {elapsed_sec:.4f}s > {cap_sec:.4f}s",
+        )
     assert best_cert is not None and best_coords_int is not None and best_ratio_frac is not None
 
-    if final_grad_inf is None and best_X_float is not None:
-        _, consec_low_grad, final_grad_inf, _ = check_kkt_stationarity_50_steps(best_X_float)
-
-    target_met = bool(best_ratio_frac <= ref["precedence_target_frac"])
-    strict_improved = bool(best_ratio_frac < ref["strict_improvement_frac"])
-    b1_display_met = (
-        bool(best_ratio_frac <= ref["b1_display_frac"])
-        if ref["b1_display_frac"] is not None
-        else None
+    size_summary, witness_entry = _build_size_summary_and_witness(
+        n=n,
+        base_seed=base_seed,
+        cap_sec=cap_sec,
+        elapsed_sec=elapsed_sec,
+        stopped_reason=stopped_reason,
+        replicas_per_wave=replicas,
+        total_trajectories=total_trajectories,
+        waves_completed=waves_completed,
+        total_nonfinite=total_nonfinite,
+        total_degen=total_degen,
+        ref=ref,
+        best_cert=best_cert,
+        best_coords_int=best_coords_int,
+        best_ratio_frac=best_ratio_frac,
+        time_to_first_verified_target=time_to_first_verified_target,
+        time_to_first_b1_display=time_to_first_b1_display,
+        kkt_converged=kkt_converged,
+        consec_low_grad=consec_low_grad,
+        final_grad_inf=final_grad_inf,
     )
-
-    size_summary = {
-        "n": n,
-        "base_seed": base_seed,
-        "cap_sec": cap_sec,
-        "elapsed_sec": elapsed_sec,
-        "stopped_reason": stopped_reason,
-        "replicas_per_wave": replicas,
-        "trajectories_evaluated": total_trajectories,
-        "waves_completed": waves_completed,
-        "n_nonfinite_replicas": total_nonfinite,
-        "n_degenerate_replicas": total_degen,
-        "reference_source": ref["reference_source"],
-        "reference_D2_midpoint_display": ref["ref_D2_midpoint_display"],
-        "precedence_target_D2_display": ref["precedence_target_display"],
-        "b1_display_target_D2": ref["b1_display_str"],
-        "precedence_target_verified": target_met,
-        "b1_display_target_verified": b1_display_met,
-        "strict_record_improved": strict_improved,
-        "time_to_first_verified_target_sec": time_to_first_verified_target if target_met else None,
-        "time_to_first_b1_display_target_sec": time_to_first_b1_display,
-        "kkt_grad_lt_1e12_50steps": kkt_converged,
-        "consecutive_low_grad_steps": consec_low_grad,
-        "final_grad_inf_norm": (
-            round(final_grad_inf, 16)
-            if final_grad_inf is not None and math.isfinite(final_grad_inf)
-            else None
-        ),
-        **best_cert,
-    }
-    witness_entry = {
-        **best_cert,
-        "quantization_scale_Q": QUANTIZATION_SCALE_Q,
-        "coords_int": best_coords_int,
-    }
-    return size_summary, witness_entry
+    return size_summary, witness_entry, budget_cap_hit
 
 
 # ---------------------------------------------------------------------------
-# 5. Gate P0-4 Evaluation & Main Entry Point
+# 5. Gate P0-4 Evaluation, Self-Test & Main Entry Point
 # ---------------------------------------------------------------------------
 
 def evaluate_gate_p0_4(
@@ -1336,51 +1757,315 @@ def evaluate_gate_p0_4(
     backend: str,
     total_wall_sec: float,
     estimated_cu: float | None,
+    *,
+    per_size_cap_sec: float = 150.0,
+    max_total_wall_sec: float = 1800.0,
+    max_cu: float = 2.5,
+    budget_cap_triggered: bool = False,
+    extra_a5_records: dict[int, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """
     Spec 007 v11 §4 Gate P0-4 (strictly top-to-bottom):
-      Priority 1 (Rule 0): missing sizes, estimated_cu is null/non-finite (on GPU),
-                           or 2.5 CU / 30 min (1,800s) cap exceeded before finishing all 11 sizes -> BLOCKED / [U]
+      Priority 1 (Rule 0): missing sizes, per-size or 1800s wall cap exceeded,
+                           budget_cap_triggered, or estimated_cu is null / non-finite / > 2.5 (on CUDA)
+                           -> BLOCKED / [U]
       Priority 2: Within <= 2.5 CUs: every B1 size (16, 21, 22, 29) meets precedence target
-                  AND >= 1 archived replayable record strictly improved -> PASS (Track 3)
+                  AND >= 1 archived replayable A5 record (`C029` or verified `--a5-archive-receipt`
+                  with exact integer coordinates — NEVER rounded 5-decimal `B1` display bounds!)
+                  is strictly improved (`exact_D2_ub < a5_ref_lo - 10^-9`, Layer-1 integer verified)
+                  -> PASS (Track 3)
       Priority 3: Otherwise -> HARD KILL
     """
     all_11_present = all(f"n{n}" in results_by_n for n in LOCKED_SIZES)
-    if not all_11_present or total_wall_sec > 1800.0:
+    if (
+        budget_cap_triggered
+        or not all_11_present
+        or total_wall_sec is None
+        or not math.isfinite(float(total_wall_sec))
+        or float(total_wall_sec) > max_total_wall_sec
+    ):
         return {
             "priority_matched": 1,
             "verdict": "BLOCKED / [U]",
-            "reason": f"Rule 0: all_11_present={all_11_present}, total_wall_sec={total_wall_sec:.2f}s",
+            "reason": (
+                f"Rule 0: budget_cap_triggered={budget_cap_triggered}, "
+                f"all_11_present={all_11_present}, total_wall_sec={total_wall_sec!r} (max {max_total_wall_sec}s)"
+            ),
         }
+
+    for n in LOCKED_SIZES:
+        rec = results_by_n[f"n{n}"]
+        el = rec.get("elapsed_sec")
+        if el is None or not math.isfinite(float(el)) or float(el) > per_size_cap_sec:
+            return {
+                "priority_matched": 1,
+                "verdict": "BLOCKED / [U]",
+                "reason": f"Rule 0: size n={n} elapsed_sec={el!r} exceeds per_size_cap_sec={per_size_cap_sec}s",
+            }
+
     if backend != "cuda":
         return {
             "priority_matched": 1,
             "verdict": "CPU_BASELINE_ONLY",
             "reason": "Local 18-core CPU baseline completed (0 Colab CUs; Gate P0-4 awaits Colab GPU run)",
         }
-    if estimated_cu is None or not math.isfinite(estimated_cu) or estimated_cu > 2.5:
+
+    if (
+        estimated_cu is None
+        or isinstance(estimated_cu, bool)
+        or not isinstance(estimated_cu, (int, float))
+        or not math.isfinite(float(estimated_cu))
+        or float(estimated_cu) < 0.0
+        or float(estimated_cu) > max_cu
+    ):
         return {
             "priority_matched": 1,
             "verdict": "BLOCKED / [U]",
-            "reason": f"Rule 0: estimated_cu={estimated_cu!r} (requires finite <= 2.5 CUs)",
+            "reason": f"Rule 0: estimated_cu={estimated_cu!r} (requires finite 0 <= estimated_cu <= {max_cu} CUs)",
         }
 
-    b1_all_met = all(results_by_n[f"n{n}"]["precedence_target_verified"] for n in (16, 21, 22, 29))
-    strict_imp_sizes = [
-        n for n in LOCKED_SIZES if results_by_n[f"n{n}"]["strict_record_improved"]
-    ]
-    if b1_all_met and len(strict_imp_sizes) >= 1:
+    b1_all_met = True
+    archived_a5_strictly_improved_sizes: list[int] = []
+    b1_display_strictly_improved_sizes: list[int] = []
+
+    for n in LOCKED_SIZES:
+        rec = results_by_n[f"n{n}"]
+        ref = get_size_reference_spec(n, extra_a5_records)
+        if rec.get("layer1_exact_int_verified") is not True:
+            return {
+                "priority_matched": 1,
+                "verdict": "BLOCKED / [U]",
+                "reason": f"Rule 0: missing Layer-1 exact integer verification on n={n}",
+            }
+        min_d2_s = rec.get("min_d2_int")
+        max_d2_s = rec.get("max_d2_int")
+        if not isinstance(min_d2_s, str) or not isinstance(max_d2_s, str):
+            return {
+                "priority_matched": 1,
+                "verdict": "BLOCKED / [U]",
+                "reason": f"Rule 0: missing exact min_d2_int / max_d2_int strings on n={n}",
+            }
+        min_d2_v = int(min_d2_s)
+        max_d2_v = int(max_d2_s)
+        if min_d2_v <= 0 or max_d2_v <= 0:
+            return {
+                "priority_matched": 1,
+                "verdict": "BLOCKED / [U]",
+                "reason": f"Rule 0: invalid non-positive exact distance integers on n={n}",
+            }
+        exact_ratio = Fraction(max_d2_v, min_d2_v)
+
+        if n in (16, 21, 22, 29):
+            if not (rec.get("precedence_target_verified") is True and exact_ratio <= ref["precedence_target_frac"]):
+                b1_all_met = False
+
+        if ref["b1_display_strict_improvement_frac"] is not None:
+            if exact_ratio < ref["b1_display_strict_improvement_frac"]:
+                b1_display_strictly_improved_sizes.append(n)
+
+        # STRICT BLOCKER-3 ENFORCEMENT: ONLY count sizes with archived replayable A5 coordinates/brackets!
+        if (
+            ref["has_archived_replayable_a5_ref"]
+            and ref["a5_strict_improvement_frac"] is not None
+            and exact_ratio < ref["a5_strict_improvement_frac"]
+        ):
+            archived_a5_strictly_improved_sizes.append(n)
+
+    if b1_all_met and len(archived_a5_strictly_improved_sizes) >= 1:
         return {
             "priority_matched": 2,
             "verdict": "PASS",
-            "reason": f"All 4 B1 targets met and strict improvements on {strict_imp_sizes}",
-            "strictly_improved_sizes": strict_imp_sizes,
+            "reason": (
+                f"All 4 B1 targets met within {float(estimated_cu):.6f} CUs and archived A5 strict "
+                f"improvements certified on {archived_a5_strictly_improved_sizes}"
+            ),
+            "archived_a5_strictly_improved_sizes": archived_a5_strictly_improved_sizes,
+            "b1_display_strictly_improved_sizes": b1_display_strictly_improved_sizes,
+            "strictly_improved_sizes": archived_a5_strictly_improved_sizes,
         }
     return {
         "priority_matched": 3,
         "verdict": "HARD KILL",
-        "reason": f"b1_all_met={b1_all_met}, strictly_improved_sizes={strict_imp_sizes}",
-        "strictly_improved_sizes": strict_imp_sizes,
+        "reason": (
+            f"b1_all_met={b1_all_met}, archived_a5_strictly_improved_sizes={archived_a5_strictly_improved_sizes} "
+            f"(b1_display_only_improvements={b1_display_strictly_improved_sizes} do not qualify without A5 archive)"
+        ),
+        "archived_a5_strictly_improved_sizes": archived_a5_strictly_improved_sizes,
+        "b1_display_strictly_improved_sizes": b1_display_strictly_improved_sizes,
+        "strictly_improved_sizes": archived_a5_strictly_improved_sizes,
+    }
+
+
+def run_probe04a_self_test() -> dict[str, Any]:
+    """
+    Isolated self-test verifying Blocker 2 (`-80` clamp gradient match + seed parity)
+    and Blocker 3 (`Gate P0-4` rejects B1-display-only improvements without archived A5 coordinates).
+    """
+    # 1. Verify exact objective vs finite-difference gradient across the `-80.0` clamp boundary
+    pts_test = [[0.0, 0.0], [5.0, 0.0], [0.8, 0.1], [1.9, 0.2], [2.4, -0.3], [3.6, 0.4]]
+    n_t = len(pts_test)
+    if _HAS_NUMPY_SCIPY:
+        iu_i, iu_j = np.triu_indices(n_t, k=1)
+        X_test = np.array(pts_test, dtype=np.float64)
+        x_flat = X_test.ravel()
+        f0, g_ana = eval_smooth_minimax_np(x_flat, n_t, iu_i, iu_j, beta=64.0, rho=120.0)
+        eps = 1e-7
+        g_fd = np.zeros_like(g_ana)
+        for k in range(len(x_flat)):
+            xp = x_flat.copy()
+            xm = x_flat.copy()
+            xp[k] += eps
+            xm[k] -= eps
+            fp, _ = eval_smooth_minimax_np(xp, n_t, iu_i, iu_j, beta=64.0, rho=120.0)
+            fm, _ = eval_smooth_minimax_np(xm, n_t, iu_i, iu_j, beta=64.0, rho=120.0)
+            g_fd[k] = (fp - fm) / (2.0 * eps)
+        max_grad_err_np = float(np.max(np.abs(g_ana - g_fd)))
+    else:
+        # Pure-stdlib verification of the identical `-80.0` clamp smooth-minimax formula
+        def _stdlib_f_grad(coords: list[float], beta: float = 64.0, rho: float = 120.0) -> tuple[float, list[float]]:
+            pts = [(coords[2 * i], coords[2 * i + 1]) for i in range(n_t)]
+            pairs = [(i, j) for i in range(n_t) for j in range(i + 1, n_t)]
+            d2s = [(pts[i][0] - pts[j][0]) ** 2 + (pts[i][1] - pts[j][1]) ** 2 for i, j in pairs]
+            dmax = max(d2s)
+            es = [math.exp(max(-80.0, min(0.0, beta * (d - dmax)))) if beta * (d - dmax) > -80.0 else 0.0 for d in d2s]
+            se = max(sum(es), 1e-30)
+            smax = dmax + math.log(se) / beta
+            viols = [max(0.0, 1.0 - d) for d in d2s]
+            pen = 0.5 * rho * sum(v * v for v in viols)
+            g = [0.0] * (2 * n_t)
+            for (i, j), e_v, v_v in zip(pairs, es, viols):
+                w = (e_v / se) - (rho * v_v)
+                dx = pts[i][0] - pts[j][0]
+                dy = pts[i][1] - pts[j][1]
+                g[2 * i] += 2.0 * w * dx
+                g[2 * i + 1] += 2.0 * w * dy
+                g[2 * j] -= 2.0 * w * dx
+                g[2 * j + 1] -= 2.0 * w * dy
+            return smax + pen, g
+
+        flat0 = [c for p in pts_test for c in p]
+        f0, g_ana_l = _stdlib_f_grad(flat0)
+        eps = 1e-7
+        errs = []
+        for k in range(len(flat0)):
+            xp = list(flat0)
+            xm = list(flat0)
+            xp[k] += eps
+            xm[k] -= eps
+            fp, _ = _stdlib_f_grad(xp)
+            fm, _ = _stdlib_f_grad(xm)
+            errs.append(abs(g_ana_l[k] - (fp - fm) / (2.0 * eps)))
+        max_grad_err_np = max(errs)
+    _require(max_grad_err_np < 1e-6, f"Smooth-minimax gradient mismatch at -80 clamp: {max_grad_err_np}")
+
+    torch_grad_err: float | None = None
+    try:
+        import torch  # type: ignore
+
+        Xt = torch.tensor(X_test[None, :, :], dtype=torch.float64)
+        eyet = torch.eye(n_t, dtype=torch.bool).unsqueeze(0)
+        ft, Gt = _torch_batched_f_grad(Xt, eyet, beta=64.0, rho=120.0)
+        _require(abs(float(ft.item()) - f0) < 1e-12, "Torch vs NumPy objective mismatch")
+        torch_grad_err = float(np.max(np.abs(Gt.numpy().ravel() - g_fd)))
+        _require(torch_grad_err < 1e-6, f"Torch smooth-minimax gradient mismatch at -80 clamp: {torch_grad_err}")
+    except ImportError:
+        pass
+
+    # 2. Construct synthetic 11-size results dictionary meeting all 11 precedence targets
+    def _mk_results(improve_b1_only: bool, improve_a5: bool) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        scale = 10**18
+        for n in LOCKED_SIZES:
+            ref = get_size_reference_spec(n)
+            # Default: exact ratio sits right inside precedence target (without A5 strict improvement)
+            target_r: Fraction = ref["ref_hi_frac"]
+            if improve_b1_only and n == 21:
+                # Beats B1 5-decimal display bound (17.77499 - 1e-5 - 1e-9 = 17.774979999), e.g. 17.77000
+                target_r = Fraction(1777, 100)
+            if improve_a5 and n == 20:
+                # Strictly beats archived Huang C029 A5 lower bracket z_lo - 10^-9
+                target_r = ref["a5_strict_improvement_frac"] - Fraction(1, 10**6)
+            num_i = int((target_r * scale).__floor__())
+            out[f"n{n}"] = {
+                "n": n,
+                "elapsed_sec": 12.5,
+                "layer1_exact_int_verified": True,
+                "min_d2_int": str(scale),
+                "max_d2_int": str(num_i),
+                "precedence_target_verified": True,
+                # Even if a buggy caller injected `strict_record_improved=True` on B1-only size 21:
+                "strict_record_improved": bool(improve_b1_only and n == 21) or bool(improve_a5 and n == 20),
+                "strict_record_improved_vs_archived_a5": bool(improve_a5 and n == 20),
+                "strict_record_improved_vs_b1_display": bool(improve_b1_only and n == 21),
+            }
+        return out
+
+    # (a) All targets met + ONLY B1 display improvement -> MUST return HARD KILL (Priority 3)
+    res_b1_only = evaluate_gate_p0_4(
+        _mk_results(improve_b1_only=True, improve_a5=False),
+        backend="cuda",
+        total_wall_sec=300.0,
+        estimated_cu=1.2,
+    )
+    _require(
+        res_b1_only["verdict"] == "HARD KILL" and res_b1_only["priority_matched"] == 3,
+        f"Expected HARD KILL on B1-only improvement, got {res_b1_only}",
+    )
+
+    # (b) All targets met + archived A5 strict improvement + estimated_cu <= 2.5 -> MUST return PASS (Priority 2)
+    res_a5_pass = evaluate_gate_p0_4(
+        _mk_results(improve_b1_only=True, improve_a5=True),
+        backend="cuda",
+        total_wall_sec=300.0,
+        estimated_cu=2.5,
+    )
+    _require(
+        res_a5_pass["verdict"] == "PASS" and res_a5_pass["priority_matched"] == 2,
+        f"Expected PASS on archived A5 improvement, got {res_a5_pass}",
+    )
+
+    # (c) estimated_cu = None or > 2.5 or per-size elapsed > 150.0 -> MUST return BLOCKED / [U] (Priority 1)
+    res_cu_none = evaluate_gate_p0_4(
+        _mk_results(improve_b1_only=False, improve_a5=True),
+        backend="cuda",
+        total_wall_sec=300.0,
+        estimated_cu=None,
+    )
+    _require(res_cu_none["verdict"] == "BLOCKED / [U]" and res_cu_none["priority_matched"] == 1, "None CU must BLOCK")
+
+    res_cu_over = evaluate_gate_p0_4(
+        _mk_results(improve_b1_only=False, improve_a5=True),
+        backend="cuda",
+        total_wall_sec=300.0,
+        estimated_cu=2.51,
+    )
+    _require(res_cu_over["verdict"] == "BLOCKED / [U]" and res_cu_over["priority_matched"] == 1, ">2.5 CU must BLOCK")
+
+    overrun_results = _mk_results(improve_b1_only=False, improve_a5=True)
+    overrun_results["n22"]["elapsed_sec"] = 150.01
+    res_overrun = evaluate_gate_p0_4(
+        overrun_results,
+        backend="cuda",
+        total_wall_sec=300.0,
+        estimated_cu=1.0,
+    )
+    _require(
+        res_overrun["verdict"] == "BLOCKED / [U]" and res_overrun["priority_matched"] == 1,
+        ">150s per-size overrun must BLOCK",
+    )
+
+    return {
+        "status": "PASS",
+        "gate": "Gate P0-4",
+        "max_grad_fd_err_np": max_grad_err_np,
+        "max_grad_fd_err_torch": torch_grad_err,
+        "cases": {
+            "all_targets_met_b1_display_only_improvement": res_b1_only["verdict"],
+            "all_targets_met_archived_a5_strict_improvement": res_a5_pass["verdict"],
+            "estimated_cu_null": res_cu_none["verdict"],
+            "estimated_cu_gt_2_5": res_cu_over["verdict"],
+            "per_size_elapsed_gt_150s": res_overrun["verdict"],
+        },
     }
 
 
@@ -1390,6 +2075,8 @@ def main() -> int:
     )
     parser.add_argument("--backend", choices=["cpu", "cuda"], default=None)
     parser.add_argument("--cap-sec", type=float, default=150.0)
+    parser.add_argument("--max-total-wall-sec", type=float, default=1800.0)
+    parser.add_argument("--max-cu", type=float, default=2.5)
     parser.add_argument("--replicas", type=int, default=10000)
     parser.add_argument("--threads", type=int, default=None)
     parser.add_argument("--precision", choices=["fp64", "fp32_fp64"], default="fp64")
@@ -1402,9 +2089,16 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--witness-output", type=Path, default=None)
     parser.add_argument("--cpu-baseline-json", type=Path, default=None)
+    parser.add_argument("--a5-archive-receipt", type=Path, default=None)
     parser.add_argument("--cu-per-hour", type=float, default=None)
     parser.add_argument("--verify-witnesses", type=Path, default=None)
+    parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+
+    if args.self_test:
+        st = run_probe04a_self_test()
+        print(json.dumps(st, indent=2, sort_keys=True, allow_nan=False))
+        return 0
 
     if args.verify_witnesses is not None:
         res = verify_witness_file(args.verify_witnesses)
@@ -1412,8 +2106,28 @@ def main() -> int:
         return 0
 
     if args.backend is None:
-        parser.error("--backend {cpu,cuda} is required unless --verify-witnesses is used")
+        parser.error("--backend {cpu,cuda} is required unless --verify-witnesses or --self-test is used")
+    _require(
+        _HAS_NUMPY_SCIPY,
+        "Running --backend {cpu,cuda} requires numpy and scipy (e.g. /usr/bin/python3)",
+    )
     _require(args.cap_sec > 0.0 and math.isfinite(args.cap_sec), "--cap-sec must be finite > 0")
+    _require(
+        args.max_total_wall_sec > 0.0 and math.isfinite(args.max_total_wall_sec),
+        "--max-total-wall-sec must be finite > 0",
+    )
+    _require(args.max_cu > 0.0 and math.isfinite(args.max_cu), "--max-cu must be finite > 0")
+    if args.cu_per_hour is not None:
+        _require(
+            args.cu_per_hour > 0.0 and math.isfinite(args.cu_per_hour),
+            "--cu-per-hour must be finite > 0 when provided",
+        )
+
+    extra_a5_records = (
+        load_and_verify_a5_archive_receipt(args.a5_archive_receipt)
+        if args.a5_archive_receipt is not None
+        else None
+    )
 
     repo_root = Path(__file__).resolve().parents[2]
     sizes = (
@@ -1426,7 +2140,7 @@ def main() -> int:
 
     default_cpu_out = repo_root / "gpu_certified" / "results" / "probe04a_cpu_baseline.json"
     default_cpu_wit = repo_root / "gpu_certified" / "results" / "probe04a_cpu_witnesses.json"
-    scratch_dir = repo_root / "scratch" / "phase0_gpu"
+    scratch_dir = repo_root / "scratch" / "phase0_l3_fixes" / "probe04a"
 
     out_path = (
         args.output
@@ -1457,6 +2171,16 @@ def main() -> int:
     witnesses_by_n: dict[str, Any] = {}
     censored_sizes: list[int] = []
     unknown_fields: list[str] = []
+    budget_cap_triggered = False
+
+    # Binding suite deadline (enforces 1800s wall-clock cap AND 2.5 CU cap before each size & inside CUDA waves)
+    binding_suite_wall_sec = float(args.max_total_wall_sec)
+    if args.backend == "cuda" and args.cu_per_hour is not None:
+        binding_suite_wall_sec = min(
+            binding_suite_wall_sec,
+            (float(args.max_cu) / float(args.cu_per_hour)) * 3600.0,
+        )
+    suite_deadline = t_all_0 + binding_suite_wall_sec
 
     gpu_telemetry: dict[str, Any] = {
         "gpu_sku": None,
@@ -1471,15 +2195,34 @@ def main() -> int:
 
     if args.backend == "cpu":
         workers = args.threads if args.threads is not None else (os.cpu_count() or 18)
-        backend_label = f"cpu_multiproc_{workers}core_lbfgs_slp"
+        backend_label = f"cpu_multiproc_{workers}core_matched_lbfgs_hops_slp"
         with ProcessPoolExecutor(max_workers=workers) as executor:
+            # Pre-warm worker pool before starting timed per-size benchmarks
+            list(executor.map(_cpu_warmup_noop, range(workers)))
+            t_all_0 = time.perf_counter()
+            suite_deadline = t_all_0 + binding_suite_wall_sec
             for idx, n in enumerate(sizes, start=1):
+                rem_suite = suite_deadline - time.perf_counter()
+                if rem_suite <= 0.5:
+                    budget_cap_triggered = True
+                    for rem_n in sizes[idx - 1 :]:
+                        unknown_fields.append(f"results_by_n.n{rem_n}")
+                    print(
+                        f"[Probe 0.4a CPU] Halting before n={n}: total wall cap ({binding_suite_wall_sec:.1f}s) reached.",
+                        flush=True,
+                    )
+                    break
+                eff_size_cap = min(float(args.cap_sec), rem_suite)
                 print(
                     f"[Probe 0.4a CPU {idx}/{len(sizes)}] Running n={n} "
-                    f"(seed={BASE_SEED_OFFSET + n}, cap={args.cap_sec:.1f}s, workers={workers})...",
+                    f"(seed={BASE_SEED_OFFSET + n}, cap={eff_size_cap:.1f}s, workers={workers})...",
                     flush=True,
                 )
-                s_sum, w_ent = run_size_cpu_18core(n, args.cap_sec, workers, executor)
+                s_sum, w_ent = run_size_cpu_18core(
+                    n, eff_size_cap, workers, executor, extra_a5_records=extra_a5_records
+                )
+                if eff_size_cap < float(args.cap_sec) and not s_sum["kkt_grad_lt_1e12_50steps"]:
+                    budget_cap_triggered = True
                 results_by_n[f"n{n}"] = s_sum
                 witnesses_by_n[f"n{n}"] = w_ent
                 if s_sum["time_to_first_verified_target_sec"] is None:
@@ -1516,15 +2259,34 @@ def main() -> int:
             torch.set_float32_matmul_precision("highest")
         torch.cuda.reset_peak_memory_stats(device)
         props = torch.cuda.get_device_properties(0)
-        backend_label = f"torch_cuda_{args.precision}_batched_lbfgs_slp"
+        backend_label = f"torch_cuda_{args.precision}_matched_lbfgs_hops_slp"
 
         for idx, n in enumerate(sizes, start=1):
+            rem_suite = suite_deadline - time.perf_counter()
+            if rem_suite <= 0.5:
+                budget_cap_triggered = True
+                for rem_n in sizes[idx - 1 :]:
+                    unknown_fields.append(f"results_by_n.n{rem_n}")
+                print(
+                    f"[Probe 0.4a CUDA] Halting before n={n}: binding wall/CU budget ({binding_suite_wall_sec:.1f}s) reached.",
+                    flush=True,
+                )
+                break
             print(
                 f"[Probe 0.4a CUDA {idx}/{len(sizes)}] Running n={n} "
                 f"(seed={BASE_SEED_OFFSET + n}, cap={args.cap_sec:.1f}s, replicas={args.replicas})...",
                 flush=True,
             )
-            s_sum, w_ent = run_size_cuda(n, args.cap_sec, args.replicas, args.precision)
+            s_sum, w_ent, hit_suite_cap = run_size_cuda(
+                n,
+                args.cap_sec,
+                args.replicas,
+                args.precision,
+                extra_a5_records=extra_a5_records,
+                suite_deadline=suite_deadline,
+            )
+            if hit_suite_cap:
+                budget_cap_triggered = True
             results_by_n[f"n{n}"] = s_sum
             witnesses_by_n[f"n{n}"] = w_ent
             if s_sum["time_to_first_verified_target_sec"] is None:
@@ -1551,6 +2313,8 @@ def main() -> int:
         }
 
     total_wall_sec = round(time.perf_counter() - t_all_0, 4)
+    if total_wall_sec > binding_suite_wall_sec:
+        budget_cap_triggered = True
     estimated_cu = (
         round((total_wall_sec / 3600.0) * args.cu_per_hour, 6)
         if (args.backend == "cuda" and args.cu_per_hour is not None)
@@ -1569,6 +2333,8 @@ def main() -> int:
         per_n_cmp: dict[str, Any] = {}
         for n in sizes:
             k = f"n{n}"
+            if k not in results_by_n:
+                continue
             c_rec = cpu_ref.get("results_by_n", {}).get(k, {})
             g_rec = results_by_n[k]
             t_cpu = c_rec.get("time_to_first_verified_target_sec")
@@ -1587,33 +2353,74 @@ def main() -> int:
             "per_size": per_n_cmp,
         }
 
-    witness_doc = {
-        "schema_version": WITNESS_SCHEMA_VERSION,
-        "backend": backend_label,
-        "seed": BASE_SEED_OFFSET,
-        "quantization_scale_Q": QUANTIZATION_SCALE_Q,
-        "created_at_utc": utc_now_iso(),
-        "witnesses": witnesses_by_n,
-    }
-    wit_path.parent.mkdir(parents=True, exist_ok=True)
-    wit_path.write_text(
-        json.dumps(witness_doc, indent=2, sort_keys=True, allow_nan=False) + "\n",
-        encoding="utf-8",
-    )
-    # Self-verify exported Layer-1 exact integer witness file immediately!
-    verif_replay = verify_witness_file(wit_path)
-    _require(verif_replay["status"] == "PASS", "Self-replay of exported primal witnesses failed")
+    verif_replay_count = 0
+    wit_sha: str | None = None
+    if witnesses_by_n:
+        witness_doc = {
+            "schema_version": WITNESS_SCHEMA_VERSION,
+            "backend": backend_label,
+            "seed": BASE_SEED_OFFSET,
+            "quantization_scale_Q": QUANTIZATION_SCALE_Q,
+            "created_at_utc": utc_now_iso(),
+            "witnesses": witnesses_by_n,
+        }
+        wit_path.parent.mkdir(parents=True, exist_ok=True)
+        wit_path.write_text(
+            json.dumps(witness_doc, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        verif_replay = verify_witness_file(wit_path)
+        _require(verif_replay["status"] == "PASS", "Self-replay of exported primal witnesses failed")
+        verif_replay_count = verif_replay["verified_count"]
+        wit_sha = sha256_file(wit_path)
 
-    gate_p0_4 = evaluate_gate_p0_4(results_by_n, args.backend, total_wall_sec, estimated_cu)
+    gate_p0_4 = evaluate_gate_p0_4(
+        results_by_n,
+        args.backend,
+        total_wall_sec,
+        estimated_cu,
+        per_size_cap_sec=args.cap_sec,
+        max_total_wall_sec=args.max_total_wall_sec,
+        max_cu=args.max_cu,
+        budget_cap_triggered=budget_cap_triggered,
+        extra_a5_records=extra_a5_records,
+    )
+
+    evaluated_done = [n for n in sizes if f"n{n}" in results_by_n]
+    archived_a5_imp = [
+        n
+        for n in evaluated_done
+        if results_by_n[f"n{n}"]["strict_record_improved_vs_archived_a5"]
+    ]
+    b1_display_imp = [
+        n
+        for n in evaluated_done
+        if results_by_n[f"n{n}"]["strict_record_improved_vs_b1_display"]
+    ]
 
     report_doc = {
         "schema_version": SCHEMA_VERSION,
-        "status": "PASS",
+        "status": "BLOCKED" if budget_cap_triggered else "PASS",
         "backend": args.backend,
         "backend_detail": backend_label,
+        "matched_protocol": {
+            "seed_function": "trajectory_seed(103400 + n, traj_index) = (103400 + n) * 1000000 + traj_index",
+            "continuation_stages": SMOOTH_CONTINUATION_STAGES,
+            "hop_continuation_stages": HOP_CONTINUATION_STAGES,
+            "hops_per_trajectory_ge16": 2,
+            "hops_per_trajectory_lt16": 1,
+            "elite_slp_polish_per_wave": ELITE_POLISH_PER_WAVE,
+            "slp_polish_iters": SLP_POLISH_ITERS,
+            "earliest_kkt_stop_wave": 1,
+            "kkt_grad_inf_tol": 1e-12,
+            "kkt_required_consecutive_steps": 50,
+        },
         "started_at_utc": started_utc,
         "finished_at_utc": utc_now_iso(),
         "elapsed_total_sec": total_wall_sec,
+        "max_total_wall_sec": args.max_total_wall_sec,
+        "max_cu": args.max_cu,
+        "budget_cap_triggered": budget_cap_triggered,
         "git_sha": git_sha,
         "git_branch": git_branch,
         "host_telemetry": {
@@ -1627,9 +2434,10 @@ def main() -> int:
         "quantization_scale_Q": QUANTIZATION_SCALE_Q,
         "estimated_cu": estimated_cu,
         "huang_c029_local_archive_check": huang_check,
-        "sizes_evaluated": sizes,
+        "a5_archive_receipt_used": str(args.a5_archive_receipt) if args.a5_archive_receipt else None,
+        "sizes_evaluated": evaluated_done,
         "n_targets_verified": sum(
-            1 for n in sizes if results_by_n[f"n{n}"]["precedence_target_verified"]
+            1 for n in evaluated_done if results_by_n[f"n{n}"]["precedence_target_verified"]
         ),
         "b1_targets_verified_sizes": [
             n
@@ -1641,16 +2449,16 @@ def main() -> int:
             for n in (16, 21, 22, 29)
             if f"n{n}" in results_by_n and results_by_n[f"n{n}"]["b1_display_target_verified"]
         ],
-        "strictly_improved_sizes": [
-            n for n in sizes if results_by_n[f"n{n}"]["strict_record_improved"]
-        ],
+        "archived_a5_strictly_improved_sizes": archived_a5_imp,
+        "b1_display_strictly_improved_sizes": b1_display_imp,
+        "strictly_improved_sizes": archived_a5_imp,
         "censored_sizes": censored_sizes,
         "results_by_n": results_by_n,
         "cpu_speed_comparison": cpu_speed_comparison,
         "gate_p0_4_evaluation": gate_p0_4,
-        "witness_file": wit_path.name,
-        "witness_sha256": sha256_file(wit_path),
-        "witness_layer1_self_replay_count": verif_replay["verified_count"],
+        "witness_file": wit_path.name if witnesses_by_n else None,
+        "witness_sha256": wit_sha,
+        "witness_layer1_self_replay_count": verif_replay_count,
         "n_unknown": len(unknown_fields),
         "unknown_fields": unknown_fields,
     }
@@ -1660,8 +2468,9 @@ def main() -> int:
         encoding="utf-8",
     )
     print(f"Wrote Probe 0.4a {args.backend.upper()} report -> {out_path}")
-    print(f"Wrote Layer-1 verified witnesses ({verif_replay['verified_count']} sizes) -> {wit_path}")
-    return 0
+    if witnesses_by_n:
+        print(f"Wrote Layer-1 verified witnesses ({verif_replay_count} sizes) -> {wit_path}")
+    return 2 if budget_cap_triggered else 0
 
 
 if __name__ == "__main__":

@@ -452,9 +452,11 @@ struct BigRat {
     BigRat(int64_t n) : num(n), den(1) {}
     BigRat(int64_t n, int64_t d) {
         verify_check(d != 0, "BigRat zero denominator");
-        int s = (d < 0) ? -1 : 1;
-        uint64_t ud = (d < 0) ? static_cast<uint64_t>(-d) : static_cast<uint64_t>(d);
-        num = BigInt(n) * BigInt(s);
+        const bool neg_d = (d < 0);
+        const uint64_t ud = neg_d
+            ? ((~static_cast<uint64_t>(d)) + 1ULL)
+            : static_cast<uint64_t>(d);
+        num = neg_d ? (-BigInt(n)) : BigInt(n);
         den = BigUInt(ud);
         normalize();
     }
