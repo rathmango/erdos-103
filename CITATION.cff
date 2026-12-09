@@ -1,30 +1,60 @@
 cff-version: 1.2.0
-title: "Project 103: Sharp Onset (n <= 7 vs n = 8), Planar Lattice Obstructions, and Constructive Families for Erdős Problem #103"
-message: "If you use this software or formalization, please cite it as below."
+title: "Exact minimum diameter and infinite multiplicity for Erdős Problem #103 at n = 11 (Lean 4 Formalization)"
+message: "If you use this Lean 4 formalization or certificate VM, please cite it alongside PALOMAR-2026-12-09-000040 and the companion manuscript (10.5281/zenodo.24939551)."
 type: software
-version: "1.2.0"
-date-released: "2026-11-30"
+version: "n11-lean4-v1.0.0"
+date-released: "2026-12-09"
 authors:
   - family-names: Jeong
     given-names: Mingyu
+    affiliation: "Independent Researcher, South Korea"
     orcid: "https://orcid.org/0009-0004-7781-2004"
 repository-code: "https://github.com/rathmango/erdos-103"
+url: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-09-000040&version=1"
 license: Apache-2.0
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0 + Mathlib) formalization and 90-digit Krawczyk-certified
-  computational study around Erdős Problem #103 (multiplicity h(n) of pairwise incongruent
-  diameter-minimizing unit-separated n-point sets in R^2). Formalizes 25 compared theorems
-  across four pillars: (1) complete unconditional exact small-n classification (n = 0..8:
-  Bateman-Erdős 1951 for n = 5, 6, 7 and Bezdek-Fodor 1999 for n = 8) establishing the sharp
-  onset threshold (h n = 1 for all n <= 7, h 8 = top, and IsLeast {n | 2 <= h n} 8);
-  (2) the exact algebraic n = 48 non-congruent rigid twin pair and planar lattice dichotomy;
-  (3) uniform covolume-gap exclusion, quantitative off-lattice defect bounds (Omega(n) and
-  > n^(1/m) for m >= 9), and interior degree >= 3 caging; and (4) constructive Lubachevsky-Graham
-  6k-gon multiplicity families (n = 55, 61, 91, 1 + 3k(k+1)) together with an unconditional
-  refutation of 6k-gon optimality for all k >= 8 (n >= 217).
+  Unconditional Lean 4 (v4.36.0 + Mathlib) formalization establishing two results at n = 11
+  for Erdős Problem #103: the exact minimum diameter D(11) = sqrt(z), where z is the unique
+  real root in [8, infinity) of 9z^4 - 90z^3 + 132z^2 - 6z + 19 (D(11) approx.
+  2.86745450036900336, confirming global optimality of the 2009 candidate attributed to David
+  Cantrell), and infinite multiplicity (Erdos103.h 11 = top). Officially registered in the
+  Palomar Registry as PALOMAR-2026-12-09-000040 v1 (high trust; independently verified by
+  con-ron and nanoda kernels, standard axioms only, zero sorry, zero native_decide) at pinned
+  commit 3c3a4b94cd99eba5737a862827f6433df85dcbf2.
 keywords:
   - erdos-problems
   - discrete-geometry
   - minimum-diameter-point-sets
-  - circle-packing
   - lean4
+  - palomar-registry
+  - computer-assisted-proof
+references:
+  - type: article
+    title: "Minimum Diameter of Eleven Unit-Separated Planar Points: The Common Rigid Ten-Point Core and Continuum-Many Noncongruent Minimizers"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    date-released: "2026-12-07"
+    doi: "10.5281/zenodo.24939551"
+    notes: "Companion manuscript (Zenodo preprint v1.0.0)"
+  - type: software
+    title: "n11-v1.0.0: Minimum Diameter of Eleven Unit-Separated Planar Points (Exact Python Certificate)"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    version: "n11-v1.0.0"
+    date-released: "2026-12-07"
+    doi: "10.5281/zenodo.24942153"
+  - type: software
+    title: "Exact minimum diameter and infinite multiplicity for Erdős Problem #103 at n = 11 (Palomar Registry PALOMAR-2026-12-09-000040 v1)"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    url: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-09-000040&version=1"
+    date-released: "2026-12-09"

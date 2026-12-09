@@ -1,0 +1,49 @@
+{
+  "title": "Exact minimum diameter and infinite multiplicity for Erdős Problem #103 at n = 11 (Lean 4 Formalization, PALOMAR-2026-12-09-000040)",
+  "upload_type": "software",
+  "description": "Unconditional Lean 4 (v4.36.0 + Mathlib) formalization establishing two results for Erdős Problem #103 at n = 11: the exact minimum diameter D(11) = sqrt(z), where z is the unique real root in [8, infinity) of 9z^4 - 90z^3 + 132z^2 - 6z + 19 (D(11) approx. 2.86745450036900336, confirming global optimality of the 2009 candidate attributed to David Cantrell), and infinite multiplicity (Erdos103.h 11 = top). Officially registered in the Palomar Registry as PALOMAR-2026-12-09-000040 v1 (high trust; independently verified by con-ron and nanoda kernels, standard axioms only, zero sorry, zero native_decide) at pinned commit 3c3a4b94cd99eba5737a862827f6433df85dcbf2. This archival release adds updated CITATION.cff and .zenodo.json metadata on top of commit 3c3a4b94cd99eba5737a862827f6433df85dcbf2 with zero changes to any Lean source, certificate, or Comparator configuration file.",
+  "creators": [
+    {
+      "name": "Jeong, Mingyu",
+      "affiliation": "Independent Researcher, South Korea",
+      "orcid": "0009-0004-7781-2004"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Erdos Problem #103",
+    "minimum diameter",
+    "planar point sets",
+    "discrete geometry",
+    "Lean 4",
+    "formalization",
+    "Palomar Registry",
+    "computer-assisted proof"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://palomar-registry.org/entry?id=PALOMAR-2026-12-09-000040&version=1",
+      "relation": "isSupplementedBy",
+      "resource_type": "other"
+    },
+    {
+      "scheme": "doi",
+      "identifier": "10.5281/zenodo.24939551",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "scheme": "doi",
+      "identifier": "10.5281/zenodo.24942153",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/rathmango/erdos-103/tree/3c3a4b94cd99eba5737a862827f6433df85dcbf2",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ]
+}
