@@ -1,0 +1,304 @@
+{
+  "schema": "project103.gpu_certified.phase0.probe02_benchmark1.v1",
+  "spec": "research/specs/007-gpu-certified-geometry-phase0.spec.md (v11)",
+  "generated_at_utc": "2026-12-09T09:04:26Z",
+  "colab_cu_spent": 0.0,
+  "evaluated_confirm_sizes": [],
+  "frozen_inputs": {
+    "huang_zenodo_v1_sha256": "d4a1cf9ad9c1ffdcd9c5a215802b2261908f8799994d76d7afb9e03bc780eb8f",
+    "n11_certificate_gz_sha256": "7daa2eceb2ad0408860f218006682eb78da3a793f29a23f4c8918017a72e335b",
+    "n11_receipt_elapsed_sec": 348.139
+  },
+  "elapsed_wall_sec": 73.2851,
+  "gate_p0_0": {
+    "gate": "Gate P0-0",
+    "priority_matched": 4,
+    "verdict": "PASS",
+    "action": "Unlock Probe 0.3 and Probe 0.4b"
+  },
+  "n_unknown": 0,
+  "unknown_fields": [],
+  "threads_used": 18,
+  "highs_version": "1.16.1",
+  "peak_rss_mib": 1683.828125,
+  "cpu_py_reference": {
+    "elapsed_sec": 348.139,
+    "leaves": 877040,
+    "leaves_per_sec": 2519.223643
+  },
+  "clock_1a": {
+    "parity_diff": 0,
+    "n9": {
+      "roots": 15873,
+      "parse_and_core_algebra_sec": 0.978993,
+      "counts": {
+        "interval": 21032,
+        "cone": 0,
+        "dual": 6087,
+        "local": 13,
+        "split": 11259,
+        "total_leaves": 27132,
+        "max_depth": 53
+      },
+      "tree_replay_1t": {
+        "median_sec": 0.048832,
+        "min_sec": 0.04879,
+        "max_sec": 0.048987,
+        "leaves_per_sec_median": 555619.732561,
+        "runs_sec": [
+          0.048987,
+          0.048813,
+          0.048832,
+          0.048939,
+          0.04879
+        ]
+      },
+      "tree_replay_18t": {
+        "median_sec": 0.010057,
+        "min_sec": 0.009657,
+        "max_sec": 0.010107,
+        "leaves_per_sec_median": 2697867.211278,
+        "runs_sec": [
+          0.009657,
+          0.010065,
+          0.010057,
+          0.010036,
+          0.010107
+        ]
+      }
+    },
+    "n11": {
+      "roots": 75790,
+      "L_11": 136932555224861,
+      "decompress_parse_core_enum_sec": 0.518752,
+      "counts": {
+        "interval": 281255,
+        "cone": 128574,
+        "dual": 467159,
+        "local": 52,
+        "split": 801250,
+        "total_leaves": 877040,
+        "max_depth": 66
+      },
+      "local_leaves_by_frame": {
+        "0": 9,
+        "1": 2,
+        "2": 6,
+        "3": 7,
+        "4": 14,
+        "5": 14
+      },
+      "tree_replay_1t": {
+        "median_sec": 4.223153,
+        "min_sec": 4.210925,
+        "max_sec": 4.232155,
+        "leaves_per_sec_median": 207674.237206,
+        "runs_sec": [
+          4.212249,
+          4.232155,
+          4.224054,
+          4.223153,
+          4.210925
+        ]
+      },
+      "tree_replay_18t": {
+        "median_sec": 1.295351,
+        "min_sec": 1.293897,
+        "max_sec": 1.298398,
+        "leaves_per_sec_median": 677067.669178,
+        "runs_sec": [
+          1.295351,
+          1.294236,
+          1.293897,
+          1.297441,
+          1.298398
+        ]
+      },
+      "end_to_end_1t_sec": 4.741905,
+      "end_to_end_18t_sec": 1.814103,
+      "speedup_tree_1t_vs_cpu_py": 82.435808,
+      "speedup_tree_18t_vs_cpu_py": 268.760446,
+      "speedup_e2e_1t_vs_cpu_py": 73.417539,
+      "speedup_e2e_18t_vs_cpu_py": 191.90696,
+      "per_leaf_type_microseconds_1t": {
+        "t_iv_us": 1.833903,
+        "t_cone_us": 3.345978,
+        "t_farkas_us": 3.205763,
+        "t_local_us": 3.012846
+      }
+    }
+  },
+  "stress_and_tamper": {
+    "false_exclusions": 0,
+    "b10_plus_rattler_6_frames_clock1a": {
+      "canonical_walks": 6,
+      "local_terminal_branches": 6,
+      "false_exclusions": 0
+    },
+    "b10_plus_rattler_6_frames_clock1b": {
+      "canonical_walks": 6,
+      "local_terminal_branches": 6,
+      "false_exclusions": 0
+    },
+    "huang_s9_12_walks_clock1a": {
+      "canonical_walks": 12,
+      "local_terminal_branches": 12,
+      "false_exclusions": 0
+    },
+    "huang_s9_12_walks_clock1b": {
+      "canonical_walks": 12,
+      "local_terminal_branches": 12,
+      "false_exclusions": 0
+    },
+    "tamper_total": 10,
+    "tamper_rejections": 10,
+    "tamper_fixtures": [
+      {
+        "id": "T1",
+        "rejected": true,
+        "reason": "exact L_11 = floor(U^2 / z_11*) inequality failed",
+        "mutation": "L_11 -> L_11 + 1"
+      },
+      {
+        "id": "T2",
+        "rejected": true,
+        "reason": "exact L_11 = floor(U^2 / z_11*) inequality failed",
+        "mutation": "L_11 -> L_11 - 1"
+      },
+      {
+        "id": "T3",
+        "rejected": true,
+        "reason": "P_11 polynomial coefficients mismatch",
+        "mutation": "P_11[0]: 19 -> 20"
+      },
+      {
+        "id": "T4",
+        "rejected": true,
+        "reason": "split cut outside box interval",
+        "mutation": "first split (root 2067) cut -> lo (16777216)"
+      },
+      {
+        "id": "T5",
+        "rejected": true,
+        "reason": "unexcluded interval leaf at root 2067",
+        "mutation": "swap children of first split (root 2067)"
+      },
+      {
+        "id": "T6",
+        "rejected": true,
+        "reason": "Farkas multiplier non-positive or negative code",
+        "mutation": "negate first weight w -> -w in first 'F' leaf (root 1805)"
+      },
+      {
+        "id": "T7",
+        "rejected": true,
+        "reason": "empty Farkas weight list",
+        "mutation": "empty weight list [] in first 'F' leaf (root 1805)"
+      },
+      {
+        "id": "T8",
+        "rejected": true,
+        "reason": "cone diameter separation failed",
+        "mutation": "flip hx -> -hx in first 'C' leaf (root 6348)"
+      },
+      {
+        "id": "T9",
+        "rejected": true,
+        "reason": "local frame anchor mapping mismatch",
+        "mutation": "swap labels_10[0] <-> labels_10[1] in first 'L' leaf (root 23766)"
+      },
+      {
+        "id": "T10",
+        "rejected": true,
+        "reason": "unexcluded interval leaf at root 1805",
+        "mutation": "delete key '1805' from global_tree['nontrivial']"
+      }
+    ]
+  },
+  "top500_farkas": {
+    "n_roots": 500,
+    "top5_root_indices": [
+      23791,
+      23766,
+      68444,
+      67181,
+      24344
+    ],
+    "elapsed_sec_18t": 12.097903,
+    "counts": {
+      "interval": 190237,
+      "cone": 126672,
+      "dual": 461298,
+      "local": 52,
+      "split": 777759,
+      "total_leaves": 778259,
+      "max_depth": 66
+    },
+    "n_lp_infeasible_attempts": 459540,
+    "n_exact_int_verified": 459540,
+    "farkas_recovery_rate": 1.0
+  },
+  "clock_1b": {
+    "n9_no_cone": {
+      "roots": 15873,
+      "non_d0_roots": 662,
+      "production_sec_18t": 0.114401,
+      "replay_sec_18t": 0.027954,
+      "production_plus_replay_sec_18t": 0.142354,
+      "production_leaves_per_sec_18t": 237114.348276,
+      "production_plus_replay_leaves_per_sec_18t": 190553.071897,
+      "n_lp_infeasible_attempts": 5918,
+      "n_exact_int_verified": 5918,
+      "counts": {
+        "interval": 21024,
+        "cone": 0,
+        "dual": 6089,
+        "local": 13,
+        "split": 11253,
+        "total_leaves": 27126,
+        "max_depth": 53
+      }
+    },
+    "n9_with_cone": {
+      "roots": 15873,
+      "production_sec_18t": 0.097953,
+      "replay_sec_18t": 0.025991,
+      "production_plus_replay_sec_18t": 0.123944,
+      "production_leaves_per_sec_18t": 269333.136178,
+      "production_plus_replay_leaves_per_sec_18t": 212854.836221,
+      "n_lp_infeasible_attempts": 4563,
+      "n_exact_int_verified": 4563,
+      "counts": {
+        "interval": 20512,
+        "cone": 1248,
+        "dual": 4609,
+        "local": 13,
+        "split": 10509,
+        "total_leaves": 26382,
+        "max_depth": 53
+      }
+    },
+    "n11": {
+      "roots": 75790,
+      "non_d0_roots": 3949,
+      "production_sec_18t": 11.591029,
+      "replay_sec_18t": 1.36613,
+      "production_plus_replay_sec_18t": 12.957159,
+      "production_leaves_per_sec_18t": 75664.465934,
+      "production_plus_replay_leaves_per_sec_18t": 67686.830096,
+      "nontrivial_leaves_per_sec_18t": 62142.327508,
+      "n_lp_infeasible_attempts": 465117,
+      "n_exact_int_verified": 465117,
+      "farkas_recovery_rate_full_n11": 1.0,
+      "counts": {
+        "interval": 281255,
+        "cone": 128574,
+        "dual": 467148,
+        "local": 52,
+        "split": 801239,
+        "total_leaves": 877029,
+        "max_depth": 66
+      }
+    }
+  }
+}
