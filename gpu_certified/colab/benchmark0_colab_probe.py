@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v10 (remediates L3 Audit 016 B5 post-receipt carry-forward)
+Schema: project103.gpu_certified.benchmark0.v11 (remediates L3 Audit 017 B5 committed-budget write-lag carry-forward via kernel st_mtime)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -45,9 +45,9 @@ import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v10"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v10"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v10"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v11"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v11"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v11"
 BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v3"
 INFLIGHT_LEASE_SCHEMA = "project103.gpu_certified.budget_inflight.v2"
 INFLIGHT_LEASE_FILENAME = ".budget_inflight.json"
@@ -495,26 +495,40 @@ def load_startup_budget_ledger(
         _require(_is_hex64(comm.get("receipt_sha256")), f"Invalid {COMMITTED_BUDGET_FILENAME} receipt_sha256")
         cap_h = comm.get("in_flight_max_wall_sec")
         rt = comm.get("in_flight_cu_per_hour")
-        cc_val = float(cc) if cc is not None else None
-        _note_cu(cc_val)
+        cap_hint_c = (
+            float(cap_h)
+            if isinstance(cap_h, (int, float)) and not isinstance(cap_h, bool) and math.isfinite(cap_h) and cap_h > 0.0
+            else None
+        )
+        rate_c = (
+            float(rt)
+            if isinstance(rt, (int, float)) and not isinstance(rt, bool) and math.isfinite(rt) and rt >= 0.0
+            else None
+        )
+        # Telescoping post-write accounting: capture latency of writing .budget_committed.json itself
+        # via the OS kernel's post-write st_mtime (stamped via os.utime after final budget check!).
+        post_mtime = float(commit_path.stat().st_mtime)
+        write_lag = min(max(0.0, post_mtime - float(chb)), cap_hint_c if cap_hint_c is not None else 900.0)
+        eff_hb = max(float(chb), post_mtime)
+        eff_wall = float(cw) + write_lag
+        cc_base = float(cc) if cc is not None else None
+        if rate_c is not None:
+            eff_cu: float | None = (cc_base if cc_base is not None else 0.0) + (write_lag / 3600.0) * rate_c
+            eff_unrated = min(float(cuw), eff_wall)
+        else:
+            eff_cu = cc_base
+            eff_unrated = min(float(cuw) + write_lag, eff_wall)
+        _note_cu(eff_cu)
         inv_count = max(inv_count, ccnt)
         commit_snap = {
             "inv": ccnt,
-            "hb": float(chb),
-            "wall": float(cw),
-            "cu": cc_val,
-            "unrated": min(float(cuw), float(cw)),
+            "hb": eff_hb,
+            "wall": eff_wall,
+            "cu": eff_cu,
+            "unrated": eff_unrated,
             "status": "COMMITTED",
-            "cap_hint": (
-                float(cap_h)
-                if isinstance(cap_h, (int, float)) and not isinstance(cap_h, bool) and math.isfinite(cap_h) and cap_h > 0.0
-                else None
-            ),
-            "rate": (
-                float(rt)
-                if isinstance(rt, (int, float)) and not isinstance(rt, bool) and math.isfinite(rt) and rt >= 0.0
-                else None
-            ),
+            "cap_hint": cap_hint_c,
+            "rate": rate_c,
         }
 
     was_interrupted = (lease_snap is not None) or (
@@ -646,6 +660,7 @@ def persist_committed_budget(
         "unrated_wall_sec": unrated_wall,
     }
     atomic_write_json(commit_path, record)
+    os.utime(commit_path, None)
     return commit_path, record
 
 
@@ -2149,7 +2164,7 @@ def _finite_pos_float(raw: str) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v10)"
+        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v11)"
     )
     parser.add_argument("--mode", choices=["smoke", "full"], default="smoke")
     parser.add_argument("--checkpoint-dir", type=Path, default=None)
@@ -2365,7 +2380,7 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0-v10.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v11.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
@@ -2487,10 +2502,12 @@ def main() -> int:
         receipt_sha = atomic_write_bytes(
             receipt_path, ("\n".join(receipt_lines) + "\n").encode("utf-8")
         )
-        # Verify cap AFTER receipt commit & carry forward post-receipt usage via .budget_committed.json!
+        # Verify cap AFTER receipt commit & carry forward post-receipt + post-commit-write usage!
         guard.check("after_receipt_write")
-        persist_committed_budget(ckpt_dir, guard, invocation_final, receipt_sha)
+        commit_path, _ = persist_committed_budget(ckpt_dir, guard, invocation_final, receipt_sha)
         guard.check("after_committed_budget")
+        # Stamp kernel st_mtime strictly AFTER final budget check so write latency carries forward!
+        os.utime(commit_path, None)
         # Commit point: disarm timer & clear crash lease strictly AFTER committed budget persists!
         guard.disarm_os_timer()
         clear_inflight_lease(ckpt_dir)
