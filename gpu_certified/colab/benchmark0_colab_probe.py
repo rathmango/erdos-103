@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v8 (remediates L3 Audits 009-015 Blockers 5-6)
+Schema: project103.gpu_certified.benchmark0.v9 (remediates L3 Audits 009-015 + B6 billing-conservation check)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -45,9 +45,9 @@ import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v8"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v8"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v8"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v9"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v9"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v9"
 BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v3"
 INFLIGHT_LEASE_SCHEMA = "project103.gpu_certified.budget_inflight.v2"
 INFLIGHT_LEASE_FILENAME = ".budget_inflight.json"
@@ -1351,6 +1351,7 @@ def _build_checkpoint_record(
     lo: int,
     cumulative_wall_sec: float = 0.0,
     cumulative_estimated_cu: float | None = None,
+    unrated_wall_sec: float = 0.0,
 ) -> dict[str, Any]:
     payload = {
         "schema_version": CHECKPOINT_SCHEMA_VERSION,
@@ -1364,6 +1365,7 @@ def _build_checkpoint_record(
         "input_roots_sha256": input_roots_sha,
         "rolling_digest_sha256": rolling_digest,
         "cumulative_wall_sec": round(float(cumulative_wall_sec), 6),
+        "unrated_wall_sec": round(float(unrated_wall_sec), 6),
         "cumulative_estimated_cu": (
             round(float(cumulative_estimated_cu), 6)
             if cumulative_estimated_cu is not None
@@ -1406,6 +1408,11 @@ def load_and_validate_checkpoint(
     _require(
         isinstance(c_wall, (int, float)) and not isinstance(c_wall, bool) and math.isfinite(c_wall) and c_wall >= 0.0,
         "Checkpoint cumulative_wall_sec must be finite >= 0",
+    )
+    c_unrated = raw.get("unrated_wall_sec")
+    _require(
+        isinstance(c_unrated, (int, float)) and not isinstance(c_unrated, bool) and math.isfinite(c_unrated) and 0.0 <= c_unrated <= float(c_wall) + 1e-6,
+        "Checkpoint unrated_wall_sec must be finite in [0, cumulative_wall_sec]",
     )
     c_cu = raw.get("cumulative_estimated_cu")
     _require(
@@ -1537,6 +1544,7 @@ def run_exact_d0_shard(
         )
         if is_boundary and ckpt_path is not None:
             guard.check("before_checkpoint_write")
+            snap_w, snap_c, snap_u = guard.snapshot()
             atomic_write_json(
                 ckpt_path,
                 _build_checkpoint_record(
@@ -1548,14 +1556,16 @@ def run_exact_d0_shard(
                     rolling_digest,
                     input_roots_sha,
                     lo,
-                    cumulative_wall_sec=guard.cumulative_wall_sec(),
-                    cumulative_estimated_cu=guard.cumulative_cu(),
+                    cumulative_wall_sec=snap_w,
+                    cumulative_estimated_cu=snap_c,
+                    unrated_wall_sec=snap_u,
                 ),
             )
 
     # Ensure even empty or already-complete runs persist a valid checkpoint record if absent
     if ckpt_path is not None and not ckpt_path.exists():
         guard.check("before_empty_checkpoint_write")
+        snap_w, snap_c, snap_u = guard.snapshot()
         atomic_write_json(
             ckpt_path,
             _build_checkpoint_record(
@@ -1567,8 +1577,9 @@ def run_exact_d0_shard(
                 rolling_digest,
                 input_roots_sha,
                 lo,
-                cumulative_wall_sec=guard.cumulative_wall_sec(),
-                cumulative_estimated_cu=guard.cumulative_cu(),
+                cumulative_wall_sec=snap_w,
+                cumulative_estimated_cu=snap_c,
+                unrated_wall_sec=snap_u,
             ),
         )
 
@@ -1821,6 +1832,7 @@ def verify_checkpoint_file(
         "completed": is_completed,
         "rolling_digest_sha256": state["rolling_digest_sha256"],
         "cumulative_wall_sec": state["cumulative_wall_sec"],
+        "unrated_wall_sec": state["unrated_wall_sec"],
         "cumulative_estimated_cu": state["cumulative_estimated_cu"],
         "prefix_replayed": replay_prefix,
     }
@@ -2041,7 +2053,7 @@ def _finite_pos_float(raw: str) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v8)"
+        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v9)"
     )
     parser.add_argument("--mode", choices=["smoke", "full"], default="smoke")
     parser.add_argument("--checkpoint-dir", type=Path, default=None)
@@ -2257,7 +2269,7 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0-v8.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v9.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
