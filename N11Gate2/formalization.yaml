@@ -2,34 +2,20 @@ version: "v0.4"
 
 project:
   name: "Exact minimum diameter and infinite multiplicity for Erdős Problem #103 at n = 11"
-  description: >-
-    Unconditional, machine-checked Lean 4 (v4.36.0 + Mathlib) formalization proving two
-    exact theorems for Erdős Problem #103 at n = 11 in the Euclidean plane R^2:
-    (1) Erdos103.minDiam 11 = sqrt(z), where z >= 8 is the unique real root in [8, infinity)
-    of the quartic 9z^4 - 90z^3 + 132z^2 - 6z + 19 = 0, isolated to
-    [8.2222953116864506, 8.2222953116864507] (D(11) ~ 2.86745450036900336); and
-    (2) Erdos103.h 11 = top, establishing infinitely many pairwise non-congruent (modulo
-    full planar isometries including reflections) unit-separated 11-point diameter minimisers.
-    The Challenge module N11Gate2.N11FullChallenge imports canonical Mathlib alone and matches
-    the core definitions of PALOMAR-2026-11-30-000030 and google-deepmind/formal-conjectures
-    verbatim. The Solution proves the upper bound and infinite multiplicity via an explicit
-    algebraic 10-point core B_10^* in Q(z)[sqrt(3)] (N11Gate2/CoreAlgebra.lean, CoreData.lean)
-    paired with a certified vertical segment of movable 11th points distinguished by strict
-    monotonicity of the squared pairwise distance sum (N11Gate2/Multiplicity11.lean), and
-    proves the matching lower bound via coordinate compactness and (diam, diamCount)-minimiser
-    reduction (N11Gate2/GlobalBridge.lean), local-frame refutation (N11Gate2/Lemma31.lean),
-    and a sound, kernel-reduced virtual machine executing 2,759,420 non-zero 60-bit
-    instruction words packed into unbounded Nat literals across all 28 Grid B root cells
-    (240 sorry-free proof modules under N11Gate2/ plus the Mathlib-only Challenge module
-    N11FullChallenge.lean with 2 intentional statement sorrys; zero native_decide, standard
-    axioms only). Scope boundaries: Erdős Problem #103 itself (h(n) -> infinity), exact
-    optimality at n = 10, global geometric uniqueness of every 11-point minimiser as
-    B_10^* union {p} (Theorem 1.2 of the companion manuscript), and the associated n = 11
-    case of Erdős Problem #99 (Corollary 1.4) are not proved in this entry.
+  description: |-
+    This Lean 4 formalization establishes two unconditional results at n = 11 for Erdős Problem #103 (whether the number h(n) of pairwise noncongruent unit-separated n-point planar diameter minimizers, modulo planar isometries including reflections, satisfies h(n) -> infinity): the exact minimum diameter D(11) and infinite multiplicity (Erdos103.h 11 = top). Stated over Mathlib alone, the Challenge uses the core definitions of PALOMAR-2026-11-30-000030, restating those of DeepMind's Formal Conjectures over Mathlib.
+
+    We prove D(11) = sqrt(z), where z is the unique real root in [8, infinity) of 9z^4 - 90z^3 + 132z^2 - 6z + 19, with z in [8.2222953116864506, 8.2222953116864507] (D(11) approx. 2.86745450036900336), confirming global optimality of the candidate diameter bound (D approx. 2.8674545) attributed to David Cantrell in 2009. The proof combines an explicit algebraic ten-point core, geometric extremal reduction, six-frame local rigidity, and a kernel-verified branch-and-bound certificate covering all canonical Grid B root regions; infinite multiplicity uses a segment of movable eleventh points separated by a strictly monotone squared-distance invariant. Both theorems are proved without sorry, native_decide, or nonstandard axioms.
+
+    This entry covers the exact-diameter and infinite-multiplicity conclusions of the companion manuscript (Zenodo DOI: 10.5281/zenodo.24939551). Global common-core uniqueness, trivial core symmetry and continuum cardinality, Erdős Problem #99 at n = 11, n = 10 optimality, and h(n) -> infinity lie outside its scope.
   authors:
-    - "Mingyu Jeong (rathmango)"
+    - name: "Mingyu Jeong"
+      github: "rathmango"
+      orcid: "0009-0004-7781-2004"
   responsible_maintainers:
-    - "Mingyu Jeong (rathmango)"
+    - name: "Mingyu Jeong"
+      github: "rathmango"
+      orcid: "0009-0004-7781-2004"
   license: "Apache-2.0"
 
 classification:
@@ -51,10 +37,15 @@ sources:
     relationship: "formalizes"
     note: >-
       Companion manuscript (archived at Zenodo DOI 10.5281/zenodo.24939551, software archive
-      DOI 10.5281/zenodo.24942153). This Lean 4 entry formalizes the exact minimum diameter
-      D(11) = sqrt(z_11^*) (Theorem 1.1) and infinite multiplicity h(11) = top (Theorem 1.3)
-      unconditionally; global uniqueness of the 10-point core (Theorem 1.2 of the manuscript)
-      and the n = 11 Erdős #99 corollary (Corollary 1.4) are deferred out of scope for this entry.
+      DOI 10.5281/zenodo.24942153). This Lean 4 entry unconditionally formalizes the core
+      exact-diameter conclusion D(11) = sqrt(z) of Theorem 1.1 (proving real-root uniqueness on
+      [8, infinity) and a 16-decimal rational isolation bracket on z, without stating
+      Q-irreducibility or the paper's 30-decimal enclosure) and the infinite-multiplicity
+      conclusion Erdos103.h 11 = top (in ENat) of Theorem 1.3 (via a 1D vertical segment
+      separated by strict monotonicity of sqSum, without stating trivial core symmetry
+      |Sym(B_10^*)| = 1, 2D open-disk quotient injectivity, or continuum cardinality). Global
+      common-core uniqueness (Theorem 1.2) and the n = 11 Erdős Problem #99 corollary
+      (Corollary 1.4) are outside the scope of this entry.
   - title: "The minimum diameter of nine planar points with pairwise distances at least one"
     authors:
       - "Hanchu Huang"
@@ -128,9 +119,12 @@ sources:
     location: "https://erich-friedman.github.io/packing/maxmin/"
     relationship: "background"
     note: >-
-      Benchmark archive crediting the candidate n = 11 configuration (D^2 ~ 8.222,
-      D ~ 2.8674545) to David Cantrell (February 2009), whose global optimality is proved
-      unconditionally by N11Gate2.erdos103_minDiam_11.
+      Benchmark archive crediting the candidate n = 11 configuration and upper-bound record
+      (D^2 ~ 8.222, D ~ 2.8674545) to David Cantrell (February 2009);
+      N11Gate2.erdos103_minDiam_11 proves unconditionally that this candidate diameter bound is
+      the exact global minimum D(11) (attained in Lean via an interior vertical segment of
+      eleventh-point placements alongside the ten-point core, rather than constructing Cantrell's
+      specific 15-unit-edge boundary placement in Lean).
 
 related_formalizations:
   - id: "PALOMAR-2026-11-30-000030"
@@ -143,25 +137,29 @@ related_formalizations:
   - id: "google-deepmind/formal-conjectures"
     relationship: "adapts"
     note: >-
-      Core definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h) match
-      FormalConjectures/ErdosProblems/103.lean and FormalConjecturesForMathlib's
+      Core problem definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h)
+      correspond to FormalConjectures/ErdosProblems/103.lean and FormalConjecturesForMathlib's
       Metric.IsSeparated' up to the Plane/R^2 abbreviation and Erdos103.IsSeparated' namespace,
-      restated self-contained over canonical Mathlib in N11Gate2/N11FullChallenge.lean.
+      restated self-contained over canonical Mathlib (together with the auxiliary diamImage and
+      minDiam definitions from PALOMAR-2026-11-30-000030) in N11Gate2/N11FullChallenge.lean.
 
 status:
   scope: >-
     Both compared theorems (N11Gate2.erdos103_minDiam_11 and N11Gate2.erdos103_h_11) are
     proved unconditionally and sorry-free across 240 proof modules under N11Gate2/ (zero
     warnings, zero native_decide, standard axioms [propext, Quot.sound, Classical.choice]
-    only), verified by the development pipeline via lake comparator --paranoid across all six
-    kernels (Lean paranoid/default, lean4lean, nanoda, con-leche, and con-ron; receipt
-    committed at docs/verifications/gate2b_n11_comparator_paranoid.json). The 241st module
-    under N11Gate2/, N11Gate2/N11FullChallenge.lean, intentionally contains two sorrys for
-    the compared theorem statements and imports Mathlib alone. Erdős Problem #103 itself
-    (h(n) -> infinity), n = 10 optimality, global structural uniqueness of every 11-point
-    minimiser as B_10^* union {p} (companion manuscript Theorem 1.2), and the n = 11
-    Erdős Problem #99 corollary (Corollary 1.4) remain outside the compared statements of
-    this entry.
+    only). In local pre-submission development-pipeline testing on macOS
+    (--inadvisably-no-sandbox, distinct from official Palomar Linux bwrap CI), the exported
+    proof passed all six lake comparator --paranoid verification checks (Lean's kernel in
+    paranoid and default modes plus the four external checkers lean4lean, nanoda, con-leche,
+    and con-ron; receipt committed at docs/verifications/gate2b_n11_comparator_paranoid.json).
+    The 241st module under N11Gate2/, N11Gate2/N11FullChallenge.lean, intentionally contains
+    two sorrys for the compared theorem statements and imports Mathlib alone. Outside the
+    compared statements of this entry are Erdős Problem #103 asymptotically (h(n) -> infinity),
+    n = 10 optimality, Q-irreducibility and the 30-decimal enclosure in companion manuscript
+    Theorem 1.1, global common-core uniqueness (Theorem 1.2), trivial core symmetry
+    |Sym(B_10^*)| = 1, 2D open-disk quotient injectivity, and continuum cardinality in
+    Theorem 1.3, and the n = 11 Erdős Problem #99 corollary (Corollary 1.4).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -194,41 +192,58 @@ automation:
         docs/debates/) and independent formalization/numerical verification audits (archived
         in docs/verifications/).
       tool_setup: >-
-        Lean 4 v4.36.0 with Mathlib v4.36.0, Lake, built-in lake comparator (--paranoid across
-        six independent kernel checks: Lean paranoid/default, lean4lean, nanoda, con-leche,
-        and con-ron, executed by the development pipeline and archived in docs/verifications/),
-        and pure-integer Python certificate emission/verification prior to kernel-checked
-        replay of 60-bit instruction words packed into unbounded Nat literals (zero
-        native_decide; pure kernel rfl/decide).
+        Lean 4 v4.36.0 with Mathlib v4.36.0, Lake, built-in lake comparator (run locally prior
+        to submission on macOS with --paranoid --inadvisably-no-sandbox across all six
+        Comparator verification checks: Lean's kernel in paranoid and default modes plus the
+        four external checkers lean4lean, nanoda, con-leche, and con-ron, with receipts archived
+        in docs/verifications/, distinct from official Palomar CI), and pure-integer Python
+        certificate emission/verification prior to kernel-checked replay of 60-bit instruction
+        words packed into unbounded Nat literals (zero native_decide; pure kernel rfl/decide).
 
 fidelity:
   divergences: >-
-    Core definitions in N11Gate2/N11FullChallenge.lean match FormalConjectures/ErdosProblems/103.lean
-    and frozen Challenge.lean verbatim over canonical Mathlib alone; internal helper definitions
-    in N11Gate2/M1MathlibHeader.lean bridge to canonical Erdos103.* by definitional equality.
-    Both compared theorems are 100% unconditional. The lower bound combines coordinate compactness
-    and (diam, diamCount)-minimiser reduction (N11Gate2/GlobalBridge.lean), local-frame refutation
-    (N11Gate2/Lemma31.lean), and pure kernel reduction of 2,759,420 non-zero 60-bit instruction
-    words backed by sorry-free real-number soundness proofs (N11Gate2/VMSoundnessBase.lean,
-    N11Gate2/VMSoundness.lean, N11Gate2/GridBBridge.lean), while the upper bound and infinite
-    multiplicity are proved in N11Gate2/CoreAlgebra.lean, N11Gate2/CoreData.lean, and
-    N11Gate2/Multiplicity11.lean using zero native_decide and zero custom axioms. Compared to
-    companion manuscript paper_n11/main.tex, Theorem 1.2 (global uniqueness of the 10-point
-    core B_10^*) and Corollary 1.4 (Erdős Problem #99 at n = 11) are intentionally omitted from
-    this entry; additionally, infinite multiplicity h(11) = top is proved in Lean via a certified
-    vertical segment of movable 11th points separated by strict monotonicity of sqSum rather
-    than the manuscript's 2D open disk + contact-graph symmetry argument (both establish
-    Erdos103.h 11 = top identically).
+    Core definitions in N11Gate2/N11FullChallenge.lean match PALOMAR-2026-11-30-000030
+    (Challenge.lean) byte-for-byte over canonical Mathlib alone and are mathematically
+    equivalent to FormalConjectures/ErdosProblems/103.lean plus FormalConjecturesForMathlib's
+    Metric.IsSeparated', restated over Mathlib up to the Plane/R^2 abbreviation, the
+    Erdos103.IsSeparated' namespace, and the auxiliary diamImage and minDiam definitions;
+    internal helper definitions in N11Gate2/M1MathlibHeader.lean bridge to canonical
+    Erdos103.* by definitional equality. Both compared theorems are 100% unconditional. The
+    lower bound combines coordinate compactness and (diam, diamCount)-minimiser reduction
+    (N11Gate2/GlobalBridge.lean), six-frame subcore local rigidity (N11Gate2/Lemma31.lean),
+    and pure kernel reduction of 2,759,420 non-zero 60-bit instruction words across a depth-0
+    recursive prefix tree over the 28 valid Grid B cells (N11Gate2/N11Root.lean) covering all
+    75,790 canonical 9-cell Grid B root regions of paper_n11/main.tex, backed by sorry-free
+    real-number soundness proofs (N11Gate2/VMSoundnessBase.lean, N11Gate2/VMSoundness.lean,
+    N11Gate2/GridBBridge.lean). The upper bound and infinite multiplicity are proved in
+    N11Gate2/CoreAlgebra.lean, N11Gate2/CoreData.lean, and N11Gate2/Multiplicity11.lean using
+    zero native_decide and zero custom axioms. Compared to companion manuscript
+    paper_n11/main.tex: (i) in Theorem 1.1, Lean proves exact D(11) = sqrt(z), real-root
+    uniqueness on [8, infinity), and a 16-decimal rational bracket on z (omitting
+    Q-irreducibility of the quartic and the paper's 30-decimal enclosure); (ii) Theorem 1.2
+    (global common-core uniqueness of every 11-point minimiser as B_10^* union {p}) and
+    Corollary 1.4 (Erdős Problem #99 at n = 11) are omitted; and (iii) in Theorem 1.3, Lean
+    proves Erdos103.h 11 = top via a certified 1D vertical segment of movable eleventh points
+    separated by strict monotonicity of sqSum rather than the paper's 2D open disk and
+    contact-graph symmetry argument (|Sym(B_10^*)| = 1 and Cardinal continuum cardinality are
+    not stated in Lean; although module header titles in N11FullChallenge.lean and
+    N11FullSolution.lean refer to "Continuum Multiplicity" reflecting the continuous real
+    parameter segment, Erdos103.h is valued in ENat so the compared theorem formally states
+    infinite multiplicity h(11) = infinity).
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "Claude Opus (independent L3 soundness audit of the Lean proofs and pipeline six-kernel Comparator receipts, plus local Palomar-standard 7-pass pre-flight review archived in docs/verifications/)"
+    - "Claude Opus (independent L3 soundness audit of the Lean proofs and local six-check Comparator --paranoid receipts, plus local Palomar-standard 7-pass pre-flight review archived in docs/verifications/)"
   notes: >-
-    The six-kernel lake comparator --paranoid and per-kernel benchmark runs were executed by
-    the development pipeline (receipts committed in docs/verifications/gate2b_n11_comparator_paranoid.json
-    and docs/verifications/gate2b_n11_lean4_unconditional.md). An independent Claude Opus session
-    audited the Lean soundness chain, export hygiene, and pipeline receipts (docs/verifications/gate2b_n11_lean4_l3_audit.md)
-    and conducted a local Palomar-standard 7-pass editorial review (docs/verifications/palomar_preflight_n11_review.json).
-    Local pre-flight checks are not an issued Palomar Registry ID, and no external human peer
-    review has been conducted yet.
+    Local pre-submission six-check lake comparator --paranoid and per-checker benchmark runs
+    were executed on macOS (--inadvisably-no-sandbox, distinct from official Palomar Linux
+    bwrap CI) by the development pipeline across Lean's kernel in paranoid and default modes
+    plus lean4lean, nanoda, con-leche, and con-ron (receipts committed in
+    docs/verifications/gate2b_n11_comparator_paranoid.json and
+    docs/verifications/gate2b_n11_lean4_unconditional.md). An independent Claude Opus session
+    audited the Lean soundness chain, export hygiene, and local pipeline receipts
+    (docs/verifications/gate2b_n11_lean4_l3_audit.md) and conducted a local Palomar-standard
+    7-pass editorial review (docs/verifications/palomar_preflight_n11_review.json). Local
+    pre-flight checks are not an issued Palomar Registry ID, and no external human peer review
+    has been conducted yet.

@@ -99,7 +99,7 @@ Covers all exact values of $D(n)$ and $h(n)$ known to us in published mathematic
 lake exe cache get
 lake build
 
-# Verify Challenge (25 theorems) vs Solution across all 6 kernels (Linux with bwrap)
+# Verify Challenge (25 theorems) vs Solution across all 6 Comparator --paranoid checks (Linux with bwrap)
 lake comparator --config comparator.json --paranoid
 
 # Python computational verification (90-digit Krawczyk & exact n=48 tables)
@@ -118,9 +118,9 @@ cd experiments && uv sync && uv run python dissect_n48_twins.py
 
 ## Unconditional `n = 11` Formalization (`N11Gate2/comparator_n11.json`)
 
-In addition to the `v1.2.0` 25-theorem entry (`comparator.json`), this branch includes an independent, strictly `sorry`-free Lean 4 (`v4.36.0` + Mathlib) formalization under [`N11Gate2/`](N11Gate2/) (`240` proof modules + pure-Mathlib [`N11Gate2/N11FullChallenge.lean`](N11Gate2/N11FullChallenge.lean), metadata [`N11Gate2/formalization.yaml`](N11Gate2/formalization.yaml)) proving two unconditional theorems for Erdős Problem #103 at $n = 11$ (formalizing Theorems 1.1 and 1.3 of companion manuscript [`paper_n11/main.tex`](paper_n11/main.tex), Zenodo DOI `10.5281/zenodo.24939551`):
+In addition to the `v1.2.0` 25-theorem entry (`comparator.json`), this branch includes an independent Lean 4 (`v4.36.0` + Mathlib) formalization under [`N11Gate2/`](N11Gate2/) (`240` `sorry`-free proof modules + pure-Mathlib [`N11Gate2/N11FullChallenge.lean`](N11Gate2/N11FullChallenge.lean) with 2 intentional statement `sorry`s, metadata [`N11Gate2/formalization.yaml`](N11Gate2/formalization.yaml)) proving two unconditional theorems for Erdős Problem #103 at $n = 11$ (formalizing the exact-diameter and infinite-multiplicity conclusions of Theorems 1.1 and 1.3 of companion manuscript [`paper_n11/main.tex`](paper_n11/main.tex), Zenodo DOI `10.5281/zenodo.24939551`):
 
 - **`N11Gate2.erdos103_minDiam_11`:** $D(11) = \operatorname{Erdos103.minDiam}\ 11 = \sqrt{z}$, where $z \ge 8$ is the unique real root in $[8, \infty)$ of $9z^4 - 90z^3 + 132z^2 - 6z + 19 = 0$, isolated to $[8.2222953116864506, 8.2222953116864507]$ ($D(11) \approx 2.86745450036900336$).
-- **`N11Gate2.erdos103_h_11`:** $\operatorname{Erdos103.h}\ 11 = \top$ (infinitely many pairwise non-congruent unit-separated $11$-point diameter minimisers in $\mathbb{R}^2$, proved via an explicit $\mathbb{Q}(z)[\sqrt{3}]$ $10$-point core plus a certified vertical segment of movable $11$th points separated by strict monotonicity of `sqSum`).
+- **`N11Gate2.erdos103_h_11`:** $\operatorname{Erdos103.h}\ 11 = \top$ (in $\mathbb{N}_\infty$: infinitely many pairwise non-congruent unit-separated $11$-point diameter minimisers in $\mathbb{R}^2$, proved via an explicit $\mathbb{Q}(z)[\sqrt{3}]$ $10$-point core plus a certified vertical segment of movable $11$th points separated by strict monotonicity of `sqSum`).
 
-The lower bound executes $2{,}759{,}420$ non-zero $60$-bit branch-and-bound, active-cone, and integer Farkas instructions packed into unbounded `Nat` literals by pure kernel reduction (`0` `native_decide`, standard axioms `[propext, Quot.sound, Classical.choice]` only), verified via `lake comparator --config N11Gate2/comparator_n11.json --paranoid`. Global structural uniqueness of the $10$-point core (Theorem 1.2 of `paper_n11/main.tex`) and the $n = 11$ case of Erdős Problem #99 (Corollary 1.4) are not included in this Lean entry.
+The lower bound executes $2{,}759{,}420$ non-zero $60$-bit branch-and-bound, active-cone, and integer Farkas instructions packed into unbounded `Nat` literals across a prefix tree covering all canonical Grid B root regions by pure kernel reduction (`0` `native_decide`, standard axioms `[propext, Quot.sound, Classical.choice]` only), verified locally via `lake comparator --config N11Gate2/comparator_n11.json --paranoid`. Global structural uniqueness of the $10$-point core (Theorem 1.2 of `paper_n11/main.tex`), trivial core symmetry and continuum cardinality in Theorem 1.3, and the $n = 11$ case of Erdős Problem #99 (Corollary 1.4) are not included in this Lean entry.
