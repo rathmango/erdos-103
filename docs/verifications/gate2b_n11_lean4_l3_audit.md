@@ -9,7 +9,11 @@
   started 08:33 KST). I deliberately did not read the pipeline's own audit specification
   (`g2b_l3_final_audit_spec.md`), so that my conclusions stay independent of it.
 
-## 0. Verdict
+> **Turn 2 closure (2026-12-09, at commit `64b292aef672ba09a862d8d0aeefa05f37bb3ee7`): final verdict GO.**
+> I independently confirmed that conditions C1, C2 and C3 are closed. See §12. Sections 0–11 are kept unchanged
+> as the Turn 1 record, except for the C1 row in §1 and a new pin row in §9.
+
+## 0. Verdict (Turn 1 record; superseded by §12)
 
 **CONDITIONAL GO.**
 
@@ -60,7 +64,7 @@ Every hard threshold is met. The open items are about release readiness, not mat
 | lean4lean j1 | ≤ 45 min | **10.43 min**, 0.367 GiB | PASS |
 | con-leche j4 / con-ron j4 / con-ron j16 | (memory) | 4.0 min, 0.537 GiB / 6.55 min, 0.84 GiB / **1.451 GiB** ≤ 5.50 | PASS |
 | Comparator `--paranoid` (pre-edit challenge) | rc 0, "okay", ≤ 5.50 GiB | rc 0, `Your solution is okay!`, 6/6 kernels, **40.51 min**, **2.772 GiB** | PASS |
-| Comparator `--paranoid` (current challenge) | rc 0, "okay" | **running**; no receipt at 08:50 KST | **PENDING (C1)** |
+| Comparator `--paranoid` (current challenge) | rc 0, "okay", ≤ 5.50 GiB | Turn 2: rc 0, `Your solution is okay!`, 6/6 kernels, **41.15 min**, **2.79 GiB** (§12) | **PASS (C1 closed)** |
 | Frozen-release firewall | 0 bytes | **0 B** diff in `paper_n11/`, `proofs/n11_exact/`, `Challenge.lean`, `Solution.lean`, `Erdos103.lean`, `comparator.json`, `formalization.yaml`, `Erdos103/` | PASS |
 
 ## 2. Statement fidelity (`N11Gate2/N11FullChallenge.lean`)
@@ -363,7 +367,8 @@ Theorems plus definitions total 39,338, matching the receipt's `n_decls`.
 | `N11FullChallenge.lean` | `01b2fc6e713070d1` | 111 |
 | `N11FullSolution.lean` | `c68d53a6d78ee8d3` | — |
 | `comparator_n11.json` | `6accdb6c33ea31f1` | — |
-| `formalization_n11.yaml` | `09312657ca5b5e97` | — |
+| `formalization_n11.yaml` (Turn 1; since renamed) | `09312657ca5b5e97` | — |
+| `formalization.yaml` (Turn 2, at `64b292a`) | `a91cbf2b31671f57` | 234 |
 | `VM.lean` | `176662b0929e714a` | 1,310 |
 | `VMSoundnessBase.lean` | `6f622b4a2376f6c1` | 1,076 |
 | `VMSoundness.lean` | `6aa38de3114ce48e` | 1,042 |
@@ -412,3 +417,138 @@ revision. The single requested change fixes both. It overlaps with N-12 and C3 a
 
 The basename rule (C2) is a hard mechanical intake requirement. Under Palomar's materiality policy it is therefore
 recorded only as a private note, not as an editorial finding.
+
+## 12. Turn 2 closure (2026-12-09)
+
+**Scope and method.** Read-only, as in Turn 1: Python, git, grep and file inspection only; no `lake` command
+was run. The tree is commit `64b292aef672ba09a862d8d0aeefa05f37bb3ee7` on `research/n11-lean4-gate1`. Its only
+working-tree change is `docs/verifications/palomar_preflight_n11_mechanical.json`, which Stage A rewrote after
+the commit.
+
+### 12.1 C1: final six-kernel comparator — CLOSED
+
+Receipt: `docs/verifications/gate2b_n11_comparator_paranoid.json`.
+
+**Authenticity.** The receipt is byte-identical (sha256 `02707bd22be0c976`) to the pipeline's original output,
+`g2b_v2_final_comparator_paranoid.json`, written 09:14 KST. In Turn 1 I observed the process that produced it
+(PID 32000) directly. Its command line was:
+
+```
+lake comparator --paranoid --inadvisably-no-sandbox --config=N11Gate2/comparator_n11.json
+```
+
+**Result.**
+- `rc = 0` and `ok_msg = true`.
+- Wall time 2,468.8 s = **41.15 min**. Peak RSS 2,995,847,168 B = **2.79 GiB**, within the 5.50 GiB limit.
+- Every kernel accepted, in this order:
+
+| Kernel | Declarations reported |
+|---|---|
+| Lean paranoid | — |
+| lean4lean | 39,993 checked |
+| nanoda | — |
+| con-leche | 39,992 accepted (`--verified`) |
+| con-ron | 39,992 accepted (`--verified`) |
+| Lean default | — |
+
+- The run ends with `Your solution is okay!`, and `stderr` is empty.
+
+**The run covered the current challenge.**
+- Its only `sorry` warnings are at `N11FullChallenge.lean:93:15` and `106:15`, which are the current declaration
+  lines. The Turn 1 pre-edit run reported lines 19 and 28 instead.
+- The newest `.lean` modification time in `N11Gate2/` is 07:44:21. That is before the run started at 08:33, and no
+  `.lean` file was modified after the start.
+- All 15 Turn 1 sha256 pins in §9 still match, and so do the totals: 241 files, 55,403,170 B.
+- `git diff HEAD -- '*.lean'` is empty, and all 241 `N11Gate2` `.lean` files are tracked.
+- I re-ran my word-count parser: still exactly **2,759,420** words.
+
+**The solution has no warnings.** In this receipt, Lake replays the cached solution build (5,507 jobs) and prints
+no `⚠` line for any of its modules. Lake re-prints the warnings of replayed modules, as the challenge's replay shows.
+This independently supports the metadata's "zero warnings" claim for the 240-module solution closure.
+
+### 12.2 C2: metadata basename — CLOSED
+
+- `N11Gate2/formalization.yaml` exists: sha256 `a91cbf2b31671f57`, 234 lines, tracked at `64b292a`.
+- `N11Gate2/formalization_n11.yaml` is gone.
+- Apart from historical Turn 1 text in this report and in the Turn 1 review JSON, no reference to the old name
+  remains.
+- The PalomarSubmission basename rule (`verify_submission.py:1459`) is now satisfied.
+- The comparator path only has to end in `.json` (`verify_submission.py:1608`), so `N11Gate2/comparator_n11.json`
+  is acceptable.
+
+**Submission note (non-blocking).** The submission form must set two options explicitly:
+- `formalization_metadata_path = N11Gate2/formalization.yaml`. Without it, the default is the repository-root
+  `formalization.yaml`, which is the frozen v1.2.0 entry.
+- `comparator_config_path = N11Gate2/comparator_n11.json`. Palomar requires this field explicitly.
+
+**Metadata content re-checked against the sources.** Every Turn 1 note that touches the metadata is fixed:
+
+| Note | Fix in the metadata |
+|---|---|
+| N-2 | Points to `CoreAlgebra.lean` / `CoreData.lean` instead of the nonexistent `Witness11.lean`. |
+| N-3 | "240 sorry-free proof modules plus the Mathlib-only Challenge with 2 intentional statement sorrys". |
+| N-5 | "60-bit instruction words packed into unbounded Nat literals". |
+| N-6 | Mentions the `M1MathlibHeader` bridge by definitional equality. |
+| N-11 | Cites Corollary 1.4. |
+| N-12 | The six-kernel and benchmark runs are attributed to the development pipeline; the independent reviewer is credited with the soundness and receipt audit plus the local 7-pass review. |
+| N-13 | `README.md` gained an n = 11 section that accurately states both theorems, the scope exclusions and the comparator config. |
+
+The account now also names the lower-bound reduction (`GlobalBridge.lean`, `Lemma31.lean`).
+
+### 12.3 C3: commit, Stage A and firewall — CLOSED
+
+**Commit `64b292a`.**
+- It adds 102 files, deletes 96 and modifies 7.
+- It contains all of `N11Gate2/` (241 `.lean` files plus `comparator_n11.json` and `formalization.yaml`),
+  `lakefile.toml`, `README.md`, the cycle-30 debate log, and these reports:
+  - `gate2b_n11_comparator_paranoid.json`
+  - `gate2b_n11_lean4_unconditional.md`
+  - the Turn 1 version of this report
+  - the Turn 1 Stage B JSON
+  - the earlier mechanical JSON
+
+**Stage A** (`docs/verifications/palomar_preflight_n11_mechanical.json`, working-tree version).
+- Status `pass`, checked at 2026-12-09T00:16:32Z.
+- Source: commit `64b292aef672ba09a862d8d0aeefa05f37bb3ee7`, `dirty: false`.
+- Formalization path `N11Gate2/formalization.yaml`, `valid: true`.
+- The sha256 values recorded for the challenge (`01b2fc6e`), solution (`c68d53a6`), comparator (`6accdb6c`),
+  metadata (`a91cbf2b`) and lakefile (`59a1f09f`) all match the committed files.
+- Repository hygiene: 631 files, 0 compiled artefacts, 0 LFS files.
+- Lean sources: 302 files checked, 0 issues.
+- Its comparator leg ran the Lean default kernel only (`--inadvisably-no-sandbox`): rc 0, `Your solution is
+  okay!`.
+- Axiom audit: both targets use exactly {propext, Classical.choice, Quot.sound}.
+- Its only warning concerns the disabled sandbox on macOS.
+
+**Frozen firewall.** The diff is **0 B** both for `e1b531b..64b292a` and for `HEAD..worktree`. It was measured over
+`paper_n11/`, `proofs/n11_exact/`, `Challenge.lean`, `Solution.lean`, `Erdos103.lean`, `comparator.json`,
+`formalization.yaml` and `Erdos103/`. The only other entry is an ignored, untracked `proofs/n11_exact/.DS_Store`,
+which is never published.
+
+**Summary document.** I cross-checked `docs/verifications/gate2b_n11_lean4_unconditional.md` against the receipts.
+All thresholds and measurements it states match the receipts. For example, con-ron at j16 took 2.01 min with
+1.451 GiB RSS, and the challenge's widest line is 102 characters. The only exception is the Gate 2A VM-speedup
+factors, which I did not audit and which no metadata claim depends on.
+
+### 12.4 Final verdict
+
+**GO.** All hard thresholds pass, the six-kernel paranoid comparator accepts the exact committed sources, and
+C1–C3 are closed.
+
+**Remaining non-blocking notes:**
+- **N-4:** three prefix cell files still carry a wrong "W_max <= 700" docstring: `G2C0Prefix` (769),
+  `G2C4Prefix` (786) and `G2C8Prefix` (1,135). This is cosmetic, inside solution modules; fixing it would mean
+  touching `.lean` files and re-running the comparator, so leaving it is reasonable.
+- **N-7:** the challenge module is still titled "Continuum Multiplicity".
+- **N-8, N-9, N-10, N-14:** informational, unchanged.
+- **New:**
+  - `docs/verifications/palomar_preflight_n11_mechanical.json` was rewritten after `64b292a`, and so were this
+    report and the Stage B JSON in Turn 2. Commit them in a docs-only follow-up so that the pinned copies match
+    the final verdict.
+  - Two wording points: the metadata's "verbatim" match to formal-conjectures is qualified precisely only in
+    `related_formalizations` ("up to the Plane/R^2 abbreviation and namespace"), and `README.md` says "strictly
+    sorry-free" before mentioning the challenge. Both are non-material.
+
+**Stage B Turn 2 re-review:** `docs/verifications/palomar_preflight_n11_review.json` → outcome **neutral**.
+The Turn 1 metadata finding is resolved, and no new finding is material. The validator result is recorded in the
+Orca completion message.

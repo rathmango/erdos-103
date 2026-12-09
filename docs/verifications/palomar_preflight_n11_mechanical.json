@@ -1,6 +1,6 @@
 {
   "schema": "palomar-local-preflight-v1",
-  "checked_at": "2026-12-08T22:48:59Z",
+  "checked_at": "2026-12-09T00:16:32Z",
   "status": "pass",
   "upstream_pins": {
     "PalomarPolicy": "4edd8c6c26840049501177ee876baa45d4cb998b",
@@ -10,14 +10,14 @@
   "source": {
     "repo_root": "/Users/mingyu/erdos-103",
     "project_path": "",
-    "commit": "e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8",
+    "commit": "64b292aef672ba09a862d8d0aeefa05f37bb3ee7",
     "branch": "research/n11-lean4-gate1",
-    "dirty": true
+    "dirty": false
   },
   "checks": {
     "repository_hygiene": {
-      "files_scanned": 626,
-      "total_bytes": 111902228,
+      "files_scanned": 631,
+      "total_bytes": 111971689,
       "compiled_artifacts": [],
       "lfs_files": [],
       "submodule_errors": []
@@ -61,7 +61,6 @@
   },
   "errors": [],
   "warnings": [
-    "Working tree has uncommitted changes; official Palomar verifies an immutable 40-char Git commit.",
     "Ran `lake comparator` with `--inadvisably-no-sandbox` on macOS (bwrap requires Linux namespaces); all kernels still checked the exported proof, and official Palomar Linux CI adds bwrap isolation."
   ],
   "lean_toolchain": "leanprover/lean4:v4.36.0",
@@ -117,8 +116,8 @@
     "local_check": "match"
   },
   "formalization": {
-    "path": "N11Gate2/formalization_n11.yaml",
-    "sha256": "09312657ca5b5e9748ddc1e5909e1f2ce6bd238f3ba462ca223c0cf560d13786",
+    "path": "N11Gate2/formalization.yaml",
+    "sha256": "a91cbf2b31671f57204002b1cb1c1a22b36ce99557b91ef5d0b44ef8e9aeb1f2",
     "valid": true,
     "project_name": "Exact minimum diameter and infinite multiplicity for Erdős Problem #103 at n = 11",
     "declared_license": "Apache-2.0",
@@ -152,7 +151,7 @@
           "relationship": "formalizes",
           "identifier": "doi:10.5281/zenodo.24939551",
           "location": "paper_n11/main.tex",
-          "note": "Companion manuscript (archived at Zenodo DOI 10.5281/zenodo.24939551, software archive DOI 10.5281/zenodo.24942153). This Lean 4 entry formalizes the exact minimum diameter D(11) = sqrt(z_11^*) and infinite multiplicity h(11) = top unconditionally; global uniqueness of the 10-point core (Theorem 1.2 of the manuscript) and the n = 11 Erdős #99 corollary are deferred out of scope for this entry.",
+          "note": "Companion manuscript (archived at Zenodo DOI 10.5281/zenodo.24939551, software archive DOI 10.5281/zenodo.24942153). This Lean 4 entry formalizes the exact minimum diameter D(11) = sqrt(z_11^*) (Theorem 1.1) and infinite multiplicity h(11) = top (Theorem 1.3) unconditionally; global uniqueness of the 10-point core (Theorem 1.2 of the manuscript) and the n = 11 Erdős #99 corollary (Corollary 1.4) are deferred out of scope for this entry.",
           "type": "paper"
         },
         {

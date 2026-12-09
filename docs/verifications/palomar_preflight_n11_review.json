@@ -1,6 +1,6 @@
 {
-  "outcome": "revision_required",
-  "summary": "Both compared theorems faithfully state the exact minimum diameter at n = 11 and the infinitude of pairwise non-congruent minimisers over the canonical Erdős Problem #103 definitions in a Mathlib-only Challenge, and classification, definitions, literature context and the proof account raise no material issue. Revision is required for one correctable metadata issue: the review metadata misattributes the six-kernel runs to the independent reviewer and points to verification reports that are not yet at a committed revision.",
+  "outcome": "neutral",
+  "summary": "Both compared theorems faithfully state the exact minimum diameter at n = 11 and the infinitude of pairwise non-congruent minimisers over the canonical Erdős Problem #103 definitions in a Mathlib-only Challenge. Classification, metadata and provenance, definitions, literature context and the proof account raise no blocking problem; the earlier review-metadata issue is resolved at the pinned commit.",
   "scores": {
     "statement_alignment": 5,
     "definition_fidelity": 5,
@@ -8,12 +8,8 @@
     "literature": 4,
     "clarity": 4
   },
-  "warnings": [
-    "The review metadata misstates the basis of checking and points to evidence that cannot yet be resolved. `review.reviewers` credits the independent reviewer with the \"six-kernel benchmark\", but the six-kernel `lake comparator --paranoid` runs were executed by the development pipeline; the independent reviewer audited their receipts and did not run them. `review.notes` says the independent audit and local review are \"archived in docs/verifications/\", but those reports, and any record of the six-kernel acceptance asserted in `status.scope` and `automation.methods[0].tool_setup`, are not present at any committed revision (the whole N11Gate2 entry is untracked at the recorded commit, and the local mechanical report records a single default-kernel Comparator run). A reader therefore cannot verify the stated review level or the six-kernel claim from the pinned repository. Correction: restate the reviewer entry as the actual level and basis of checking (an independent soundness audit of the pipeline's kernel receipts plus a local pre-flight editorial review, with no external human peer review), and commit the cited docs/verifications reports, including the six-kernel `lake comparator --paranoid` receipt for the submitted Challenge, at the submitted revision."
-  ],
-  "requested_changes": [
-    "In the n = 11 metadata, restate `review.reviewers` and `review.notes` to give the actual level and basis of checking (the independent reviewer audited, but did not run, the six-kernel Comparator receipts), and commit the cited docs/verifications reports, including the six-kernel `lake comparator --paranoid` receipt for the submitted Challenge, at the submitted revision so that every review pointer resolves."
-  ],
+  "warnings": [],
+  "requested_changes": [],
   "checks": [
     {
       "step": "classification",
@@ -29,7 +25,7 @@
         "challenge_source",
         "mechanical_report",
         "policy:taxonomies/classification-guide.md",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/formalization_n11.yaml"
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/formalization.yaml"
       ],
       "declarations_checked": [],
       "codes_checked": [
@@ -42,28 +38,22 @@
       "internal_notes": [
         {
           "evidence": "arxiv:math.MG, arxiv:math.CO",
-          "message": "math.MG is the natural primary area (extremal metric geometry of planar point sets); math.CO is plausible for the combinatorial branch-and-bound over Grid B cells and contact-graph structure."
+          "message": "math.MG is the natural primary area (extremal metric geometry of planar point sets); math.CO is plausible for the combinatorial branch-and-bound over Grid B cells."
         },
         {
           "evidence": "msc2020:52C15, 52C10, 52A40",
-          "message": "52C15 (packing/covering in two dimensions) matches unit separation; 52C10 (Erdős problems in discrete geometry) is exact; 52A40 (extremum problems) matches minimising the diameter. None is off-topic."
+          "message": "52C15 (packing/covering in the plane) matches unit separation; 52C10 (Erdős problems in discrete geometry) is exact; 52A40 (extremum problems) matches diameter minimisation. None is off-topic."
         }
       ]
     },
     {
       "step": "metadata",
-      "outcome": "warning",
-      "summary": "Scope, sources, licence, authorship and automation are accurately stated, but the review metadata misattributes the six-kernel runs and points to verification reports that are not yet at a committed revision.",
-      "findings": [
-        {
-          "severity": "warning",
-          "message": "The review metadata misstates the basis of checking and points to evidence that cannot yet be resolved. `review.reviewers` credits the independent reviewer with the \"six-kernel benchmark\", but the six-kernel `lake comparator --paranoid` runs were executed by the development pipeline; the independent reviewer audited their receipts and did not run them. `review.notes` says the independent audit and local review are \"archived in docs/verifications/\", but those reports, and any record of the six-kernel acceptance asserted in `status.scope` and `automation.methods[0].tool_setup`, are not present at any committed revision (the whole N11Gate2 entry is untracked at the recorded commit, and the local mechanical report records a single default-kernel Comparator run). A reader therefore cannot verify the stated review level or the six-kernel claim from the pinned repository. Correction: restate the reviewer entry as the actual level and basis of checking (an independent soundness audit of the pipeline's kernel receipts plus a local pre-flight editorial review, with no external human peer review), and commit the cited docs/verifications reports, including the six-kernel `lake comparator --paranoid` receipt for the submitted Challenge, at the submitted revision.",
-          "evidence": "N11Gate2/formalization_n11.yaml review.reviewers and review.notes (lines 211-218), status.scope (lines 148-157), automation.methods[0].tool_setup (lines 190-194); git status at e1b531b; mechanical report checks.lean_execution.lake_comparator."
-        }
-      ],
+      "outcome": "neutral",
+      "summary": "Scope, sources, licence, human authorship, automation and the level and basis of review are accurately stated, and every referenced verification record resolves at the pinned commit.",
+      "findings": [],
       "scores": {
         "clarity": 4,
-        "provenance": 4
+        "provenance": 5
       },
       "trust_level": null,
       "sources_checked": [
@@ -71,42 +61,49 @@
         "challenge_source",
         "project_readme",
         "mechanical_report",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/formalization_n11.yaml",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:README.md",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:paper_n11/main.tex",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:docs/verifications/palomar_preflight_n11_mechanical.json",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:docs/verifications/gate2a2_n11_lean4_remediation.md"
+        "previous_findings",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/formalization.yaml",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:README.md",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:paper_n11/main.tex",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:docs/verifications/gate2b_n11_comparator_paranoid.json",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:docs/verifications/gate2b_n11_lean4_unconditional.md",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:docs/verifications/gate2b_n11_lean4_l3_audit.md",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:docs/verifications/palomar_preflight_n11_review.json"
       ],
       "declarations_checked": [],
       "codes_checked": [],
       "internal_notes": [
         {
+          "evidence": "previous_findings: review metadata basis (Turn 1)",
+          "message": "Resolved. formalization.yaml lines 223-234 attribute the six-kernel comparator and benchmark runs to the development pipeline and credit the independent reviewer with the soundness and receipt audit plus the local pre-flight review; every cited docs/verifications file exists at 64b292a."
+        },
+        {
+          "evidence": "status.scope lines 152-164; docs/verifications/gate2b_n11_comparator_paranoid.json",
+          "message": "The six-kernel claim resolves to a committed receipt: rc 0, 'Your solution is okay!', acceptance by Lean paranoid, lean4lean, nanoda, con-leche, con-ron and Lean default; sorry warnings at Challenge lines 93 and 106 tie it to the submitted Challenge. The receipt is byte-identical to the pipeline's original output."
+        },
+        {
           "evidence": "project.authors, project.responsible_maintainers",
-          "message": "Both identity fields name a single human; no AI system appears there. AI involvement is disclosed in automation.methods (four named models) with a pointer to AGENTS.md and docs/RESEARCH_PROTOCOL.md."
+          "message": "Both identity fields name a single human; AI involvement is disclosed in automation.methods with a pointer to the workflow documents."
         },
         {
-          "evidence": "mechanical_report.formalization.path = N11Gate2/formalization_n11.yaml",
-          "message": "PalomarSubmission scripts/verify_submission.py:1459 (pin 351a8fde) requires the metadata basename formalization.yaml; the local Stage A checker does not enforce it. This is a hard mechanical intake requirement owned by validation, so it is not an editorial finding, but the file must be renamed (e.g. N11Gate2/formalization.yaml) before submission."
+          "evidence": "mechanical_report.formalization.path",
+          "message": "The metadata now uses the required basename N11Gate2/formalization.yaml (valid: true, sha256 a91cbf2b matching the committed file). Submission must pass this path and N11Gate2/comparator_n11.json explicitly; this is intake configuration, not an editorial matter."
         },
         {
-          "evidence": "mechanical_report.source.dirty = true",
-          "message": "The entire n = 11 entry is untracked at e1b531b. All sources were inspected in the working tree and pinned by sha256: challenge 01b2fc6e, solution c68d53a6, comparator 6accdb6c, metadata 09312657 (all match the mechanical report)."
+          "evidence": "project.description line 15, fidelity.divergences lines 206-207 vs related_formalizations lines 145-149",
+          "message": "'verbatim' for the formal-conjectures match is qualified precisely only in related_formalizations ('up to the Plane/R^2 abbreviation and namespace'); the structured field discloses the exact difference, so this is a non-material wording tension."
         },
         {
-          "evidence": "fidelity.divergences, project.description, status.scope",
-          "message": "Non-material wording inaccuracies: the pointer N11Gate2/Witness11.lean does not exist (the witness is in CoreAlgebra.lean and CoreData.lean); '64-bit virtual machine' should be 60-bit instruction words in unbounded Nat literals; '241 sorry-free modules' counts the Challenge, whose two intentional sorrys status.scope already discloses; 'Corollary 1.3' is Corollary 1.4 under the manuscript's shared per-section counter."
+          "evidence": "README.md n = 11 section",
+          "message": "Accurately states both theorems, the comparator config and the scope exclusions; 'strictly sorry-free' precedes the parenthetical naming the Challenge, whose two intentional sorrys the metadata discloses. Non-material."
         },
         {
-          "evidence": "README.md",
-          "message": "The README is project-level and describes the earlier v1.2.0 entry; under the project-level rule this is not an overclaim about the selected configuration."
+          "evidence": "review.notes",
+          "message": "gate2b_n11_lean4_unconditional.md is a summary of the per-kernel benchmark receipts rather than raw receipts; its numbers match the pipeline receipts I inspected. Non-material."
         },
         {
-          "evidence": "related_formalizations",
-          "message": "PALOMAR-2026-11-30-000030 is described accurately as an independent n <= 8 entry; the formal-conjectures 'adapts' relationship and its namespace/abbreviation caveat are accurate."
-        },
-        {
-          "evidence": "status.scope exclusions",
-          "message": "Exclusions (h(n) -> infinity, n = 10 optimality, global uniqueness Theorem 1.2, Erdős #99 corollary) are explicit and match the compared statements."
+          "evidence": "mechanical_report.source",
+          "message": "Stage A ran at clean commit 64b292a (dirty: false). The mechanical JSON and the Turn 2 reports were rewritten after that commit and should be committed in a docs-only follow-up."
         }
       ]
     },
@@ -126,11 +123,14 @@
         "lean_toolchain",
         "mechanical_report",
         "formalization_metadata",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/N11FullChallenge.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/comparator_n11.json",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:lakefile.toml",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:lean-toolchain",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:paper_n11/main.tex"
+        "project_readme",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/N11FullChallenge.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/comparator_n11.json",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:lakefile.toml",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:lean-toolchain",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/formalization.yaml",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:README.md",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:paper_n11/main.tex"
       ],
       "declarations_checked": [
         "N11Gate2.erdos103_minDiam_11",
@@ -140,15 +140,15 @@
       "internal_notes": [
         {
           "evidence": "N11FullChallenge.lean:93-100",
-          "message": "erdos103_minDiam_11 asserts existence, uniqueness on [8, infinity), the 17-digit bracket, and Erdos103.minDiam 11 = Real.sqrt z, matching manuscript Theorem 1.1. Independent computation: z* = 8.222295311686450687..., p(8) = -797, p increasing on [8, infinity); sqrt(z*) = 2.867454500369003359... agrees with the description."
+          "message": "erdos103_minDiam_11 asserts existence, uniqueness on [8, infinity), the 17-digit bracket and Erdos103.minDiam 11 = Real.sqrt z, matching manuscript Theorem 1.1. Independent computation: z* = 8.222295311686450687..., p(8) = -797, p increasing on [8, infinity); sqrt(z*) = 2.867454500369003359..."
         },
         {
           "evidence": "N11FullChallenge.lean:106-107",
-          "message": "erdos103_h_11 : Erdos103.h 11 = top matches manuscript Theorem 1.3 (infinitely many non-congruent minimisers). The proof route (segment + sqSum) differs from the manuscript (disk + contact graph), which fidelity.divergences discloses."
+          "message": "erdos103_h_11 : Erdos103.h 11 = top matches manuscript Theorem 1.3; the different Lean route (segment plus sqSum) is disclosed in fidelity.divergences."
         },
         {
-          "evidence": "comparator_n11.json",
-          "message": "Theorem order matches; definition_names is empty; permitted axioms are exactly propext, Quot.sound, Classical.choice. The lakefile declares the N11Gate2 library; toolchain v4.36.0."
+          "evidence": "comparator_n11.json; mechanical_report.comparator",
+          "message": "Theorem order matches the declarations listed here; definition_names is empty; permitted axioms are the three standard axioms; the mechanical axiom audit records exactly those for both targets."
         }
       ]
     },
@@ -167,9 +167,10 @@
         "comparator_config",
         "formalization_metadata",
         "mechanical_report",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/N11FullChallenge.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:Challenge.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:Erdos103/Defs.lean"
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/N11FullChallenge.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:Challenge.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:Erdos103/Defs.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/M1MathlibHeader.lean"
       ],
       "declarations_checked": [
         "N11Gate2.erdos103_minDiam_11",
@@ -179,23 +180,23 @@
       "internal_notes": [
         {
           "evidence": "N11FullChallenge.lean:48-81 vs Challenge.lean, Erdos103/Defs.lean",
-          "message": "The eight core definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h, diamImage, minDiam) are byte-identical, 1,762 bytes including docstrings."
+          "message": "The eight core definitions are byte-identical (1,762 bytes including docstrings) to the frozen release definitions."
         },
         {
           "evidence": "minDiam = sInf diamImage",
-          "message": "diamImage 11 is nonempty (explicit witness) and bounded below by 0, so sInf is not the junk value of an empty or unbounded set; every 11-point unit-separated set has finite diameter at least 1."
+          "message": "diamImage 11 is nonempty (explicit witness) and bounded below by 0, so sInf is not a junk value; every 11-point unit-separated set has finite diameter at least 1."
         },
         {
           "evidence": "h = iSup over finite pairwise non-congruent minimiser families",
-          "message": "The index is nonempty (the empty family qualifies), so top means families of every finite size exist; it is not a junk supremum."
+          "message": "The index is nonempty (the empty family qualifies), so top means families of every finite size exist."
         },
         {
           "evidence": "Real.sqrt z",
-          "message": "z >= 8 > 0 so Real.sqrt is not truncated."
+          "message": "z >= 8 > 0, so Real.sqrt is not truncated."
         },
         {
-          "evidence": "direct_imports",
-          "message": "Eight Mathlib-only public imports; no project imports, so trust is high."
+          "evidence": "M1MathlibHeader.lean",
+          "message": "Internal helper definitions bridge to Erdos103.* by definitional equality, now disclosed in fidelity.divergences; the comparator checks the final statements against the Mathlib-only Challenge."
         }
       ]
     },
@@ -214,9 +215,9 @@
         "challenge_source",
         "comparator_config",
         "project_readme",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/formalization_n11.yaml",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:paper_n11/main.tex",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:paper_n11/references.bib",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/formalization.yaml",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:paper_n11/main.tex",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:paper_n11/references.bib",
         "web-search: exact minimum diameter of 11 unit-separated planar points",
         "web-search: Bateman-Erdős minimum diameter n = 7, Bezdek-Fodor n = 8, Audet et al. 2010 survey"
       ],
@@ -232,11 +233,11 @@
         },
         {
           "evidence": "sources: Huang n = 9 preprint",
-          "message": "The hexagonmath.org source for n = 9 could not be resolved by the reviewer; that is a reviewer-side access limitation, not an author-facing defect."
+          "message": "The hexagonmath.org source could not be resolved by the reviewer; reviewer-side access limitation, not an author-facing defect."
         },
         {
           "evidence": "related_formalizations",
-          "message": "Another registry entry by the same project (PALOMAR-2026-12-04-000005) is not listed; it contains no n = 11 compared theorem, so the omission is not material. arXiv:2611.03088 surfaced in search but concerns an unrelated problem."
+          "message": "A second registry entry from the same repository (PALOMAR-2026-12-04-000005) is not listed; it contains no n = 11 compared theorem, so the omission is not material."
         },
         {
           "evidence": "notability",
@@ -247,29 +248,32 @@
     {
       "step": "proof_account",
       "outcome": "neutral",
-      "summary": "The informal proof account in the metadata matches the Solution's architecture: an algebraic ten-point core with a movable eleventh point for the upper bound and multiplicity, and a kernel-checked branch-and-bound certificate for the lower bound.",
+      "summary": "The informal proof account in the metadata and README matches the Solution's architecture, including the compactness reduction, local-frame refutation and kernel-checked branch-and-bound certificate for the lower bound.",
       "findings": [],
       "scores": {
-        "proof_alignment": 4
+        "proof_alignment": 5
       },
       "trust_level": null,
       "sources_checked": [
         "solution_source",
         "formalization_metadata",
+        "project_readme",
         "mechanical_report",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/N11FullSolution.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/Multiplicity11.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/N11Root.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/GlobalBridge.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/GridBBridge.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/GridBData.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/VM.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/VMSoundness.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/VMSoundnessBase.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/CoreAlgebra.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/CoreData.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/Lemma31.lean",
-        "rathmango/erdos-103@e1b531b493c3e3e9c731cfa3cb8563ec1b7cddd8+worktree:N11Gate2/M1MathlibHeader.lean"
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/formalization.yaml",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:README.md",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/N11FullSolution.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/Multiplicity11.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/N11Root.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/GlobalBridge.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/GridBBridge.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/GridBData.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/VM.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/VMSoundness.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/VMSoundnessBase.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/CoreAlgebra.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/CoreData.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/Lemma31.lean",
+        "rathmango/erdos-103@64b292aef672ba09a862d8d0aeefa05f37bb3ee7:N11Gate2/M1MathlibHeader.lean"
       ],
       "declarations_checked": [
         "N11Gate2.erdos103_minDiam_11",
@@ -283,23 +287,15 @@
         },
         {
           "evidence": "upper bound and multiplicity",
-          "message": "CoreAlgebra.minDiam_11_le_D11 (Eisenstein coordinates over Q(z)[sqrt 3]); Multiplicity11 uses x = 451103/10^6, y in [950717, 995717]/10^6 with strict monotonicity of sqSum, as the account says."
+          "message": "CoreAlgebra.minDiam_11_le_D11 over Q(z)[sqrt 3]; Multiplicity11 uses x = 451103/10^6, y in [950717, 995717]/10^6 with strict monotonicity of sqSum, as the metadata and README state."
         },
         {
           "evidence": "lower bound",
-          "message": "N11Root stitches 28 Grid B root cells (5 active, 5 mirror, 10 upper-bound, 8 count-bound pruned); GridBBridge.admissible11_refuted_of_prefixCovered and the VM soundness chain discharge them; 2,759,420 non-zero instruction words were independently re-counted."
-        },
-        {
-          "evidence": "omitted steps",
-          "message": "The account does not mention the compactness/minimiser reduction (GlobalBridge) or local-frame refutation (Lemma31.localFramesRefuted_of_strict_sStar); both are in the pinned manuscript and are ordinary implementation omissions, not concealed assumptions."
-        },
-        {
-          "evidence": "wording",
-          "message": "'64-bit virtual machine' is loose (60-bit words in unbounded Nat); the Witness11.lean pointer is stale. Neither misstates the argument."
+          "message": "GlobalBridge (compactness and (diam, diamCount)-minimiser), Lemma31.localFramesRefuted_of_strict_sStar, and the VM soundness chain with N11Root stitching 28 Grid B root cells (5 active, 5 mirror, 10 upper-bound, 8 count-bound); 2,759,420 non-zero 60-bit words independently re-counted. The account names each component correctly."
         },
         {
           "evidence": "mechanical report",
-          "message": "The mechanical report records one accepted default-kernel Comparator run for this configuration; this check asserts no other kernel acceptance."
+          "message": "The mechanical report records an accepted Lean default-kernel Comparator run and the axiom audit; this check asserts no other kernel acceptance on its own authority."
         }
       ]
     }
