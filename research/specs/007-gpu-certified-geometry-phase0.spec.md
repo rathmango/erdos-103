@@ -1,10 +1,10 @@
 # Spec 007: Phase 0 Discriminating Triage, Like-for-Like CPU vs. GPU Benchmarks & Exact Proof Contracts for `research/103-gpu`
 
-- **Version:** `v5` (remediates the final 3 items `B3`/`B5`/`B6` from `research/audits/012-gpu-track-human-gate-l3-closure-audit.md` prior to any Phase 0 execution; `0` Colab CUs spent; `0` evaluation data touched)
-- **Date (UTC):** `2026-12-09T06:51Z`
+- **Version:** `v6` (remediates the final 2 runtime items `B5`/`B6` from `research/audits/013-gpu-track-human-gate-l3-signoff.md` — keeping all closed `B1`–`B4` & `O1`–`O3` gate, benchmark, and proof sections unchanged — prior to any Phase 0 execution; `0` Colab CUs spent; `0` evaluation data touched)
+- **Date (UTC):** `2026-12-09T07:12Z`
 - **Branch / Base Commit:** `research/103-gpu` (branched from verified `n = 11` Lean 4 commit `3c3a4b94cd99eba5737a862827f6433df85dcbf2`; zero edits to frozen `n = 11` artifacts)
 - **Regime (`I5.a`):** Hybrid — **Deductive** (exact integer/rational computer-assisted global optimality & multiplicity proofs; conditional Tier-2 Lean 4 formalization) with **Empirical** Phase 0 hardware/tree-complexity triage & primal discovery (`domains-math.md`, `I4.a`, `I5.b`, `I5.c`).
-- **Pre-Execution Governance:** Strictly **0 Google Colab Compute Units (CUs)** consumed before First Human Gate approval of this committed & sealed `v5` spec, its hardened Colab starter package (`v5`), and a fresh strictly path-scoped unexposed `L3` `xhigh` final verification (`research/audits/013-gpu-track-human-gate-l3-signoff.md`, superseding `009`–`012` per `I7.b`).
+- **Pre-Execution Governance:** Strictly **0 Google Colab Compute Units (CUs)** consumed before First Human Gate approval of this committed & sealed `v6` spec, its hardened Colab starter package (`v6`), and a fresh strictly path-scoped unexposed `L3` `xhigh` final signoff (`research/audits/014-gpu-track-human-gate-l3-final-signoff.md`, superseding `009`–`013` per `I7.b`).
 - **Preceding Abduction & Charter:** `research/debates/008-gpu-certified-geometry-abduction.md` (`assay I3`), `research/decisions/013-gpu-track-human-gate-charter.md`.
 
 ---
@@ -22,14 +22,14 @@ Before committing substantial GPU credits or locking onto a single problem size 
 
 ## 2. Sealed Inputs, Exact Proof Contracts & Firewall (`I4.a`, `I5.b`, `I5.c`)
 
-### 2.1. Sealed Pre-Registration Inputs (`research/seals/007-gpu-certified-geometry-phase0-v5.seal.json`, append-only superseding `v2`/`v3`/`v4` seals)
+### 2.1. Sealed Pre-Registration Inputs (`research/seals/007-gpu-certified-geometry-phase0-v6.seal.json`, append-only superseding `v2`/`v3`/`v4`/`v5` seals)
 Committed & git-anchored (`anchor: COMMITTED`, `git_dirty: false`, `sealed_at_utc >= spec_date_utc`) BEFORE any Phase 0 execution:
-1. `research/specs/007-gpu-certified-geometry-phase0.spec.md` (this file, `v5`)
+1. `research/specs/007-gpu-certified-geometry-phase0.spec.md` (this file, `v6`)
 2. `research/oracle.md` (oracle & exposure snapshot)
 3. `gpu_certified/docs/01_literature_and_reusability_survey.md`
 4. `gpu_certified/docs/02_human_gate_design_and_benchmarks.md`
-5. `gpu_certified/colab/benchmark0_colab_probe.py` (`schema v5`)
-6. `gpu_certified/colab/phase0_colab_starter.ipynb` (`v5`)
+5. `gpu_certified/colab/benchmark0_colab_probe.py` (`schema v6`)
+6. `gpu_certified/colab/phase0_colab_starter.ipynb` (`v6`)
 7. `gpu_certified/README.md`
 8. `proofs/n11_exact/n11_verification_receipt.json` (read-only calibration anchor for `Benchmark 1`)
 
@@ -214,4 +214,4 @@ Evaluated **per size `n ∈ {10..22}`** against a locked certified threshold $U_
 1. **Primary `L3` Verifier:** `claude:opus-xhigh` (`.assay.local.toml` `verifier`).
 2. **Authorized `L3` Fallback (`assay I2.c`):** Step down to `.assay.local.toml` `fallback_verifier_1` (`codex:gpt-6.2-sol-xhigh`, distinct model family from Gemini Proposer/Abductor, fresh ephemeral zero-history session, full `xhigh` reasoning effort) **iff** the primary verifier experiences **confirmed quota exhaustion OR authentication/service outage** (e.g., `claude auth status` returning `loggedIn: false`), recorded transparently with primary evidence in the audit header and claim ledger. Never downgrade below `xhigh`, never pull an `I3` participant into `L3`, and never skip silently.
 3. **Strict Path-Scoped Firewall:** The `L3` Verifier MUST remain `100%` unexposed to `research/debates/*`, `research/decisions/*`, and `experiments/results/cycle19_witnesses_and_coords.json.gz`, using **strictly path-scoped** Git and lint commands (repository-wide `assay lint --strict-repo` is run and logged separately by the firewall-authorized maintainer).
-4. **Pre-Gate Closure Chain (`assay I7.b`):** Audits `009`–`012` (`BLOCK / FAIL [V]`) remain archived verbatim; this `v5` spec, hardened `v5` Colab starter, and clean append-only committed seal must pass a fresh strictly path-scoped unexposed `L3` Signoff Audit (`research/audits/013-gpu-track-human-gate-l3-signoff.md`) before First Human Gate approval.
+4. **Pre-Gate Closure Chain (`assay I7.b`):** Audits `009`–`013` (`BLOCK / FAIL [V]`; `013` closed `B1`–`B4`, `O1`–`O3`) remain archived verbatim; this `v6` spec, hardened `v6` Colab starter, and clean append-only committed seal must pass a fresh strictly path-scoped unexposed `L3` Final Signoff Audit (`research/audits/014-gpu-track-human-gate-l3-final-signoff.md`) before First Human Gate approval.
