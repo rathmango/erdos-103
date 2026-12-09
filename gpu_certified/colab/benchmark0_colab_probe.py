@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v3 (remediates L3 Audits 009-010 Blockers 5-6)
+Schema: project103.gpu_certified.benchmark0.v4 (remediates L3 Audits 009-011 Blockers 5-6)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -38,15 +38,17 @@ from pathlib import Path
 import platform
 import random
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v3"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v3"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v3"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v4"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v4"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v4"
+BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v1"
 
 U = 1 << 25  # 33,554,432 (Huang / Grid B integer scale)
 U2 = U * U
@@ -183,7 +185,7 @@ def atomic_write_json(path: Path, obj: Any) -> str:
 
 
 class BudgetGuard:
-    """Hard cumulative wall-clock and CU stop enforced across telemetry, compute, and writes."""
+    """Hard cumulative wall-clock and CU stop enforced via startup ledger, checks, and POSIX timer."""
 
     def __init__(
         self,
@@ -198,11 +200,44 @@ class BudgetGuard:
         self.cu_per_hour = cu_per_hour
         self.prior_wall_sec = 0.0
         self.prior_cu = 0.0
+        self._timer_armed = False
+        self._prev_handler: Any = None
 
-    def add_prior_usage(self, prior_wall_sec: float, prior_cu: float) -> None:
-        self.prior_wall_sec = max(self.prior_wall_sec, prior_wall_sec)
-        self.prior_cu = max(self.prior_cu, prior_cu)
-        self.check("prior_usage_load")
+    def load_prior_usage(self, prior_wall_sec: float, prior_cu: float) -> None:
+        self.prior_wall_sec = max(self.prior_wall_sec, float(prior_wall_sec))
+        self.prior_cu = max(self.prior_cu, float(prior_cu))
+        self.check("startup_prior_budget")
+
+    def arm_os_timer(self) -> None:
+        """Arm POSIX ITIMER_REAL so even slow imports/replays/writes are preempted promptly."""
+        if not hasattr(signal, "SIGALRM") or not hasattr(signal, "setitimer"):
+            return
+        limit_sec: float | None = None
+        if self.max_wall_sec is not None:
+            limit_sec = self.max_wall_sec - self.cumulative_wall_sec()
+        if self.max_cu is not None and self.cu_per_hour is not None and self.cu_per_hour > 0.0:
+            cu_sec = ((self.max_cu - (self.cumulative_cu() or 0.0)) / self.cu_per_hour) * 3600.0
+            limit_sec = cu_sec if limit_sec is None else min(limit_sec, cu_sec)
+        if limit_sec is None:
+            return
+        if limit_sec <= 0.0:
+            raise BudgetExceededError("Cumulative budget cap already exhausted before new work")
+
+        def _on_alarm(_signum: int, _frame: Any) -> None:
+            raise BudgetExceededError(
+                f"OS deadline timer expired (cumulative_wall={self.cumulative_wall_sec():.3f}s)"
+            )
+
+        self._prev_handler = signal.signal(signal.SIGALRM, _on_alarm)
+        signal.setitimer(signal.ITIMER_REAL, max(0.001, limit_sec))
+        self._timer_armed = True
+
+    def disarm_os_timer(self) -> None:
+        if self._timer_armed and hasattr(signal, "setitimer"):
+            signal.setitimer(signal.ITIMER_REAL, 0.0)
+            if self._prev_handler is not None:
+                signal.signal(signal.SIGALRM, self._prev_handler)
+            self._timer_armed = False
 
     def cumulative_wall_sec(self) -> float:
         return self.prior_wall_sec + (time.perf_counter() - self.t_start)
@@ -238,6 +273,73 @@ class BudgetGuard:
                 raise BudgetExceededError(
                     f"Cumulative CU cap exceeded at {stage}: {used_cu:.6f} CU > {self.max_cu:.6f} CU"
                 )
+
+
+def load_startup_budget_ledger(
+    ckpt_dir: Path, shard_ckpt_path: Path | None, fresh: bool
+) -> tuple[float, float, int]:
+    """Load cumulative prior wall/CU usage BEFORE telemetry or new compute."""
+    ledger_path = ckpt_dir / "budget_ledger.json"
+    if fresh:
+        if ledger_path.exists():
+            ledger_path.unlink()
+        return 0.0, 0.0, 0
+    prior_wall = 0.0
+    prior_cu = 0.0
+    inv_count = 0
+    if ledger_path.exists():
+        raw = json.loads(ledger_path.read_text(encoding="utf-8"))
+        _require(
+            isinstance(raw, dict) and raw.get("schema_version") == BUDGET_LEDGER_SCHEMA,
+            "Invalid budget_ledger.json schema",
+        )
+        w = raw.get("cumulative_wall_sec")
+        c = raw.get("cumulative_estimated_cu")
+        cnt = raw.get("invocation_count")
+        _require(
+            isinstance(w, (int, float)) and not isinstance(w, bool) and math.isfinite(w) and w >= 0.0,
+            "Invalid budget_ledger cumulative_wall_sec",
+        )
+        _require(
+            c is None or (isinstance(c, (int, float)) and not isinstance(c, bool) and math.isfinite(c) and c >= 0.0),
+            "Invalid budget_ledger cumulative_estimated_cu",
+        )
+        _require(_is_strict_int(cnt) and cnt >= 0, "Invalid budget_ledger invocation_count")
+        prior_wall = max(prior_wall, float(w))
+        prior_cu = max(prior_cu, float(c or 0.0))
+        inv_count = cnt
+    # Also respect any pre-existing shard checkpoint prior usage before running telemetry/work!
+    if shard_ckpt_path is not None and shard_ckpt_path.exists() and shard_ckpt_path.stat().st_size > 0:
+        try:
+            ck = json.loads(shard_ckpt_path.read_text(encoding="utf-8"))
+            if isinstance(ck, dict):
+                w = ck.get("cumulative_wall_sec")
+                c = ck.get("cumulative_estimated_cu")
+                if isinstance(w, (int, float)) and not isinstance(w, bool) and math.isfinite(w) and w >= 0.0:
+                    prior_wall = max(prior_wall, float(w))
+                if isinstance(c, (int, float)) and not isinstance(c, bool) and math.isfinite(c) and c >= 0.0:
+                    prior_cu = max(prior_cu, float(c))
+        except Exception:
+            pass
+    return prior_wall, prior_cu, inv_count
+
+
+def persist_budget_ledger(
+    ckpt_dir: Path, guard: BudgetGuard, prior_invocations: int, status: str
+) -> Path:
+    ledger_path = ckpt_dir / "budget_ledger.json"
+    record = {
+        "schema_version": BUDGET_LEDGER_SCHEMA,
+        "updated_at_utc": utc_now_iso(),
+        "invocation_count": prior_invocations + 1,
+        "last_status": status,
+        "cumulative_wall_sec": round(guard.cumulative_wall_sec(), 6),
+        "cumulative_estimated_cu": (
+            round(guard.cumulative_cu(), 6) if guard.cumulative_cu() is not None else None
+        ),
+    }
+    atomic_write_json(ledger_path, record)
+    return ledger_path
 
 
 def compute_shard_range(total_items: int, shard_id: int, num_shards: int) -> tuple[int, int]:
@@ -296,11 +398,13 @@ def collect_telemetry(
 
     pkg_versions: dict[str, str | None] = {}
     for mod_name in ("numpy", "torch", "cupy", "numba", "scipy"):
+        guard.check(f"telemetry_import_{mod_name}")
         try:
             mod = __import__(mod_name)
             pkg_versions[mod_name] = str(getattr(mod, "__version__", "unknown"))
         except Exception:
             pkg_versions[mod_name] = None
+        guard.check(f"telemetry_post_import_{mod_name}")
 
     gpu_info: dict[str, Any] = {
         "cuda_available": False,
@@ -1160,11 +1264,7 @@ def run_exact_d0_shard(
         survived = state["survived"]
         rolling_digest = state["rolling_digest_sha256"]
         resumed_from_idx = cursor
-        if stop_after is None:
-            guard.add_prior_usage(
-                float(state["cumulative_wall_sec"]),
-                float(state["cumulative_estimated_cu"] or 0.0),
-            )
+        # Prior usage was already loaded at process startup (before telemetry); never double-count!
 
         if verify_prefix_on_resume and cursor > start_idx:
             # Independent exact prefix replay catches even fully forged checkpoints!
@@ -1431,7 +1531,12 @@ def verify_primal_witness_exact_int(int_coords: list[list[int]] | list[tuple[int
 
 
 def verify_checkpoint_file(
-    ckpt_path: Path, mode: str, shard_id: int, num_shards: int, replay_prefix: bool = True
+    ckpt_path: Path,
+    mode: str,
+    shard_id: int,
+    num_shards: int,
+    replay_prefix: bool = True,
+    require_completed: bool = False,
 ) -> dict[str, Any]:
     """Standalone Layer-1 validator for a persisted shard checkpoint file."""
     verify_exact_L12()
@@ -1447,6 +1552,12 @@ def verify_checkpoint_file(
     state = load_and_validate_checkpoint(
         ckpt_path, shard_start, run_end, expected_sha, EXPECTED_N12_L12
     )
+    is_completed = state["next_idx"] == state["end_idx"]
+    if require_completed:
+        _require(
+            is_completed,
+            f"Checkpoint is incomplete: next_idx={state['next_idx']} < end_idx={state['end_idx']}",
+        )
     if replay_prefix and state["next_idx"] > shard_start:
         chk_p = 0
         chk_s = 0
@@ -1474,7 +1585,8 @@ def verify_checkpoint_file(
         "start_idx": state["start_idx"],
         "end_idx": state["end_idx"],
         "next_idx": state["next_idx"],
-        "completed": state["next_idx"] == state["end_idx"],
+        "completed": is_completed,
+        "rolling_digest_sha256": state["rolling_digest_sha256"],
         "prefix_replayed": replay_prefix,
     }
 
@@ -1747,6 +1859,11 @@ def main() -> int:
         default=None,
         help="Standalone Layer-1 mode: validate and prefix-replay a shard checkpoint JSON and exit.",
     )
+    parser.add_argument(
+        "--require-completed",
+        action="store_true",
+        help="With --verify-checkpoint, fail closed unless next_idx == end_idx.",
+    )
     args = parser.parse_args()
 
     if args.verify_witnesses is not None:
@@ -1761,7 +1878,12 @@ def main() -> int:
     if args.verify_checkpoint is not None:
         try:
             res = verify_checkpoint_file(
-                args.verify_checkpoint, args.mode, args.shard_id, args.num_shards, replay_prefix=True
+                args.verify_checkpoint,
+                args.mode,
+                args.shard_id,
+                args.num_shards,
+                replay_prefix=True,
+                require_completed=args.require_completed,
             )
             print(json.dumps(res, indent=2, allow_nan=False))
             return 0
@@ -1781,8 +1903,16 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parents[2]
     ckpt_dir = args.checkpoint_dir
     ckpt_dir.mkdir(parents=True, exist_ok=True)
+    main_ckpt_path = ckpt_dir / f"shard_{args.shard_id}_of_{args.num_shards}.ckpt.json"
 
+    prior_invocations = 0
     try:
+        prior_wall, prior_cu, prior_invocations = load_startup_budget_ledger(
+            ckpt_dir, main_ckpt_path, args.fresh
+        )
+        guard.load_prior_usage(prior_wall, prior_cu)
+        guard.arm_os_timer()
+
         telemetry = collect_telemetry(args.seed, args.mode, args.shard_id, args.num_shards, guard)
         bench0 = run_benchmark0_compute(telemetry, args.mode, guard)
         bench1, n12_bundle = run_benchmark1_grid_b_calibration(repo_root, guard)
@@ -1800,9 +1930,13 @@ def main() -> int:
         primal_summary, witness_doc = run_primal_mini_skeleton(telemetry, args.mode, args.seed, guard)
         guard.check("before_write")
     except BudgetExceededError as exc:
+        guard.disarm_os_timer()
+        persist_budget_ledger(ckpt_dir, guard, prior_invocations, "BUDGET_EXCEEDED")
         print(json.dumps({"status": "BUDGET_EXCEEDED", "error": str(exc)}, indent=2, allow_nan=False))
         return 2
     except VerificationError as exc:
+        guard.disarm_os_timer()
+        persist_budget_ledger(ckpt_dir, guard, prior_invocations, "VERIFICATION_FAILED")
         print(json.dumps({"status": "VERIFICATION_FAILED", "error": str(exc)}, indent=2, allow_nan=False))
         return 1
 
@@ -1818,7 +1952,7 @@ def main() -> int:
         round(guard.cumulative_cu(), 6) if guard.cumulative_cu() is not None else None
     )
 
-    # Complete, honest null/unknown enumeration across ALL telemetry & benchmark metrics (I6.a, I6.c)
+    # Complete, honest null/unknown enumeration across ALL telemetry, packages & benchmark metrics (I6.a, I6.c)
     unknown_fields: list[str] = []
     for fname, fval in (
         ("gpu_sku", telemetry["gpu"]["gpu_sku"]),
@@ -1827,6 +1961,7 @@ def main() -> int:
         ("compute_capability", telemetry["gpu"]["compute_capability"]),
         ("cuda_version", telemetry["gpu"]["cuda_version"]),
         ("driver_version", telemetry["gpu"]["driver_version"]),
+        ("nvidia_smi_raw", telemetry["gpu"]["nvidia_smi_raw"]),
         ("tf32_disabled", bench0["tf32_disabled"]),
         ("matmul_precision", bench0["matmul_precision"]),
         ("gpu_fp32_gflops", bench0["gpu_fp32_gflops"]),
@@ -1845,6 +1980,9 @@ def main() -> int:
     ):
         if fval is None:
             unknown_fields.append(fname)
+    for mod_name, mod_ver in sorted(telemetry["packages"].items()):
+        if mod_ver is None:
+            unknown_fields.append(f"pkg_{mod_name}")
     if not bench1["n11_frozen_core_algebra_readonly"]["present"]:
         unknown_fields.append("n11_frozen_core_algebra_readonly")
     if args.test_resume and shard_res["resume_self_test"]["parity_pass"] is None:
@@ -1866,7 +2004,7 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0-v3.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v4.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
@@ -1879,6 +2017,10 @@ def main() -> int:
         witness_sha = atomic_write_json(witness_path, witness_doc)
         _ = verify_witness_file(witness_path)
 
+        ledger_path = persist_budget_ledger(
+            ckpt_dir, guard, prior_invocations, "PASS" if overall_pass else "FAIL"
+        )
+
         probe_report = {
             "schema_version": SCHEMA_VERSION,
             "status": "PASS" if overall_pass else "FAIL",
@@ -1888,6 +2030,7 @@ def main() -> int:
             "finished_at_utc": finished_utc,
             "elapsed_total_sec": round(elapsed_total, 4),
             "cumulative_wall_sec": round(cumulative_wall_total, 4),
+            "invocation_count": prior_invocations + 1,
             "budget_caps": {
                 "max_wall_sec": args.max_wall_sec,
                 "max_cu": args.max_cu,
@@ -1910,7 +2053,7 @@ def main() -> int:
         report_path = ckpt_dir / "probe_report.json"
         report_sha = atomic_write_json(report_path, probe_report)
 
-        run_artifact_paths = [report_path, witness_path, *shard_files]
+        run_artifact_paths = [report_path, witness_path, ledger_path, *shard_files]
         artifacts: dict[str, dict[str, Any]] = {}
         required_artifacts: list[str] = []
         for p in run_artifact_paths:
@@ -1952,6 +2095,7 @@ def main() -> int:
             f"{manifest_sha}  run_manifest.json",
             f"{report_sha}  probe_report.json",
             f"{witness_sha}  primal_witnesses.json",
+            f"{artifacts[ledger_path.name]['sha256']}  {ledger_path.name}",
         ]
         for p in shard_files:
             receipt_lines.append(f"{artifacts[p.name]['sha256']}  {p.name}")
@@ -1961,8 +2105,12 @@ def main() -> int:
             receipt_path, ("\n".join(receipt_lines) + "\n").encode("utf-8")
         )
     except BudgetExceededError as exc:
+        guard.disarm_os_timer()
+        persist_budget_ledger(ckpt_dir, guard, prior_invocations, "BUDGET_EXCEEDED")
         print(json.dumps({"status": "BUDGET_EXCEEDED", "error": str(exc)}, indent=2, allow_nan=False))
         return 2
+    finally:
+        guard.disarm_os_timer()
 
     print(
         json.dumps(
