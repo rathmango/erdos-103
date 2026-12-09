@@ -12,6 +12,7 @@ public section
 
 @[expose] public def U : Nat := nat_lit 33554432
 @[expose] public def U2 : Nat := nat_lit 1125899906842624
+@[expose] public def FOUR_U2 : Nat := nat_lit 4503599627370496
 @[expose] public def L11 : Nat := nat_lit 136932555224861
 @[expose] public def OFFSET : Nat := nat_lit 67108864        -- 2 * U
 @[expose] public def OFFSET_PLUS_U : Nat := nat_lit 100663296 -- 3 * U
@@ -35,15 +36,22 @@ syntax "hex_pack![" str,+ "]" : term
 
 macro_rules
   | `(hex_pack![$ss,*]) => do
+    let elems := ss.getElems
+    if elems.isEmpty then
+      Lean.Macro.throwError "hex_pack!: empty string list"
     let mut acc : Nat := 0
-    for s in ss.getElems do
+    let mut hasDigit : Bool := false
+    for s in elems do
       for c in s.getString.toList do
-        let d :=
-          if '0' ≤ c && c ≤ '9' then c.toNat - '0'.toNat
-          else if 'a' ≤ c && c ≤ 'f' then c.toNat - 'a'.toNat + 10
-          else if 'A' ≤ c && c ≤ 'F' then c.toNat - 'A'.toNat + 10
-          else 0
+        let d ←
+          if '0' ≤ c && c ≤ '9' then pure (c.toNat - '0'.toNat)
+          else if 'a' ≤ c && c ≤ 'f' then pure (c.toNat - 'a'.toNat + 10)
+          else if 'A' ≤ c && c ≤ 'F' then pure (c.toNat - 'A'.toNat + 10)
+          else Lean.Macro.throwError s!"hex_pack!: invalid hex character '{c}'"
         acc := acc * 16 + d
+        hasDigit := true
+    if !hasDigit then
+      Lean.Macro.throwError "hex_pack!: empty hex literal"
     let lit := Lean.Syntax.mkNumLit (toString acc)
     `(nat_lit $lit)
 
@@ -82,10 +90,14 @@ macro_rules
   match Nat.ble a b with | true => Nat.sub b a | false => Nat.sub a b
 
 @[expose] public def natGap (a b c d : Nat) : Nat :=
-  nmax (Nat.sub a d) (Nat.sub c b)
+  let d1 := Nat.sub a d
+  let d2 := Nat.sub c b
+  match Nat.ble d1 d2 with | true => d2 | false => d1
 
 @[expose] public def natReach (a b c d : Nat) : Nat :=
-  nmax (Nat.sub b c) (Nat.sub d a)
+  let d1 := Nat.sub b c
+  let d2 := Nat.sub d a
+  match Nat.ble d1 d2 with | true => d2 | false => d1
 
 /-! ### `(3 x 4 x 4)` Tree `State11T`, `BoxKey`, & Exact Structural Equality -/
 
@@ -138,59 +150,65 @@ public structure BoxKey where
   | ⟨ag0, ag1, ag2⟩, ⟨bg0, bg1, bg2⟩ =>
     band (group4Eq ag0 bg0) (band (group4Eq ag1 bg1) (group3Eq ag2 bg2))
 
-@[expose] public def Group4.get (g : Group4) (k : Nat) : Box2 :=
-  match g with
-  | ⟨b0, b1, b2, b3⟩ =>
-    match Nat.ble k (nat_lit 1) with
-    | true => match Nat.beq k (nat_lit 0) with | true => b0 | false => b1
-    | false => match Nat.beq k (nat_lit 2) with | true => b2 | false => b3
-
-@[expose] public def Group4.set (g : Group4) (k : Nat) (b : Box2) : Group4 :=
-  match g with
-  | ⟨b0, b1, b2, b3⟩ =>
-    match Nat.ble k (nat_lit 1) with
-    | true => match Nat.beq k (nat_lit 0) with
-      | true => ⟨b, b1, b2, b3⟩
-      | false => ⟨b0, b, b2, b3⟩
-    | false => match Nat.beq k (nat_lit 2) with
-      | true => ⟨b0, b1, b, b3⟩
-      | false => ⟨b0, b1, b2, b⟩
-
-@[expose] public def Group3.get (g : Group3) (k : Nat) : Box2 :=
-  match g with
-  | ⟨b0, b1, b2⟩ =>
-    match Nat.beq k (nat_lit 0) with
-    | true => b0
-    | false => match Nat.beq k (nat_lit 1) with | true => b1 | false => b2
-
-@[expose] public def Group3.set (g : Group3) (k : Nat) (b : Box2) : Group3 :=
-  match g with
-  | ⟨b0, b1, b2⟩ =>
-    match Nat.beq k (nat_lit 0) with
-    | true => ⟨b, b1, b2⟩
-    | false => match Nat.beq k (nat_lit 1) with
-      | true => ⟨b0, b, b2⟩
-      | false => ⟨b0, b1, b⟩
-
 @[expose] public def State11T.get (s : State11T) (i : Nat) : Box2 :=
   match s with
   | ⟨g0, g1, g2⟩ =>
     match Nat.ble i (nat_lit 3) with
-    | true => Group4.get g0 i
+    | true =>
+      match g0 with
+      | ⟨b0, b1, b2, b3⟩ =>
+        match Nat.ble i (nat_lit 1) with
+        | true => match Nat.beq i (nat_lit 0) with | true => b0 | false => b1
+        | false => match Nat.beq i (nat_lit 2) with | true => b2 | false => b3
     | false =>
       match Nat.ble i (nat_lit 7) with
-      | true => Group4.get g1 (Nat.sub i (nat_lit 4))
-      | false => Group3.get g2 (Nat.sub i (nat_lit 8))
+      | true =>
+        match g1 with
+        | ⟨b4, b5, b6, b7⟩ =>
+          match Nat.ble i (nat_lit 5) with
+          | true => match Nat.beq i (nat_lit 4) with | true => b4 | false => b5
+          | false => match Nat.beq i (nat_lit 6) with | true => b6 | false => b7
+      | false =>
+        match g2 with
+        | ⟨b8, b9, b10⟩ =>
+          match Nat.beq i (nat_lit 8) with
+          | true => b8
+          | false => match Nat.beq i (nat_lit 9) with | true => b9 | false => b10
 
 @[expose] public def State11T.set (s : State11T) (i : Nat) (b : Box2) : State11T :=
   match s with
   | ⟨g0, g1, g2⟩ =>
     match Nat.ble i (nat_lit 3) with
-    | true => ⟨Group4.set g0 i b, g1, g2⟩
+    | true =>
+      match g0 with
+      | ⟨b0, b1, b2, b3⟩ =>
+        match Nat.ble i (nat_lit 1) with
+        | true => match Nat.beq i (nat_lit 0) with
+          | true => ⟨⟨b, b1, b2, b3⟩, g1, g2⟩
+          | false => ⟨⟨b0, b, b2, b3⟩, g1, g2⟩
+        | false => match Nat.beq i (nat_lit 2) with
+          | true => ⟨⟨b0, b1, b, b3⟩, g1, g2⟩
+          | false => ⟨⟨b0, b1, b2, b⟩, g1, g2⟩
     | false =>
       match Nat.ble i (nat_lit 7) with
-      | true => ⟨g0, Group4.set g1 (Nat.sub i (nat_lit 4)) b, g2⟩
-      | false => ⟨g0, g1, Group3.set g2 (Nat.sub i (nat_lit 8)) b⟩
+      | true =>
+        match g1 with
+        | ⟨b4, b5, b6, b7⟩ =>
+          match Nat.ble i (nat_lit 5) with
+          | true => match Nat.beq i (nat_lit 4) with
+            | true => ⟨g0, ⟨b, b5, b6, b7⟩, g2⟩
+            | false => ⟨g0, ⟨b4, b, b6, b7⟩, g2⟩
+          | false => match Nat.beq i (nat_lit 6) with
+            | true => ⟨g0, ⟨b4, b5, b, b7⟩, g2⟩
+            | false => ⟨g0, ⟨b4, b5, b6, b⟩, g2⟩
+      | false =>
+        match g2 with
+        | ⟨b8, b9, b10⟩ =>
+          match Nat.beq i (nat_lit 8) with
+          | true => ⟨g0, g1, ⟨b, b9, b10⟩⟩
+          | false => match Nat.beq i (nat_lit 9) with
+            | true => ⟨g0, g1, ⟨b8, b, b10⟩⟩
+            | false => ⟨g0, g1, ⟨b8, b9, b⟩⟩
 
 @[expose] public def anchor0 : Box2 := ⟨OFFSET, OFFSET, OFFSET, OFFSET⟩
 @[expose] public def anchor1 : Box2 := ⟨OFFSET_PLUS_U, OFFSET_PLUS_U, OFFSET, OFFSET⟩
@@ -223,9 +241,19 @@ public structure CoefPair where
 @[expose] public def CoefPair.zero : CoefPair :=
   ⟨nat_lit 0, nat_lit 0, nat_lit 0, nat_lit 0⟩
 
-@[expose] public def CoefPair.add (p : CoefPair) (dxp dxn dyp dyn : Nat) : CoefPair :=
+@[expose] public def CoefPair.addSigned (p : CoefPair) (xPos : Bool) (fx : Nat)
+    (yPos : Bool) (fy : Nat) : CoefPair :=
   match p with
-  | ⟨xp, xn, yp, yn⟩ => ⟨Nat.add xp dxp, Nat.add xn dxn, Nat.add yp dyp, Nat.add yn dyn⟩
+  | ⟨xp, xn, yp, yn⟩ =>
+    match xPos with
+    | true =>
+      match yPos with
+      | true  => ⟨Nat.add xp fx, xn, Nat.add yp fy, yn⟩
+      | false => ⟨Nat.add xp fx, xn, yp, Nat.add yn fy⟩
+    | false =>
+      match yPos with
+      | true  => ⟨xp, Nat.add xn fx, Nat.add yp fy, yn⟩
+      | false => ⟨xp, Nat.add xn fx, yp, Nat.add yn fy⟩
 
 public structure CGroup4 where
   c0 : CoefPair
@@ -247,35 +275,41 @@ public structure Coef11T where
 @[expose] public def CGroup3.zero : CGroup3 := ⟨.zero, .zero, .zero⟩
 @[expose] public def Coef11T.zero : Coef11T := ⟨.zero, .zero, .zero⟩
 
-@[expose] public def CGroup4.addAt (g : CGroup4) (k dxp dxn dyp dyn : Nat) : CGroup4 :=
-  match g with
-  | ⟨c0, c1, c2, c3⟩ =>
-    match Nat.ble k (nat_lit 1) with
-    | true => match Nat.beq k (nat_lit 0) with
-      | true => ⟨CoefPair.add c0 dxp dxn dyp dyn, c1, c2, c3⟩
-      | false => ⟨c0, CoefPair.add c1 dxp dxn dyp dyn, c2, c3⟩
-    | false => match Nat.beq k (nat_lit 2) with
-      | true => ⟨c0, c1, CoefPair.add c2 dxp dxn dyp dyn, c3⟩
-      | false => ⟨c0, c1, c2, CoefPair.add c3 dxp dxn dyp dyn⟩
-
-@[expose] public def CGroup3.addAt (g : CGroup3) (k dxp dxn dyp dyn : Nat) : CGroup3 :=
-  match g with
-  | ⟨c0, c1, c2⟩ =>
-    match Nat.beq k (nat_lit 0) with
-    | true => ⟨CoefPair.add c0 dxp dxn dyp dyn, c1, c2⟩
-    | false => match Nat.beq k (nat_lit 1) with
-      | true => ⟨c0, CoefPair.add c1 dxp dxn dyp dyn, c2⟩
-      | false => ⟨c0, c1, CoefPair.add c2 dxp dxn dyp dyn⟩
-
-@[expose] public def Coef11T.addAt (c : Coef11T) (i dxp dxn dyp dyn : Nat) : Coef11T :=
+@[expose] public def Coef11T.addSignedAt (c : Coef11T) (i : Nat) (xPos : Bool) (fx : Nat)
+    (yPos : Bool) (fy : Nat) : Coef11T :=
   match c with
   | ⟨g0, g1, g2⟩ =>
     match Nat.ble i (nat_lit 3) with
-    | true => ⟨CGroup4.addAt g0 i dxp dxn dyp dyn, g1, g2⟩
+    | true =>
+      match g0 with
+      | ⟨c0, c1, c2, c3⟩ =>
+        match Nat.ble i (nat_lit 1) with
+        | true => match Nat.beq i (nat_lit 0) with
+          | true => ⟨⟨CoefPair.addSigned c0 xPos fx yPos fy, c1, c2, c3⟩, g1, g2⟩
+          | false => ⟨⟨c0, CoefPair.addSigned c1 xPos fx yPos fy, c2, c3⟩, g1, g2⟩
+        | false => match Nat.beq i (nat_lit 2) with
+          | true => ⟨⟨c0, c1, CoefPair.addSigned c2 xPos fx yPos fy, c3⟩, g1, g2⟩
+          | false => ⟨⟨c0, c1, c2, CoefPair.addSigned c3 xPos fx yPos fy⟩, g1, g2⟩
     | false =>
       match Nat.ble i (nat_lit 7) with
-      | true => ⟨g0, CGroup4.addAt g1 (Nat.sub i (nat_lit 4)) dxp dxn dyp dyn, g2⟩
-      | false => ⟨g0, g1, CGroup3.addAt g2 (Nat.sub i (nat_lit 8)) dxp dxn dyp dyn⟩
+      | true =>
+        match g1 with
+        | ⟨c4, c5, c6, c7⟩ =>
+          match Nat.ble i (nat_lit 5) with
+          | true => match Nat.beq i (nat_lit 4) with
+            | true => ⟨g0, ⟨CoefPair.addSigned c4 xPos fx yPos fy, c5, c6, c7⟩, g2⟩
+            | false => ⟨g0, ⟨c4, CoefPair.addSigned c5 xPos fx yPos fy, c6, c7⟩, g2⟩
+          | false => match Nat.beq i (nat_lit 6) with
+            | true => ⟨g0, ⟨c4, c5, CoefPair.addSigned c6 xPos fx yPos fy, c7⟩, g2⟩
+            | false => ⟨g0, ⟨c4, c5, c6, CoefPair.addSigned c7 xPos fx yPos fy⟩, g2⟩
+      | false =>
+        match g2 with
+        | ⟨c8, c9, c10⟩ =>
+          match Nat.beq i (nat_lit 8) with
+          | true => ⟨g0, g1, ⟨CoefPair.addSigned c8 xPos fx yPos fy, c9, c10⟩⟩
+          | false => match Nat.beq i (nat_lit 9) with
+            | true => ⟨g0, g1, ⟨c8, CoefPair.addSigned c9 xPos fx yPos fy, c10⟩⟩
+            | false => ⟨g0, g1, ⟨c8, c9, CoefPair.addSigned c10 xPos fx yPos fy⟩⟩
 
 public structure FarkasAccT where
   coef : Coef11T
@@ -283,45 +317,6 @@ public structure FarkasAccT where
   rn   : Nat
 
 @[expose] public def FarkasAccT.zero : FarkasAccT := ⟨Coef11T.zero, nat_lit 0, nat_lit 0⟩
-
-public structure AxisDelta where
-  dp  : Nat
-  dn  : Nat
-  drp : Nat
-  drn : Nat
-
-@[expose] public def farkasAxisUpper (sAbs w : Nat) (sPos : Bool) : AxisDelta :=
-  let f := Nat.mul (Nat.mul (nat_lit 4) w) sAbs
-  let drp := Nat.mul w (Nat.mul sAbs sAbs)
-  match sPos with
-  | true => ⟨f, nat_lit 0, drp, nat_lit 0⟩
-  | false => ⟨nat_lit 0, f, drp, nat_lit 0⟩
-
-@[expose] public def farkasAxisLower (x0 x1 y0 y1 sAbs w : Nat) (sPos : Bool) : AxisDelta :=
-  let f := Nat.mul w sAbs
-  let dp := match sPos with | true => nat_lit 0 | false => f
-  let dn := match sPos with | true => f | false => nat_lit 0
-  match Nat.ble y1 x0 with
-  | true => ⟨dp, dn, nat_lit 0, Nat.mul w (Nat.mul (Nat.sub x0 y1) (Nat.sub x1 y0))⟩
-  | false =>
-    match Nat.ble x1 y0 with
-    | true => ⟨dp, dn, nat_lit 0, Nat.mul w (Nat.mul (Nat.sub y1 x0) (Nat.sub y0 x1))⟩
-    | false => ⟨dp, dn, Nat.mul w (Nat.mul (Nat.sub y1 x0) (Nat.sub x1 y0)), nat_lit 0⟩
-
-@[expose] public def farkasAxis (x0 x1 y0 y1 w : Nat) (isUpper : Bool) : AxisDelta :=
-  let spos := Nat.add x0 x1
-  let sneg := Nat.add y0 y1
-  match Nat.ble sneg spos with
-  | true =>
-    let sAbs := Nat.sub spos sneg
-    match isUpper with
-    | true => farkasAxisUpper sAbs w true
-    | false => farkasAxisLower x0 x1 y0 y1 sAbs w true
-  | false =>
-    let sAbs := Nat.sub sneg spos
-    match isUpper with
-    | true => farkasAxisUpper sAbs w false
-    | false => farkasAxisLower x0 x1 y0 y1 sAbs w false
 
 public structure MinPair where
   mp : Nat
@@ -634,17 +629,16 @@ public structure VMState where
   stack  : List State11T
   deps   : List BoxKey
   fAcc   : FarkasAccT
-  fCnt   : Nat
+  fOpen  : Bool
 
-@[expose] public def vmFail (vm : VMState) : VMState :=
-  match vm with
-  | ⟨_, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+@[expose] public def vmFailCur (cur : State11T) : VMState :=
+  ⟨false, false, cur, [], [], FarkasAccT.zero, false⟩
 
 @[expose] public def vmCloseLeaf (cur : State11T) (stack : List State11T)
     (deps : List BoxKey) : VMState :=
   match stack with
-  | [] => ⟨true, false, cur, [], deps, FarkasAccT.zero, nat_lit 0⟩
-  | nxt :: rest => ⟨true, true, nxt, rest, deps, FarkasAccT.zero, nat_lit 0⟩
+  | [] => ⟨true, false, cur, [], deps, FarkasAccT.zero, false⟩
+  | nxt :: rest => ⟨true, true, nxt, rest, deps, FarkasAccT.zero, false⟩
 
 @[expose] public def checkRelAxis (a b c d minO maxO kind k : Nat) : Option (Nat × Nat) :=
   match Nat.beq kind (nat_lit 0) with
@@ -708,248 +702,504 @@ public structure VMState where
             | true => none
             | false => some (State11T.set st i ⟨ix0, ix1, ny0, ny1⟩)
 
+@[expose] public noncomputable def gapFast (a b c d : Nat) : Nat :=
+  let d1 := Nat.sub a d
+  let d2 := Nat.sub c b
+  @Bool.rec (fun _ => Nat) d1 d2 (Nat.ble d1 d2)
+
+@[expose] public noncomputable def reachFast (a b c d : Nat) : Nat :=
+  let d1 := Nat.sub b c
+  let d2 := Nat.sub d a
+  @Bool.rec (fun _ => Nat) d1 d2 (Nat.ble d1 d2)
+
+@[expose] public noncomputable def getFast (s : State11T) (i : Nat) : Box2 :=
+  @State11T.rec (fun _ => Box2) (fun g0 g1 g2 =>
+    @Bool.rec (fun _ => Box2)
+      (@Bool.rec (fun _ => Box2)
+        (@Group3.rec (fun _ => Box2) (fun b8 b9 b10 =>
+          @Bool.rec (fun _ => Box2)
+            (@Bool.rec (fun _ => Box2) b10 b9 (Nat.beq i (nat_lit 9)))
+            b8 (Nat.beq i (nat_lit 8))) g2)
+        (@Group4.rec (fun _ => Box2) (fun b4 b5 b6 b7 =>
+          @Bool.rec (fun _ => Box2)
+            (@Bool.rec (fun _ => Box2) b7 b6 (Nat.beq i (nat_lit 6)))
+            (@Bool.rec (fun _ => Box2) b5 b4 (Nat.beq i (nat_lit 4)))
+            (Nat.ble i (nat_lit 5))) g1)
+        (Nat.ble i (nat_lit 7)))
+      (@Group4.rec (fun _ => Box2) (fun b0 b1 b2 b3 =>
+        @Bool.rec (fun _ => Box2)
+          (@Bool.rec (fun _ => Box2) b3 b2 (Nat.beq i (nat_lit 2)))
+          (@Bool.rec (fun _ => Box2) b1 b0 (Nat.beq i (nat_lit 0)))
+          (Nat.ble i (nat_lit 1))) g0)
+      (Nat.ble i (nat_lit 3))) s
+
+@[expose] public noncomputable def setFast (s : State11T) (i : Nat) (b : Box2) : State11T :=
+  @State11T.rec (fun _ => State11T) (fun g0 g1 g2 =>
+    @Bool.rec (fun _ => State11T)
+      (@Bool.rec (fun _ => State11T)
+        (@Group3.rec (fun _ => State11T) (fun b8 b9 b10 =>
+          @Bool.rec (fun _ => State11T)
+            (@Bool.rec (fun _ => State11T)
+              ⟨g0, g1, ⟨b8, b9, b⟩⟩ ⟨g0, g1, ⟨b8, b, b10⟩⟩ (Nat.beq i (nat_lit 9)))
+            ⟨g0, g1, ⟨b, b9, b10⟩⟩ (Nat.beq i (nat_lit 8))) g2)
+        (@Group4.rec (fun _ => State11T) (fun b4 b5 b6 b7 =>
+          @Bool.rec (fun _ => State11T)
+            (@Bool.rec (fun _ => State11T)
+              ⟨g0, ⟨b4, b5, b6, b⟩, g2⟩ ⟨g0, ⟨b4, b5, b, b7⟩, g2⟩ (Nat.beq i (nat_lit 6)))
+            (@Bool.rec (fun _ => State11T)
+              ⟨g0, ⟨b4, b, b6, b7⟩, g2⟩ ⟨g0, ⟨b, b5, b6, b7⟩, g2⟩ (Nat.beq i (nat_lit 4)))
+            (Nat.ble i (nat_lit 5))) g1)
+        (Nat.ble i (nat_lit 7)))
+      (@Group4.rec (fun _ => State11T) (fun b0 b1 b2 b3 =>
+        @Bool.rec (fun _ => State11T)
+          (@Bool.rec (fun _ => State11T)
+            ⟨⟨b0, b1, b2, b⟩, g1, g2⟩ ⟨⟨b0, b1, b, b3⟩, g1, g2⟩ (Nat.beq i (nat_lit 2)))
+          (@Bool.rec (fun _ => State11T)
+            ⟨⟨b0, b, b2, b3⟩, g1, g2⟩ ⟨⟨b, b1, b2, b3⟩, g1, g2⟩ (Nat.beq i (nat_lit 0)))
+          (Nat.ble i (nat_lit 1))) g0)
+      (Nat.ble i (nat_lit 3))) s
+
+@[expose] public noncomputable def addSignedPairFast (p : CoefPair) (xPos : Bool) (fx : Nat)
+    (yPos : Bool) (fy : Nat) : CoefPair :=
+  @CoefPair.rec (fun _ => CoefPair) (fun xp xn yp yn =>
+    @Bool.rec (fun _ => CoefPair)
+      (@Bool.rec (fun _ => CoefPair)
+        ⟨xp, Nat.add xn fx, yp, Nat.add yn fy⟩
+        ⟨xp, Nat.add xn fx, Nat.add yp fy, yn⟩ yPos)
+      (@Bool.rec (fun _ => CoefPair)
+        ⟨Nat.add xp fx, xn, yp, Nat.add yn fy⟩
+        ⟨Nat.add xp fx, xn, Nat.add yp fy, yn⟩ yPos)
+      xPos) p
+
+@[expose] public noncomputable def addSignedAtFast (c : Coef11T) (i : Nat) (xPos : Bool)
+    (fx : Nat) (yPos : Bool) (fy : Nat) : Coef11T :=
+  @Coef11T.rec (fun _ => Coef11T) (fun g0 g1 g2 =>
+    @Bool.rec (fun _ => Coef11T)
+      (@Bool.rec (fun _ => Coef11T)
+        (@CGroup3.rec (fun _ => Coef11T) (fun c8 c9 c10 =>
+          @Bool.rec (fun _ => Coef11T)
+            (@Bool.rec (fun _ => Coef11T)
+              ⟨g0, g1, ⟨c8, c9, addSignedPairFast c10 xPos fx yPos fy⟩⟩
+              ⟨g0, g1, ⟨c8, addSignedPairFast c9 xPos fx yPos fy, c10⟩⟩ (Nat.beq i (nat_lit 9)))
+            ⟨g0, g1, ⟨addSignedPairFast c8 xPos fx yPos fy, c9, c10⟩⟩ (Nat.beq i (nat_lit 8))) g2)
+        (@CGroup4.rec (fun _ => Coef11T) (fun c4 c5 c6 c7 =>
+          @Bool.rec (fun _ => Coef11T)
+            (@Bool.rec (fun _ => Coef11T)
+              ⟨g0, ⟨c4, c5, c6, addSignedPairFast c7 xPos fx yPos fy⟩, g2⟩
+              ⟨g0, ⟨c4, c5, addSignedPairFast c6 xPos fx yPos fy, c7⟩, g2⟩ (Nat.beq i (nat_lit 6)))
+            (@Bool.rec (fun _ => Coef11T)
+              ⟨g0, ⟨c4, addSignedPairFast c5 xPos fx yPos fy, c6, c7⟩, g2⟩
+              ⟨g0, ⟨addSignedPairFast c4 xPos fx yPos fy, c5, c6, c7⟩, g2⟩ (Nat.beq i (nat_lit 4)))
+            (Nat.ble i (nat_lit 5))) g1)
+        (Nat.ble i (nat_lit 7)))
+      (@CGroup4.rec (fun _ => Coef11T) (fun c0 c1 c2 c3 =>
+        @Bool.rec (fun _ => Coef11T)
+          (@Bool.rec (fun _ => Coef11T)
+            ⟨⟨c0, c1, c2, addSignedPairFast c3 xPos fx yPos fy⟩, g1, g2⟩
+            ⟨⟨c0, c1, addSignedPairFast c2 xPos fx yPos fy, c3⟩, g1, g2⟩ (Nat.beq i (nat_lit 2)))
+          (@Bool.rec (fun _ => Coef11T)
+            ⟨⟨c0, addSignedPairFast c1 xPos fx yPos fy, c2, c3⟩, g1, g2⟩
+            ⟨⟨addSignedPairFast c0 xPos fx yPos fy, c1, c2, c3⟩, g1, g2⟩ (Nat.beq i (nat_lit 0)))
+          (Nat.ble i (nat_lit 1))) g0)
+      (Nat.ble i (nat_lit 3))) c
+
+@[expose] public noncomputable def a3k6 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 jy1 =>
+      let m := reachFast iy0 iy1 jy0 jy1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (@Bool.rec (fun _ => VMState)
+          (let v := Nat.add jx0 k
+           let nx0 := @Bool.rec (fun _ => Nat) ix0 v (Nat.ble ix0 v)
+           @Bool.rec (fun _ => VMState) (vmFailCur cur)
+             ⟨true, true, setFast cur i ⟨nx0, ix1, iy0, iy1⟩, stack, deps, fAcc, false⟩
+             (Nat.ble nx0 ix1))
+          (vmFailCur cur) (Nat.ble (Nat.add ix0 k) jx1))
+        (Nat.ble (Nat.add (Nat.mul k k) (Nat.mul m m)) L11)) bj) bi
+
+@[expose] public noncomputable def a3k7 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 jy1 =>
+      let m := reachFast ix0 ix1 jx0 jx1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (@Bool.rec (fun _ => VMState)
+          (let v := Nat.add jy0 k
+           let ny0 := @Bool.rec (fun _ => Nat) iy0 v (Nat.ble iy0 v)
+           @Bool.rec (fun _ => VMState) (vmFailCur cur)
+             ⟨true, true, setFast cur i ⟨ix0, ix1, ny0, iy1⟩, stack, deps, fAcc, false⟩
+             (Nat.ble ny0 iy1))
+          (vmFailCur cur) (Nat.ble (Nat.add iy0 k) jy1))
+        (Nat.ble (Nat.add (Nat.mul k k) (Nat.mul m m)) L11)) bj) bi
+
+@[expose] public noncomputable def a3k4 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 jy1 =>
+      let m := reachFast iy0 iy1 jy0 jy1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (@Bool.rec (fun _ => VMState)
+          (let v := Nat.sub jx1 k
+           let nx1 := @Bool.rec (fun _ => Nat) v ix1 (Nat.ble ix1 v)
+           @Bool.rec (fun _ => VMState) (vmFailCur cur)
+             ⟨true, true, setFast cur i ⟨ix0, nx1, iy0, iy1⟩, stack, deps, fAcc, false⟩
+             (Nat.ble ix0 nx1))
+          (vmFailCur cur) (Nat.ble (Nat.add jx0 k) ix1))
+        (Nat.ble (Nat.add (Nat.mul k k) (Nat.mul m m)) L11)) bj) bi
+
+@[expose] public noncomputable def a3k5 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 jy1 =>
+      let m := reachFast ix0 ix1 jx0 jx1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (@Bool.rec (fun _ => VMState)
+          (let v := Nat.sub jy1 k
+           let ny1 := @Bool.rec (fun _ => Nat) v iy1 (Nat.ble iy1 v)
+           @Bool.rec (fun _ => VMState) (vmFailCur cur)
+             ⟨true, true, setFast cur i ⟨ix0, ix1, iy0, ny1⟩, stack, deps, fAcc, false⟩
+             (Nat.ble iy0 ny1))
+          (vmFailCur cur) (Nat.ble (Nat.add jy0 k) iy1))
+        (Nat.ble (Nat.add (Nat.mul k k) (Nat.mul m m)) L11)) bj) bi
+
+@[expose] public noncomputable def a3k2 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun _jx0 jx1 jy0 jy1 =>
+      let m := gapFast iy0 iy1 jy0 jy1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (let v := Nat.add jx1 k
+         let nx1 := @Bool.rec (fun _ => Nat) v ix1 (Nat.ble ix1 v)
+         @Bool.rec (fun _ => VMState) (vmFailCur cur)
+           ⟨true, true, setFast cur i ⟨ix0, nx1, iy0, iy1⟩, stack, deps, fAcc, false⟩
+           (Nat.ble ix0 nx1))
+        (Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul m m)))) bj) bi
+
+@[expose] public noncomputable def a3k3 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 jx1 _jy0 jy1 =>
+      let m := gapFast ix0 ix1 jx0 jx1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (let v := Nat.add jy1 k
+         let ny1 := @Bool.rec (fun _ => Nat) v iy1 (Nat.ble iy1 v)
+         @Bool.rec (fun _ => VMState) (vmFailCur cur)
+           ⟨true, true, setFast cur i ⟨ix0, ix1, iy0, ny1⟩, stack, deps, fAcc, false⟩
+           (Nat.ble iy0 ny1))
+        (Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul m m)))) bj) bi
+
+@[expose] public noncomputable def a3k0 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 _jx1 jy0 jy1 =>
+      let m := gapFast iy0 iy1 jy0 jy1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (let v := Nat.sub jx0 k
+         let nx0 := @Bool.rec (fun _ => Nat) ix0 v (Nat.ble ix0 v)
+         @Bool.rec (fun _ => VMState) (vmFailCur cur)
+           ⟨true, true, setFast cur i ⟨nx0, ix1, iy0, iy1⟩, stack, deps, fAcc, false⟩
+           (Nat.ble nx0 ix1))
+        (Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul m m)))) bj) bi
+
+@[expose] public noncomputable def a3k1 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i k : Nat) (bi bj : Box2) : VMState :=
+  @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+    @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 _jy1 =>
+      let m := gapFast ix0 ix1 jx0 jx1
+      @Bool.rec (fun _ => VMState) (vmFailCur cur)
+        (let v := Nat.sub jy0 k
+         let ny0 := @Bool.rec (fun _ => Nat) iy0 v (Nat.ble iy0 v)
+         @Bool.rec (fun _ => VMState) (vmFailCur cur)
+           ⟨true, true, setFast cur i ⟨ix0, ix1, ny0, iy1⟩, stack, deps, fAcc, false⟩
+           (Nat.ble ny0 iy1))
+        (Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul m m)))) bj) bi
+
+@[expose] public noncomputable def execA3Fast (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (r : Nat) : VMState :=
+  let i := Nat.mod r SHIFT_16;  let r1 := Nat.div r SHIFT_16
+  let j := Nat.mod r1 SHIFT_16; let r2 := Nat.div r1 SHIFT_16
+  @Bool.rec (fun _ => VMState)
+    (@Bool.rec (fun _ => VMState)
+      (@Bool.rec (fun _ => VMState)
+        (let ak := Nat.mod r2 (nat_lit 8)
+         let k := Nat.div r2 (nat_lit 8)
+         let bi := getFast cur i
+         let bj := getFast cur j
+         @Bool.rec (fun _ => VMState)
+           (@Bool.rec (fun _ => VMState)
+             (@Bool.rec (fun _ => VMState)
+               (a3k7 cur stack deps fAcc i k bi bj)
+               (a3k6 cur stack deps fAcc i k bi bj) (Nat.beq ak (nat_lit 6)))
+             (@Bool.rec (fun _ => VMState)
+               (a3k5 cur stack deps fAcc i k bi bj)
+               (a3k4 cur stack deps fAcc i k bi bj) (Nat.beq ak (nat_lit 4)))
+             (Nat.ble ak (nat_lit 5)))
+           (@Bool.rec (fun _ => VMState)
+             (@Bool.rec (fun _ => VMState)
+               (a3k3 cur stack deps fAcc i k bi bj)
+               (a3k2 cur stack deps fAcc i k bi bj) (Nat.beq ak (nat_lit 2)))
+             (@Bool.rec (fun _ => VMState)
+               (a3k1 cur stack deps fAcc i k bi bj)
+               (a3k0 cur stack deps fAcc i k bi bj) (Nat.beq ak (nat_lit 0)))
+             (Nat.ble ak (nat_lit 1)))
+           (Nat.ble ak (nat_lit 3)))
+        (vmFailCur cur) (Nat.beq i j))
+      (vmFailCur cur) (Nat.ble (nat_lit 11) j))
+    (vmFailCur cur) (Nat.ble (nat_lit 11) i)
+
 @[expose] public def execSplitCut (cur : State11T) (stack : List State11T)
     (deps : List BoxKey) (idx ax cut : Nat) : VMState :=
   match band (Nat.ble (nat_lit 2) idx) (nlt idx (nat_lit 11)) with
-  | false => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+  | false => vmFailCur cur
   | true =>
     match State11T.get cur idx with
     | ⟨x0, x1, y0, y1⟩ =>
       match Nat.beq ax (nat_lit 0) with
       | true =>
         match band (nlt x0 cut) (nlt cut x1) with
-        | false => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+        | false => vmFailCur cur
         | true =>
           let stL := State11T.set cur idx ⟨x0, cut, y0, y1⟩
           let stR := State11T.set cur idx ⟨cut, x1, y0, y1⟩
-          ⟨true, true, stL, stR :: stack, deps, FarkasAccT.zero, nat_lit 0⟩
+          ⟨true, true, stL, stR :: stack, deps, FarkasAccT.zero, false⟩
       | false =>
         match band (nlt y0 cut) (nlt cut y1) with
-        | false => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
+        | false => vmFailCur cur
         | true =>
           let stL := State11T.set cur idx ⟨x0, x1, y0, cut⟩
           let stR := State11T.set cur idx ⟨x0, x1, cut, y1⟩
-          ⟨true, true, stL, stR :: stack, deps, FarkasAccT.zero, nat_lit 0⟩
+          ⟨true, true, stL, stR :: stack, deps, FarkasAccT.zero, false⟩
 
-@[expose] public def execFarkasTerm (st : State11T) (acc : FarkasAccT)
-    (code w : Nat) : Option FarkasAccT :=
-  match Nat.beq w (nat_lit 0) with
-  | true => none
-  | false =>
-    let isUpper := Nat.beq (Nat.mod code (nat_lit 2)) (nat_lit 1)
-    let edge := Nat.div code (nat_lit 2)
-    let i := Nat.div edge (nat_lit 11)
-    let j := Nat.mod edge (nat_lit 11)
-    match Nat.ble j i with
-    | true => none
+@[expose] public noncomputable def farkasLowerAddY (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (c2 : Coef11T) (rp rn w iy0 iy1 jy0 jy1 ap an : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (@Bool.rec (fun _ => VMState)
+      ⟨true, true, cur, stack, deps,
+        ⟨c2, Nat.add rp (Nat.mul w (Nat.add ap (Nat.mul (Nat.sub jy1 iy0) (Nat.sub iy1 jy0)))),
+          Nat.add rn (Nat.mul w an)⟩, true⟩
+      (let rp1 :=
+         @Bool.rec (fun _ => Nat) (Nat.add rp (Nat.mul w ap)) rp (Nat.beq ap (nat_lit 0))
+       ⟨true, true, cur, stack, deps,
+         ⟨c2, rp1,
+           Nat.add rn (Nat.mul w (Nat.add an (Nat.mul (Nat.sub jy1 iy0) (Nat.sub jy0 iy1))))⟩,
+         true⟩)
+      (Nat.ble iy1 jy0))
+    (let rp1 :=
+       @Bool.rec (fun _ => Nat) (Nat.add rp (Nat.mul w ap)) rp (Nat.beq ap (nat_lit 0))
+     ⟨true, true, cur, stack, deps,
+       ⟨c2, rp1,
+         Nat.add rn (Nat.mul w (Nat.add an (Nat.mul (Nat.sub iy0 jy1) (Nat.sub iy1 jy0))))⟩,
+       true⟩)
+    (Nat.ble jy1 iy0)
+
+@[expose] public noncomputable def farkasLowerStep (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i j w : Nat) (bi bj : Box2) : VMState :=
+  @FarkasAccT.rec (fun _ => VMState) (fun coef rp rn =>
+    @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+      @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 jy1 =>
+        let sxp := Nat.add ix0 ix1; let sxn := Nat.add jx0 jx1
+        let xLe := Nat.ble sxn sxp
+        let fx := Nat.mul w (@Bool.rec (fun _ => Nat) (Nat.sub sxn sxp) (Nat.sub sxp sxn) xLe)
+        let syp := Nat.add iy0 iy1; let syn := Nat.add jy0 jy1
+        let yLe := Nat.ble syn syp
+        let fy := Nat.mul w (@Bool.rec (fun _ => Nat) (Nat.sub syn syp) (Nat.sub syp syn) yLe)
+        let c1 := addSignedAtFast coef i (@Bool.rec (fun _ => Bool) true false xLe) fx
+          (@Bool.rec (fun _ => Bool) true false yLe) fy
+        let c2 := addSignedAtFast c1 j xLe fx yLe fy
+        @Bool.rec (fun _ => VMState)
+          (@Bool.rec (fun _ => VMState)
+            (farkasLowerAddY cur stack deps c2 rp rn w iy0 iy1 jy0 jy1
+              (Nat.mul (Nat.sub jx1 ix0) (Nat.sub ix1 jx0)) L11)
+            (farkasLowerAddY cur stack deps c2 rp rn w iy0 iy1 jy0 jy1
+              (nat_lit 0) (Nat.add L11 (Nat.mul (Nat.sub jx1 ix0) (Nat.sub jx0 ix1))))
+            (Nat.ble ix1 jx0))
+          (farkasLowerAddY cur stack deps c2 rp rn w iy0 iy1 jy0 jy1
+            (nat_lit 0) (Nat.add L11 (Nat.mul (Nat.sub ix0 jx1) (Nat.sub ix1 jx0))))
+          (Nat.ble jx1 ix0)) bj) bi) fAcc
+
+@[expose] public noncomputable def farkasUpperStep (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (i j w : Nat) (bi bj : Box2) : VMState :=
+  @FarkasAccT.rec (fun _ => VMState) (fun coef rp rn =>
+    @Box2.rec (fun _ => VMState) (fun ix0 ix1 iy0 iy1 =>
+      @Box2.rec (fun _ => VMState) (fun jx0 jx1 jy0 jy1 =>
+        let sxp := Nat.add ix0 ix1; let sxn := Nat.add jx0 jx1
+        let xLe := Nat.ble sxn sxp
+        let sAbsX := @Bool.rec (fun _ => Nat) (Nat.sub sxn sxp) (Nat.sub sxp sxn) xLe
+        let syp := Nat.add iy0 iy1; let syn := Nat.add jy0 jy1
+        let yLe := Nat.ble syn syp
+        let sAbsY := @Bool.rec (fun _ => Nat) (Nat.sub syn syp) (Nat.sub syp syn) yLe
+        let w4 := Nat.mul (nat_lit 4) w
+        let fx := Nat.mul w4 sAbsX; let fy := Nat.mul w4 sAbsY
+        let c1 := addSignedAtFast coef i xLe fx yLe fy
+        let c2 := addSignedAtFast c1 j (@Bool.rec (fun _ => Bool) true false xLe) fx
+          (@Bool.rec (fun _ => Bool) true false yLe) fy
+        let sSq := Nat.add (Nat.add (Nat.mul sAbsX sAbsX) (Nat.mul sAbsY sAbsY)) FOUR_U2
+        ⟨true, true, cur, stack, deps, ⟨c2, Nat.add rp (Nat.mul w sSq), rn⟩, true⟩) bj) bi) fAcc
+
+@[expose] public noncomputable def execFarkasTermFast (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (code w : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (let edge := Nat.div code (nat_lit 2)
+     let i := Nat.div edge (nat_lit 11)
+     let j := Nat.mod edge (nat_lit 11)
+     @Bool.rec (fun _ => VMState)
+       (@Bool.rec (fun _ => VMState)
+         (@Bool.rec (fun _ => VMState)
+           (farkasLowerStep cur stack deps fAcc i j w (getFast cur i) (getFast cur j))
+           (farkasUpperStep cur stack deps fAcc i j w (getFast cur i) (getFast cur j))
+           (Nat.beq (Nat.mod code (nat_lit 2)) (nat_lit 1)))
+         (vmFailCur cur) (Nat.ble (nat_lit 11) j))
+       (vmFailCur cur) (Nat.ble j i))
+    (vmFailCur cur) (Nat.beq w (nat_lit 0))
+
+@[expose] public def vmStepCold (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (fOpen : Bool) (op r : Nat) : VMState :=
+  match Nat.beq op (nat_lit 1) with
+  | true => -- OP_SPLIT_CUT (1.52%)
+    match fOpen with
+    | true => vmFailCur cur
     | false =>
-      match Nat.ble (nat_lit 11) j with
-      | true => none
-      | false =>
-        match acc with
-        | ⟨coef, rp, rn⟩ =>
-          match State11T.get st i, State11T.get st j with
-          | ⟨ix0, ix1, iy0, iy1⟩, ⟨jx0, jx1, jy0, jy1⟩ =>
-            match farkasAxis ix0 ix1 jx0 jx1 w isUpper,
-                  farkasAxis iy0 iy1 jy0 jy1 w isUpper with
-            | ⟨dxp, dxn, drpx, drnx⟩, ⟨dyp, dyn, drpy, drny⟩ =>
-              let c1 := Coef11T.addAt coef i dxp dxn dyp dyn
-              let c2 := Coef11T.addAt c1 j dxn dxp dyn dyp
-              match isUpper with
-              | true =>
-                let rhsTerm := Nat.mul (Nat.mul (nat_lit 4) w) U2
-                let rp1 := Nat.add (Nat.add (Nat.add rp drpx) drpy) rhsTerm
-                let rn1 := Nat.add (Nat.add rn drnx) drny
-                some ⟨c2, rp1, rn1⟩
-              | false =>
-                let rp1 := Nat.add (Nat.add rp drpx) drpy
-                let rn1 := Nat.add (Nat.add (Nat.add rn drnx) drny) (Nat.mul w L11)
-                some ⟨c2, rp1, rn1⟩
-
-@[expose] public def vmStep (vm : VMState) (word : Nat) : VMState :=
-  match Nat.beq word (nat_lit 0) with
-  | true => vm
+      let idx := Nat.mod r SHIFT_16; let r1 := Nat.div r SHIFT_16
+      execSplitCut cur stack deps idx (Nat.mod r1 (nat_lit 2)) (Nat.div r1 (nat_lit 2))
   | false =>
-    match vm with
-    | ⟨false, _, _, _, _, _, _⟩ => vm
-    | ⟨true, false, _, _, _, _, _⟩ => vmFail vm
-    | ⟨true, true, cur, stack, deps, fAcc, fCnt⟩ =>
-      let op := Nat.mod word (nat_lit 8)
-      let r := Nat.div word (nat_lit 8)
-      match Nat.ble op (nat_lit 3) with
+    match Nat.beq op (nat_lit 5) with
+    | true => -- OP_FARKAS_FINISH (0.85%)
+      match fOpen with
+      | false => vmFailCur cur
       | true =>
-        match Nat.ble op (nat_lit 1) with
-        | true =>
-          match Nat.beq op (nat_lit 0) with
-          | true => -- OP_A3 (requires fCnt == 0)
-            match Nat.beq fCnt (nat_lit 0) with
-            | false => vmFail vm
-            | true =>
-              let i := Nat.mod r SHIFT_16;        let r1 := Nat.div r SHIFT_16
-              let j := Nat.mod r1 SHIFT_16;       let r2 := Nat.div r1 SHIFT_16
-              let ax := Nat.mod r2 (nat_lit 2);   let r3 := Nat.div r2 (nat_lit 2)
-              let kind := Nat.mod r3 (nat_lit 4); let k := Nat.div r3 (nat_lit 4)
-              match execA3 cur i j ax kind k false with
-              | none => vmFail vm
-              | some cur' => ⟨true, true, cur', stack, deps, fAcc, nat_lit 0⟩
-          | false => -- OP_SPLIT_CUT (requires fCnt == 0)
-            match Nat.beq fCnt (nat_lit 0) with
-            | false => vmFail vm
-            | true =>
-              let idx := Nat.mod r SHIFT_16;    let r1 := Nat.div r SHIFT_16
-              let ax := Nat.mod r1 (nat_lit 2); let cut := Nat.div r1 (nat_lit 2)
-              execSplitCut cur stack deps idx ax cut
+        match farkasFinishT cur fAcc with
+        | true => vmCloseLeaf cur stack deps
+        | false => vmFailCur cur
+    | false =>
+      match Nat.beq op (nat_lit 3) with
+      | true => -- OP_EMPTY (0.78%)
+        match fOpen with
+        | true => vmFailCur cur
         | false =>
-          match Nat.beq op (nat_lit 2) with
-          | true => -- OP_DELEGATE (requires fCnt == 0)
-            match Nat.beq fCnt (nat_lit 0) with
-            | false => vmFail vm
+          let subop := Nat.mod r (nat_lit 4); let r1 := Nat.div r (nat_lit 4)
+          let i := Nat.mod r1 SHIFT_16;       let r2 := Nat.div r1 SHIFT_16
+          let j := Nat.mod r2 SHIFT_16;       let r3 := Nat.div r2 SHIFT_16
+          match Nat.beq subop (nat_lit 2) with
+          | true => -- E_STEP
+            let ax := Nat.mod r3 (nat_lit 2);   let r4 := Nat.div r3 (nat_lit 2)
+            let kind := Nat.mod r4 (nat_lit 4); let k := Nat.div r4 (nat_lit 4)
+            match execA3 cur i j ax kind k true with
+            | none => vmFailCur cur
+            | some _ => vmCloseLeaf cur stack deps
+          | false =>
+            match band (nlt i (nat_lit 11)) (band (nlt j (nat_lit 11)) (ne1 i j)) with
+            | false => vmFailCur cur
             | true =>
-              match deps with
-              | [] => vmFail vm
-              | k :: ks =>
-                match stateEq cur (unpackKey k) with
-                | true => vmCloseLeaf cur stack ks
-                | false => vmFail vm
-          | false => -- OP_EMPTY (requires fCnt == 0)
-            match Nat.beq fCnt (nat_lit 0) with
-            | false => vmFail vm
-            | true =>
-              let subop := Nat.mod r (nat_lit 4); let r1 := Nat.div r (nat_lit 4)
-              let i := Nat.mod r1 SHIFT_16;       let r2 := Nat.div r1 SHIFT_16
-              let j := Nat.mod r2 SHIFT_16;       let r3 := Nat.div r2 SHIFT_16
-              match Nat.beq subop (nat_lit 2) with
-              | true => -- E_STEP
-                let ax := Nat.mod r3 (nat_lit 2);   let r4 := Nat.div r3 (nat_lit 2)
-                let kind := Nat.mod r4 (nat_lit 4); let k := Nat.div r4 (nat_lit 4)
-                match execA3 cur i j ax kind k true with
-                | none => vmFail vm
-                | some _ => vmCloseLeaf cur stack deps
-              | false =>
-                match band (nlt i (nat_lit 11)) (band (nlt j (nat_lit 11)) (ne1 i j)) with
-                | false => vmFail vm
-                | true =>
-                  match State11T.get cur i, State11T.get cur j with
-                  | ⟨ix0, ix1, iy0, iy1⟩, ⟨jx0, jx1, jy0, jy1⟩ =>
-                    let emptyOk :=
-                      match Nat.beq subop (nat_lit 0) with
-                      | true =>
-                        let gx := natGap ix0 ix1 jx0 jx1
-                        let gy := natGap iy0 iy1 jy0 jy1
-                        nlt U2 (Nat.add (Nat.mul gx gx) (Nat.mul gy gy))
-                      | false =>
-                        let rx := natReach ix0 ix1 jx0 jx1
-                        let ry := natReach iy0 iy1 jy0 jy1
-                        nlt (Nat.add (Nat.mul rx rx) (Nat.mul ry ry)) L11
-                    match emptyOk with
-                    | true => vmCloseLeaf cur stack deps
-                    | false => vmFail vm
+              match State11T.get cur i, State11T.get cur j with
+              | ⟨ix0, ix1, iy0, iy1⟩, ⟨jx0, jx1, jy0, jy1⟩ =>
+                let emptyOk :=
+                  match Nat.beq subop (nat_lit 0) with
+                  | true =>
+                    let gx := natGap ix0 ix1 jx0 jx1
+                    let gy := natGap iy0 iy1 jy0 jy1
+                    nlt U2 (Nat.add (Nat.mul gx gx) (Nat.mul gy gy))
+                  | false =>
+                    let rx := natReach ix0 ix1 jx0 jx1
+                    let ry := natReach iy0 iy1 jy0 jy1
+                    nlt (Nat.add (Nat.mul rx rx) (Nat.mul ry ry)) L11
+                match emptyOk with
+                | true => vmCloseLeaf cur stack deps
+                | false => vmFailCur cur
       | false =>
-        match Nat.ble op (nat_lit 5) with
-        | true =>
-          match Nat.beq op (nat_lit 4) with
-          | true => -- OP_FARKAS_TERM
-            let code := Nat.mod r (nat_lit 256)
-            let w := Nat.div r (nat_lit 256)
-            match execFarkasTerm cur fAcc code w with
-            | none => vmFail vm
-            | some fAcc' => ⟨true, true, cur, stack, deps, fAcc', Nat.add fCnt (nat_lit 1)⟩
-          | false => -- OP_FARKAS_FINISH
-            match Nat.beq fCnt (nat_lit 0) with
-            | true => vmFail vm
-            | false =>
-              match farkasFinishT cur fAcc with
-              | true => vmCloseLeaf cur stack deps
-              | false => vmFail vm
+        match Nat.beq op (nat_lit 2) with
+        | true => -- OP_DELEGATE
+          match fOpen with
+          | true => vmFailCur cur
+          | false =>
+            match deps with
+            | [] => vmFailCur cur
+            | k :: ks =>
+              match stateEq cur (unpackKey k) with
+              | true => vmCloseLeaf cur stack ks
+              | false => vmFailCur cur
         | false =>
           match Nat.beq op (nat_lit 6) with
-          | true => -- OP_CONE1 (requires fCnt == 0)
-            match Nat.beq fCnt (nat_lit 0) with
-            | false => vmFail vm
-            | true =>
+          | true => -- OP_CONE1
+            match fOpen with
+            | true => vmFailCur cur
+            | false =>
               let a := Nat.mod r (nat_lit 2);   let r1 := Nat.div r (nat_lit 2)
               let wi := Nat.mod r1 SHIFT_16;    let r2 := Nat.div r1 SHIFT_16
               let wj := Nat.mod r2 SHIFT_16;    let r3 := Nat.div r2 SHIFT_16
               let hxOff := Nat.mod r3 SHIFT_21; let hyOff := Nat.div r3 SHIFT_21
               match checkCone1T cur a wi wj hxOff hyOff with
               | true => vmCloseLeaf cur stack deps
-              | false => vmFail vm
-          | false => -- OP_LOCAL (requires fCnt == 0)
-            match Nat.beq fCnt (nat_lit 0) with
-            | false => vmFail vm
-            | true =>
+              | false => vmFailCur cur
+          | false => -- OP_LOCAL
+            match fOpen with
+            | true => vmFailCur cur
+            | false =>
               let fIdx := Nat.mod r (nat_lit 8); let r1 := Nat.div r (nat_lit 8)
               let sx := Nat.mod r1 (nat_lit 2);  let r2 := Nat.div r1 (nat_lit 2)
               let sy := Nat.mod r2 (nat_lit 2);  let labels40 := Nat.div r2 (nat_lit 2)
               match checkLocalRigidityT cur fIdx sx sy labels40 with
               | true => vmCloseLeaf cur stack deps
-              | false => vmFail vm
+              | false => vmFailCur cur
+
+@[expose] public noncomputable def vmStep (vm : VMState) (word : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (@VMState.rec (fun _ => VMState)
+      (fun ok active cur stack deps fAcc fOpen =>
+        @Bool.rec (fun _ => VMState) vm
+          (@Bool.rec (fun _ => VMState) (vmFailCur cur)
+            (let op := Nat.mod word (nat_lit 8)
+             let r := Nat.div word (nat_lit 8)
+             @Bool.rec (fun _ => VMState)
+               (@Bool.rec (fun _ => VMState)
+                 (vmStepCold cur stack deps fAcc fOpen op r)
+                 (execFarkasTermFast cur stack deps fAcc
+                   (Nat.mod r (nat_lit 256)) (Nat.div r (nat_lit 256)))
+                 (Nat.beq op (nat_lit 4)))
+               (@Bool.rec (fun _ => VMState)
+                 (execA3Fast cur stack deps fAcc r)
+                 (vmFailCur cur) fOpen)
+               (Nat.beq op (nat_lit 0)))
+            active)
+          ok) vm)
+    vm (Nat.beq word (nat_lit 0))
 
 @[expose] public def vmInit (root : BoxKey) (deps : List BoxKey) : VMState :=
-  ⟨true, true, unpackKey root, [], deps, FarkasAccT.zero, nat_lit 0⟩
+  ⟨true, true, unpackKey root, [], deps, FarkasAccT.zero, false⟩
 
 @[expose] public def vmAccepted (vm : VMState) : Bool :=
   match vm with
-  | ⟨true, false, _, [], [], _, 0⟩ => true
+  | ⟨true, false, _, [], [], _, false⟩ => true
   | _ => false
 
 /-! ### Strict Direct `O(log_4 N)` `Word360` Bytecode Driver (`6 x 60`-bit per `Nat`, `<= 112` chars/line) -/
 
-@[expose] public def run3Words (vm : VMState) (w0 w1 w2 : Nat) : VMState :=
-  match vmStep vm w0 with
-  | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-  | v1 =>
-    match vmStep v1 w1 with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v2 => vmStep v2 w2
+@[expose] public noncomputable def runWord180 (vm : VMState) (w180 : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (let r1 := Nat.div w180 SHIFT_60
+     vmStep (vmStep (vmStep vm (Nat.mod w180 SHIFT_60)) (Nat.mod r1 SHIFT_60))
+       (Nat.div r1 SHIFT_60))
+    vm (Nat.beq w180 (nat_lit 0))
 
-@[expose] public def runWord180 (vm : VMState) (w180 : Nat) : VMState :=
-  match Nat.beq w180 (nat_lit 0) with
-  | true => vm
-  | false =>
-    let i0 := Nat.mod w180 SHIFT_60; let r1 := Nat.div w180 SHIFT_60
-    let i1 := Nat.mod r1 SHIFT_60;   let i2 := Nat.div r1 SHIFT_60
-    run3Words vm i0 i1 i2
+@[expose] public noncomputable def runWord360 (vm : VMState) (w360 : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (runWord180 (runWord180 vm (Nat.mod w360 SHIFT_180)) (Nat.div w360 SHIFT_180))
+    vm (Nat.beq w360 (nat_lit 0))
 
-@[expose] public def runWord360 (vm : VMState) (w360 : Nat) : VMState :=
-  match Nat.beq w360 (nat_lit 0) with
-  | true => vm
-  | false =>
-    let lo := Nat.mod w360 SHIFT_180
-    let hi := Nat.div w360 SHIFT_180
-    match runWord180 vm lo with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => runWord180 v1 hi
+@[expose] public noncomputable def runWord720 (vm : VMState) (w720 : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (runWord360 (runWord360 vm (Nat.mod w720 SHIFT_360)) (Nat.div w720 SHIFT_360))
+    vm (Nat.beq w720 (nat_lit 0))
 
-@[expose] public def runWord720 (vm : VMState) (w720 : Nat) : VMState :=
-  match Nat.beq w720 (nat_lit 0) with
-  | true => vm
-  | false =>
-    let lo := Nat.mod w720 SHIFT_360
-    let hi := Nat.div w720 SHIFT_360
-    match runWord360 vm lo with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => runWord360 v1 hi
+@[expose] public noncomputable def runWord1440 (vm : VMState) (w1440 : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (runWord720 (runWord720 vm (Nat.mod w1440 SHIFT_720)) (Nat.div w1440 SHIFT_720))
+    vm (Nat.beq w1440 (nat_lit 0))
 
-@[expose] public def runWord1440 (vm : VMState) (w1440 : Nat) : VMState :=
-  match Nat.beq w1440 (nat_lit 0) with
-  | true => vm
-  | false =>
-    let lo := Nat.mod w1440 SHIFT_720
-    let hi := Nat.div w1440 SHIFT_720
-    match runWord720 vm lo with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => runWord720 v1 hi
-
-@[expose] public def runWord2880 (vm : VMState) (w2880 : Nat) : VMState :=
-  match Nat.beq w2880 (nat_lit 0) with
-  | true => vm
-  | false =>
-    let lo := Nat.mod w2880 SHIFT_1440
-    let hi := Nat.div w2880 SHIFT_1440
-    match runWord1440 vm lo with
-    | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-    | v1 => runWord1440 v1 hi
+@[expose] public noncomputable def runWord2880 (vm : VMState) (w2880 : Nat) : VMState :=
+  @Bool.rec (fun _ => VMState)
+    (runWord1440 (runWord1440 vm (Nat.mod w2880 SHIFT_1440)) (Nat.div w2880 SHIFT_1440))
+    vm (Nat.beq w2880 (nat_lit 0))
 
 public inductive Code360 where
   | empty : Code360
@@ -962,77 +1212,45 @@ public inductive Code360 where
   | node2 (a b : Code360) : Code360
   | node4 (a b c d : Code360) : Code360
 
+@[expose] public noncomputable def vmSeq (v : VMState) (f : VMState → VMState) : VMState :=
+  @VMState.rec (fun _ => VMState)
+    (fun ok active cur stack deps fAcc fOpen =>
+      @Bool.rec (fun _ => VMState) v (f ⟨true, active, cur, stack, deps, fAcc, fOpen⟩) ok) v
+
 @[expose] public noncomputable def runCode360S (vm : VMState) (code : Code360) : VMState :=
   @Code360.rec (fun _ => VMState → VMState)
     (fun v => v)
     (fun w0 v => runWord360 v w0)
     (fun w0 w1 w2 w3 v =>
-      match runWord360 v w0 with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v1 => match runWord360 v1 w1 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v2 => match runWord360 v2 w2 with
-          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-          | v3 => runWord360 v3 w3)
+      vmSeq (runWord360 v w0) fun v1 =>
+      vmSeq (runWord360 v1 w1) fun v2 =>
+      vmSeq (runWord360 v2 w2) fun v3 => runWord360 v3 w3)
     (fun w0 w1 w2 w3 w4 w5 w6 w7 v =>
-      match runWord360 v w0 with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v1 => match runWord360 v1 w1 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v2 => match runWord360 v2 w2 with
-          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-          | v3 => match runWord360 v3 w3 with
-            | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-            | v4 => match runWord360 v4 w4 with
-              | ⟨false, _, cur, _, _, _, _⟩ =>
-                ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-              | v5 => match runWord360 v5 w5 with
-                | ⟨false, _, cur, _, _, _, _⟩ =>
-                  ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-                | v6 => match runWord360 v6 w6 with
-                  | ⟨false, _, cur, _, _, _, _⟩ =>
-                    ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-                  | v7 => runWord360 v7 w7)
+      vmSeq (runWord360 v w0) fun v1 =>
+      vmSeq (runWord360 v1 w1) fun v2 =>
+      vmSeq (runWord360 v2 w2) fun v3 =>
+      vmSeq (runWord360 v3 w3) fun v4 =>
+      vmSeq (runWord360 v4 w4) fun v5 =>
+      vmSeq (runWord360 v5 w5) fun v6 =>
+      vmSeq (runWord360 v6 w6) fun v7 => runWord360 v7 w7)
     (fun w0 v => runWord2880 v w0)
     (fun w0 w1 w2 w3 v =>
-      match runWord2880 v w0 with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v1 => match runWord2880 v1 w1 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v2 => match runWord2880 v2 w2 with
-          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-          | v3 => runWord2880 v3 w3)
+      vmSeq (runWord2880 v w0) fun v1 =>
+      vmSeq (runWord2880 v1 w1) fun v2 =>
+      vmSeq (runWord2880 v2 w2) fun v3 => runWord2880 v3 w3)
     (fun w0 w1 w2 w3 w4 w5 w6 w7 v =>
-      match runWord2880 v w0 with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v1 => match runWord2880 v1 w1 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v2 => match runWord2880 v2 w2 with
-          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-          | v3 => match runWord2880 v3 w3 with
-            | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-            | v4 => match runWord2880 v4 w4 with
-              | ⟨false, _, cur, _, _, _, _⟩ =>
-                ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-              | v5 => match runWord2880 v5 w5 with
-                | ⟨false, _, cur, _, _, _, _⟩ =>
-                  ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-                | v6 => match runWord2880 v6 w6 with
-                  | ⟨false, _, cur, _, _, _, _⟩ =>
-                    ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-                  | v7 => runWord2880 v7 w7)
-    (fun _ _ iha ihb v =>
-      match iha v with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v1 => ihb v1)
+      vmSeq (runWord2880 v w0) fun v1 =>
+      vmSeq (runWord2880 v1 w1) fun v2 =>
+      vmSeq (runWord2880 v2 w2) fun v3 =>
+      vmSeq (runWord2880 v3 w3) fun v4 =>
+      vmSeq (runWord2880 v4 w4) fun v5 =>
+      vmSeq (runWord2880 v5 w5) fun v6 =>
+      vmSeq (runWord2880 v6 w6) fun v7 => runWord2880 v7 w7)
+    (fun _ _ iha ihb v => vmSeq (iha v) ihb)
     (fun _ _ _ _ iha ihb ihc ihd v =>
-      match iha v with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-      | v1 => match ihb v1 with
-        | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-        | v2 => match ihc v2 with
-          | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, nat_lit 0⟩
-          | v3 => ihd v3)
+      vmSeq (iha v) fun v1 =>
+      vmSeq (ihb v1) fun v2 =>
+      vmSeq (ihc v2) ihd)
     code vm
 
 @[expose] public noncomputable def verifyChunk360 (root : BoxKey) (deps : List BoxKey)

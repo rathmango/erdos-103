@@ -1,0 +1,14 @@
+{
+  "challenge_module": "N11Gate2.N11FullChallenge",
+  "solution_module": "N11Gate2.N11FullSolution",
+  "theorem_names": [
+    "N11Gate2.erdos103_minDiam_11",
+    "N11Gate2.erdos103_h_11"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

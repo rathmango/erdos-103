@@ -25,10 +25,4 @@ name = "Solution"
 roots = ["Solution"]
 
 [[lean_lib]]
-name = "N11Gate1"
-
-[[lean_lib]]
-name = "N11Gate15"
-
-[[lean_lib]]
 name = "N11Gate2"

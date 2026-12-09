@@ -303,7 +303,7 @@ public inductive PrefixCert where
 
 @[expose] public def vmActiveClean (vm : VMState) : Bool :=
   match vm with
-  | ⟨true, true, _, [], [], _, 0⟩ => true
+  | ⟨true, true, _, [], [], _, false⟩ => true
   | _ => false
 
 mutual
@@ -314,7 +314,7 @@ mutual
   | .prunedUpper => if uc + (av.filter isUpperV8).length < 5 then some deps else none
   | .prunedMirror => if mirPrunable pref then some deps else none
   | .prunedProp code =>
-    if vmAccepted (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code)
+    if vmAccepted (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code)
     then some deps else none
   | .leaf =>
     if d == 9 then
@@ -324,7 +324,7 @@ mutual
     else none
   | .branch code chs =>
     if d < 9 then
-      let vm1 := runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code
+      let vm1 := runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code
       if vmActiveClean vm1 then verifyPrefixChildren d av uc pref vm1.cur chs deps
       else none
     else none
@@ -355,7 +355,7 @@ public inductive PrefixCovered : Nat → List Nat → Nat → List Nat → State
       PrefixCovered d av uc pref cur
   | prunedProp {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat} {cur : State11T}
       {code : Code360}
-      (h : vmAccepted (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code) = true) :
+      (h : vmAccepted (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code) = true) :
       PrefixCovered d av uc pref cur
   | leaf {av : List Nat} {uc : Nat} {pref : List Nat} {cur : State11T} {root : BoxKey}
       (heq : stateEq cur (unpackKey root) = true)
@@ -364,9 +364,10 @@ public inductive PrefixCovered : Nat → List Nat → Nat → List Nat → State
   | branch {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat} {cur : State11T}
       {code : Code360}
       (hd : d < 9)
-      (hrun : vmActiveClean (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code) = true)
+      (hrun : vmActiveClean
+        (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code) = true)
       (hchs : PrefixChildrenCovered d av uc pref
-        (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code).cur) :
+        (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code).cur) :
       PrefixCovered d av uc pref cur
 
 public inductive PrefixChildrenCovered : Nat → List Nat → Nat → List Nat → State11T → Prop where
@@ -473,8 +474,9 @@ end
 public theorem PrefixCovered.branchEq {d : Nat} {av : List Nat} {uc : Nat} {pref : List Nat}
     {cur post : State11T} {code : Code360}
     (hd : nlt d (nat_lit 9) = true)
-    (hrun : vmActiveClean (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code) = true)
-    (hst : (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code).cur = post)
+    (hrun : vmActiveClean
+      (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code) = true)
+    (hst : (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code).cur = post)
     (hchs : PrefixChildrenCovered d av uc pref post) :
     PrefixCovered d av uc pref cur :=
   PrefixCovered.branch (by

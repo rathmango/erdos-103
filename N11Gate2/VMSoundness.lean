@@ -470,10 +470,9 @@ public theorem checkLocalRigidityT_sound {sStar : ℝ} {P : Fin 11 → ℝ × �
   ((vm.active = true ∧ InState11T P vm.cur ∧ FarkasValid P vm.fAcc) ∨
    (∃ st ∈ vm.stack, InState11T P st))
 
-public theorem vmFail_inv (P : Fin 11 → ℝ × ℝ) (vm : VMState) :
-    VMInv P (vmFail vm) := by
+public theorem vmFailCur_inv (P : Fin 11 → ℝ × ℝ) (cur : State11T) :
+    VMInv P (vmFailCur cur) := by
   intro hok
-  rcases vm with ⟨_, _, _, _, _, _, _⟩
   exact Bool.noConfusion hok
 
 public theorem vmCloseLeaf_inv {P : Fin 11 → ℝ × ℝ} {cur : State11T}
@@ -492,264 +491,246 @@ public theorem vmCloseLeaf_inv {P : Fin 11 → ℝ × ℝ} {cur : State11T}
     · left; exact ⟨rfl, hst, farkasValid_zero P⟩
     · right; exact ⟨st, hrest, hst⟩
 
+private theorem vmStepCold_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) {cur : State11T} {stack : List State11T}
+    {deps : List BoxKey} {fAcc : FarkasAccT} {fOpen : Bool}
+    (hinv : VMInv P ⟨true, true, cur, stack, deps, fAcc, fOpen⟩) (op r : Nat) :
+    VMInv P (vmStepCold cur stack deps fAcc fOpen op r) := by
+  unfold vmStepCold
+  cases hop1 : Nat.beq op 1
+  · dsimp only
+    cases hop5 : Nat.beq op 5
+    · dsimp only
+      cases hop3 : Nat.beq op 3
+      · dsimp only
+        cases hop2 : Nat.beq op 2
+        · dsimp only
+          cases hop6 : Nat.beq op 6
+          · -- op = 7: OP_LOCAL
+            dsimp only
+            cases fOpen
+            · dsimp only
+              cases hloc : checkLocalRigidityT cur (Nat.mod r 8)
+                  (Nat.mod (Nat.div r 8) 2)
+                  (Nat.mod (Nat.div (Nat.div r 8) 2) 2)
+                  (Nat.div (Nat.div (Nat.div r 8) 2) 2)
+              · dsimp only; exact vmFailCur_inv P _
+              · dsimp only
+                rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+                · exact False.elim (checkLocalRigidityT_sound hAdm hcur hloc)
+                · exact vmCloseLeaf_inv hdeps hstk
+            · dsimp only; exact vmFailCur_inv P _
+          · -- op = 6: OP_CONE1
+            dsimp only
+            cases fOpen
+            · dsimp only
+              cases hcn : checkCone1T cur (Nat.mod r 2)
+                  (Nat.mod (Nat.div r 2) SHIFT_16)
+                  (Nat.mod (Nat.div (Nat.div r 2) SHIFT_16) SHIFT_16)
+                  (Nat.mod (Nat.div (Nat.div (Nat.div r 2) SHIFT_16) SHIFT_16) SHIFT_21)
+                  (Nat.div (Nat.div (Nat.div (Nat.div r 2) SHIFT_16) SHIFT_16) SHIFT_21)
+              · dsimp only; exact vmFailCur_inv P _
+              · dsimp only
+                rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+                · exact False.elim (checkCone1T_sound hAdm hcur hcn)
+                · exact vmCloseLeaf_inv hdeps hstk
+            · dsimp only; exact vmFailCur_inv P _
+        · -- op = 2: OP_DELEGATE
+          dsimp only
+          cases fOpen
+          · dsimp only
+            cases deps with
+            | nil => dsimp only; exact vmFailCur_inv P _
+            | cons k ks =>
+              dsimp only
+              cases heq : stateEq cur (unpackKey k)
+              · dsimp only; exact vmFailCur_inv P _
+              · dsimp only
+                rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+                · have hk : ¬ InState11T P (unpackKey k) := hdeps k (by simp)
+                  rw [stateEq_eq heq] at hcur
+                  exact False.elim (hk hcur)
+                · have hks : ∀ d ∈ ks, ¬ InState11T P (unpackKey d) :=
+                    fun d hd => hdeps d (List.mem_cons_of_mem _ hd)
+                  exact vmCloseLeaf_inv hks hstk
+          · dsimp only; exact vmFailCur_inv P _
+      · -- op = 3: OP_EMPTY
+        dsimp only
+        cases fOpen
+        · dsimp only
+          set subop := Nat.mod r 4; set r1 := Nat.div r 4
+          set i := Nat.mod r1 SHIFT_16; set r2 := Nat.div r1 SHIFT_16
+          set j := Nat.mod r2 SHIFT_16; set r3 := Nat.div r2 SHIFT_16
+          cases hsub2 : Nat.beq subop 2
+          · dsimp only
+            cases hgd : band (nlt i 11) (band (nlt j 11) (ne1 i j))
+            · dsimp only; exact vmFailCur_inv P _
+            · dsimp only
+              rcases band_eq_true hgd with ⟨hi_b, h2⟩
+              rcases band_eq_true h2 with ⟨hj_b, hne_b⟩
+              have hi : i < 11 := nlt_eq_true hi_b
+              have hj : j < 11 := nlt_eq_true hj_b
+              have hne : (⟨i, hi⟩ : Fin 11) ≠ ⟨j, hj⟩ := fun h =>
+                ne1_eq_true hne_b (congrArg Fin.val h)
+              cases hgi : State11T.get cur i with
+              | mk ix0 ix1 iy0 iy1 =>
+                cases hgj : State11T.get cur j with
+                | mk jx0 jx1 jy0 jy1 =>
+                  dsimp only
+                  cases hsub0 : Nat.beq subop 0
+                  · dsimp only
+                    cases hemp : nlt (Nat.add (Nat.mul (natReach ix0 ix1 jx0 jx1)
+                        (natReach ix0 ix1 jx0 jx1)) (Nat.mul (natReach iy0 iy1 jy0 jy1)
+                        (natReach iy0 iy1 jy0 jy1))) L11
+                    · exact vmFailCur_inv P _
+                    · rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+                      · exfalso
+                        have hPi : InBox2 (P ⟨i, hi⟩) ⟨ix0, ix1, iy0, iy1⟩ := by
+                          simpa [hgi] using hcur ⟨i, hi⟩
+                        have hPj : InBox2 (P ⟨j, hj⟩) ⟨jx0, jx1, jy0, jy1⟩ := by
+                          simpa [hgj] using hcur ⟨j, hj⟩
+                        have hlt : ((natReach ix0 ix1 jx0 jx1 * natReach ix0 ix1 jx0 jx1 +
+                            natReach iy0 iy1 jy0 jy1 * natReach iy0 iy1 jy0 jy1 : Nat) : ℝ) <
+                            (L11 : ℝ) := by exact_mod_cast nlt_eq_true hemp
+                        push_cast at hlt
+                        have hrx := sq_le_natReach_sq hPi.1 hPi.2.1 hPj.1 hPj.2.1
+                        have hry := sq_le_natReach_sq hPi.2.2.1 hPi.2.2.2 hPj.2.2.1 hPj.2.2.2
+                        have hsep := le_trans hAdm.hsStar_ge (hAdm.hsep _ _ hne)
+                        unfold distSq at hsep; nlinarith
+                      · exact vmCloseLeaf_inv hdeps hstk
+                  · dsimp only
+                    cases hemp : nlt U2 (Nat.add (Nat.mul (natGap ix0 ix1 jx0 jx1)
+                        (natGap ix0 ix1 jx0 jx1)) (Nat.mul (natGap iy0 iy1 jy0 jy1)
+                        (natGap iy0 iy1 jy0 jy1)))
+                    · exact vmFailCur_inv P _
+                    · rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+                      · exfalso
+                        have hPi : InBox2 (P ⟨i, hi⟩) ⟨ix0, ix1, iy0, iy1⟩ := by
+                          simpa [hgi] using hcur ⟨i, hi⟩
+                        have hPj : InBox2 (P ⟨j, hj⟩) ⟨jx0, jx1, jy0, jy1⟩ := by
+                          simpa [hgj] using hcur ⟨j, hj⟩
+                        have hlt : (U2 : ℝ) <
+                            ((natGap ix0 ix1 jx0 jx1 * natGap ix0 ix1 jx0 jx1 +
+                            natGap iy0 iy1 jy0 jy1 * natGap iy0 iy1 jy0 jy1 : Nat) : ℝ) := by
+                          exact_mod_cast nlt_eq_true hemp
+                        push_cast at hlt
+                        have hgx := natGap_sq_le hPi.1 hPi.2.1 hPj.1 hPj.2.1
+                        have hgy := natGap_sq_le hPi.2.2.1 hPi.2.2.2 hPj.2.2.1 hPj.2.2.2
+                        have hdiam := hAdm.hdiam _ _ hne
+                        unfold distSq at hdiam; nlinarith
+                      · exact vmCloseLeaf_inv hdeps hstk
+          · -- E_STEP
+            dsimp only
+            cases hea : execA3 cur i j (Nat.mod r3 2)
+                (Nat.mod (Nat.div r3 2) 4) (Nat.div (Nat.div r3 2) 4) true with
+            | none => dsimp only; exact vmFailCur_inv P _
+            | some _ =>
+              dsimp only
+              rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+              · exact False.elim (execA3_sound hAdm hcur hea)
+              · exact vmCloseLeaf_inv hdeps hstk
+        · dsimp only; exact vmFailCur_inv P _
+    · -- op = 5: OP_FARKAS_FINISH
+      dsimp only
+      cases fOpen
+      · dsimp only; exact vmFailCur_inv P _
+      · dsimp only
+        cases hfin : farkasFinishT cur fAcc
+        · dsimp only; exact vmFailCur_inv P _
+        · dsimp only
+          rcases hinv rfl with ⟨hdeps, ⟨_, hcur, hfv⟩ | hstk⟩
+          · exact False.elim (farkasFinishT_sound hcur hfv hfin)
+          · exact vmCloseLeaf_inv hdeps hstk
+  · -- op = 1: OP_SPLIT_CUT
+    dsimp only
+    cases fOpen
+    · dsimp only
+      intro hok
+      rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
+      · have hs := execSplitCut_sound hcur hok
+        dsimp only at hs
+        rcases hs with ⟨hact, hdp, hfa, hdisj⟩
+        refine ⟨by rw [hdp]; exact hdeps, ?_⟩
+        rcases hdisj with hL | hR
+        · left; exact ⟨hact, hL, by rw [hfa]; exact farkasValid_zero P⟩
+        · right; exact hR
+      · unfold execSplitCut at hok ⊢
+        cases hg : band (Nat.ble 2 (Nat.mod r SHIFT_16))
+            (nlt (Nat.mod r SHIFT_16) 11)
+        · rw [hg] at hok; dsimp only at hok; cases hok
+        · rw [hg] at hok; dsimp only at hok ⊢
+          cases hget : State11T.get cur (Nat.mod r SHIFT_16) with
+          | mk x0 x1 y0 y1 =>
+            rw [hget] at hok; dsimp only at hok ⊢
+            cases hax : Nat.beq (Nat.mod (Nat.div r SHIFT_16) 2) 0
+            · rw [hax] at hok; dsimp only at hok ⊢
+              cases hc : band (nlt y0 (Nat.div (Nat.div r SHIFT_16) 2))
+                  (nlt (Nat.div (Nat.div r SHIFT_16) 2) y1)
+              · rw [hc] at hok; dsimp only at hok; cases hok
+              · dsimp only
+                rcases hstk with ⟨st, hm, hst⟩
+                exact ⟨hdeps, Or.inr ⟨st, List.mem_cons_of_mem _ hm, hst⟩⟩
+            · rw [hax] at hok; dsimp only at hok ⊢
+              cases hc : band (nlt x0 (Nat.div (Nat.div r SHIFT_16) 2))
+                  (nlt (Nat.div (Nat.div r SHIFT_16) 2) x1)
+              · rw [hc] at hok; dsimp only at hok; cases hok
+              · dsimp only
+                rcases hstk with ⟨st, hm, hst⟩
+                exact ⟨hdeps, Or.inr ⟨st, List.mem_cons_of_mem _ hm, hst⟩⟩
+    · dsimp only; exact vmFailCur_inv P _
+
 public theorem vmStep_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     (hAdm : Admissible11 sStar P) {vm : VMState} (hinv : VMInv P vm) (word : Nat) :
     VMInv P (vmStep vm word) := by
   unfold vmStep
-  cases hw0 : Nat.beq word 0
-  · dsimp only
-    rcases vm with ⟨ok, active, cur, stack, deps, fAcc, fCnt⟩
+  cases Nat.beq word 0
+  · rcases vm with ⟨ok, active, cur, stack, deps, fAcc, fOpen⟩
     cases ok
-    · dsimp only; intro hok; exact Bool.noConfusion hok
+    · intro hok; exact Bool.noConfusion hok
     · cases active
-      · dsimp only; exact vmFail_inv P _
+      · exact vmFailCur_inv P _
       · dsimp only
-        set op := Nat.mod word 8
-        set r := Nat.div word 8
-        cases hop3 : Nat.ble op 3
-        · dsimp only
-          cases hop5 : Nat.ble op 5
-          · dsimp only
-            cases hop6 : Nat.beq op 6
-            · -- op = 7: OP_LOCAL
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only; exact vmFail_inv P _
-              · dsimp only
-                cases hloc : checkLocalRigidityT cur (Nat.mod r 8)
-                    (Nat.mod (Nat.div r 8) 2) (Nat.mod (Nat.div (Nat.div r 8) 2) 2)
-                    (Nat.div (Nat.div (Nat.div r 8) 2) 2)
-                · dsimp only; exact vmFail_inv P _
-                · dsimp only
-                  rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                  · exact False.elim (checkLocalRigidityT_sound hAdm hcur hloc)
-                  · exact vmCloseLeaf_inv hdeps hstk
-            · -- op = 6: OP_CONE1
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only; exact vmFail_inv P _
-              · dsimp only
-                cases hcn : checkCone1T cur (Nat.mod r 2)
-                    (Nat.mod (Nat.div r 2) SHIFT_16)
-                    (Nat.mod (Nat.div (Nat.div r 2) SHIFT_16) SHIFT_16)
-                    (Nat.mod (Nat.div (Nat.div (Nat.div r 2) SHIFT_16) SHIFT_16) SHIFT_21)
-                    (Nat.div (Nat.div (Nat.div (Nat.div r 2) SHIFT_16) SHIFT_16) SHIFT_21)
-                · dsimp only; exact vmFail_inv P _
-                · dsimp only
-                  rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                  · exact False.elim (checkCone1T_sound hAdm hcur hcn)
-                  · exact vmCloseLeaf_inv hdeps hstk
-          · dsimp only
-            cases hop4 : Nat.beq op 4
-            · -- op = 5: OP_FARKAS_FINISH
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only
-                cases hfin : farkasFinishT cur fAcc
-                · dsimp only; exact vmFail_inv P _
-                · dsimp only
-                  rcases hinv rfl with ⟨hdeps, ⟨_, hcur, hfv⟩ | hstk⟩
-                  · exact False.elim (farkasFinishT_sound hcur hfv hfin)
-                  · exact vmCloseLeaf_inv hdeps hstk
-              · dsimp only; exact vmFail_inv P _
-            · -- op = 4: OP_FARKAS_TERM
-              dsimp only
-              cases hft : execFarkasTerm cur fAcc (Nat.mod r 256) (Nat.div r 256) with
-              | none => dsimp only; exact vmFail_inv P _
-              | some fAcc' =>
-                dsimp only
-                intro _
-                rcases hinv rfl with ⟨hdeps, ⟨_, hcur, hfv⟩ | hstk⟩
-                · exact ⟨hdeps, Or.inl ⟨rfl, hcur, execFarkasTerm_sound hAdm hcur hfv hft⟩⟩
-                · exact ⟨hdeps, Or.inr hstk⟩
-        · dsimp only
-          cases hop1 : Nat.ble op 1
-          · dsimp only
-            cases hop2 : Nat.beq op 2
-            · -- op = 3: OP_EMPTY
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only; exact vmFail_inv P _
-              · dsimp only
-                set subop := Nat.mod r 4; set r1 := Nat.div r 4
-                set i := Nat.mod r1 SHIFT_16; set r2 := Nat.div r1 SHIFT_16
-                set j := Nat.mod r2 SHIFT_16; set r3 := Nat.div r2 SHIFT_16
-                cases hsub2 : Nat.beq subop 2
-                · dsimp only
-                  cases hgd : band (nlt i 11) (band (nlt j 11) (ne1 i j))
-                  · dsimp only; exact vmFail_inv P _
-                  · dsimp only
-                    rcases band_eq_true hgd with ⟨hi_b, h2⟩
-                    rcases band_eq_true h2 with ⟨hj_b, hne_b⟩
-                    have hi : i < 11 := nlt_eq_true hi_b
-                    have hj : j < 11 := nlt_eq_true hj_b
-                    have hne : (⟨i, hi⟩ : Fin 11) ≠ ⟨j, hj⟩ := fun h =>
-                      ne1_eq_true hne_b (congrArg Fin.val h)
-                    cases hgi : State11T.get cur i with
-                    | mk ix0 ix1 iy0 iy1 =>
-                      cases hgj : State11T.get cur j with
-                      | mk jx0 jx1 jy0 jy1 =>
-                        dsimp only
-                        cases hsub0 : Nat.beq subop 0
-                        · dsimp only
-                          cases hemp : nlt (Nat.add (Nat.mul (natReach ix0 ix1 jx0 jx1)
-                              (natReach ix0 ix1 jx0 jx1)) (Nat.mul (natReach iy0 iy1 jy0 jy1)
-                              (natReach iy0 iy1 jy0 jy1))) L11
-                          · exact vmFail_inv P _
-                          · rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                            · exfalso
-                              have hPi : InBox2 (P ⟨i, hi⟩) ⟨ix0, ix1, iy0, iy1⟩ := by
-                                simpa [hgi] using hcur ⟨i, hi⟩
-                              have hPj : InBox2 (P ⟨j, hj⟩) ⟨jx0, jx1, jy0, jy1⟩ := by
-                                simpa [hgj] using hcur ⟨j, hj⟩
-                              have hlt : ((natReach ix0 ix1 jx0 jx1 * natReach ix0 ix1 jx0 jx1 +
-                                  natReach iy0 iy1 jy0 jy1 * natReach iy0 iy1 jy0 jy1 : Nat) : ℝ) <
-                                  (L11 : ℝ) := by exact_mod_cast nlt_eq_true hemp
-                              push_cast at hlt
-                              have hrx := sq_le_natReach_sq hPi.1 hPi.2.1 hPj.1 hPj.2.1
-                              have hry := sq_le_natReach_sq hPi.2.2.1 hPi.2.2.2 hPj.2.2.1 hPj.2.2.2
-                              have hsep := le_trans hAdm.hsStar_ge (hAdm.hsep _ _ hne)
-                              unfold distSq at hsep; nlinarith
-                            · exact vmCloseLeaf_inv hdeps hstk
-                        · dsimp only
-                          cases hemp : nlt U2 (Nat.add (Nat.mul (natGap ix0 ix1 jx0 jx1)
-                              (natGap ix0 ix1 jx0 jx1)) (Nat.mul (natGap iy0 iy1 jy0 jy1)
-                              (natGap iy0 iy1 jy0 jy1)))
-                          · exact vmFail_inv P _
-                          · rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                            · exfalso
-                              have hPi : InBox2 (P ⟨i, hi⟩) ⟨ix0, ix1, iy0, iy1⟩ := by
-                                simpa [hgi] using hcur ⟨i, hi⟩
-                              have hPj : InBox2 (P ⟨j, hj⟩) ⟨jx0, jx1, jy0, jy1⟩ := by
-                                simpa [hgj] using hcur ⟨j, hj⟩
-                              have hlt : (U2 : ℝ) <
-                                  ((natGap ix0 ix1 jx0 jx1 * natGap ix0 ix1 jx0 jx1 +
-                                  natGap iy0 iy1 jy0 jy1 * natGap iy0 iy1 jy0 jy1 : Nat) : ℝ) := by
-                                exact_mod_cast nlt_eq_true hemp
-                              push_cast at hlt
-                              have hgx := natGap_sq_le hPi.1 hPi.2.1 hPj.1 hPj.2.1
-                              have hgy := natGap_sq_le hPi.2.2.1 hPi.2.2.2 hPj.2.2.1 hPj.2.2.2
-                              have hdiam := hAdm.hdiam _ _ hne
-                              unfold distSq at hdiam; nlinarith
-                            · exact vmCloseLeaf_inv hdeps hstk
-                · -- E_STEP
-                  dsimp only
-                  cases hea : execA3 cur i j (Nat.mod r3 2)
-                      (Nat.mod (Nat.div r3 2) 4) (Nat.div (Nat.div r3 2) 4) true with
-                  | none => dsimp only; exact vmFail_inv P _
-                  | some _ =>
-                    dsimp only
-                    rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                    · exact False.elim (execA3_sound hAdm hcur hea)
-                    · exact vmCloseLeaf_inv hdeps hstk
-            · -- op = 2: OP_DELEGATE!
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only; exact vmFail_inv P _
-              · dsimp only
-                cases deps with
-                | nil => dsimp only; exact vmFail_inv P _
-                | cons k ks =>
-                  dsimp only
-                  cases heq : stateEq cur (unpackKey k)
-                  · dsimp only; exact vmFail_inv P _
-                  · dsimp only
-                    rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                    · have hk : ¬ InState11T P (unpackKey k) := hdeps k (by simp)
-                      rw [stateEq_eq heq] at hcur
-                      exact False.elim (hk hcur)
-                    · have hks : ∀ d ∈ ks, ¬ InState11T P (unpackKey d) :=
-                        fun d hd => hdeps d (List.mem_cons_of_mem _ hd)
-                      exact vmCloseLeaf_inv hks hstk
-          · dsimp only
-            cases hop0 : Nat.beq op 0
-            · -- op = 1: OP_SPLIT_CUT
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only; exact vmFail_inv P _
-              · dsimp only
-                intro hok
-                rcases hinv rfl with ⟨hdeps, ⟨_, hcur, _⟩ | hstk⟩
-                · have hs := execSplitCut_sound hcur hok
-                  dsimp only at hs
-                  rcases hs with ⟨hact, hdp, hfa, hdisj⟩
-                  refine ⟨by rw [hdp]; exact hdeps, ?_⟩
-                  rcases hdisj with hL | hR
-                  · left; exact ⟨hact, hL, by rw [hfa]; exact farkasValid_zero P⟩
-                  · right; exact hR
-                · unfold execSplitCut at hok ⊢
-                  cases hg : band (Nat.ble 2 (Nat.mod r SHIFT_16))
-                      (nlt (Nat.mod r SHIFT_16) 11)
-                  · rw [hg] at hok; dsimp only at hok; cases hok
-                  · rw [hg] at hok; dsimp only at hok ⊢
-                    cases hget : State11T.get cur (Nat.mod r SHIFT_16) with
-                    | mk x0 x1 y0 y1 =>
-                      rw [hget] at hok; dsimp only at hok ⊢
-                      cases hax : Nat.beq (Nat.mod (Nat.div r SHIFT_16) 2) 0
-                      · rw [hax] at hok; dsimp only at hok ⊢
-                        cases hc : band (nlt y0 (Nat.div (Nat.div r SHIFT_16) 2))
-                            (nlt (Nat.div (Nat.div r SHIFT_16) 2) y1)
-                        · rw [hc] at hok; dsimp only at hok; cases hok
-                        · dsimp only
-                          rcases hstk with ⟨st, hm, hst⟩
-                          exact ⟨hdeps, Or.inr ⟨st, List.mem_cons_of_mem _ hm, hst⟩⟩
-                      · rw [hax] at hok; dsimp only at hok ⊢
-                        cases hc : band (nlt x0 (Nat.div (Nat.div r SHIFT_16) 2))
-                            (nlt (Nat.div (Nat.div r SHIFT_16) 2) x1)
-                        · rw [hc] at hok; dsimp only at hok; cases hok
-                        · dsimp only
-                          rcases hstk with ⟨st, hm, hst⟩
-                          exact ⟨hdeps, Or.inr ⟨st, List.mem_cons_of_mem _ hm, hst⟩⟩
-            · -- op = 0: OP_A3
-              dsimp only
-              cases hfc : Nat.beq fCnt 0
-              · dsimp only; exact vmFail_inv P _
-              · dsimp only
-                cases hea : execA3 cur (Nat.mod r SHIFT_16)
-                    (Nat.mod (Nat.div r SHIFT_16) SHIFT_16)
-                    (Nat.mod (Nat.div (Nat.div r SHIFT_16) SHIFT_16) 2)
-                    (Nat.mod (Nat.div (Nat.div (Nat.div r SHIFT_16) SHIFT_16) 2) 4)
-                    (Nat.div (Nat.div (Nat.div (Nat.div r SHIFT_16) SHIFT_16) 2) 4) false with
-                | none => dsimp only; exact vmFail_inv P _
-                | some cur' =>
-                  dsimp only
-                  intro _
-                  rcases hinv rfl with ⟨hdeps, ⟨_, hcur, hfv⟩ | hstk⟩
-                  · exact ⟨hdeps, Or.inl ⟨rfl, execA3_sound hAdm hcur hea, hfv⟩⟩
-                  · exact ⟨hdeps, Or.inr hstk⟩
-  · dsimp only; exact hinv
+        cases Nat.beq (Nat.mod word 8) 0
+        · cases Nat.beq (Nat.mod word 8) 4
+          · exact vmStepCold_sound hAdm hinv _ _
+          · rcases execFarkasTermFast_inv hAdm cur stack deps fAcc
+                (Nat.mod (Nat.div word 8) 256) (Nat.div (Nat.div word 8) 256) with
+              hfail | ⟨fAcc', heq, hfv'⟩
+            · rw [hfail]; exact vmFailCur_inv P _
+            · rw [heq]; intro _
+              rcases hinv rfl with ⟨hdeps, ⟨_, hcur, hfv⟩ | hstk⟩
+              · exact ⟨hdeps, Or.inl ⟨rfl, hcur, hfv' hcur hfv⟩⟩
+              · exact ⟨hdeps, Or.inr hstk⟩
+        · cases fOpen
+          · rw [execA3Fast_eq_execA3]
+            cases hea : execA3 cur _ _ _ _ _ false with
+            | none => exact vmFailCur_inv P _
+            | some cur' =>
+              intro _
+              rcases hinv rfl with ⟨hdeps, ⟨_, hcur, hfv⟩ | hstk⟩
+              · exact ⟨hdeps, Or.inl ⟨rfl, execA3_sound hAdm hcur hea, hfv⟩⟩
+              · exact ⟨hdeps, Or.inr hstk⟩
+          · exact vmFailCur_inv P _
+  · exact hinv
 
-/-! ### Bytecode Driver Induction (`run3Words`, `runWord180`, `runWord360`, `runCode360S`) -/
+/-! ### Bytecode Driver Induction (`runWord180`, `runWord360`..`runWord2880`, `runCode360S`) -/
 
-private theorem vmFalse_inv {P : Fin 11 → ℝ × ℝ} {cur : State11T} :
-    VMInv P ⟨false, false, cur, [], [], FarkasAccT.zero, 0⟩ := by
-  intro hok; exact Bool.noConfusion hok
-
-private theorem seq_step {P : Fin 11 → ℝ × ℝ} (f : VMState → VMState) (v : VMState) :
-    (∀ u, VMInv P u → VMInv P (f u)) → VMInv P v →
-    VMInv P (match v with
-      | ⟨false, _, cur, _, _, _, _⟩ => ⟨false, false, cur, [], [], FarkasAccT.zero, 0⟩
-      | v1 => f v1) := by
-  intro hf hv
+private theorem vmSeq_sound {P : Fin 11 → ℝ × ℝ} {f : VMState → VMState} {v : VMState}
+    (hf : ∀ u, VMInv P u → VMInv P (f u)) (hv : VMInv P v) :
+    VMInv P (vmSeq v f) := by
+  unfold vmSeq
   cases v with
-  | mk ok a c s d fa fc =>
+  | mk ok a c s d fa fo =>
     cases ok
-    · exact vmFalse_inv
+    · intro hok; exact Bool.noConfusion hok
     · exact hf _ hv
-
-public theorem run3Words_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
-    (hAdm : Admissible11 sStar P) {vm : VMState} (hinv : VMInv P vm) (w0 w1 w2 : Nat) :
-    VMInv P (run3Words vm w0 w1 w2) := by
-  unfold run3Words
-  refine seq_step _ _ (fun v1 hv1 => ?_) (vmStep_sound hAdm hinv w0)
-  exact seq_step _ _ (fun v2 hv2 => vmStep_sound hAdm hv2 w2) (vmStep_sound hAdm hv1 w1)
 
 public theorem runWord180_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     (hAdm : Admissible11 sStar P) {vm : VMState} (hinv : VMInv P vm) (w180 : Nat) :
     VMInv P (runWord180 vm w180) := by
   unfold runWord180
   cases Nat.beq w180 0
-  · exact run3Words_sound hAdm hinv _ _ _
+  · exact vmStep_sound hAdm (vmStep_sound hAdm (vmStep_sound hAdm hinv _) _) _
   · exact hinv
 
 public theorem runWord360_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
@@ -757,10 +738,7 @@ public theorem runWord360_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     VMInv P (runWord360 vm w360) := by
   unfold runWord360
   cases Nat.beq w360 0
-  · dsimp only
-    exact seq_step _ _
-      (fun v1 hv1 => runWord180_sound hAdm hv1 (Nat.div w360 SHIFT_180))
-      (runWord180_sound hAdm hinv (Nat.mod w360 SHIFT_180))
+  · exact runWord180_sound hAdm (runWord180_sound hAdm hinv _) _
   · exact hinv
 
 public theorem runWord720_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
@@ -768,10 +746,7 @@ public theorem runWord720_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     VMInv P (runWord720 vm w720) := by
   unfold runWord720
   cases Nat.beq w720 0
-  · dsimp only
-    exact seq_step _ _
-      (fun v1 hv1 => runWord360_sound hAdm hv1 (Nat.div w720 SHIFT_360))
-      (runWord360_sound hAdm hinv (Nat.mod w720 SHIFT_360))
+  · exact runWord360_sound hAdm (runWord360_sound hAdm hinv _) _
   · exact hinv
 
 public theorem runWord1440_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
@@ -779,10 +754,7 @@ public theorem runWord1440_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     VMInv P (runWord1440 vm w1440) := by
   unfold runWord1440
   cases Nat.beq w1440 0
-  · dsimp only
-    exact seq_step _ _
-      (fun v1 hv1 => runWord720_sound hAdm hv1 (Nat.div w1440 SHIFT_720))
-      (runWord720_sound hAdm hinv (Nat.mod w1440 SHIFT_720))
+  · exact runWord720_sound hAdm (runWord720_sound hAdm hinv _) _
   · exact hinv
 
 public theorem runWord2880_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
@@ -790,10 +762,7 @@ public theorem runWord2880_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     VMInv P (runWord2880 vm w2880) := by
   unfold runWord2880
   cases Nat.beq w2880 0
-  · dsimp only
-    exact seq_step _ _
-      (fun v1 hv1 => runWord1440_sound hAdm hv1 (Nat.div w2880 SHIFT_1440))
-      (runWord1440_sound hAdm hinv (Nat.mod w2880 SHIFT_1440))
+  · exact runWord1440_sound hAdm (runWord1440_sound hAdm hinv _) _
   · exact hinv
 
 public theorem runCode360S_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
@@ -802,37 +771,58 @@ public theorem runCode360S_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
   @Code360.rec (fun c => ∀ {vm : VMState}, VMInv P vm → VMInv P (runCode360S vm c))
     (fun {_} hinv => hinv)
     (fun w0 {_} hinv => runWord360_sound hAdm hinv w0)
-    (fun w0 w1 w2 w3 {_} hinv => by
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hinv w0)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w1)
-      exact seq_step _ _ (fun _ hv => runWord360_sound hAdm hv w3) (runWord360_sound hAdm hv w2))
-    (fun w0 w1 w2 w3 w4 w5 w6 w7 {_} hinv => by
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hinv w0)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w1)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w2)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w3)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w4)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord360_sound hAdm hv w5)
-      exact seq_step _ _ (fun _ hv => runWord360_sound hAdm hv w7) (runWord360_sound hAdm hv w6))
+    (fun w0 w1 w2 w3 {_} hinv =>
+      vmSeq_sound (fun _ hv =>
+        vmSeq_sound (fun _ hv =>
+          vmSeq_sound (fun _ hv => runWord360_sound hAdm hv w3)
+            (runWord360_sound hAdm hv w2))
+          (runWord360_sound hAdm hv w1))
+        (runWord360_sound hAdm hinv w0))
+    (fun w0 w1 w2 w3 w4 w5 w6 w7 {_} hinv =>
+      vmSeq_sound (fun _ hv =>
+        vmSeq_sound (fun _ hv =>
+          vmSeq_sound (fun _ hv =>
+            vmSeq_sound (fun _ hv =>
+              vmSeq_sound (fun _ hv =>
+                vmSeq_sound (fun _ hv =>
+                  vmSeq_sound (fun _ hv => runWord360_sound hAdm hv w7)
+                    (runWord360_sound hAdm hv w6))
+                  (runWord360_sound hAdm hv w5))
+                (runWord360_sound hAdm hv w4))
+              (runWord360_sound hAdm hv w3))
+            (runWord360_sound hAdm hv w2))
+          (runWord360_sound hAdm hv w1))
+        (runWord360_sound hAdm hinv w0))
     (fun w0 {_} hinv => runWord2880_sound hAdm hinv w0)
-    (fun w0 w1 w2 w3 {_} hinv => by
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hinv w0)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w1)
-      exact seq_step _ _ (fun _ hv => runWord2880_sound hAdm hv w3) (runWord2880_sound hAdm hv w2))
-    (fun w0 w1 w2 w3 w4 w5 w6 w7 {_} hinv => by
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hinv w0)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w1)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w2)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w3)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w4)
-      refine seq_step _ _ (fun _ hv => ?_) (runWord2880_sound hAdm hv w5)
-      exact seq_step _ _ (fun _ hv => runWord2880_sound hAdm hv w7) (runWord2880_sound hAdm hv w6))
-    (fun _ _ iha ihb {_} hinv =>
-      seq_step _ _ (fun _ hv => ihb hv) (iha hinv))
-    (fun _ _ _ _ iha ihb ihc ihd {_} hinv => by
-      refine seq_step _ _ (fun _ hv => ?_) (iha hinv)
-      refine seq_step _ _ (fun _ hv => ?_) (ihb hv)
-      exact seq_step _ _ (fun _ hv => ihd hv) (ihc hv))
+    (fun w0 w1 w2 w3 {_} hinv =>
+      vmSeq_sound (fun _ hv =>
+        vmSeq_sound (fun _ hv =>
+          vmSeq_sound (fun _ hv => runWord2880_sound hAdm hv w3)
+            (runWord2880_sound hAdm hv w2))
+          (runWord2880_sound hAdm hv w1))
+        (runWord2880_sound hAdm hinv w0))
+    (fun w0 w1 w2 w3 w4 w5 w6 w7 {_} hinv =>
+      vmSeq_sound (fun _ hv =>
+        vmSeq_sound (fun _ hv =>
+          vmSeq_sound (fun _ hv =>
+            vmSeq_sound (fun _ hv =>
+              vmSeq_sound (fun _ hv =>
+                vmSeq_sound (fun _ hv =>
+                  vmSeq_sound (fun _ hv => runWord2880_sound hAdm hv w7)
+                    (runWord2880_sound hAdm hv w6))
+                  (runWord2880_sound hAdm hv w5))
+                (runWord2880_sound hAdm hv w4))
+              (runWord2880_sound hAdm hv w3))
+            (runWord2880_sound hAdm hv w2))
+          (runWord2880_sound hAdm hv w1))
+        (runWord2880_sound hAdm hinv w0))
+    (fun _ _ iha ihb {_} hinv => vmSeq_sound (fun _ hv => ihb hv) (iha hinv))
+    (fun _ _ _ _ iha ihb ihc ihd {_} hinv =>
+      vmSeq_sound (fun _ hv =>
+        vmSeq_sound (fun _ hv =>
+          vmSeq_sound (fun _ hv => ihd hv) (ihc hv))
+          (ihb hv))
+        (iha hinv))
     code
 
 /-! ### Top-Level Soundness Theorems (`verifyChunk360_sound`, `boxCovered_sound`) -/

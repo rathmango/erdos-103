@@ -222,14 +222,15 @@ public theorem mirPrunable_sound {pref suf : List Nat} (h : mirPrunable pref = t
 
 private theorem vmActiveClean_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     (hAdm : Admissible11 sStar P) {cur : State11T} (hcur : InState11T P cur) {code : Code360}
-    (hrun : vmActiveClean (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code) = true) :
-    InState11T P (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩ code).cur := by
-  let vm0 : VMState := ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩
+    (hrun : vmActiveClean
+      (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code) = true) :
+    InState11T P (runCode360S ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩ code).cur := by
+  let vm0 : VMState := ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩
   have hinv0 : VMInv P vm0 := fun _ =>
     ⟨(fun _ hk => by cases hk), Or.inl ⟨rfl, hcur, farkasValid_zero P⟩⟩
   have hinv1 : VMInv P (runCode360S vm0 code) := runCode360S_sound hAdm code hinv0
   cases hvm1 : runCode360S vm0 code with
-  | mk ok active cur1 stack1 deps1 fAcc1 fCnt1 =>
+  | mk ok active cur1 stack1 deps1 fAcc1 fOpen1 =>
     rw [hvm1] at hrun hinv1
     unfold vmActiveClean at hrun
     cases ok
@@ -242,7 +243,7 @@ private theorem vmActiveClean_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
     cases deps1
     swap
     · cases hrun
-    cases fCnt1
+    cases fOpen1
     swap
     · cases hrun
     rcases (hinv1 rfl).2 with ⟨_, h1, _⟩ | ⟨_, hmem, _⟩
@@ -344,13 +345,13 @@ public theorem prefixCovered_sound_aux {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
       rw [← hsplit, hfmir] at htrue
       cases htrue)
     (fun {_ _ _ _ cur code} hacc _ _ _ _ _ hcur => by
-      let vm0 : VMState := ⟨true, true, cur, [], [], FarkasAccT.zero, 0⟩
+      let vm0 : VMState := ⟨true, true, cur, [], [], FarkasAccT.zero, false⟩
       have hinv0 : VMInv P vm0 := fun _ =>
         ⟨(fun _ hk => by cases hk), Or.inl ⟨rfl, hcur, farkasValid_zero P⟩⟩
       have hinv1 := runCode360S_sound hAdm code hinv0
       unfold vmAccepted at hacc
       cases hres : runCode360S vm0 code with
-      | mk ok active cur1 stack1 deps1 fAcc1 fCnt1 =>
+      | mk ok active cur1 stack1 deps1 fAcc1 fOpen1 =>
         rw [hres] at hacc hinv1
         cases ok <;> cases active <;> cases stack1 <;> try cases hacc
         rcases (hinv1 rfl).2 with ⟨hact, _, _⟩ | ⟨_, hm, _⟩

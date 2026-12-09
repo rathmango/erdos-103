@@ -172,7 +172,7 @@ public theorem state11T_get_set_ne (s : State11T) (i j : Nat)
     State11T.get (State11T.set s i b) j = State11T.get s j := by
   rcases s with ⟨⟨b0, b1, b2, b3⟩, ⟨b4, b5, b6, b7⟩, ⟨b8, b9, b10⟩⟩
   interval_cases i <;> interval_cases j <;>
-    simp_all [State11T.get, State11T.set, Group4.get, Group4.set, Group3.get, Group3.set]
+    simp_all [State11T.get, State11T.set]
 
 public theorem inState11T_set {P : Fin 11 → ℝ × ℝ} {st : State11T} (hP : InState11T P st)
     {i : Nat} (hi : i < 11) {b : Box2} (hb : InBox2 (P ⟨i, hi⟩) b) :
@@ -204,8 +204,10 @@ public theorem natGap_le_abs {a b c d : Nat} {x y : ℝ}
       have : (c : ℝ) - (b : ℝ) ≤ y - x := by linarith
       exact le_trans this (by rw [abs_sub_comm]; exact le_abs_self _)
     · rw [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge hbc)]; simp
-  rw [natGap, nmax_def, nat_sub_eq, nat_sub_eq, Nat.cast_max]
-  exact max_le h1 h2
+  unfold natGap; dsimp only
+  cases Nat.ble (Nat.sub a d) (Nat.sub c b)
+  · simpa [nat_sub_eq] using h1
+  · simpa [nat_sub_eq] using h2
 
 public theorem natGap_sq_le {a b c d : Nat} {x y : ℝ}
     (hx0 : (a : ℝ) ≤ x) (hx1 : x ≤ (b : ℝ))
@@ -220,24 +222,26 @@ public theorem abs_le_natReach {a b c d : Nat} {x y : ℝ}
     (hx0 : (a : ℝ) ≤ x) (hx1 : x ≤ (b : ℝ))
     (hy0 : (c : ℝ) ≤ y) (hy1 : y ≤ (d : ℝ)) :
     |x - y| ≤ (natReach a b c d : ℝ) := by
-  rw [natReach, nmax_def, nat_sub_eq, nat_sub_eq, Nat.cast_max, abs_le]
-  constructor
-  · have hda : y - x ≤ ((d - a : Nat) : ℝ) := by
-      by_cases had : a ≤ d
-      · rw [Nat.cast_sub had]; linarith
-      · have hlt : (d : ℝ) < (a : ℝ) := by exact_mod_cast Nat.lt_of_not_ge had
-        rw [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge had)]; simp; linarith
-    have hle : ((d - a : Nat) : ℝ) ≤ max ((b - c : Nat) : ℝ) ((d - a : Nat) : ℝ) :=
-      le_max_right _ _
-    linarith
-  · have hbc : x - y ≤ ((b - c : Nat) : ℝ) := by
-      by_cases hcb : c ≤ b
-      · rw [Nat.cast_sub hcb]; linarith
-      · have hlt : (b : ℝ) < (c : ℝ) := by exact_mod_cast Nat.lt_of_not_ge hcb
-        rw [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge hcb)]; simp; linarith
-    have hle : ((b - c : Nat) : ℝ) ≤ max ((b - c : Nat) : ℝ) ((d - a : Nat) : ℝ) :=
-      le_max_left _ _
-    linarith
+  have hda : y - x ≤ ((d - a : Nat) : ℝ) := by
+    by_cases had : a ≤ d
+    · rw [Nat.cast_sub had]; linarith
+    · have hlt : (d : ℝ) < (a : ℝ) := by exact_mod_cast Nat.lt_of_not_ge had
+      rw [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge had)]; simp; linarith
+  have hbc : x - y ≤ ((b - c : Nat) : ℝ) := by
+    by_cases hcb : c ≤ b
+    · rw [Nat.cast_sub hcb]; linarith
+    · have hlt : (b : ℝ) < (c : ℝ) := by exact_mod_cast Nat.lt_of_not_ge hcb
+      rw [Nat.sub_eq_zero_of_le (Nat.le_of_not_ge hcb)]; simp; linarith
+  unfold natReach; dsimp only
+  cases h : Nat.ble (Nat.sub b c) (Nat.sub d a)
+  · dsimp only
+    have hlt : d - a ≤ b - c := Nat.le_of_lt (ble_eq_false h)
+    have hleR : ((d - a : Nat) : ℝ) ≤ ((b - c : Nat) : ℝ) := by exact_mod_cast hlt
+    rw [abs_le, nat_sub_eq]; constructor <;> linarith
+  · dsimp only
+    have hle : b - c ≤ d - a := ble_eq_true h
+    have hleR : ((b - c : Nat) : ℝ) ≤ ((d - a : Nat) : ℝ) := by exact_mod_cast hle
+    rw [abs_le, nat_sub_eq]; constructor <;> linarith
 
 public theorem sq_le_natReach_sq {a b c d : Nat} {x y : ℝ}
     (hx0 : (a : ℝ) ≤ x) (hx1 : x ≤ (b : ℝ))
@@ -430,6 +434,230 @@ public theorem execA3_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ} (hAdm : Ad
           · dsimp only at hex; cases hex
           · simp only [ite_true]; linarith
 
+/-! ### Discrete Fast-Path Equivalences (`gapFast`, `reachFast`, `getFast`, `setFast`, `execA3Fast`) -/
+
+private theorem gapFast_eq (a b c d : Nat) : gapFast a b c d = natGap a b c d := by
+  unfold gapFast natGap; dsimp only; cases Nat.ble (Nat.sub a d) (Nat.sub c b) <;> rfl
+
+private theorem reachFast_eq (a b c d : Nat) : reachFast a b c d = natReach a b c d := by
+  unfold reachFast natReach; dsimp only; cases Nat.ble (Nat.sub b c) (Nat.sub d a) <;> rfl
+
+private theorem getFast_eq (s : State11T) (i : Nat) : getFast s i = State11T.get s i := by
+  rcases s with ⟨⟨b0, b1, b2, b3⟩, ⟨b4, b5, b6, b7⟩, ⟨b8, b9, b10⟩⟩
+  unfold getFast State11T.get
+  cases Nat.ble i 3
+  · cases Nat.ble i 7
+    · cases Nat.beq i 8 <;> cases Nat.beq i 9 <;> rfl
+    · cases Nat.ble i 5 <;> cases Nat.beq i 4 <;> cases Nat.beq i 6 <;> rfl
+  · cases Nat.ble i 1 <;> cases Nat.beq i 0 <;> cases Nat.beq i 2 <;> rfl
+
+private theorem setFast_eq (s : State11T) (i : Nat) (b : Box2) :
+    setFast s i b = State11T.set s i b := by
+  rcases s with ⟨⟨b0, b1, b2, b3⟩, ⟨b4, b5, b6, b7⟩, ⟨b8, b9, b10⟩⟩
+  unfold setFast State11T.set
+  cases Nat.ble i 3
+  · cases Nat.ble i 7
+    · cases Nat.beq i 8 <;> cases Nat.beq i 9 <;> rfl
+    · cases Nat.ble i 5 <;> cases Nat.beq i 4 <;> cases Nat.beq i 6 <;> rfl
+  · cases Nat.ble i 1 <;> cases Nat.beq i 0 <;> cases Nat.beq i 2 <;> rfl
+
+private theorem addSignedPairFast_eq (p : CoefPair) (xP : Bool) (fx : Nat) (yP : Bool) (fy : Nat) :
+    addSignedPairFast p xP fx yP fy = CoefPair.addSigned p xP fx yP fy := by
+  rcases p with ⟨xp, xn, yp, yn⟩; cases xP <;> cases yP <;> rfl
+
+private theorem addSignedAtFast_eq (c : Coef11T) (i : Nat) (xP : Bool) (fx : Nat)
+    (yP : Bool) (fy : Nat) :
+    addSignedAtFast c i xP fx yP fy = Coef11T.addSignedAt c i xP fx yP fy := by
+  rcases c with ⟨⟨c0, c1, c2, c3⟩, ⟨c4, c5, c6, c7⟩, ⟨c8, c9, c10⟩⟩
+  unfold addSignedAtFast Coef11T.addSignedAt
+  cases Nat.ble i 3
+  · cases Nat.ble i 7
+    · cases Nat.beq i 8 <;> cases Nat.beq i 9 <;> simp only [addSignedPairFast_eq]
+    · cases Nat.ble i 5 <;> cases Nat.beq i 4 <;> cases Nat.beq i 6 <;>
+        simp only [addSignedPairFast_eq]
+  · cases Nat.ble i 1 <;> cases Nat.beq i 0 <;> cases Nat.beq i 2 <;>
+      simp only [addSignedPairFast_eq]
+
+private theorem a3_guard_eq {i j : Nat}
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    band (nlt i 11) (band (nlt j 11) (ne1 i j)) = true := by
+  simp only [band, nlt, ne1, hi, hj, hij]
+
+private theorem a3k0_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k0 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 0 0 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k0 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [gapFast_eq, setFast_eq, nmax, nlt]
+  cases Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul _ _))
+  · rfl
+  · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+
+private theorem a3k1_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k1 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 1 0 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k1 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [gapFast_eq, setFast_eq, nmax, nlt]
+  cases Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul _ _))
+  · rfl
+  · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+
+private theorem a3k2_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k2 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 0 1 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k2 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [gapFast_eq, setFast_eq, nmin, nlt]
+  cases Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul _ _))
+  · rfl
+  · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+
+private theorem a3k3_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k3 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 1 1 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k3 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [gapFast_eq, setFast_eq, nmin, nlt]
+  cases Nat.ble U2 (Nat.add (Nat.mul k k) (Nat.mul _ _))
+  · rfl
+  · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+
+private theorem a3k4_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k4 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 0 2 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k4 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [reachFast_eq, setFast_eq, nmin, nlt]
+  cases Nat.ble (Nat.add (Nat.mul k k) (Nat.mul _ _)) L11
+  · rfl
+  · dsimp only
+    cases Nat.ble (Nat.add _ k) _
+    · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+    · rfl
+
+private theorem a3k5_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k5 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 1 2 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k5 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [reachFast_eq, setFast_eq, nmin, nlt]
+  cases Nat.ble (Nat.add (Nat.mul k k) (Nat.mul _ _)) L11
+  · rfl
+  · dsimp only
+    cases Nat.ble (Nat.add _ k) _
+    · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+    · rfl
+
+private theorem a3k6_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k6 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 0 3 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k6 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [reachFast_eq, setFast_eq, nmax, nlt]
+  cases Nat.ble (Nat.add (Nat.mul k k) (Nat.mul _ _)) L11
+  · rfl
+  · dsimp only
+    cases Nat.ble (Nat.add _ k) _
+    · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+    · rfl
+
+private theorem a3k7_eq (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (i j k : Nat)
+    (hi : Nat.ble 11 i = false) (hj : Nat.ble 11 j = false) (hij : Nat.beq i j = false) :
+    a3k7 cur stack deps fAcc i k (State11T.get cur i) (State11T.get cur j) =
+      match execA3 cur i j 1 3 k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  unfold a3k7 execA3 checkRelAxis
+  rw [a3_guard_eq hi hj hij]
+  cases State11T.get cur i; cases State11T.get cur j
+  simp only [reachFast_eq, setFast_eq, nmax, nlt]
+  cases Nat.ble (Nat.add (Nat.mul k k) (Nat.mul _ _)) L11
+  · rfl
+  · dsimp only
+    cases Nat.ble (Nat.add _ k) _
+    · dsimp only; cases Nat.ble _ _ <;> (dsimp only; cases Nat.ble _ _ <;> rfl)
+    · rfl
+
+public theorem execA3Fast_eq_execA3 (cur : State11T) (stack : List State11T)
+    (deps : List BoxKey) (fAcc : FarkasAccT) (r : Nat) :
+    let i := Nat.mod r SHIFT_16;       let r1 := Nat.div r SHIFT_16
+    let j := Nat.mod r1 SHIFT_16;      let r2 := Nat.div r1 SHIFT_16
+    let ax := Nat.mod r2 (nat_lit 2);  let r3 := Nat.div r2 (nat_lit 2)
+    let kind := Nat.mod r3 (nat_lit 4); let k := Nat.div r3 (nat_lit 4)
+    execA3Fast cur stack deps fAcc r =
+      match execA3 cur i j ax kind k false with
+      | none => vmFailCur cur
+      | some cur' => ⟨true, true, cur', stack, deps, fAcc, false⟩ := by
+  dsimp only
+  set i := Nat.mod r SHIFT_16
+  set r1 := Nat.div r SHIFT_16
+  set j := Nat.mod r1 SHIFT_16
+  set r2 := Nat.div r1 SHIFT_16
+  unfold execA3Fast
+  dsimp only
+  cases hi : Nat.ble 11 i
+  · cases hj : Nat.ble 11 j
+    · cases hij : Nat.beq i j
+      · dsimp only
+        rw [getFast_eq, getFast_eq]
+        have hdiv : Nat.div (Nat.div r2 2) 4 = Nat.div r2 8 := Nat.div_div_eq_div_mul r2 2 4
+        have hax : Nat.mod r2 2 = Nat.mod r2 8 % 2 := by
+          change r2 % 2 = (r2 % 8) % 2; omega
+        have hkd : Nat.mod (Nat.div r2 2) 4 = Nat.mod r2 8 / 2 := by
+          change (r2 / 2) % 4 = (r2 % 8) / 2; omega
+        rw [hdiv, hax, hkd]
+        have hak_lt : Nat.mod r2 8 < 8 := Nat.mod_lt r2 (by decide)
+        generalize Nat.mod r2 8 = ak at hak_lt ⊢
+        interval_cases ak
+        · exact a3k0_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k1_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k2_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k3_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k4_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k5_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k6_eq cur stack deps fAcc i j _ hi hj hij
+        · exact a3k7_eq cur stack deps fAcc i j _ hi hj hij
+      · unfold execA3; simp only [band, nlt, ne1, hi, hj, hij]
+    · unfold execA3; simp only [band, nlt, hi, hj]
+  · unfold execA3; simp only [band, nlt, hi]
+
 /-! ### `OP_SPLIT_CUT` Soundness -/
 
 public theorem execSplitCut_sound {P : Fin 11 → ℝ × ℝ} {cur : State11T}
@@ -469,7 +697,7 @@ public theorem execSplitCut_sound {P : Fin 11 → ℝ × ℝ} {cur : State11T}
           · right; exact ⟨State11T.set cur idx ⟨cut, x1, y0, y1⟩, by simp,
               inState11T_set hP hi ⟨hge, hx1, hy0, hy1⟩⟩
 
-/-! ### `OP_FARKAS_TERM` and `OP_FARKAS_FINISH` Soundness -/
+/-! ### `OP_FARKAS_TERM` and `OP_FARKAS_FINISH` Soundness (Compact Whole-State Architecture) -/
 
 @[expose] public def evalCoefPair (p : ℝ × ℝ) (cp : CoefPair) : ℝ :=
   ((cp.xp : ℝ) - (cp.xn : ℝ)) * p.1 + ((cp.yp : ℝ) - (cp.yn : ℝ)) * p.2
@@ -492,183 +720,258 @@ public theorem farkasValid_zero (P : Fin 11 → ℝ × ℝ) : FarkasValid P Fark
   simp [FarkasValid, FarkasAccT.zero, evalCoef11, Coef11T.zero, CGroup4.zero, CGroup3.zero,
     evalCoefPair, CoefPair.zero]
 
-private theorem evalCoefPair_add (p : ℝ × ℝ) (cp : CoefPair) (dxp dxn dyp dyn : Nat) :
-    evalCoefPair p (CoefPair.add cp dxp dxn dyp dyn) =
-      evalCoefPair p cp + (((dxp : ℝ) - (dxn : ℝ)) * p.1 + ((dyp : ℝ) - (dyn : ℝ)) * p.2) := by
-  unfold evalCoefPair CoefPair.add
-  simp only [nat_add_eq, Nat.cast_add]
-  ring
+private theorem evalCoefPair_addSigned (p : ℝ × ℝ) (cp : CoefPair)
+    (xPos : Bool) (fx : Nat) (yPos : Bool) (fy : Nat) :
+    evalCoefPair p (CoefPair.addSigned cp xPos fx yPos fy) =
+      evalCoefPair p cp +
+        (if xPos then (fx : ℝ) else -(fx : ℝ)) * p.1 +
+        (if yPos then (fy : ℝ) else -(fy : ℝ)) * p.2 := by
+  rcases cp with ⟨xp, xn, yp, yn⟩
+  cases xPos <;> cases yPos <;>
+    simp only [CoefPair.addSigned, evalCoefPair, nat_add_eq, Nat.cast_add,
+      Bool.false_eq_true, ↓reduceIte] <;> ring
 
-public theorem evalCoef11_addAt (P : Fin 11 → ℝ × ℝ) (c : Coef11T)
-    {i : Nat} (hi : i < 11) (dxp dxn dyp dyn : Nat) :
-    evalCoef11 P (Coef11T.addAt c i dxp dxn dyp dyn) =
-      evalCoef11 P c + (((dxp : ℝ) - (dxn : ℝ)) * (P ⟨i, hi⟩).1 +
-        ((dyp : ℝ) - (dyn : ℝ)) * (P ⟨i, hi⟩).2) := by
+public theorem evalCoef11_addSignedAt (P : Fin 11 → ℝ × ℝ) (c : Coef11T)
+    {i : Nat} (hi : i < 11) (xPos : Bool) (fx : Nat) (yPos : Bool) (fy : Nat) :
+    evalCoef11 P (Coef11T.addSignedAt c i xPos fx yPos fy) =
+      evalCoef11 P c +
+        (if xPos then (fx : ℝ) else -(fx : ℝ)) * (P ⟨i, hi⟩).1 +
+        (if yPos then (fy : ℝ) else -(fy : ℝ)) * (P ⟨i, hi⟩).2 := by
   rcases c with ⟨⟨c0, c1, c2, c3⟩, ⟨c4, c5, c6, c7⟩, ⟨c8, c9, c10⟩⟩
   interval_cases i <;>
-    simp only [Coef11T.addAt, CGroup4.addAt, CGroup3.addAt, evalCoef11, evalCoefPair_add] <;>
+    simp only [Coef11T.addSignedAt, evalCoef11, evalCoefPair_addSigned] <;>
     ac_rfl
 
-public theorem farkasAxis_upper_bound {x0 x1 y0 y1 w : Nat} {x y : ℝ}
-    (ad : AxisDelta) (had : farkasAxis x0 x1 y0 y1 w true = ad) :
-    ((ad.dp : ℝ) - (ad.dn : ℝ)) * (x - y) ≤
-      (ad.drp : ℝ) - (ad.drn : ℝ) + 4 * (w : ℝ) * (x - y) ^ 2 := by
-  unfold farkasAxis at had; dsimp only at had
-  cases hble : Nat.ble (Nat.add y0 y1) (Nat.add x0 x1)
-  · rw [hble] at had; dsimp only [farkasAxisUpper] at had
-    rcases had with rfl
-    have hw : (0 : ℝ) ≤ (w : ℝ) := Nat.cast_nonneg w
-    set s : ℝ := ((Nat.sub (Nat.add y0 y1) (Nat.add x0 x1) : Nat) : ℝ)
-    simp only [nat_mul_eq, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero]
-    nlinarith [sq_nonneg (2 * (x - y) + s)]
-  · rw [hble] at had; dsimp only [farkasAxisUpper] at had
-    rcases had with rfl
-    have hw : (0 : ℝ) ≤ (w : ℝ) := Nat.cast_nonneg w
-    set s : ℝ := ((Nat.sub (Nat.add x0 x1) (Nat.add y0 y1) : Nat) : ℝ)
-    simp only [nat_mul_eq, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero]
-    nlinarith [sq_nonneg (2 * (x - y) - s)]
+private theorem evalCoef11_addSignedPair (P : Fin 11 → ℝ × ℝ) (c : Coef11T)
+    {i j : Nat} (hi : i < 11) (hj : j < 11) (xP : Bool) (fx : Nat) (yP : Bool) (fy : Nat) :
+    evalCoef11 P
+      (addSignedAtFast (addSignedAtFast c i xP fx yP fy) j
+        (@Bool.rec (fun _ => Bool) true false xP) fx
+        (@Bool.rec (fun _ => Bool) true false yP) fy) =
+      evalCoef11 P c +
+        (if xP then (fx : ℝ) else -(fx : ℝ)) * ((P ⟨i, hi⟩).1 - (P ⟨j, hj⟩).1) +
+        (if yP then (fy : ℝ) else -(fy : ℝ)) * ((P ⟨i, hi⟩).2 - (P ⟨j, hj⟩).2) := by
+  rw [addSignedAtFast_eq, addSignedAtFast_eq,
+    evalCoef11_addSignedAt P _ hj, evalCoef11_addSignedAt P _ hi]
+  cases xP <;> cases yP <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> ring
 
-public theorem farkasAxis_lower_bound {x0 x1 y0 y1 w : Nat} {x y : ℝ}
-    (hx0 : (x0 : ℝ) ≤ x) (hx1 : x ≤ (x1 : ℝ))
-    (hy0 : (y0 : ℝ) ≤ y) (hy1 : y ≤ (y1 : ℝ))
-    (ad : AxisDelta) (had : farkasAxis x0 x1 y0 y1 w false = ad) :
-    ((ad.dp : ℝ) - (ad.dn : ℝ)) * (x - y) + (w : ℝ) * (x - y) ^ 2 ≤
-      (ad.drp : ℝ) - (ad.drn : ℝ) := by
-  set a : ℝ := (x0 : ℝ) - (y1 : ℝ)
-  set b : ℝ := (x1 : ℝ) - (y0 : ℝ)
-  have hx01 : x0 ≤ x1 := by exact_mod_cast le_trans hx0 hx1
-  have hy01 : y0 ≤ y1 := by exact_mod_cast le_trans hy0 hy1
-  have hda : a ≤ x - y := by linarith
-  have hdb : x - y ≤ b := by linarith
-  have hsec : -(a + b) * (x - y) + (x - y) ^ 2 ≤ -(a * b) := by
-    nlinarith [mul_nonneg (sub_nonneg.mpr hda) (sub_nonneg.mpr hdb)]
+private theorem farkas_upper_scalar (x y : ℝ) (x0 x1 y0 y1 w : Nat) :
+    let b := Nat.ble (Nat.add y0 y1) (Nat.add x0 x1)
+    let s := @Bool.rec (fun _ => Nat) (Nat.sub (Nat.add y0 y1) (Nat.add x0 x1))
+      (Nat.sub (Nat.add x0 x1) (Nat.add y0 y1)) b
+    (if b then ((Nat.mul (Nat.mul 4 w) s : Nat) : ℝ) else
+      -((Nat.mul (Nat.mul 4 w) s : Nat) : ℝ)) * (x - y) ≤
+      (w : ℝ) * (s : ℝ) ^ 2 + 4 * (w : ℝ) * (x - y) ^ 2 := by
   have hw : (0 : ℝ) ≤ (w : ℝ) := Nat.cast_nonneg w
-  have hsecW : (w : ℝ) * (-(a + b) * (x - y) + (x - y) ^ 2) ≤ (w : ℝ) * (-(a * b)) :=
-    mul_le_mul_of_nonneg_left hsec hw
-  have hcast : ∀ (sAbs : Nat) (sPos : Bool),
-      (if sPos = true then (sAbs : ℝ) = a + b else (sAbs : ℝ) = -(a + b)) →
-      let res := farkasAxisLower x0 x1 y0 y1 sAbs w sPos
-      ((res.dp : ℝ) - (res.dn : ℝ)) = -(w : ℝ) * (a + b) ∧
-      ((res.drp : ℝ) - (res.drn : ℝ)) = -(w : ℝ) * (a * b) := by
-    intro sAbs sPos hs
-    have hdp :
-        let res := farkasAxisLower x0 x1 y0 y1 sAbs w sPos
-        (res.dp : ℝ) - (res.dn : ℝ) = -(w : ℝ) * (a + b) := by
-      unfold farkasAxisLower
-      cases sPos
-      · simp only [Bool.false_eq_true, ↓reduceIte] at hs
-        cases Nat.ble y1 x0 <;> (cases Nat.ble x1 y0) <;>
-          simp only [nat_mul_eq, Nat.cast_mul, Nat.cast_zero, hs] <;> ring
-      · simp only [↓reduceIte] at hs
-        cases Nat.ble y1 x0 <;> (cases Nat.ble x1 y0) <;>
-          simp only [nat_mul_eq, Nat.cast_mul, Nat.cast_zero, hs] <;> ring
-    refine ⟨hdp, ?_⟩
-    unfold farkasAxisLower; dsimp only
-    cases h1 : Nat.ble y1 x0
-    · cases h2 : Nat.ble x1 y0
-      · dsimp only
-        have hlt1 : x0 ≤ y1 := Nat.le_of_lt (ble_eq_false h1)
-        have hlt2 : y0 ≤ x1 := Nat.le_of_lt (ble_eq_false h2)
-        simp only [nat_mul_eq, nat_sub_eq, Nat.cast_mul, Nat.cast_sub hlt1,
-          Nat.cast_sub hlt2, Nat.cast_zero]
-        dsimp only [a, b]; ring
-      · dsimp only
-        have hle2 : x1 ≤ y0 := ble_eq_true h2
-        have hle1 : x0 ≤ y1 := Nat.le_trans hx01 (Nat.le_trans hle2 hy01)
-        simp only [nat_mul_eq, nat_sub_eq, Nat.cast_mul, Nat.cast_sub hle1,
-          Nat.cast_sub hle2, Nat.cast_zero]
-        dsimp only [a, b]; ring
-    · dsimp only
-      have hle1 : y1 ≤ x0 := ble_eq_true h1
-      have hle2 : y0 ≤ x1 := Nat.le_trans hy01 (Nat.le_trans hle1 hx01)
-      simp only [nat_mul_eq, nat_sub_eq, Nat.cast_mul, Nat.cast_sub hle1,
-        Nat.cast_sub hle2, Nat.cast_zero]
-      dsimp only [a, b]; ring
-  unfold farkasAxis at had; dsimp only at had
-  cases hble : Nat.ble (Nat.add y0 y1) (Nat.add x0 x1)
-  · rw [hble] at had; dsimp only at had
-    have hlt : x0 + x1 ≤ y0 + y1 := Nat.le_of_lt (ble_eq_false hble)
-    have hs : ((Nat.sub (Nat.add y0 y1) (Nat.add x0 x1) : Nat) : ℝ) = -(a + b) := by
-      rw [nat_sub_eq, nat_add_eq, nat_add_eq, Nat.cast_sub hlt, Nat.cast_add, Nat.cast_add]
-      dsimp only [a, b]; ring
-    have ⟨hc, hr⟩ := hcast (Nat.sub (Nat.add y0 y1) (Nat.add x0 x1)) false (by simpa using hs)
-    rw [had] at hc hr
-    rw [hc, hr]; linarith
-  · rw [hble] at had; dsimp only at had
-    have hle : y0 + y1 ≤ x0 + x1 := ble_eq_true hble
-    have hs : ((Nat.sub (Nat.add x0 x1) (Nat.add y0 y1) : Nat) : ℝ) = a + b := by
-      rw [nat_sub_eq, nat_add_eq, nat_add_eq, Nat.cast_sub hle, Nat.cast_add, Nat.cast_add]
-      dsimp only [a, b]; ring
-    have ⟨hc, hr⟩ := hcast (Nat.sub (Nat.add x0 x1) (Nat.add y0 y1)) true (by simpa using hs)
-    rw [had] at hc hr
-    rw [hc, hr]; linarith
+  dsimp only
+  cases Nat.ble (Nat.add y0 y1) (Nat.add x0 x1)
+  · simp only [Bool.false_eq_true, ↓reduceIte, nat_mul_eq, Nat.cast_mul, Nat.cast_ofNat]
+    nlinarith [sq_nonneg (2 * (x - y) + ((Nat.sub (Nat.add y0 y1) (Nat.add x0 x1) : Nat) : ℝ))]
+  · simp only [↓reduceIte, nat_mul_eq, Nat.cast_mul, Nat.cast_ofNat]
+    nlinarith [sq_nonneg (2 * (x - y) - ((Nat.sub (Nat.add x0 x1) (Nat.add y0 y1) : Nat) : ℝ))]
 
-public theorem execFarkasTerm_sound {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
-    (hAdm : Admissible11 sStar P) {st : State11T} (hP : InState11T P st)
-    {acc acc' : FarkasAccT} (hacc : FarkasValid P acc) {code w : Nat}
-    (hex : execFarkasTerm st acc code w = some acc') :
-    FarkasValid P acc' := by
-  unfold execFarkasTerm at hex
+private theorem farkas_lower_scalar {x y : ℝ} {x0 x1 y0 y1 : Nat} (w : Nat)
+    (hx0 : (x0 : ℝ) ≤ x) (hx1 : x ≤ (x1 : ℝ)) (hy0 : (y0 : ℝ) ≤ y) (hy1 : y ≤ (y1 : ℝ)) :
+    let b := Nat.ble (Nat.add y0 y1) (Nat.add x0 x1)
+    let s := @Bool.rec (fun _ => Nat) (Nat.sub (Nat.add y0 y1) (Nat.add x0 x1))
+      (Nat.sub (Nat.add x0 x1) (Nat.add y0 y1)) b
+    (if @Bool.rec (fun _ => Bool) true false b then ((Nat.mul w s : Nat) : ℝ) else
+      -((Nat.mul w s : Nat) : ℝ)) * (x - y) + (w : ℝ) * (x - y) ^ 2 ≤
+      -(w : ℝ) * (((x0 : ℝ) - (y1 : ℝ)) * ((x1 : ℝ) - (y0 : ℝ))) := by
+  have hw : (0 : ℝ) ≤ (w : ℝ) := Nat.cast_nonneg w
+  have hsec : -(((x0 : ℝ) - (y1 : ℝ)) + ((x1 : ℝ) - (y0 : ℝ))) * (x - y) + (x - y) ^ 2 ≤
+      -(((x0 : ℝ) - (y1 : ℝ)) * ((x1 : ℝ) - (y0 : ℝ))) := by
+    nlinarith [mul_nonneg (show 0 ≤ (x - y) - ((x0 : ℝ) - (y1 : ℝ)) by linarith)
+      (show 0 ≤ ((x1 : ℝ) - (y0 : ℝ)) - (x - y) by linarith)]
+  have hsecW := mul_le_mul_of_nonneg_left hsec hw
+  dsimp only
+  cases hb : Nat.ble (Nat.add y0 y1) (Nat.add x0 x1)
+  · have hlt : x0 + x1 ≤ y0 + y1 := Nat.le_of_lt (ble_eq_false hb)
+    simp only [↓reduceIte, nat_mul_eq, nat_sub_eq, nat_add_eq, Nat.cast_mul, Nat.cast_sub hlt,
+      Nat.cast_add]
+    linarith
+  · have hle : y0 + y1 ≤ x0 + x1 := ble_eq_true hb
+    simp only [Bool.false_eq_true, ↓reduceIte, nat_mul_eq, nat_sub_eq, nat_add_eq, Nat.cast_mul,
+      Nat.cast_sub hle, Nat.cast_add]
+    linarith
+
+private theorem farkasLowerAddY_spec (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (c2 : Coef11T) (rp rn w iy0 iy1 jy0 jy1 ap an : Nat) :
+    ∃ rp1 rn1,
+      farkasLowerAddY cur stack deps c2 rp rn w iy0 iy1 jy0 jy1 ap an =
+        ⟨true, true, cur, stack, deps, ⟨c2, rp1, rn1⟩, true⟩ ∧
+      (iy0 ≤ iy1 → jy0 ≤ jy1 →
+        (rp1 : ℝ) - (rn1 : ℝ) =
+          ((rp : ℝ) - (rn : ℝ)) + (w : ℝ) * ((ap : ℝ) - (an : ℝ)) -
+            (w : ℝ) * (((iy0 : ℝ) - (jy1 : ℝ)) * ((iy1 : ℝ) - (jy0 : ℝ)))) := by
+  have hrp0 : ((@Bool.rec (fun _ => Nat) (Nat.add rp (Nat.mul w ap)) rp (Nat.beq ap 0) : Nat) :
+      ℝ) = (rp : ℝ) + (w : ℝ) * (ap : ℝ) := by
+    cases hap : Nat.beq ap 0
+    · simp
+    · have h0 : ap = 0 := beq_eq_true hap; subst h0; simp
+  unfold farkasLowerAddY
+  cases hy1 : Nat.ble jy1 iy0
+  · cases hy2 : Nat.ble iy1 jy0
+    · refine ⟨_, _, rfl, fun _ _ => ?_⟩
+      have hlt1 : iy0 ≤ jy1 := Nat.le_of_lt (ble_eq_false hy1)
+      have hlt2 : jy0 ≤ iy1 := Nat.le_of_lt (ble_eq_false hy2)
+      simp only [nat_add_eq, nat_mul_eq, nat_sub_eq, Nat.cast_add, Nat.cast_mul,
+        Nat.cast_sub hlt1, Nat.cast_sub hlt2]
+      ring
+    · refine ⟨_, _, rfl, fun hiy01 hjy01 => ?_⟩
+      have hle2 : iy1 ≤ jy0 := ble_eq_true hy2
+      have hle1 : iy0 ≤ jy1 := Nat.le_trans hiy01 (Nat.le_trans hle2 hjy01)
+      dsimp only; rw [hrp0]
+      simp only [nat_add_eq, nat_mul_eq, nat_sub_eq, Nat.cast_add, Nat.cast_mul,
+        Nat.cast_sub hle1, Nat.cast_sub hle2]
+      ring
+  · refine ⟨_, _, rfl, fun hiy01 hjy01 => ?_⟩
+    have hle1 : jy1 ≤ iy0 := ble_eq_true hy1
+    have hle2 : jy0 ≤ iy1 := Nat.le_trans hjy01 (Nat.le_trans hle1 hiy01)
+    dsimp only; rw [hrp0]
+    simp only [nat_add_eq, nat_mul_eq, nat_sub_eq, Nat.cast_add, Nat.cast_mul,
+      Nat.cast_sub hle1, Nat.cast_sub hle2]
+    ring
+
+private theorem farkasLowerStep_spec {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) {i j : Nat} (hi : i < 11) (hj : j < 11) (hij : i < j) (w : Nat) :
+    ∃ fAcc',
+      farkasLowerStep cur stack deps fAcc i j w (State11T.get cur i) (State11T.get cur j) =
+        ⟨true, true, cur, stack, deps, fAcc', true⟩ ∧
+      (InState11T P cur → FarkasValid P fAcc → FarkasValid P fAcc') := by
+  have hne : (⟨i, hi⟩ : Fin 11) ≠ ⟨j, hj⟩ := fun h => Nat.ne_of_lt hij (congrArg Fin.val h)
+  rcases fAcc with ⟨coef, rp, rn⟩
+  cases hgi : State11T.get cur i with
+  | mk ix0 ix1 iy0 iy1 =>
+    cases hgj : State11T.get cur j with
+    | mk jx0 jx1 jy0 jy1 =>
+      unfold farkasLowerStep; dsimp only
+      set sxp := Nat.add ix0 ix1; set sxn := Nat.add jx0 jx1
+      set xLe := Nat.ble sxn sxp
+      set fx := Nat.mul w (@Bool.rec (fun _ => Nat) (Nat.sub sxn sxp) (Nat.sub sxp sxn) xLe)
+      set syp := Nat.add iy0 iy1; set syn := Nat.add jy0 jy1
+      set yLe := Nat.ble syn syp
+      set fy := Nat.mul w (@Bool.rec (fun _ => Nat) (Nat.sub syn syp) (Nat.sub syp syn) yLe)
+      set c2 := addSignedAtFast
+        (addSignedAtFast coef i (@Bool.rec (fun _ => Bool) true false xLe) fx
+          (@Bool.rec (fun _ => Bool) true false yLe) fy)
+        j xLe fx yLe fy
+      have hfinish : ∀ (ap an : Nat)
+          (hx : ix0 ≤ ix1 → jx0 ≤ jx1 →
+            ((ap : ℝ) - (an : ℝ)) =
+              -(L11 : ℝ) - (((ix0 : ℝ) - (jx1 : ℝ)) * ((ix1 : ℝ) - (jx0 : ℝ)))),
+          ∃ fAcc',
+            farkasLowerAddY cur stack deps c2 rp rn w iy0 iy1 jy0 jy1 ap an =
+              ⟨true, true, cur, stack, deps, fAcc', true⟩ ∧
+            (InState11T P cur → FarkasValid P ⟨coef, rp, rn⟩ → FarkasValid P fAcc') := by
+        intro ap an hx
+        rcases farkasLowerAddY_spec cur stack deps c2 rp rn w iy0 iy1 jy0 jy1 ap an with
+          ⟨rp1, rn1, heq, hrp⟩
+        refine ⟨⟨c2, rp1, rn1⟩, heq, fun hP hfv => ?_⟩
+        have hPi := hP ⟨i, hi⟩; rw [hgi] at hPi
+        have hPj := hP ⟨j, hj⟩; rw [hgj] at hPj
+        have hix01 : ix0 ≤ ix1 := by exact_mod_cast le_trans hPi.1 hPi.2.1
+        have hjx01 : jx0 ≤ jx1 := by exact_mod_cast le_trans hPj.1 hPj.2.1
+        have hiy01 : iy0 ≤ iy1 := by exact_mod_cast le_trans hPi.2.2.1 hPi.2.2.2
+        have hjy01 : jy0 ≤ jy1 := by exact_mod_cast le_trans hPj.2.2.1 hPj.2.2.2
+        have hbx := farkas_lower_scalar w hPi.1 hPi.2.1 hPj.1 hPj.2.1
+        have hby := farkas_lower_scalar w hPi.2.2.1 hPi.2.2.2 hPj.2.2.1 hPj.2.2.2
+        have hlo : (L11 : ℝ) ≤ distSq (P ⟨i, hi⟩) (P ⟨j, hj⟩) :=
+          le_trans hAdm.hsStar_ge (hAdm.hsep _ _ hne)
+        have hloW := mul_le_mul_of_nonneg_left hlo (Nat.cast_nonneg w)
+        unfold distSq at hloW
+        unfold FarkasValid at hfv ⊢; dsimp only at hfv ⊢
+        rw [hrp hiy01 hjy01, hx hix01 hjx01]
+        have hpair := evalCoef11_addSignedPair P coef hi hj
+          (@Bool.rec (fun _ => Bool) true false xLe) fx
+          (@Bool.rec (fun _ => Bool) true false yLe) fy
+        have hnot2 : ∀ b : Bool,
+            (@Bool.rec (fun _ => Bool) true false (@Bool.rec (fun _ => Bool) true false b)) = b :=
+          fun b => by cases b <;> rfl
+        rw [hnot2, hnot2] at hpair
+        change evalCoef11 P c2 ≤ _
+        rw [hpair]
+        dsimp only [fx, fy, xLe, yLe, sxp, sxn, syp, syn] at hbx hby ⊢
+        linarith
+      cases hx1 : Nat.ble jx1 ix0
+      · cases hx2 : Nat.ble ix1 jx0
+        · refine hfinish _ _ (fun _ _ => ?_)
+          have hlt1 : ix0 ≤ jx1 := Nat.le_of_lt (ble_eq_false hx1)
+          have hlt2 : jx0 ≤ ix1 := Nat.le_of_lt (ble_eq_false hx2)
+          simp only [nat_mul_eq, nat_sub_eq, Nat.cast_mul, Nat.cast_sub hlt1, Nat.cast_sub hlt2]
+          ring
+        · refine hfinish _ _ (fun hix01 hjx01 => ?_)
+          have hle2 : ix1 ≤ jx0 := ble_eq_true hx2
+          have hle1 : ix0 ≤ jx1 := Nat.le_trans hix01 (Nat.le_trans hle2 hjx01)
+          simp only [nat_add_eq, nat_mul_eq, nat_sub_eq, Nat.cast_zero, Nat.cast_add, Nat.cast_mul,
+            Nat.cast_sub hle1, Nat.cast_sub hle2]
+          ring
+      · refine hfinish _ _ (fun hix01 hjx01 => ?_)
+        have hle1 : jx1 ≤ ix0 := ble_eq_true hx1
+        have hle2 : jx0 ≤ ix1 := Nat.le_trans hjx01 (Nat.le_trans hle1 hix01)
+        simp only [nat_add_eq, nat_mul_eq, nat_sub_eq, Nat.cast_zero, Nat.cast_add, Nat.cast_mul,
+          Nat.cast_sub hle1, Nat.cast_sub hle2]
+        ring
+
+private theorem farkasUpperStep_spec {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) {i j : Nat} (hi : i < 11) (hj : j < 11) (hij : i < j) (w : Nat) :
+    ∃ fAcc',
+      farkasUpperStep cur stack deps fAcc i j w (State11T.get cur i) (State11T.get cur j) =
+        ⟨true, true, cur, stack, deps, fAcc', true⟩ ∧
+      (InState11T P cur → FarkasValid P fAcc → FarkasValid P fAcc') := by
+  have hne : (⟨i, hi⟩ : Fin 11) ≠ ⟨j, hj⟩ := fun h => Nat.ne_of_lt hij (congrArg Fin.val h)
+  rcases fAcc with ⟨coef, rp, rn⟩
+  cases State11T.get cur i with
+  | mk ix0 ix1 iy0 iy1 =>
+    cases State11T.get cur j with
+    | mk jx0 jx1 jy0 jy1 =>
+      unfold farkasUpperStep; dsimp only
+      refine ⟨_, rfl, fun _ hfv => ?_⟩
+      unfold FarkasValid at hfv ⊢; dsimp only at hfv ⊢
+      rw [evalCoef11_addSignedPair P coef hi hj]
+      have h4u2 : (FOUR_U2 : ℝ) = 4 * (U2 : ℝ) := by
+        have : FOUR_U2 = 4 * U2 := by decide
+        exact_mod_cast this
+      have hhi : distSq (P ⟨i, hi⟩) (P ⟨j, hj⟩) ≤ (U2 : ℝ) := hAdm.hdiam _ _ hne
+      have hhiW := mul_le_mul_of_nonneg_left hhi (show (0 : ℝ) ≤ 4 * (w : ℝ) by
+        have := Nat.cast_nonneg (α := ℝ) w; linarith)
+      unfold distSq at hhiW
+      have hbx := farkas_upper_scalar (P ⟨i, hi⟩).1 (P ⟨j, hj⟩).1 ix0 ix1 jx0 jx1 w
+      have hby := farkas_upper_scalar (P ⟨i, hi⟩).2 (P ⟨j, hj⟩).2 iy0 iy1 jy0 jy1 w
+      dsimp only at hbx hby
+      simp only [nat_add_eq, nat_mul_eq, Nat.cast_add, Nat.cast_mul, h4u2, sq] at hbx hby ⊢
+      linarith
+
+public theorem execFarkasTermFast_inv {sStar : ℝ} {P : Fin 11 → ℝ × ℝ}
+    (hAdm : Admissible11 sStar P) (cur : State11T) (stack : List State11T) (deps : List BoxKey)
+    (fAcc : FarkasAccT) (code w : Nat) :
+    execFarkasTermFast cur stack deps fAcc code w = vmFailCur cur ∨
+    ∃ fAcc',
+      execFarkasTermFast cur stack deps fAcc code w =
+        ⟨true, true, cur, stack, deps, fAcc', true⟩ ∧
+      (InState11T P cur → FarkasValid P fAcc → FarkasValid P fAcc') := by
+  unfold execFarkasTermFast
   cases hw0 : Nat.beq w 0
-  · rw [hw0] at hex; dsimp only at hex
-    set isUpper := Nat.beq (Nat.mod code 2) 1
+  · dsimp only
     set edge := Nat.div code 2
     set i := Nat.div edge 11
     set j := Nat.mod edge 11
     cases hji : Nat.ble j i
-    · rw [hji] at hex; dsimp only at hex
+    · dsimp only
       cases hj11 : Nat.ble 11 j
-      · rw [hj11] at hex; dsimp only at hex
+      · dsimp only
         have hij : i < j := ble_eq_false hji
         have hj : j < 11 := ble_eq_false hj11
         have hi : i < 11 := Nat.lt_trans hij hj
-        have hne : (⟨i, hi⟩ : Fin 11) ≠ ⟨j, hj⟩ := fun h =>
-          Nat.ne_of_lt hij (congrArg Fin.val h)
-        rcases acc with ⟨coef, rp, rn⟩
-        rcases hgi : State11T.get st i with ⟨ix0, ix1, iy0, iy1⟩
-        rcases hgj : State11T.get st j with ⟨jx0, jx1, jy0, jy1⟩
-        have hPi := hP ⟨i, hi⟩; rw [hgi] at hPi
-        have hPj := hP ⟨j, hj⟩; rw [hgj] at hPj
-        rw [hgi, hgj] at hex; dsimp only at hex
-        rcases hadx : farkasAxis ix0 ix1 jx0 jx1 w isUpper with ⟨dxp, dxn, drpx, drnx⟩
-        rcases hady : farkasAxis iy0 iy1 jy0 jy1 w isUpper with ⟨dyp, dyn, drpy, drny⟩
-        rw [hadx, hady] at hex; dsimp only at hex
-        have heval : evalCoef11 P
-            (Coef11T.addAt (Coef11T.addAt coef i dxp dxn dyp dyn) j dxn dxp dyn dyp) =
-            evalCoef11 P coef +
-              ((dxp : ℝ) - (dxn : ℝ)) * ((P ⟨i, hi⟩).1 - (P ⟨j, hj⟩).1) +
-              ((dyp : ℝ) - (dyn : ℝ)) * ((P ⟨i, hi⟩).2 - (P ⟨j, hj⟩).2) := by
-          rw [evalCoef11_addAt P _ hj, evalCoef11_addAt P _ hi]; ring
-        have hfv : evalCoef11 P coef ≤ (rp : ℝ) - (rn : ℝ) := hacc
-        have hw_nn : (0 : ℝ) ≤ (w : ℝ) := Nat.cast_nonneg w
-        cases hup : isUpper
-        · rw [hup] at hex hadx hady; dsimp only at hex
-          cases Option.some.inj hex
-          have hbx := farkasAxis_lower_bound hPi.1 hPi.2.1 hPj.1 hPj.2.1 _ hadx
-          have hby := farkasAxis_lower_bound hPi.2.2.1 hPi.2.2.2 hPj.2.2.1 hPj.2.2.2 _ hady
-          have hlo : (L11 : ℝ) ≤ distSq (P ⟨i, hi⟩) (P ⟨j, hj⟩) :=
-            le_trans hAdm.hsStar_ge (hAdm.hsep _ _ hne)
-          have hloW : (w : ℝ) * (L11 : ℝ) ≤ (w : ℝ) * distSq (P ⟨i, hi⟩) (P ⟨j, hj⟩) :=
-            mul_le_mul_of_nonneg_left hlo hw_nn
-          unfold FarkasValid
-          rw [heval]
-          simp only [nat_add_eq, nat_mul_eq, Nat.cast_add, Nat.cast_mul, distSq] at hloW ⊢
-          linarith
-        · rw [hup] at hex hadx hady; dsimp only at hex
-          cases Option.some.inj hex
-          have hbx := farkasAxis_upper_bound (x := (P ⟨i, hi⟩).1) (y := (P ⟨j, hj⟩).1) _ hadx
-          have hby := farkasAxis_upper_bound (x := (P ⟨i, hi⟩).2) (y := (P ⟨j, hj⟩).2) _ hady
-          have hhi : distSq (P ⟨i, hi⟩) (P ⟨j, hj⟩) ≤ (U2 : ℝ) := hAdm.hdiam _ _ hne
-          have hhiW : 4 * (w : ℝ) * distSq (P ⟨i, hi⟩) (P ⟨j, hj⟩) ≤ 4 * (w : ℝ) * (U2 : ℝ) :=
-            mul_le_mul_of_nonneg_left hhi (by linarith)
-          unfold FarkasValid
-          rw [heval]
-          simp only [nat_add_eq, nat_mul_eq, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
-            distSq] at hhiW ⊢
-          linarith
-      · rw [hj11] at hex; dsimp only at hex; cases hex
-    · rw [hji] at hex; dsimp only at hex; cases hex
-  · rw [hw0] at hex; dsimp only at hex; cases hex
+        rw [getFast_eq, getFast_eq]
+        cases Nat.beq (Nat.mod code 2) 1
+        · exact Or.inr (farkasLowerStep_spec hAdm cur stack deps fAcc hi hj hij w)
+        · exact Or.inr (farkasUpperStep_spec hAdm cur stack deps fAcc hi hj hij w)
+      · exact Or.inl rfl
+    · exact Or.inl rfl
+  · exact Or.inl rfl
 
 public theorem evalBoxMin_sound {p : ℝ × ℝ} {b : Box2} (hp : InBox2 p b)
     (cp : CoefPair) (acc : MinPair) :

@@ -1,0 +1,17 @@
+{
+  "config_path": "N11Gate2/comparator_n11.json",
+  "rc": 0,
+  "wall_s": 2468.845,
+  "wall_m": 41.15,
+  "user_s": 5070.43,
+  "sys_s": 70.44,
+  "rss_bytes": 2995847168,
+  "rss_mib": 2857.06,
+  "rss_gib": 2.79,
+  "footprint_gib": 0.303,
+  "load_before": 5.45,
+  "load_after": 20.75,
+  "ok_msg": true,
+  "stdout_full": "Resolving dependencies\nBuilding N11Gate2.N11FullChallenge\n\u26a0 [5022/5023] Replayed N11Gate2.N11FullChallenge\nwarning: N11Gate2/N11FullChallenge.lean:93:15: declaration uses `sorry`\nwarning: N11Gate2/N11FullChallenge.lean:106:15: declaration uses `sorry`\nBuild completed successfully (5023 jobs).\nExporting #[Quot, Quot.mk, Quot.lift, Quot.ind, N11Gate2.erdos103_minDiam_11, N11Gate2.erdos103_h_11, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from N11Gate2.N11FullChallenge\nBuilding N11Gate2.N11FullSolution\nBuild completed successfully (5507 jobs).\nExporting #[Quot, Quot.mk, Quot.lift, Quot.ind, N11Gate2.erdos103_minDiam_11, N11Gate2.erdos103_h_11, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from N11Gate2.N11FullSolution\nRunning Lean paranoid kernel on solution\nLean paranoid kernel accepts the solution\nRunning lean4lean kernel on solution\nchecked 39993 declarations\nlean4lean kernel accepts the solution\nRunning nanoda kernel on solution\nnanoda kernel accepts the solution\nRunning con-leche kernel on solution\ncon-leche: accepted 39992 declarations (--verified)\ncon-leche kernel accepts the solution\nRunning con-ron kernel on solution\ncon-ron: accepted 39992 declarations (--verified)\ncon-ron kernel accepts the solution\nRunning Lean default kernel on solution\nLean default kernel accepts the solution\nYour solution is okay!",
+  "stderr_head": ""
+}
