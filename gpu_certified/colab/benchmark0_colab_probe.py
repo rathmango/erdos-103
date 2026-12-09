@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v4 (remediates L3 Audits 009-011 Blockers 5-6)
+Schema: project103.gpu_certified.benchmark0.v5 (remediates L3 Audits 009-012 Blockers 5-6)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -45,10 +45,10 @@ import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v4"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v4"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v4"
-BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v1"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v5"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v5"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v5"
+BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v2"
 
 U = 1 << 25  # 33,554,432 (Huang / Grid B integer scale)
 U2 = U * U
@@ -276,9 +276,17 @@ class BudgetGuard:
 
 
 def load_startup_budget_ledger(
-    ckpt_dir: Path, shard_ckpt_path: Path | None, fresh: bool
+    ckpt_dir: Path,
+    shard_ckpt_path: Path | None,
+    fresh: bool,
+    cur_cu_per_hour: float | None,
 ) -> tuple[float, float, int]:
-    """Load cumulative prior wall/CU usage BEFORE telemetry or new compute."""
+    """
+    Load cumulative prior wall/CU usage BEFORE telemetry or new compute.
+    If the previous invocation was interrupted (`last_status == 'IN_FLIGHT'`, e.g.
+    via SIGKILL), conservatively accrues the elapsed wall/CU time since its last
+    heartbeat before any new telemetry or work starts.
+    """
     ledger_path = ckpt_dir / "budget_ledger.json"
     if fresh:
         if ledger_path.exists():
@@ -288,7 +296,11 @@ def load_startup_budget_ledger(
     prior_cu = 0.0
     inv_count = 0
     if ledger_path.exists():
-        raw = json.loads(ledger_path.read_text(encoding="utf-8"))
+        _require(ledger_path.stat().st_size > 0, "budget_ledger.json is empty")
+        try:
+            raw = json.loads(ledger_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise VerificationError(f"budget_ledger.json JSON parse failed: {exc}") from exc
         _require(
             isinstance(raw, dict) and raw.get("schema_version") == BUDGET_LEDGER_SCHEMA,
             "Invalid budget_ledger.json schema",
@@ -305,9 +317,33 @@ def load_startup_budget_ledger(
             "Invalid budget_ledger cumulative_estimated_cu",
         )
         _require(_is_strict_int(cnt) and cnt >= 0, "Invalid budget_ledger invocation_count")
+        _require(
+            raw.get("last_status") in {"IN_FLIGHT", "PASS", "FAIL", "BUDGET_EXCEEDED", "VERIFICATION_FAILED"},
+            f"Invalid budget_ledger last_status: {raw.get('last_status')}",
+        )
         prior_wall = max(prior_wall, float(w))
         prior_cu = max(prior_cu, float(c or 0.0))
         inv_count = cnt
+
+        if raw.get("last_status") == "IN_FLIGHT":
+            hb = raw.get("last_heartbeat_epoch_sec")
+            _require(
+                isinstance(hb, (int, float)) and not isinstance(hb, bool) and math.isfinite(hb) and hb > 0.0,
+                "Invalid budget_ledger last_heartbeat_epoch_sec for IN_FLIGHT record",
+            )
+            gap = max(0.0, time.time() - float(hb))
+            cap_hint = raw.get("in_flight_max_wall_sec")
+            if isinstance(cap_hint, (int, float)) and not isinstance(cap_hint, bool) and math.isfinite(cap_hint) and cap_hint > 0.0:
+                gap = min(gap, float(cap_hint))
+            else:
+                gap = min(gap, 900.0)
+            prior_wall += gap
+            rate = raw.get("in_flight_cu_per_hour")
+            if not (isinstance(rate, (int, float)) and not isinstance(rate, bool) and math.isfinite(rate) and rate >= 0.0):
+                rate = cur_cu_per_hour
+            if rate is not None:
+                prior_cu += (gap / 3600.0) * float(rate)
+
     # Also respect any pre-existing shard checkpoint prior usage before running telemetry/work!
     if shard_ckpt_path is not None and shard_ckpt_path.exists() and shard_ckpt_path.stat().st_size > 0:
         try:
@@ -325,21 +361,24 @@ def load_startup_budget_ledger(
 
 
 def persist_budget_ledger(
-    ckpt_dir: Path, guard: BudgetGuard, prior_invocations: int, status: str
-) -> Path:
+    ckpt_dir: Path, guard: BudgetGuard, invocation_number: int, status: str
+) -> tuple[Path, dict[str, Any]]:
     ledger_path = ckpt_dir / "budget_ledger.json"
+    cum_wall = round(guard.cumulative_wall_sec(), 6)
+    cum_cu = round(guard.cumulative_cu(), 6) if guard.cumulative_cu() is not None else None
     record = {
         "schema_version": BUDGET_LEDGER_SCHEMA,
         "updated_at_utc": utc_now_iso(),
-        "invocation_count": prior_invocations + 1,
+        "invocation_count": invocation_number,
         "last_status": status,
-        "cumulative_wall_sec": round(guard.cumulative_wall_sec(), 6),
-        "cumulative_estimated_cu": (
-            round(guard.cumulative_cu(), 6) if guard.cumulative_cu() is not None else None
-        ),
+        "last_heartbeat_epoch_sec": round(time.time(), 6),
+        "in_flight_max_wall_sec": guard.max_wall_sec,
+        "in_flight_cu_per_hour": guard.cu_per_hour,
+        "cumulative_wall_sec": cum_wall,
+        "cumulative_estimated_cu": cum_cu,
     }
     atomic_write_json(ledger_path, record)
-    return ledger_path
+    return ledger_path, record
 
 
 def compute_shard_range(total_items: int, shard_id: int, num_shards: int) -> tuple[int, int]:
@@ -1806,7 +1845,7 @@ def _finite_pos_float(raw: str) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v2)"
+        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v5)"
     )
     parser.add_argument("--mode", choices=["smoke", "full"], default="smoke")
     parser.add_argument("--checkpoint-dir", type=Path, default=None)
@@ -1905,17 +1944,25 @@ def main() -> int:
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     main_ckpt_path = ckpt_dir / f"shard_{args.shard_id}_of_{args.num_shards}.ckpt.json"
 
-    prior_invocations = 0
+    invocation_number = 1
+    ledger_loaded = False
     try:
         prior_wall, prior_cu, prior_invocations = load_startup_budget_ledger(
-            ckpt_dir, main_ckpt_path, args.fresh
+            ckpt_dir, main_ckpt_path, args.fresh, args.cu_per_hour
         )
+        ledger_loaded = True
+        invocation_number = prior_invocations + 1
         guard.load_prior_usage(prior_wall, prior_cu)
+        # Write crash-safe IN_FLIGHT lease BEFORE telemetry/compute so even SIGKILL accrues usage!
+        persist_budget_ledger(ckpt_dir, guard, invocation_number, "IN_FLIGHT")
         guard.arm_os_timer()
 
         telemetry = collect_telemetry(args.seed, args.mode, args.shard_id, args.num_shards, guard)
+        persist_budget_ledger(ckpt_dir, guard, invocation_number, "IN_FLIGHT")
         bench0 = run_benchmark0_compute(telemetry, args.mode, guard)
+        persist_budget_ledger(ckpt_dir, guard, invocation_number, "IN_FLIGHT")
         bench1, n12_bundle = run_benchmark1_grid_b_calibration(repo_root, guard)
+        persist_budget_ledger(ckpt_dir, guard, invocation_number, "IN_FLIGHT")
         shard_res, shard_files = run_shard_and_resume_test(
             n12_bundle,
             ckpt_dir,
@@ -1927,28 +1974,30 @@ def main() -> int:
             args.verify_checkpoint_prefix,
             guard,
         )
+        persist_budget_ledger(ckpt_dir, guard, invocation_number, "IN_FLIGHT")
         primal_summary, witness_doc = run_primal_mini_skeleton(telemetry, args.mode, args.seed, guard)
         guard.check("before_write")
     except BudgetExceededError as exc:
         guard.disarm_os_timer()
-        persist_budget_ledger(ckpt_dir, guard, prior_invocations, "BUDGET_EXCEEDED")
+        if ledger_loaded:
+            persist_budget_ledger(ckpt_dir, guard, invocation_number, "BUDGET_EXCEEDED")
         print(json.dumps({"status": "BUDGET_EXCEEDED", "error": str(exc)}, indent=2, allow_nan=False))
         return 2
     except VerificationError as exc:
         guard.disarm_os_timer()
-        persist_budget_ledger(ckpt_dir, guard, prior_invocations, "VERIFICATION_FAILED")
+        if ledger_loaded:
+            persist_budget_ledger(ckpt_dir, guard, invocation_number, "VERIFICATION_FAILED")
         print(json.dumps({"status": "VERIFICATION_FAILED", "error": str(exc)}, indent=2, allow_nan=False))
         return 1
 
     elapsed_total = time.perf_counter() - t_start
-    cumulative_wall_total = guard.cumulative_wall_sec()
     finished_utc = utc_now_iso()
     estimated_cu = (
         round((elapsed_total / 3600.0) * args.cu_per_hour, 6)
         if args.cu_per_hour is not None
         else None
     )
-    cumulative_cu = (
+    cumulative_cu_preview = (
         round(guard.cumulative_cu(), 6) if guard.cumulative_cu() is not None else None
     )
 
@@ -1976,7 +2025,7 @@ def main() -> int:
         ("gpu_pairwise_ms", bench0["gpu_pairwise_ms"]),
         ("gpu_peak_memory_mib", bench0["gpu_peak_memory_mib"]),
         ("estimated_cu", estimated_cu),
-        ("cumulative_estimated_cu", cumulative_cu),
+        ("cumulative_estimated_cu", cumulative_cu_preview),
     ):
         if fval is None:
             unknown_fields.append(fname)
@@ -2004,7 +2053,7 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0-v4.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v5.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
@@ -2017,9 +2066,12 @@ def main() -> int:
         witness_sha = atomic_write_json(witness_path, witness_doc)
         _ = verify_witness_file(witness_path)
 
-        ledger_path = persist_budget_ledger(
-            ckpt_dir, guard, prior_invocations, "PASS" if overall_pass else "FAIL"
+        ledger_path, ledger_rec = persist_budget_ledger(
+            ckpt_dir, guard, invocation_number, "PASS" if overall_pass else "FAIL"
         )
+        # Share exact finalized ledger figures with report & manifest so cross-validation is exact (==)
+        cumulative_wall_final = ledger_rec["cumulative_wall_sec"]
+        cumulative_cu_final = ledger_rec["cumulative_estimated_cu"]
 
         probe_report = {
             "schema_version": SCHEMA_VERSION,
@@ -2029,15 +2081,15 @@ def main() -> int:
             "started_at_utc": started_utc,
             "finished_at_utc": finished_utc,
             "elapsed_total_sec": round(elapsed_total, 4),
-            "cumulative_wall_sec": round(cumulative_wall_total, 4),
-            "invocation_count": prior_invocations + 1,
+            "cumulative_wall_sec": cumulative_wall_final,
+            "invocation_count": invocation_number,
             "budget_caps": {
                 "max_wall_sec": args.max_wall_sec,
                 "max_cu": args.max_cu,
                 "cu_per_hour": args.cu_per_hour,
             },
             "estimated_cu": estimated_cu,
-            "cumulative_estimated_cu": cumulative_cu,
+            "cumulative_estimated_cu": cumulative_cu_final,
             "sealed_inputs_sha256": sealed_inputs,
             "telemetry": telemetry,
             "benchmark0_compute": bench0,
@@ -2076,7 +2128,7 @@ def main() -> int:
             "gpu_sku": telemetry["gpu"]["gpu_sku"],
             "gpu_benchmarked": bench0["gpu_benchmarked"],
             "estimated_cu": estimated_cu,
-            "cumulative_estimated_cu": cumulative_cu,
+            "cumulative_estimated_cu": cumulative_cu_final,
             "n_unknown": len(unknown_fields),
             "unknown_fields": unknown_fields,
             "all_exact_geometry_checks_pass": bench1["all_checks_pass"],
@@ -2106,7 +2158,7 @@ def main() -> int:
         )
     except BudgetExceededError as exc:
         guard.disarm_os_timer()
-        persist_budget_ledger(ckpt_dir, guard, prior_invocations, "BUDGET_EXCEEDED")
+        persist_budget_ledger(ckpt_dir, guard, invocation_number, "BUDGET_EXCEEDED")
         print(json.dumps({"status": "BUDGET_EXCEEDED", "error": str(exc)}, indent=2, allow_nan=False))
         return 2
     finally:
