@@ -32,6 +32,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Any
 
@@ -112,13 +113,49 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def run_cmd_capture(cmd: list[str]) -> str | None:
+def run_cmd_capture(cmd: list[str], timeout_sec: float | None = 10.0) -> str | None:
+    if timeout_sec is not None and timeout_sec <= 0.0:
+        return None
     if not cmd or shutil.which(cmd[0]) is None:
         return None
+    eff_to = 10.0 if timeout_sec is None else min(10.0, timeout_sec)
     try:
-        return subprocess.check_output(cmd, stderr=subprocess.DEVNULL, text=True, timeout=10.0).strip()
+        return subprocess.check_output(cmd, stderr=subprocess.DEVNULL, text=True, timeout=eff_to).strip()
     except Exception:
         return None
+
+
+def verify_gate_p0_0_prerequisite(p02_path: Path) -> tuple[bool, str]:
+    """
+    Verifies Spec 007 v11 §3 & §4 prerequisite for Probe 0.4b:
+    `Gate P0-0 == PASS` (priority 4, 0 parity_diff, 0 false_exclusions, >=10 tamper rejections,
+    farkas_recovery_rate >= 0.98) in `gpu_certified/results/probe02_benchmark1.json`.
+    """
+    if not p02_path.is_file():
+        return False, f"Missing Probe 0.2 prerequisite archive: {p02_path}"
+    try:
+        doc = json.loads(p02_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return False, f"Unreadable Probe 0.2 prerequisite archive {p02_path}: {exc}"
+    if not isinstance(doc, dict):
+        return False, "Probe 0.2 prerequisite archive is not a JSON object"
+    g0 = doc.get("gate_p0_0")
+    if not isinstance(g0, dict) or g0.get("verdict") != "PASS" or g0.get("priority_matched") != 4:
+        return False, f"Gate P0-0 prerequisite not PASS: {g0!r}"
+    c1a = doc.get("clock_1a", {})
+    st = doc.get("stress_and_tamper", {})
+    tf = doc.get("top500_farkas", {})
+    if (
+        not isinstance(c1a, dict)
+        or c1a.get("parity_diff") != 0
+        or not isinstance(st, dict)
+        or st.get("false_exclusions") != 0
+        or int(st.get("tamper_rejections", 0)) < 10
+        or not isinstance(tf, dict)
+        or float(tf.get("farkas_recovery_rate", 0.0)) < 0.98
+    ):
+        return False, "Probe 0.2 numerical calibration fields failed Gate P0-0 invariants"
+    return True, "Gate P0-0 == PASS verified"
 
 
 # ---------------------------------------------------------------------------
@@ -390,10 +427,16 @@ def verify_exact_l13_and_non_exclusion(repo_root: Path) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# 2. Build & Run CPU / CUDA Backends in `scratch/phase0_gpu/`
+# 2. Build & Run CPU / CUDA Backends in `scratch/phase0_l3_final4/probe04b/`
 # ---------------------------------------------------------------------------
 
-def compile_cpu_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[str]]:
+def compile_cpu_binary(
+    repo_root: Path,
+    scratch_dir: Path,
+    timeout_sec: float | None = None,
+) -> tuple[Path, list[str]]:
+    if timeout_sec is not None and timeout_sec <= 0.0:
+        raise subprocess.TimeoutExpired(["cxx"], 0.0)
     scratch_dir.mkdir(parents=True, exist_ok=True)
     src = repo_root / "gpu_certified" / "phase0" / "probe04b_kernel_g1.cpp"
     out_bin = scratch_dir / "probe04b_kernel_g1_cpu"
@@ -423,12 +466,17 @@ def compile_cpu_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[s
         cmd.extend(["-march=native", "-fopenmp"])
 
     cmd.extend([str(src), "-o", str(out_bin)])
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, timeout=timeout_sec)
     return out_bin, cmd
 
 
-def detect_nvcc_arch_flag() -> str:
-    cap = run_cmd_capture(["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"])
+def detect_nvcc_arch_flag(timeout_sec: float | None = None) -> str:
+    if timeout_sec is not None and timeout_sec <= 0.0:
+        return "-arch=native"
+    cap = run_cmd_capture(
+        ["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
+        timeout_sec=timeout_sec,
+    )
     if cap:
         first = cap.splitlines()[0].strip()
         parts = first.split(".")
@@ -437,7 +485,13 @@ def detect_nvcc_arch_flag() -> str:
     return "-arch=native"
 
 
-def compile_cuda_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[str]]:
+def compile_cuda_binary(
+    repo_root: Path,
+    scratch_dir: Path,
+    deadline: float | None = None,
+) -> tuple[Path, list[str]]:
+    if deadline is not None and (deadline - time.perf_counter()) <= 0.0:
+        raise subprocess.TimeoutExpired(["nvcc"], 0.0)
     scratch_dir.mkdir(parents=True, exist_ok=True)
     nvcc = shutil.which("nvcc")
     _require(nvcc is not None, "nvcc compiler not found on PATH for --backend cuda")
@@ -445,7 +499,10 @@ def compile_cuda_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[
 
     src = repo_root / "gpu_certified" / "phase0" / "probe04b_kernel_g1.cu"
     out_bin = scratch_dir / "probe04b_kernel_g1_cuda"
-    arch_flag = detect_nvcc_arch_flag()
+    rem_arch = (deadline - time.perf_counter()) if deadline is not None else None
+    if rem_arch is not None and rem_arch <= 0.0:
+        raise subprocess.TimeoutExpired(["nvidia-smi"], 0.0)
+    arch_flag = detect_nvcc_arch_flag(timeout_sec=rem_arch)
     cmd = [
         nvcc,
         "-O3",
@@ -457,7 +514,10 @@ def compile_cuda_binary(repo_root: Path, scratch_dir: Path) -> tuple[Path, list[
         "-o",
         str(out_bin),
     ]
-    subprocess.run(cmd, check=True)
+    rem_nvcc = (deadline - time.perf_counter()) if deadline is not None else None
+    if rem_nvcc is not None and rem_nvcc <= 0.0:
+        raise subprocess.TimeoutExpired(cmd, 0.0)
+    subprocess.run(cmd, check=True, timeout=rem_nvcc)
     return out_bin, cmd
 
 
@@ -678,10 +738,249 @@ def run_gate_p0_3a_self_test() -> dict[str, Any]:
     c_pass = evaluate_gate_p0_3a(_mk_grids(rg_4x9=8.5), estimated_cu=2.0, gpu_benchmark_wall_sec=1800.0)
     _require(c_pass["verdict"] == "PASS" and c_pass["priority_matched"] == 3, "valid >=5.0x within 2.0 CU must PASS")
 
+    # Audit 020 Item 5 driver tests:
+    #   (A) 1801s elapsed during setup/compile -> MUST NOT spawn CUDA benchmark child (`BLOCKED / [U]`).
+    #   (B) Remaining budget <= 0s before `--verify-dumped-witnesses` -> grants ZERO grace seconds (`0` replay children, `BLOCKED / [U]`).
+    #   (C) Non-PASS `Gate P0-0` in `--probe02-json` -> fails closed (`BLOCKED / [U]`, `0` children).
+    selftest_base = Path(__file__).resolve().parents[2] / "scratch" / "phase0_l3_final4"
+    selftest_base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="p04b_selftest_", dir=str(selftest_base)) as td:
+        td_path = Path(td)
+        p02_ok = td_path / "p02_pass.json"
+        p02_ok.write_text(
+            json.dumps(
+                {
+                    "gate_p0_0": {"verdict": "PASS", "priority_matched": 4},
+                    "clock_1a": {"parity_diff": 0},
+                    "stress_and_tamper": {"false_exclusions": 0, "tamper_rejections": 10},
+                    "top500_farkas": {"farkas_recovery_rate": 1.0},
+                }
+            ),
+            encoding="utf-8",
+        )
+        p02_fail = td_path / "p02_fail.json"
+        p02_fail.write_text(
+            json.dumps({"gate_p0_0": {"verdict": "FAIL / HARD BLOCK", "priority_matched": 2}}),
+            encoding="utf-8",
+        )
+
+        def _grid_cpu_ref(gname: str) -> dict[str, Any]:
+            gm = LOCKED_GRIDS[gname]
+            return {
+                "valid_cells": gm["valid_cells"],
+                "incompat_pairs": gm["incompat_pairs"],
+                "comb_m_11": gm["comb_m_11"],
+                "stride": gm["stride"],
+                "pass0_clique_pruned": 1900000,
+                "passes12_fbbt_pruned": 80000,
+                "n_survived": 20000,
+                "total_contraction_steps": 500000,
+                "T_CPU_prescreen_med_sec": 0.18,
+                "T_CPU_total_with_replay_med_sec": 0.25,
+                "direct_bitboard_clique_dfs_control": {"dfs_only_med_sec": 0.05},
+            }
+
+        cpu_base_p = td_path / "cpu_base.json"
+        cpu_base_p.write_text(
+            json.dumps({"grids": {g: _grid_cpu_ref(g) for g in ("4x9", "5x8", "4x10")}}),
+            encoding="utf-8",
+        )
+
+        orig_perf = time.perf_counter
+        orig_comp_cpu = globals()["compile_cpu_binary"]
+        orig_comp_cuda = globals()["compile_cuda_binary"]
+        orig_soundness = globals()["verify_exact_l13_and_non_exclusion"]
+        orig_sub_run = subprocess.run
+        orig_sub_co = subprocess.check_output
+
+        # Case A: 1801s setup/compile elapsed before CUDA child launch -> 0 benchmark children spawned!
+        fake_now = [100.0]
+        cuda_launches = [0]
+        out_a = td_path / "out_1801s.json"
+        try:
+            time.perf_counter = lambda: fake_now[0]  # type: ignore[assignment]
+            globals()["verify_exact_l13_and_non_exclusion"] = lambda _r: {
+                "ppl083_results_present": True,
+                "ppl083_sha256_verified": EXPECTED_HUANG_RESULTS_SHA256,
+                "l13_exact_bracket_verified": True,
+                "huang_n13_non_exclusion_tested_placements": 72,
+                "huang_n13_false_exclusions": 0,
+            }
+
+            def _mock_comp_cpu(repo_r: Path, sc_dir: Path, timeout_sec: float | None = None) -> tuple[Path, list[str]]:
+                fake_now[0] += 900.0
+                return sc_dir / "fake_cpu_bin", ["clang++", "a", "b", "c"]
+
+            def _mock_comp_cuda(repo_r: Path, sc_dir: Path, deadline: float | None = None) -> tuple[Path, list[str]]:
+                fake_now[0] += 901.0  # total elapsed = 1801.0s > 1800.0s!
+                return sc_dir / "fake_cuda_bin", ["nvcc", "a", "b", "c"]
+
+            def _forbid_cuda_run(*a: Any, **kw: Any) -> Any:
+                cuda_launches[0] += 1
+                raise AssertionError("CUDA benchmark child must NOT launch after 1801s setup!")
+
+            globals()["compile_cpu_binary"] = _mock_comp_cpu
+            globals()["compile_cuda_binary"] = _mock_comp_cuda
+            subprocess.run = _forbid_cuda_run  # type: ignore[assignment]
+            subprocess.check_output = lambda *a, **kw: ""  # type: ignore[assignment]
+
+            rc_a = main(
+                [
+                    "--backend",
+                    "cuda",
+                    "--max-wall-sec",
+                    "1800",
+                    "--cu-per-hour",
+                    "4.0",
+                    "--max-cu",
+                    "2.0",
+                    "--cpu-baseline-json",
+                    str(cpu_base_p),
+                    "--probe02-json",
+                    str(p02_ok),
+                    "--scratch-dir",
+                    str(td_path / "sc_a"),
+                    "--output",
+                    str(out_a),
+                ]
+            )
+            doc_a = json.loads(out_a.read_text(encoding="utf-8"))
+            _require(
+                rc_a == 2
+                and cuda_launches[0] == 0
+                and doc_a["status"] == "BLOCKED"
+                and doc_a["gate_p0_3a_evaluation"]["verdict"] == "BLOCKED / [U]",
+                f"1801s setup test failed: rc={rc_a}, launches={cuda_launches[0]}, doc={doc_a}",
+            )
+
+            # Case B: CUDA binary finishes at 1800.05s -> witness replay grants 0 grace seconds (0 replay launches!)
+            fake_now[0] = 500.0
+            replay_launches = [0]
+            out_b = td_path / "out_zero_grace.json"
+            globals()["compile_cpu_binary"] = lambda _r, sc, timeout_sec=None: (
+                sc / "fake_cpu_bin",
+                ["clang++", "a", "b", "c"],
+            )
+            globals()["compile_cuda_binary"] = lambda _r, sc, deadline=None: (
+                sc / "fake_cuda_bin",
+                ["nvcc", "a", "b", "c"],
+            )
+
+            def _mock_cuda_finish_at_cap(*a: Any, **kw: Any) -> Any:
+                fake_now[0] += 1800.05  # budget exhausted right when CUDA run completes
+                fake_cuda_json = json.dumps(
+                    {
+                        "gpu_sku": "MockA100",
+                        "compute_capability": "8.0",
+                        "sm_count": 108,
+                        "vram_gib": 40.0,
+                        "cuda_runtime_version": 12020,
+                        "cuda_driver_version": 12020,
+                        "gpu_peak_memory_mib": 64.0,
+                        "host_omp_threads": 12,
+                        "reps": 5,
+                        "tuples_per_grid": 2000000,
+                        "rank_seed": 103013,
+                        "grids": {
+                            g: {
+                                **_grid_cpu_ref(g),
+                                "n_gpu_claimed_pruned": 1980000,
+                                "r_rej": 0.0,
+                                "false_exclusions": 0,
+                                "T_GPU_e2e_med_sec": 0.02,
+                                "T_GPU_e2e_min_sec": 0.019,
+                                "T_GPU_e2e_max_sec": 0.021,
+                            }
+                            for g in ("4x9", "5x8", "4x10")
+                        },
+                    }
+                )
+                return subprocess.CompletedProcess(a[0], 0, stdout=fake_cuda_json, stderr="")
+
+            def _check_output_guard(cmd: list[str], *a: Any, **kw: Any) -> str:
+                if "--verify-binary-witness" in cmd:
+                    replay_launches[0] += 1
+                    raise AssertionError("Witness replay must NOT launch when remaining budget <= 0s!")
+                return ""
+
+            subprocess.run = _mock_cuda_finish_at_cap  # type: ignore[assignment]
+            subprocess.check_output = _check_output_guard  # type: ignore[assignment]
+
+            rc_b = main(
+                [
+                    "--backend",
+                    "cuda",
+                    "--max-wall-sec",
+                    "1800",
+                    "--cu-per-hour",
+                    "4.0",
+                    "--max-cu",
+                    "2.0",
+                    "--verify-dumped-witnesses",
+                    "--cpu-baseline-json",
+                    str(cpu_base_p),
+                    "--probe02-json",
+                    str(p02_ok),
+                    "--scratch-dir",
+                    str(td_path / "sc_b"),
+                    "--output",
+                    str(out_b),
+                ]
+            )
+            doc_b = json.loads(out_b.read_text(encoding="utf-8"))
+            _require(
+                rc_b == 2
+                and replay_launches[0] == 0
+                and doc_b["status"] == "BLOCKED"
+                and doc_b["gate_p0_3a_evaluation"]["verdict"] == "BLOCKED / [U]",
+                f"Zero-grace witness replay test failed: rc={rc_b}, replays={replay_launches[0]}, doc={doc_b}",
+            )
+
+            # Case C: Non-PASS Gate P0-0 prerequisite blocks Probe 0.4b before any compilation or execution
+            p0_0_launches = [0]
+            out_c = td_path / "out_p0_0_fail.json"
+            globals()["compile_cpu_binary"] = lambda *a, **kw: (_ for _ in ()).throw(
+                AssertionError("Must not compile when Gate P0-0 != PASS")
+            )
+            subprocess.run = lambda *a, **kw: (_ for _ in ()).throw(  # type: ignore[assignment]
+                AssertionError("Must not spawn subprocess when Gate P0-0 != PASS")
+            )
+            rc_c = main(
+                [
+                    "--backend",
+                    "cuda",
+                    "--cu-per-hour",
+                    "4.0",
+                    "--cpu-baseline-json",
+                    str(cpu_base_p),
+                    "--probe02-json",
+                    str(p02_fail),
+                    "--scratch-dir",
+                    str(td_path / "sc_c"),
+                    "--output",
+                    str(out_c),
+                ]
+            )
+            doc_c = json.loads(out_c.read_text(encoding="utf-8"))
+            _require(
+                rc_c == 2
+                and p0_0_launches[0] == 0
+                and doc_c["status"] == "BLOCKED"
+                and doc_c["gate_p0_3a_evaluation"]["verdict"] == "BLOCKED / [U]",
+                f"Gate P0-0 fail-closed prerequisite test failed: rc={rc_c}, doc={doc_c}",
+            )
+        finally:
+            time.perf_counter = orig_perf  # type: ignore[assignment]
+            globals()["compile_cpu_binary"] = orig_comp_cpu
+            globals()["compile_cuda_binary"] = orig_comp_cuda
+            globals()["verify_exact_l13_and_non_exclusion"] = orig_soundness
+            subprocess.run = orig_sub_run  # type: ignore[assignment]
+            subprocess.check_output = orig_sub_co  # type: ignore[assignment]
+
     return {
         "status": "PASS",
         "gate": "Gate P0-3A",
-        "checks_passed": 9,
+        "checks_passed": 12,
         "cases": {
             "estimated_cu_null": c_null_cu["verdict"],
             "estimated_cu_3_0_gt_2_0": c_over_cu["verdict"],
@@ -692,11 +991,17 @@ def run_gate_p0_3a_self_test() -> dict[str, Any]:
             "max_r_gpu_lt_3_0": c_slow["verdict"],
             "max_r_gpu_marginal_4_2": c_marg["verdict"],
             "valid_pass_within_2_0_cu": c_pass["verdict"],
+            "setup_1801s_blocks_child_launch": "BLOCKED / [U]",
+            "witness_replay_zero_grace_at_cap": "BLOCKED / [U]",
+            "gate_p0_0_not_pass_blocks_launch": "BLOCKED / [U]",
         },
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    # Start end-to-end budget clock AT THE VERY BEGINNING of main() before soundness checks or compilation!
+    t_budget_0 = time.perf_counter()
+
     parser = argparse.ArgumentParser(
         description="Project 103 Phase 0 / Probe 0.4b Equal-Work Kernel G1 Orchestrator"
     )
@@ -705,13 +1010,14 @@ def main() -> int:
     parser.add_argument("--threads", type=int, default=None)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--cpu-baseline-json", type=Path, default=None)
+    parser.add_argument("--probe02-json", type=Path, default=None)
     parser.add_argument("--scratch-dir", type=Path, default=None)
     parser.add_argument("--cu-per-hour", type=float, default=None)
     parser.add_argument("--max-cu", type=float, default=2.0)
     parser.add_argument("--max-wall-sec", type=float, default=1800.0)
     parser.add_argument("--verify-dumped-witnesses", action="store_true")
     parser.add_argument("--self-test", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.self_test:
         st_res = run_gate_p0_3a_self_test()
@@ -732,9 +1038,11 @@ def main() -> int:
     scratch_dir = (
         args.scratch_dir.resolve()
         if args.scratch_dir is not None
-        else (repo_root / "scratch" / "phase0_l3_fixes" / "probe04b")
+        else (repo_root / "scratch" / "phase0_l3_final4" / "probe04b")
     )
     default_cpu_json = repo_root / "gpu_certified" / "results" / "probe04b_cpu_baseline.json"
+    default_p02_json = repo_root / "gpu_certified" / "results" / "probe02_benchmark1.json"
+    p02_json_path = args.probe02_json if args.probe02_json is not None else default_p02_json
     out_path = (
         args.output
         if args.output is not None
@@ -745,12 +1053,84 @@ def main() -> int:
         )
     )
 
-    t0 = time.perf_counter()
     started_utc = utc_now_iso()
-    git_sha = run_cmd_capture(["git", "-C", str(repo_root), "rev-parse", "HEAD"])
-    git_branch = run_cmd_capture(["git", "-C", str(repo_root), "branch", "--show-current"])
+    binding_wall_limit_sec = float(args.max_wall_sec)
+    if args.backend == "cuda" and args.cu_per_hour is not None:
+        binding_wall_limit_sec = min(
+            binding_wall_limit_sec,
+            (float(args.max_cu) / float(args.cu_per_hour)) * 3600.0,
+        )
+    budget_deadline = t_budget_0 + binding_wall_limit_sec
+
+    def remaining_budget_sec() -> float:
+        return budget_deadline - time.perf_counter()
+
+    def write_blocked_cuda_report(reason_override: str | None = None) -> int:
+        elapsed_e2e = max(0.0, time.perf_counter() - t_budget_0)
+        est_cu = (
+            round((elapsed_e2e / 3600.0) * args.cu_per_hour, 6)
+            if args.cu_per_hour is not None
+            else None
+        )
+        gate_p0_3a_blk = evaluate_gate_p0_3a(
+            {},
+            estimated_cu=est_cu,
+            gpu_benchmark_wall_sec=elapsed_e2e,
+            max_cu=args.max_cu,
+            max_wall_sec=args.max_wall_sec,
+            budget_cap_triggered=True,
+        )
+        if reason_override is not None:
+            gate_p0_3a_blk["reason"] = reason_override
+        blocked_doc = {
+            "schema_version": SCHEMA_VERSION,
+            "status": "BLOCKED",
+            "backend": "cuda",
+            "started_at_utc": started_utc,
+            "finished_at_utc": utc_now_iso(),
+            "elapsed_total_sec": round(elapsed_e2e, 4),
+            "gpu_benchmark_wall_sec": round(elapsed_e2e, 4),
+            "binding_wall_limit_sec": round(binding_wall_limit_sec, 4),
+            "max_cu": args.max_cu,
+            "max_wall_sec": args.max_wall_sec,
+            "budget_cap_triggered": reason_override is None,
+            "estimated_cu": est_cu,
+            "grids": {},
+            "gate_p0_3a_evaluation": gate_p0_3a_blk,
+            "n_unknown": 4,
+            "unknown_fields": ["grids_4x9", "grids_5x8", "grids_4x10", "gpu_telemetry"],
+        }
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(
+            json.dumps(blocked_doc, indent=2, sort_keys=True, allow_nan=False) + "\n",
+            encoding="utf-8",
+        )
+        msg = reason_override or "binding wall/CU budget cap exceeded"
+        print(f"Probe 0.4b CUDA blocked ({msg}) -> {out_path}", file=sys.stderr)
+        return 2
+
+    # Spec 007 §3 & §4 fail-closed prerequisite check: Probe 0.4b runs ONLY after Gate P0-0 == PASS!
+    ok_p0_0, p0_0_msg = verify_gate_p0_0_prerequisite(p02_json_path)
+    if args.backend == "cuda" and not ok_p0_0:
+        return write_blocked_cuda_report(reason_override=f"Rule 0 prerequisite failed: {p0_0_msg}")
+    if args.backend == "cpu":
+        _require(ok_p0_0, f"Probe 0.4b prerequisite Gate P0-0 failed: {p0_0_msg}")
+
+    if args.backend == "cuda" and remaining_budget_sec() <= 0.0:
+        return write_blocked_cuda_report()
+
+    git_sha = run_cmd_capture(
+        ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
+        timeout_sec=remaining_budget_sec() if args.backend == "cuda" else 10.0,
+    )
+    git_branch = run_cmd_capture(
+        ["git", "-C", str(repo_root), "branch", "--show-current"],
+        timeout_sec=remaining_budget_sec() if args.backend == "cuda" else 10.0,
+    )
 
     soundness = verify_exact_l13_and_non_exclusion(repo_root)
+    if args.backend == "cuda" and remaining_budget_sec() <= 0.0:
+        return write_blocked_cuda_report()
 
     if args.backend == "cpu":
         threads = args.threads if args.threads is not None else (os.cpu_count() or 18)
@@ -760,7 +1140,7 @@ def main() -> int:
             text=True,
         )
         cpp_report = json.loads(raw_out)
-        elapsed_wall = time.perf_counter() - t0
+        elapsed_wall = time.perf_counter() - t_budget_0
 
         unknown_fields = [
             "gpu_sku",
@@ -820,9 +1200,18 @@ def main() -> int:
         )
         cpu_ref = json.loads(cpu_ref_path.read_text(encoding="utf-8"))
 
-        # Also compile C++ host verifier for dual-binary witness cross-check & 100k unit test
-        cpu_bin, _ = compile_cpu_binary(repo_root, scratch_dir)
-        cuda_bin, cuda_cmd = compile_cuda_binary(repo_root, scratch_dir)
+        # Compile C++ host verifier & CUDA kernel strictly INSIDE the end-to-end budget clock (`t_budget_0`)
+        try:
+            rem_cpu_build = remaining_budget_sec()
+            if rem_cpu_build <= 0.0:
+                return write_blocked_cuda_report()
+            cpu_bin, _ = compile_cpu_binary(repo_root, scratch_dir, timeout_sec=rem_cpu_build)
+
+            if remaining_budget_sec() <= 0.0:
+                return write_blocked_cuda_report()
+            cuda_bin, cuda_cmd = compile_cuda_binary(repo_root, scratch_dir, deadline=budget_deadline)
+        except subprocess.TimeoutExpired:
+            return write_blocked_cuda_report()
 
         threads = args.threads if args.threads is not None else (os.cpu_count() or 1)
         run_args = [str(cuda_bin), "--reps", str(args.reps), "--threads", str(threads)]
@@ -831,14 +1220,10 @@ def main() -> int:
             witness_dump_dir.mkdir(parents=True, exist_ok=True)
             run_args.extend(["--dump-witness-dir", str(witness_dump_dir)])
 
-        binding_wall_limit_sec = float(args.max_wall_sec)
-        if args.cu_per_hour is not None:
-            binding_wall_limit_sec = min(
-                binding_wall_limit_sec,
-                (float(args.max_cu) / float(args.cu_per_hour)) * 3600.0,
-            )
+        rem_cuda_run = remaining_budget_sec()
+        if rem_cuda_run <= 0.0:
+            return write_blocked_cuda_report()
 
-        t_gpu_wall_0 = time.perf_counter()
         budget_cap_triggered = False
         try:
             proc_cuda = subprocess.run(
@@ -846,55 +1231,14 @@ def main() -> int:
                 capture_output=True,
                 text=True,
                 check=True,
-                timeout=binding_wall_limit_sec,
+                timeout=rem_cuda_run,
             )
             raw_cuda = proc_cuda.stdout
         except subprocess.TimeoutExpired:
-            budget_cap_triggered = True
-            t_gpu_wall = time.perf_counter() - t_gpu_wall_0
-            elapsed_wall = time.perf_counter() - t0
-            estimated_cu = (
-                round((t_gpu_wall / 3600.0) * args.cu_per_hour, 6)
-                if args.cu_per_hour is not None
-                else None
-            )
-            gate_p0_3a = evaluate_gate_p0_3a(
-                {},
-                estimated_cu=estimated_cu,
-                gpu_benchmark_wall_sec=t_gpu_wall,
-                max_cu=args.max_cu,
-                max_wall_sec=args.max_wall_sec,
-                budget_cap_triggered=True,
-            )
-            blocked_doc = {
-                "schema_version": SCHEMA_VERSION,
-                "status": "BLOCKED",
-                "backend": "cuda",
-                "started_at_utc": started_utc,
-                "finished_at_utc": utc_now_iso(),
-                "elapsed_total_sec": round(elapsed_wall, 4),
-                "gpu_benchmark_wall_sec": round(t_gpu_wall, 4),
-                "binding_wall_limit_sec": round(binding_wall_limit_sec, 4),
-                "max_cu": args.max_cu,
-                "max_wall_sec": args.max_wall_sec,
-                "budget_cap_triggered": True,
-                "estimated_cu": estimated_cu,
-                "grids": {},
-                "gate_p0_3a_evaluation": gate_p0_3a,
-                "n_unknown": 4,
-                "unknown_fields": ["grids_4x9", "grids_5x8", "grids_4x10", "gpu_telemetry"],
-            }
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_text(
-                json.dumps(blocked_doc, indent=2, sort_keys=True, allow_nan=False) + "\n",
-                encoding="utf-8",
-            )
-            print(f"Probe 0.4b CUDA halted by binding wall/CU budget cap -> {out_path}", file=sys.stderr)
-            return 2
+            return write_blocked_cuda_report()
 
-        t_gpu_wall = time.perf_counter() - t_gpu_wall_0
-        if t_gpu_wall > binding_wall_limit_sec:
-            budget_cap_triggered = True
+        if remaining_budget_sec() < 0.0:
+            return write_blocked_cuda_report()
         cuda_report = json.loads(raw_cuda)
 
         # Cross-verify exact counts against 18-core Apple M5 Pro CPU baseline (`tol = 0`)
@@ -934,21 +1278,27 @@ def main() -> int:
             cg["exact_cpu_parity_verified"] = True
 
             if args.verify_dumped_witnesses:
-                rem_verify = max(1.0, binding_wall_limit_sec - (time.perf_counter() - t_gpu_wall_0))
+                # Zero grace floor: if remaining budget <= 0, refuse to launch replay subprocess!
+                rem_verify = remaining_budget_sec()
+                if rem_verify <= 0.0:
+                    return write_blocked_cuda_report()
                 bin_file = witness_dump_dir / f"g1_witness_{gname}.bin"
-                v_out = subprocess.check_output(
-                    [str(cpu_bin), "--verify-binary-witness", str(idx), str(bin_file)],
-                    text=True,
-                    timeout=rem_verify,
-                )
+                try:
+                    v_out = subprocess.check_output(
+                        [str(cpu_bin), "--verify-binary-witness", str(idx), str(bin_file)],
+                        text=True,
+                        timeout=rem_verify,
+                    )
+                except subprocess.TimeoutExpired:
+                    return write_blocked_cuda_report()
                 cg["standalone_cpp20_binary_replay"] = json.loads(v_out)
 
             grids_merged[gname] = cg
 
-        t_gpu_wall = time.perf_counter() - t_gpu_wall_0
+        t_gpu_wall = time.perf_counter() - t_budget_0
         if t_gpu_wall > binding_wall_limit_sec:
-            budget_cap_triggered = True
-        elapsed_wall = time.perf_counter() - t0
+            return write_blocked_cuda_report()
+        elapsed_wall = t_gpu_wall
         estimated_cu = (
             round((t_gpu_wall / 3600.0) * args.cu_per_hour, 6)
             if args.cu_per_hour is not None

@@ -1,5 +1,5 @@
 CXX := /usr/bin/clang++
-BUILD_DIR ?= ../../scratch/phase0_l3_fixes/cpp
+BUILD_DIR ?= ../../scratch/phase0_l3_final4/cpp
 TARGET := $(BUILD_DIR)/phase0_cli
 
 OMP_INC := /opt/homebrew/opt/libomp/include

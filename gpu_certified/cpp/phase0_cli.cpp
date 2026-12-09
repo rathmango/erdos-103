@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -164,9 +165,11 @@ inline void verify_single_json_root_tree(
                     uint32_t lab_id = ja.arr_elem(cur.jnode, 2);
                     uint32_t n_lab = ja.arr_size(lab_id);
                     verify_check(n_lab == 9, "n=9 local labels len != 9");
-                    std::array<int, 9> labs{};
+                    std::array<int64_t, 9> labs{};
                     for (uint32_t k = 0; k < 9; ++k) {
-                        labs[k] = static_cast<int>(ja.as_int64(ja.arr_elem(lab_id, k)));
+                        int64_t raw_lab = ja.as_int64(ja.arr_elem(lab_id, k));
+                        verify_check(0 <= raw_lab && raw_lab < 9, "n=9 local label out of range");
+                        labs[k] = raw_lab;
                     }
                     f_used = verify_local_n9_exact(pts, frames, ltag, labs.data(), 9, U);
                 } else {
@@ -178,9 +181,11 @@ inline void verify_single_json_root_tree(
                     uint32_t lab_id = ja.arr_elem(cur.jnode, 2);
                     uint32_t n_lab = ja.arr_size(lab_id);
                     verify_check(n_lab <= MAX_N, "local labels exceed MAX_N");
-                    std::array<int, MAX_N> labs{};
+                    std::array<int64_t, MAX_N> labs{};
                     for (uint32_t k = 0; k < n_lab; ++k) {
-                        labs[k] = static_cast<int>(ja.as_int64(ja.arr_elem(lab_id, k)));
+                        int64_t raw_slot = ja.as_int64(ja.arr_elem(lab_id, k));
+                        verify_check(0 <= raw_slot && raw_slot < pts.n, "local slot out of range");
+                        labs[k] = raw_slot;
                     }
                     f_used = verify_local_general_exact(pts, frames, f_idx, sx, sy,
                                                         labs.data(), n_lab, U);
@@ -265,7 +270,8 @@ inline void verify_global_tree_pre_headers(
         verify_check(meta_ja.as_int64(meta_ja.req_key(gt_obj, "lower_squared_grid")) == expected_lo,
                      "n=11 tree L_11 != core L_11");
     }
-    verify_check(static_cast<size_t>(meta_ja.as_int64(meta_ja.req_key(gt_obj, "roots"))) == n_roots,
+    int64_t hdr_roots = meta_ja.as_int64(meta_ja.req_key(gt_obj, "roots"));
+    verify_check(hdr_roots >= 0 && static_cast<uint64_t>(hdr_roots) == static_cast<uint64_t>(n_roots),
                  "tree roots count mismatch");
 }
 
@@ -277,26 +283,34 @@ inline void verify_global_tree_post_counts(
     const ReplayStats& out,
     bool is_n9_schema
 ) {
+    auto req_nonneg_u64 = [&](uint32_t obj, std::string_view k) -> uint64_t {
+        int64_t v = meta_ja.as_int64(meta_ja.req_key(obj, k));
+        verify_check(v >= 0, "negative count in global_tree header");
+        return static_cast<uint64_t>(v);
+    };
+
     uint64_t total_leaves = out.counts.total_leaves();
-    verify_check(total_leaves == n_roots + out.counts.split,
+    verify_check(total_leaves == static_cast<uint64_t>(n_roots) + out.counts.split,
                  "tree partition identity leaves == roots + splits failed");
-    verify_check(out.counts.max_depth == static_cast<int>(meta_ja.as_int64(meta_ja.req_key(gt_obj, "depth"))),
+    int64_t hdr_depth = meta_ja.as_int64(meta_ja.req_key(gt_obj, "depth"));
+    verify_check(hdr_depth == static_cast<int64_t>(out.counts.max_depth),
                  "tree max_depth mismatch vs header");
 
     uint32_t cnt_obj = meta_ja.req_key(gt_obj, "counts");
-    verify_check(static_cast<uint64_t>(meta_ja.as_int64(meta_ja.req_key(cnt_obj, "interval"))) == out.counts.interval &&
-                 static_cast<uint64_t>(meta_ja.as_int64(meta_ja.req_key(cnt_obj, "dual"))) == out.counts.dual &&
-                 static_cast<uint64_t>(meta_ja.as_int64(meta_ja.req_key(cnt_obj, "local"))) == out.counts.local &&
-                 static_cast<uint64_t>(meta_ja.as_int64(meta_ja.req_key(cnt_obj, "split"))) == out.counts.split,
+    verify_check(req_nonneg_u64(cnt_obj, "interval") == out.counts.interval &&
+                 req_nonneg_u64(cnt_obj, "dual") == out.counts.dual &&
+                 req_nonneg_u64(cnt_obj, "local") == out.counts.local &&
+                 req_nonneg_u64(cnt_obj, "split") == out.counts.split,
                  "tree counts mismatch vs header");
     if (!is_n9_schema) {
-        verify_check(static_cast<uint64_t>(meta_ja.as_int64(meta_ja.req_key(cnt_obj, "cone"))) == out.counts.cone,
+        verify_check(req_nonneg_u64(cnt_obj, "cone") == out.counts.cone,
                      "tree cone count mismatch vs header");
-        verify_check(static_cast<uint64_t>(meta_ja.as_int64(meta_ja.req_key(gt_obj, "total_leaves"))) == total_leaves,
+        verify_check(req_nonneg_u64(gt_obj, "total_leaves") == total_leaves,
                      "tree total_leaves mismatch vs header");
         int64_t nt_cnt_key = meta_ja.find_key(gt_obj, "nontrivial_count");
         if (nt_cnt_key >= 0) {
-            verify_check(static_cast<uint32_t>(meta_ja.as_int64(static_cast<uint32_t>(nt_cnt_key))) == nontrivial_len,
+            int64_t hdr_nt = meta_ja.as_int64(static_cast<uint32_t>(nt_cnt_key));
+            verify_check(hdr_nt == static_cast<int64_t>(nontrivial_len),
                          "nontrivial_count mismatch");
         }
     }
@@ -439,10 +453,12 @@ inline void verify_preorder_subtree(
                     int64_t ltag = cur.read_strict_int64();
                     cur.expect_char(',');
                     cur.expect_char('[');
-                    std::array<int, 9> labs{};
+                    std::array<int64_t, 9> labs{};
                     for (size_t k = 0; k < 9; ++k) {
                         if (k > 0) cur.expect_char(',');
-                        labs[k] = static_cast<int>(cur.read_strict_int64());
+                        int64_t raw_lab = cur.read_strict_int64();
+                        verify_check(0 <= raw_lab && raw_lab < 9, "n=9 local label out of range");
+                        labs[k] = raw_lab;
                     }
                     cur.expect_char(']');
                     cur.expect_char(']');
@@ -458,7 +474,7 @@ inline void verify_preorder_subtree(
                     cur.expect_char(']');
                     cur.expect_char(',');
                     cur.expect_char('[');
-                    std::array<int, MAX_N> labs{};
+                    std::array<int64_t, MAX_N> labs{};
                     size_t n_lab = 0;
                     cur.skip_ws();
                     if (cur.peek() == ']') {
@@ -466,7 +482,9 @@ inline void verify_preorder_subtree(
                     } else {
                         while (true) {
                             verify_check(n_lab < MAX_N, "local labels exceed MAX_N");
-                            labs[n_lab++] = static_cast<int>(cur.read_strict_int64());
+                            int64_t raw_slot = cur.read_strict_int64();
+                            verify_check(0 <= raw_slot && raw_slot < pts.n, "local slot out of range");
+                            labs[n_lab++] = raw_slot;
                             cur.skip_ws();
                             int lsep = cur.get();
                             if (lsep == ',') continue;
@@ -603,7 +621,7 @@ inline ReplayStats stream_verify_nontrivial_body(
             auto flush_batch = [&]() {
                 if (batch.empty()) return;
                 std::string first_err;
-                bool had_err = false;
+                std::atomic<bool> had_err{false};
                 const size_t bsz = batch.size();
 
                 #pragma omp parallel num_threads(n_threads)
@@ -619,7 +637,7 @@ inline ReplayStats stream_verify_nontrivial_body(
 
                     #pragma omp for schedule(dynamic, 1)
                     for (size_t bi = 0; bi < bsz; ++bi) {
-                        if (had_err) continue;
+                        if (had_err.load(std::memory_order_acquire)) continue;
                         try {
                             QueuedSubtree& q = batch[bi];
                             MemJsonCursor mcur(q.raw_json);
@@ -639,9 +657,9 @@ inline ReplayStats stream_verify_nontrivial_body(
                         } catch (const std::exception& ex) {
                             #pragma omp critical
                             {
-                                if (!had_err) {
-                                    had_err = true;
+                                if (!had_err.load(std::memory_order_relaxed)) {
                                     first_err = ex.what();
+                                    had_err.store(true, std::memory_order_release);
                                 }
                             }
                         }
@@ -657,7 +675,7 @@ inline ReplayStats stream_verify_nontrivial_body(
                         out.ns_local += l_ns_loc;
                     }
                 }
-                if (had_err) {
+                if (had_err.load(std::memory_order_acquire)) {
                     batch.clear();
                     throw VerifyError(first_err);
                 }
@@ -831,7 +849,7 @@ inline ReplayStats stream_verify_nontrivial_body(
         }
     } else {
         std::string first_err;
-        bool had_err = false;
+        std::atomic<bool> had_err{false};
         uint64_t add_iv = 0;
         uint64_t add_ns_iv = 0;
 
@@ -841,7 +859,7 @@ inline ReplayStats stream_verify_nontrivial_body(
             uint64_t loc_ns_iv = 0;
             #pragma omp for schedule(static, 256)
             for (size_t r_idx = 0; r_idx < n_roots; ++r_idx) {
-                if (had_err || seen_key[r_idx]) continue;
+                if (had_err.load(std::memory_order_acquire) || seen_key[r_idx]) continue;
                 Clock::time_point tp0{};
                 if (profile_leaf_types) tp0 = Clock::now();
                 BoxState pts;
@@ -849,9 +867,9 @@ inline ReplayStats stream_verify_nontrivial_body(
                 if (non_empty) {
                     #pragma omp critical
                     {
-                        if (!had_err) {
-                            had_err = true;
+                        if (!had_err.load(std::memory_order_relaxed)) {
                             first_err = "unexcluded interval leaf at root " + std::to_string(r_idx);
+                            had_err.store(true, std::memory_order_release);
                         }
                     }
                     continue;
@@ -872,7 +890,7 @@ inline ReplayStats stream_verify_nontrivial_body(
                 add_ns_iv += loc_ns_iv;
             }
         }
-        if (had_err) throw VerifyError(first_err);
+        if (had_err.load(std::memory_order_acquire)) throw VerifyError(first_err);
         out.counts.interval += add_iv;
         out.ns_iv += add_ns_iv;
     }
@@ -1217,7 +1235,8 @@ inline ReplayStats replay_json_global_tree(
         verify_check(ja.as_int64(ja.req_key(gt_obj, "lower_squared_grid")) == expected_lo,
                      "n=11 tree L_11 != core L_11");
     }
-    verify_check(static_cast<size_t>(ja.as_int64(ja.req_key(gt_obj, "roots"))) == n_roots,
+    int64_t hdr_roots = ja.as_int64(ja.req_key(gt_obj, "roots"));
+    verify_check(hdr_roots >= 0 && static_cast<uint64_t>(hdr_roots) == static_cast<uint64_t>(n_roots),
                  "tree roots count mismatch");
 
     // Map nontrivial root index -> JSON node id, validating canonical integer keys strictly
@@ -1249,7 +1268,7 @@ inline ReplayStats replay_json_global_tree(
     out.root_leaves.assign(n_roots, 0);
 
     std::string first_err;
-    bool had_err = false;
+    std::atomic<bool> had_err{false};
 
     #pragma omp parallel num_threads(n_threads)
     {
@@ -1269,7 +1288,7 @@ inline ReplayStats replay_json_global_tree(
 
         #pragma omp for schedule(dynamic, 64)
         for (size_t r_idx = 0; r_idx < n_roots; ++r_idx) {
-            if (had_err) continue;
+            if (had_err.load(std::memory_order_acquire)) continue;
             try {
                 stack.clear();
                 stack.push_back(StackItem{roots[r_idx], root_json_node[r_idx], 0});
@@ -1346,9 +1365,11 @@ inline ReplayStats replay_json_global_tree(
                                 uint32_t lab_id = ja.arr_elem(cur.jnode, 2);
                                 uint32_t n_lab = ja.arr_size(lab_id);
                                 verify_check(n_lab == 9, "n=9 local labels len != 9");
-                                std::array<int, 9> labs{};
+                                std::array<int64_t, 9> labs{};
                                 for (uint32_t k = 0; k < 9; ++k) {
-                                    labs[k] = static_cast<int>(ja.as_int64(ja.arr_elem(lab_id, k)));
+                                    int64_t raw_lab = ja.as_int64(ja.arr_elem(lab_id, k));
+                                    verify_check(0 <= raw_lab && raw_lab < 9, "n=9 local label out of range");
+                                    labs[k] = raw_lab;
                                 }
                                 f_used = verify_local_n9_exact(pts, frames, ltag, labs.data(), 9, U);
                             } else {
@@ -1360,9 +1381,11 @@ inline ReplayStats replay_json_global_tree(
                                 uint32_t lab_id = ja.arr_elem(cur.jnode, 2);
                                 uint32_t n_lab = ja.arr_size(lab_id);
                                 verify_check(n_lab <= MAX_N, "local labels exceed MAX_N");
-                                std::array<int, MAX_N> labs{};
+                                std::array<int64_t, MAX_N> labs{};
                                 for (uint32_t k = 0; k < n_lab; ++k) {
-                                    labs[k] = static_cast<int>(ja.as_int64(ja.arr_elem(lab_id, k)));
+                                    int64_t raw_slot = ja.as_int64(ja.arr_elem(lab_id, k));
+                                    verify_check(0 <= raw_slot && raw_slot < pts.n, "local slot out of range");
+                                    labs[k] = raw_slot;
                                 }
                                 f_used = verify_local_general_exact(pts, frames, f_idx, sx, sy,
                                                                     labs.data(), n_lab, U);
@@ -1404,9 +1427,9 @@ inline ReplayStats replay_json_global_tree(
             } catch (const std::exception& ex) {
                 #pragma omp critical
                 {
-                    if (!had_err) {
-                        had_err = true;
+                    if (!had_err.load(std::memory_order_relaxed)) {
                         first_err = ex.what();
+                        had_err.store(true, std::memory_order_release);
                     }
                 }
             }
@@ -1423,34 +1446,12 @@ inline ReplayStats replay_json_global_tree(
         }
     }
 
-    if (had_err) {
+    if (had_err.load(std::memory_order_acquire)) {
         throw VerifyError(first_err);
     }
 
-    // Verify partition identity and exact header counts
-    uint64_t total_leaves = out.counts.total_leaves();
-    verify_check(total_leaves == n_roots + out.counts.split,
-                 "tree partition identity leaves == roots + splits failed");
-    verify_check(out.counts.max_depth == static_cast<int>(ja.as_int64(ja.req_key(gt_obj, "depth"))),
-                 "tree max_depth mismatch vs header");
-
-    uint32_t cnt_obj = ja.req_key(gt_obj, "counts");
-    verify_check(static_cast<uint64_t>(ja.as_int64(ja.req_key(cnt_obj, "interval"))) == out.counts.interval &&
-                 static_cast<uint64_t>(ja.as_int64(ja.req_key(cnt_obj, "dual"))) == out.counts.dual &&
-                 static_cast<uint64_t>(ja.as_int64(ja.req_key(cnt_obj, "local"))) == out.counts.local &&
-                 static_cast<uint64_t>(ja.as_int64(ja.req_key(cnt_obj, "split"))) == out.counts.split,
-                 "tree counts mismatch vs header");
-    if (!is_n9_schema) {
-        verify_check(static_cast<uint64_t>(ja.as_int64(ja.req_key(cnt_obj, "cone"))) == out.counts.cone,
-                     "tree cone count mismatch vs header");
-        verify_check(static_cast<uint64_t>(ja.as_int64(ja.req_key(gt_obj, "total_leaves"))) == total_leaves,
-                     "tree total_leaves mismatch vs header");
-        int64_t nt_cnt_key = ja.find_key(gt_obj, "nontrivial_count");
-        if (nt_cnt_key >= 0) {
-            verify_check(static_cast<uint32_t>(ja.as_int64(static_cast<uint32_t>(nt_cnt_key))) == nt_nd.len,
-                         "nontrivial_count mismatch");
-        }
-    }
+    // Verify partition identity and exact header counts without narrowing
+    verify_global_tree_post_counts(ja, gt_obj, n_roots, nt_nd.len, out, is_n9_schema);
 
     return out;
 }
@@ -1682,14 +1683,17 @@ inline StressWalkSummary run_non_exclusion_stress_json(
                                 ++sum.false_exclusions;
                             }
                         } else {
+                            verify_check(ja.arr_size(cur.jn) == 5, "malformed split node in stress walk");
                             int64_t idx = ja.as_int64(head);
                             int64_t ax = ja.as_int64(ja.arr_elem(cur.jn, 1));
                             int64_t cut = ja.as_int64(ja.arr_elem(cur.jn, 2));
+                            verify_check(2 <= idx && idx < pts.n && (ax == 0 || ax == 1),
+                                         "invalid split header in stress walk");
                             uint32_t l_jn = ja.arr_elem(cur.jn, 3);
                             uint32_t r_jn = ja.arr_elem(cur.jn, 4);
                             BoxState lbs = pts, rbs = pts;
-                            lbs.pts[idx][ax].hi = cut;
-                            rbs.pts[idx][ax].lo = cut;
+                            lbs.pts[static_cast<size_t>(idx)][static_cast<int>(ax)].hi = cut;
+                            rbs.pts[static_cast<size_t>(idx)][static_cast<int>(ax)].lo = cut;
                             if (point_enclosure_matches_box(mov_pts, lbs)) st_vec.push_back(Item{lbs, l_jn});
                             if (point_enclosure_matches_box(mov_pts, rbs)) st_vec.push_back(Item{rbs, r_jn});
                         }
@@ -1865,9 +1869,12 @@ inline StressWalkSummary run_non_exclusion_stress_streaming_json(
                     ++sum.false_exclusions;
                 }
             } else {
+                verify_check(sub_ja.arr_size(cur.jn) == 5, "malformed split node in streaming stress walk");
                 int64_t idx = sub_ja.as_int64(head);
                 int64_t ax = sub_ja.as_int64(sub_ja.arr_elem(cur.jn, 1));
                 int64_t cut = sub_ja.as_int64(sub_ja.arr_elem(cur.jn, 2));
+                verify_check(2 <= idx && idx < pts.n && (ax == 0 || ax == 1),
+                             "invalid split header in streaming stress walk");
                 uint32_t l_jn = sub_ja.arr_elem(cur.jn, 3);
                 uint32_t r_jn = sub_ja.arr_elem(cur.jn, 4);
                 BoxState lbs = pts, rbs = pts;
@@ -1915,6 +1922,114 @@ int cmd_ubsan_self_test() {
     verify_check(r2 == BigRat(1, 1), "BigRat(INT64_MIN, INT64_MIN) != 1");
     BigRat r3(INT64_MIN, -1);
     verify_check(r3.num == BigInt(1, BigUInt(1ULL << 63)) && r3.den == BigUInt(1), "BigRat(INT64_MIN, -1)");
+
+    // 3. Narrowing-wraparound tamper regression checks (e.g. 4294967300 == 4 + 2^32 MUST reject!)
+    {
+        auto expect_reject = [](auto&& fn, const char* label) {
+            bool rejected = false;
+            try {
+                fn();
+            } catch (const VerifyError&) {
+                rejected = true;
+            }
+            verify_check(rejected, std::string("Narrowing tamper unexpectedly accepted: ") + label);
+        };
+
+        // Construct a feasible 11-point box + 10-point local frame so only the 2^32-wrapped value differs
+        BoxState bx{};
+        bx.n = 11;
+        bx.pts[0] = PtBox{Seg{0, 0}, Seg{0, 0}};
+        bx.pts[1] = PtBox{Seg{DEFAULT_U, DEFAULT_U}, Seg{0, 0}};
+        for (int i = 2; i < 11; ++i) {
+            int64_t cx = static_cast<int64_t>(i) * 1000000LL;
+            int64_t cy = 1000000LL;
+            bx.pts[i] = PtBox{Seg{cx, cx}, Seg{cy, cy}};
+        }
+        LocalFrame lf{};
+        lf.anchor_a = 0;
+        lf.anchor_b = 1;
+        lf.n_core = 10;
+        lf.radius = DEFAULT_U * 2;
+        lf.centers.assign(10, {0, 0});
+        lf.centers[1] = {DEFAULT_U, 0};
+        for (int k = 2; k < 10; ++k) {
+            lf.centers[k] = {bx.pts[k].x.lo, bx.pts[k].y.lo};
+        }
+        std::vector<LocalFrame> frms = {lf};
+
+        auto run_preorder_slice = [&](const std::string& raw_node) {
+            MemJsonCursor mcur(raw_node);
+            std::vector<PreorderAction> todo;
+            std::vector<FarkasPair> fp_buf;
+            std::string tag_buf;
+            TreeCounts tc{};
+            std::array<uint64_t, 16> lbf{};
+            uint64_t ns0 = 0, ns1 = 0, ns2 = 0, ns3 = 0;
+            int md = 0;
+            uint64_t lv = 0;
+            verify_preorder_subtree(
+                mcur, 0, bx, 0, frms, 1LL, DEFAULT_U, 4 * DEFAULT_U2, false, false,
+                todo, fp_buf, tag_buf, tc, lbf, ns0, ns1, ns2, ns3, md, lv
+            );
+        };
+
+        // Valid baseline control (`slot = 4`) must pass:
+        run_preorder_slice("[\"L\",[0,0,0],[0,1,2,3,4,5,6,7,8,9]]");
+
+        // Tampered local slot `4294967300` (`4 + 2^32`) MUST reject in preorder streaming cursor:
+        expect_reject([&]() {
+            run_preorder_slice("[\"L\",[0,0,0],[0,1,2,3,4294967300,5,6,7,8,9]]");
+        }, "preorder local slot 4294967300 (4 + 2^32)");
+
+        // Tampered local f_idx `4294967296` (`0 + 2^32`) MUST reject:
+        expect_reject([&]() {
+            run_preorder_slice("[\"L\",[4294967296,0,0],[0,1,2,3,4,5,6,7,8,9]]");
+        }, "preorder local f_idx 4294967296 (0 + 2^32)");
+
+        // Tampered split pt_idx `4294967298` (`2 + 2^32`) MUST reject:
+        expect_reject([&]() {
+            run_preorder_slice("[4294967298,0,1,0,0]");
+        }, "preorder split idx 4294967298 (2 + 2^32)");
+
+        // Tampered JsonArena local slot `4294967300` MUST reject:
+        expect_reject([&]() {
+            JsonArena ja;
+            ja.parse("[\"L\",[0,0,0],[0,1,2,3,4294967300,5,6,7,8,9]]");
+            std::vector<ReplayStackItem> st;
+            std::vector<FarkasPair> fp;
+            TreeCounts tc{};
+            std::array<uint64_t, 16> lbf{};
+            uint64_t ns0 = 0, ns1 = 0, ns2 = 0, ns3 = 0;
+            int md = 0;
+            uint64_t lv = 0;
+            verify_single_json_root_tree(
+                ja, ja.root, 0, bx, frms, 1LL, DEFAULT_U, 4 * DEFAULT_U2, false, false,
+                st, fp, tc, lbf, ns0, ns1, ns2, ns3, md, lv
+            );
+        }, "JsonArena local slot 4294967300 (4 + 2^32)");
+
+        // Tampered global_tree.depth `4294967362` (`66 + 2^32`) MUST reject:
+        expect_reject([&]() {
+            JsonArena mja;
+            mja.parse("{\"depth\":4294967362,\"total_leaves\":1,\"nontrivial_count\":0,"
+                      "\"counts\":{\"interval\":1,\"cone\":0,\"dual\":0,\"local\":0,\"split\":0}}");
+            ReplayStats rs{};
+            rs.counts.interval = 1;
+            rs.counts.max_depth = 66;
+            verify_global_tree_post_counts(mja, mja.root, 1, 0, rs, false);
+        }, "global_tree.depth 66 + 2^32");
+
+        // Tampered global_tree.nontrivial_count `4294971245` (`3949 + 2^32`) MUST reject:
+        expect_reject([&]() {
+            JsonArena mja;
+            mja.parse("{\"depth\":0,\"total_leaves\":1,\"nontrivial_count\":4294971245,"
+                      "\"counts\":{\"interval\":1,\"cone\":0,\"dual\":0,\"local\":0,\"split\":0}}");
+            ReplayStats rs{};
+            rs.counts.interval = 1;
+            rs.counts.max_depth = 0;
+            verify_global_tree_post_counts(mja, mja.root, 1, 3949, rs, false);
+        }, "global_tree.nontrivial_count 3949 + 2^32");
+    }
 
     std::cout << "UBSAN_SELF_TEST_PASS\n";
     return 0;
@@ -2516,19 +2631,26 @@ inline Probe03SpecInput load_and_verify_probe03_spec(const std::string& spec_jso
     ja.parse(read_raw_or_gzip_file(spec_json_path));
     uint32_t root = ja.root;
     Probe03SpecInput out;
-    out.n = static_cast<int>(ja.as_int64(ja.req_key(root, "n")));
-    out.n_core = static_cast<int>(ja.as_int64(ja.req_key(root, "n_core")));
+    int64_t n64 = ja.as_int64(ja.req_key(root, "n"));
+    int64_t nc64 = ja.as_int64(ja.req_key(root, "n_core"));
+    verify_check(3 <= n64 && n64 <= MAX_N && nc64 == n64, "Probe 0.3 n/n_core out of range");
+    out.n = static_cast<int>(n64);
+    out.n_core = static_cast<int>(nc64);
     out.U = ja.as_int64(ja.req_key(root, "grid_U"));
     out.lo = ja.as_int64(ja.req_key(root, "lower_squared_grid"));
-    verify_check(out.U == DEFAULT_U && out.n == out.n_core, "Probe 0.3 grid_U / n_core mismatch");
+    verify_check(out.U == DEFAULT_U && out.lo > 0 && out.lo < INT64_MAX && out.n == out.n_core,
+                 "Probe 0.3 grid_U / lo / n_core mismatch");
 
     auto parse_edges = [&](std::string_view key) {
         uint32_t arr = ja.req_key(root, key);
         std::vector<std::pair<int, int>> res;
         for (uint32_t i = 0; i < ja.arr_size(arr); ++i) {
             uint32_t e = ja.arr_elem(arr, i);
-            res.emplace_back(static_cast<int>(ja.as_int64(ja.arr_elem(e, 0))),
-                             static_cast<int>(ja.as_int64(ja.arr_elem(e, 1))));
+            verify_check(ja.arr_size(e) == 2, "Probe 0.3 edge pair len != 2");
+            int64_t u64 = ja.as_int64(ja.arr_elem(e, 0));
+            int64_t v64 = ja.as_int64(ja.arr_elem(e, 1));
+            verify_check(0 <= u64 && u64 < v64 && v64 < out.n_core, "Probe 0.3 edge index out of range");
+            res.emplace_back(static_cast<int>(u64), static_cast<int>(v64));
         }
         return res;
     };
@@ -2756,11 +2878,19 @@ int cmd_probe03_run(const std::string& spec_json_path,
     std::vector<SelectedRoot> selected(n_sel);
     for (uint32_t i = 0; i < n_sel; ++i) {
         uint32_t item = ja.arr_elem(sel_arr, i);
-        selected[i].root_idx = static_cast<int>(ja.as_int64(ja.req_key(item, "root_idx")));
+        int64_t r64 = ja.as_int64(ja.req_key(item, "root_idx"));
+        verify_check(0 <= r64 && r64 <= INT32_MAX, "selected root_idx out of range");
+        selected[i].root_idx = static_cast<int>(r64);
         int64_t dk = ja.find_key(item, "decile");
-        selected[i].decile = (dk >= 0) ? static_cast<int>(ja.as_int64(static_cast<uint32_t>(dk))) : -1;
+        if (dk >= 0) {
+            int64_t d64 = ja.as_int64(static_cast<uint32_t>(dk));
+            verify_check(-1 <= d64 && d64 < 100, "selected decile out of range");
+            selected[i].decile = static_cast<int>(d64);
+        } else {
+            selected[i].decile = -1;
+        }
         uint32_t barr = ja.req_key(item, "boxes");
-        verify_check(static_cast<int>(ja.arr_size(barr)) == sp.n, "selected box point count != n");
+        verify_check(ja.arr_size(barr) == static_cast<uint32_t>(sp.n), "selected box point count != n");
         selected[i].post_d0_box.n = sp.n;
         for (int p = 0; p < sp.n; ++p) {
             uint32_t pb = ja.arr_elem(barr, static_cast<uint32_t>(p));

@@ -289,10 +289,10 @@ inline void verify_cone_exact(const BoxState& st, int64_t a, int64_t hx, int64_t
         i128 dx_min = gap_seg(aseg_x, bx);
         i128 dy_min = gap_seg(aseg_y, by);
         if (add128(mul128(dx_min, dx_min), mul128(dy_min, dy_min)) <= s_max) {
-            i128 x0 = mul128(static_cast<i128>(ax - bx.lo), hx128);
-            i128 x1 = mul128(static_cast<i128>(ax - bx.hi), hx128);
-            i128 y0 = mul128(static_cast<i128>(ay - by.lo), hy128);
-            i128 y1 = mul128(static_cast<i128>(ay - by.hi), hy128);
+            i128 x0 = mul128(sub128(static_cast<i128>(ax), static_cast<i128>(bx.lo)), hx128);
+            i128 x1 = mul128(sub128(static_cast<i128>(ax), static_cast<i128>(bx.hi)), hx128);
+            i128 y0 = mul128(sub128(static_cast<i128>(ay), static_cast<i128>(by.lo)), hy128);
+            i128 y1 = mul128(sub128(static_cast<i128>(ay), static_cast<i128>(by.hi)), hy128);
             i128 min_dot = add128(x0 < x1 ? x0 : x1, y0 < y1 ? y0 : y1);
             verify_check(min_dot > 0, "cone unit separation failed");
         }
@@ -300,10 +300,10 @@ inline void verify_cone_exact(const BoxState& st, int64_t a, int64_t hx, int64_t
         i128 dx_max = reach_seg(aseg_x, bx);
         i128 dy_max = reach_seg(aseg_y, by);
         if (add128(mul128(dx_max, dx_max), mul128(dy_max, dy_max)) >= u2_128) {
-            i128 x0 = mul128(static_cast<i128>(ax - bx.lo), hx128);
-            i128 x1 = mul128(static_cast<i128>(ax - bx.hi), hx128);
-            i128 y0 = mul128(static_cast<i128>(ay - by.lo), hy128);
-            i128 y1 = mul128(static_cast<i128>(ay - by.hi), hy128);
+            i128 x0 = mul128(sub128(static_cast<i128>(ax), static_cast<i128>(bx.lo)), hx128);
+            i128 x1 = mul128(sub128(static_cast<i128>(ax), static_cast<i128>(bx.hi)), hx128);
+            i128 y0 = mul128(sub128(static_cast<i128>(ay), static_cast<i128>(by.lo)), hy128);
+            i128 y1 = mul128(sub128(static_cast<i128>(ay), static_cast<i128>(by.hi)), hy128);
             i128 max_dot = add128(x0 > x1 ? x0 : x1, y0 > y1 ? y0 : y1);
             verify_check(max_dot < 0, "cone diameter separation failed");
         }
@@ -383,13 +383,15 @@ struct LocalFrame {
 
 // Verify Huang n=9 "L" leaf: ["L", tag_int, slot_to_core_labels]
 inline int verify_local_n9_exact(const BoxState& st, const std::vector<LocalFrame>& frames,
-                                 int64_t tag, const int* labels, size_t n_labels, int64_t U) {
+                                 int64_t tag, const int64_t* labels, size_t n_labels, int64_t U) {
     verify_check(st.n == 9 && n_labels == 9, "n=9 local label count mismatch");
-    verify_check(tag >= 0 && static_cast<size_t>(tag) < 4 * frames.size(), "n=9 local tag out of range");
+    verify_check(frames.size() <= 1024, "n=9 local frame table too large");
+    verify_check(tag >= 0 && tag < static_cast<int64_t>(4 * frames.size()), "n=9 local tag out of range");
     uint32_t seen_mask = 0;
     for (size_t k = 0; k < 9; ++k) {
-        int v = labels[k];
-        verify_check(0 <= v && v < 9, "n=9 local label out of range");
+        int64_t raw_v = labels[k];
+        verify_check(0 <= raw_v && raw_v < 9, "n=9 local label out of range");
+        int v = static_cast<int>(raw_v);
         seen_mask |= (1U << v);
     }
     verify_check(seen_mask == ((1U << 9) - 1U), "n=9 local labels not a permutation");
@@ -397,18 +399,18 @@ inline int verify_local_n9_exact(const BoxState& st, const std::vector<LocalFram
     const int f_idx = static_cast<int>(tag / 4);
     const int sx = static_cast<int>((tag / 2) % 2);
     const int sy = static_cast<int>(tag % 2);
-    const LocalFrame& f = frames[f_idx];
-    const int exp0 = sx ? f.anchor_b : f.anchor_a;
-    const int exp1 = sx ? f.anchor_a : f.anchor_b;
+    const LocalFrame& f = frames[static_cast<size_t>(f_idx)];
+    const int64_t exp0 = sx ? f.anchor_b : f.anchor_a;
+    const int64_t exp1 = sx ? f.anchor_a : f.anchor_b;
     verify_check(labels[0] == exp0 && labels[1] == exp1, "n=9 local anchor mismatch");
 
     for (int slot = 0; slot < 9; ++slot) {
-        const int core_i = labels[slot];
-        const int64_t cx = f.centers[core_i][0];
-        const int64_t cy = f.centers[core_i][1];
+        const int core_i = static_cast<int>(labels[static_cast<size_t>(slot)]);
+        const int64_t cx = f.centers[static_cast<size_t>(core_i)][0];
+        const int64_t cy = f.centers[static_cast<size_t>(core_i)][1];
         const int64_t tx = sx ? (U - cx) : cx;
         const int64_t ty = sy ? (-cy) : cy;
-        const PtBox& p = st.pts[slot];
+        const PtBox& p = st.pts[static_cast<size_t>(slot)];
         i128 err = std::max({
             abs128(sub128(static_cast<i128>(p.x.lo), static_cast<i128>(tx))),
             abs128(sub128(static_cast<i128>(p.x.hi), static_cast<i128>(tx))),
@@ -424,33 +426,38 @@ inline int verify_local_n9_exact(const BoxState& st, const std::vector<LocalFram
 // Verify general/n=11 "L" leaf: ["L", [f_idx, sx, sy], core_to_slot_labels]
 inline int verify_local_general_exact(const BoxState& st, const std::vector<LocalFrame>& frames,
                                       int64_t f_idx, int64_t sx, int64_t sy,
-                                      const int* core_to_slot, size_t n_core_labels, int64_t U) {
-    verify_check(f_idx >= 0 && static_cast<size_t>(f_idx) < frames.size(), "local f_idx out of range");
+                                      const int64_t* core_to_slot, size_t n_core_labels, int64_t U) {
+    verify_check(0 <= st.n && st.n <= MAX_N, "BoxState.n out of range");
+    verify_check(frames.size() <= 1024, "local frame table too large");
+    verify_check(f_idx >= 0 && f_idx < static_cast<int64_t>(frames.size()), "local f_idx out of range");
     verify_check((sx == 0 || sx == 1) && (sy == 0 || sy == 1), "local sx/sy invalid");
     const LocalFrame& f = frames[static_cast<size_t>(f_idx)];
-    verify_check(static_cast<int>(n_core_labels) == f.n_core && f.n_core <= st.n,
+    verify_check(0 <= f.n_core && f.n_core <= st.n &&
+                 n_core_labels == static_cast<size_t>(f.n_core),
                  "local core_to_slot length mismatch");
 
     uint32_t used_slots = 0;
     for (int k = 0; k < f.n_core; ++k) {
-        int slot = core_to_slot[k];
-        verify_check(0 <= slot && slot < st.n, "local slot out of range");
+        int64_t raw_slot = core_to_slot[static_cast<size_t>(k)];
+        verify_check(0 <= raw_slot && raw_slot < st.n, "local slot out of range");
+        int slot = static_cast<int>(raw_slot);
         verify_check((used_slots & (1U << slot)) == 0, "local core_to_slot not injective");
         used_slots |= (1U << slot);
     }
 
-    const int exp_a = sx ? 1 : 0;
-    const int exp_b = sx ? 0 : 1;
-    verify_check(core_to_slot[f.anchor_a] == exp_a && core_to_slot[f.anchor_b] == exp_b,
+    const int64_t exp_a = sx ? 1 : 0;
+    const int64_t exp_b = sx ? 0 : 1;
+    verify_check(core_to_slot[static_cast<size_t>(f.anchor_a)] == exp_a &&
+                 core_to_slot[static_cast<size_t>(f.anchor_b)] == exp_b,
                  "local frame anchor mapping mismatch");
 
     for (int core_k = 0; core_k < f.n_core; ++core_k) {
-        const int slot = core_to_slot[core_k];
-        const int64_t cx = f.centers[core_k][0];
-        const int64_t cy = f.centers[core_k][1];
+        const int slot = static_cast<int>(core_to_slot[static_cast<size_t>(core_k)]);
+        const int64_t cx = f.centers[static_cast<size_t>(core_k)][0];
+        const int64_t cy = f.centers[static_cast<size_t>(core_k)][1];
         const int64_t tx = sx ? (U - cx) : cx;
         const int64_t ty = sy ? (-cy) : cy;
-        const PtBox& p = st.pts[slot];
+        const PtBox& p = st.pts[static_cast<size_t>(slot)];
         i128 err = std::max({
             abs128(sub128(static_cast<i128>(p.x.lo), static_cast<i128>(tx))),
             abs128(sub128(static_cast<i128>(p.x.hi), static_cast<i128>(tx))),
@@ -486,12 +493,16 @@ inline std::vector<LocalFrame> parse_and_verify_lemma31_frames(
         uint32_t f_obj = ja.arr_elem(frames_arr_id, fi);
         uint32_t anc_id = ja.req_key(f_obj, "anchor");
         verify_check(ja.arr_size(anc_id) == 2, "frame anchor length != 2");
-        int a = static_cast<int>(ja.as_int64(ja.arr_elem(anc_id, 0)));
-        int b = static_cast<int>(ja.as_int64(ja.arr_elem(anc_id, 1)));
+        int64_t a64 = ja.as_int64(ja.arr_elem(anc_id, 0));
+        int64_t b64 = ja.as_int64(ja.arr_elem(anc_id, 1));
+        verify_check(0 <= a64 && a64 < n_core && 0 <= b64 && b64 < n_core,
+                     "frame anchor index out of range");
+        int a = static_cast<int>(a64);
+        int b = static_cast<int>(b64);
         verify_check(std::make_pair(a, b) == diam_edges[fi], "frame anchor mismatch vs diam_edges");
 
         uint32_t c_arr = ja.req_key(f_obj, "centers");
-        verify_check(static_cast<int>(ja.arr_size(c_arr)) == n_core, "frame centers count mismatch");
+        verify_check(ja.arr_size(c_arr) == static_cast<uint32_t>(n_core), "frame centers count mismatch");
 
         LocalFrame lf;
         lf.anchor_a = a;
@@ -503,6 +514,9 @@ inline std::vector<LocalFrame> parse_and_verify_lemma31_frames(
             verify_check(ja.arr_size(ci) == 2, "center dim != 2");
             lf.centers[i][0] = ja.as_int64(ja.arr_elem(ci, 0));
             lf.centers[i][1] = ja.as_int64(ja.arr_elem(ci, 1));
+            verify_check(-4 * U <= lf.centers[i][0] && lf.centers[i][0] <= 4 * U &&
+                         -4 * U <= lf.centers[i][1] && lf.centers[i][1] <= 4 * U,
+                         "frame center coordinate out of grid bounds");
         }
         verify_check(lf.centers[a][0] == 0 && lf.centers[a][1] == 0 &&
                      lf.centers[b][0] == U && lf.centers[b][1] == 0,
@@ -519,16 +533,19 @@ inline std::vector<LocalFrame> parse_and_verify_lemma31_frames(
                 RatBox dy = cb[i].second - cb[a].second;
                 RatBox nx = ((dx * vx + dy * vy) / zb) * u_box;
                 RatBox ny = ((dy * vx - dx * vy) / zb) * u_box;
-                verify_check(nx.inside(BigRat(lf.centers[i][0] - 1), BigRat(lf.centers[i][0] + 1)),
+                verify_check(nx.inside(BigRat(BigInt(lf.centers[i][0]) - BigInt(1), BigUInt(1)),
+                                       BigRat(BigInt(lf.centers[i][0]) + BigInt(1), BigUInt(1))),
                              "frame x center out of +-1 exact enclosure");
-                verify_check(ny.inside(BigRat(lf.centers[i][1] - 1), BigRat(lf.centers[i][1] + 1)),
+                verify_check(ny.inside(BigRat(BigInt(lf.centers[i][1]) - BigInt(1), BigUInt(1)),
+                                       BigRat(BigInt(lf.centers[i][1]) + BigInt(1), BigUInt(1))),
                              "frame y center out of +-1 exact enclosure");
             }
         }
 
         lf.radius = ja.as_int64(ja.req_key(f_obj, "radius"));
         lf.weight_scale = ja.as_int64(ja.req_key(f_obj, "weight_scale"));
-        verify_check(lf.radius > 1 && lf.weight_scale > 0, "invalid radius or weight_scale");
+        verify_check(lf.radius > 1 && lf.radius <= U && lf.weight_scale > 0,
+                     "invalid radius or weight_scale");
 
         std::vector<int> moving;
         for (int j = 0; j < n_core; ++j) {
@@ -543,7 +560,7 @@ inline std::vector<LocalFrame> parse_and_verify_lemma31_frames(
 
         const int dim = 2 * static_cast<int>(moving.size());
         uint32_t w_arr = ja.req_key(f_obj, "weights");
-        verify_check(static_cast<int>(ja.arr_size(w_arr)) == 2 * dim, "frame weights row count mismatch");
+        verify_check(ja.arr_size(w_arr) == static_cast<uint32_t>(2 * dim), "frame weights row count mismatch");
         lf.weights.resize(2 * dim);
 
         const i128 u_unit = mul128(static_cast<i128>(U), static_cast<i128>(lf.weight_scale));
@@ -635,6 +652,7 @@ inline N11CoreVerified verify_n11_core_and_frames(const JsonArena& ja, uint32_t 
     verify_check(D_box.inside(d30_lo, d30_hi), "30-digit D_11* enclosure failed");
 
     int64_t L11 = ja.as_int64(ja.req_key(core, "L_11"));
+    verify_check(L11 > 0 && L11 < INT64_MAX, "L_11 out of valid positive range");
     BigRat u2_rat(U * U);
     verify_check(BigRat(L11) * z_hi <= u2_rat && BigRat(L11 + 1) * z_lo > u2_rat,
                  "exact L_11 = floor(U^2 / z_11*) inequality failed");
@@ -663,10 +681,10 @@ inline N11CoreVerified verify_n11_core_and_frames(const JsonArena& ja, uint32_t 
         for (uint32_t i = 0; i < ja.arr_size(arr_id); ++i) {
             uint32_t e = ja.arr_elem(arr_id, i);
             verify_check(ja.arr_size(e) == 2, "edge pair len != 2");
-            int u = static_cast<int>(ja.as_int64(ja.arr_elem(e, 0)));
-            int v = static_cast<int>(ja.as_int64(ja.arr_elem(e, 1)));
-            verify_check(0 <= u && u < v && v < 10, "core edge index out of range");
-            res.emplace_back(u, v);
+            int64_t u64 = ja.as_int64(ja.arr_elem(e, 0));
+            int64_t v64 = ja.as_int64(ja.arr_elem(e, 1));
+            verify_check(0 <= u64 && u64 < v64 && v64 < 10, "core edge index out of range");
+            res.emplace_back(static_cast<int>(u64), static_cast<int>(v64));
         }
         return res;
     };
@@ -848,6 +866,7 @@ inline N9CoreVerified verify_n9_core_and_frames(const JsonArena& ja, uint32_t ro
     RatBox r_box(r_lo, r_hi);
     BigUInt scale30 = BigUInt::pow10(30);
     uint32_t diam_arr = ja.req_key(nine, "diameter");
+    verify_check(ja.arr_size(diam_arr) == 2, "n=9 diameter len != 2");
     BigRat dl(ja.as_bigint(ja.arr_elem(diam_arr, 0)), scale30);
     BigRat du(ja.as_bigint(ja.arr_elem(diam_arr, 1)), scale30);
     verify_check(dl > BigRat(0) && r_box.inside(dl * dl, du * du), "n=9 30-digit diameter enclosure");
@@ -863,7 +882,10 @@ inline N9CoreVerified verify_n9_core_and_frames(const JsonArena& ja, uint32_t ro
         verify_check(ja.arr_size(pt) == 2, "n=9 point dim != 2");
         for (uint32_t d = 0; d < 2; ++d) {
             uint32_t pair_dn = ja.arr_elem(pt, d);
-            BigUInt den = ja.as_bigint(ja.arr_elem(pair_dn, 0)).mag;
+            verify_check(ja.arr_size(pair_dn) == 2, "n=9 rational poly pair len != 2");
+            BigInt den_bi = ja.as_bigint(ja.arr_elem(pair_dn, 0));
+            verify_check(den_bi.sign > 0, "n=9 coordinate denominator must be positive");
+            BigUInt den = std::move(den_bi.mag);
             uint32_t nums = ja.arr_elem(pair_dn, 1);
             RatPoly rp;
             for (uint32_t k = 0; k < ja.arr_size(nums); ++k) {
@@ -901,10 +923,12 @@ inline N9CoreVerified verify_n9_core_and_frames(const JsonArena& ja, uint32_t ro
     uint32_t gt = ja.req_key(root_obj, "global_tree");
     int64_t U = ja.as_int64(ja.req_key(gt, "grid"));
     int64_t lo = ja.as_int64(ja.req_key(gt, "lower_squared_grid"));
+    verify_check(U == DEFAULT_U && lo > 0 && lo <= DEFAULT_U2, "n=9 grid or lower_squared_grid out of range");
     // Verify U * U // r.hi == lo
     BigUInt u2_num = BigUInt::mul(BigUInt(static_cast<uint64_t>(U) * static_cast<uint64_t>(U)), r_hi.den);
     BigUInt q_lo = BigUInt::divmod(u2_num, r_hi.num.mag).first;
-    verify_check(q_lo == BigUInt(static_cast<uint64_t>(lo)) && U * U < 8 * lo,
+    verify_check(q_lo == BigUInt(static_cast<uint64_t>(lo)) &&
+                 static_cast<i128>(U) * static_cast<i128>(U) < 8 * static_cast<i128>(lo),
                  "n=9 safe lower cutoff check failed");
 
     auto frames = parse_and_verify_lemma31_frames(

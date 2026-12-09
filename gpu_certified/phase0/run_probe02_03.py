@@ -22,6 +22,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
@@ -39,7 +40,7 @@ except ImportError:
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CPP_DIR = REPO_ROOT / "gpu_certified" / "cpp"
-SCRATCH_DIR = REPO_ROOT / "scratch" / "phase0_l3_fixes" / "cpp"
+SCRATCH_DIR = REPO_ROOT / "scratch" / "phase0_l3_final4" / "cpp"
 CLI_BIN = SCRATCH_DIR / "phase0_cli"
 
 HUANG_JSON_PATH = REPO_ROOT / "papers_local" / "huang_2026" / "zenodo_v1" / "ppl083_results.json"
@@ -1212,38 +1213,149 @@ def verify_no_binaries_in_gpu_certified() -> None:
                 )
 
 
+def verify_narrowing_overflow_tamper_regression(
+    cli_bin: Path, base_cert: dict[str, Any], tamper_dir: Path
+) -> dict[str, Any]:
+    """
+    Regression check for Audit 020 Item 1: mutates a local slot label `s -> s + 2^32`
+    (specifically slot `4 -> 4294967300`) in the first `'L'` leaf of `n11_certificate.json.gz`
+    and verifies strict rejection (`returncode != 0`, `REJECT:`) in BOTH `1t` and `18t` modes.
+    """
+    tamper_dir.mkdir(parents=True, exist_ok=True)
+    nt = base_cert["global_tree"]["nontrivial"]
+    sorted_keys = sorted(nt.keys(), key=lambda k: int(k))
+
+    first_L_loc: tuple[str, tuple[int, ...]] | None = None
+
+    def scan_L(rkey: str, nd: Any, path: tuple[int, ...]) -> None:
+        nonlocal first_L_loc
+        if first_L_loc is not None or nd == 0 or not isinstance(nd, list):
+            return
+        if nd[0] == "L":
+            first_L_loc = (rkey, path)
+        elif nd[0] not in ("C", "F"):
+            scan_L(rkey, nd[3], path + (3,))
+            scan_L(rkey, nd[4], path + (4,))
+
+    for rk in sorted_keys:
+        scan_L(rk, nt[rk], ())
+        if first_L_loc is not None:
+            break
+
+    _require(first_L_loc is not None, "Failed to locate an 'L' leaf for 2^32 narrowing tamper test")
+    assert first_L_loc is not None
+    l_rkey, l_path = first_L_loc
+
+    mc = {
+        "schema": base_cert["schema"],
+        "theorem": base_cert["theorem"],
+        "core_algebra": base_cert["core_algebra"],
+        "local_frames": base_cert["local_frames"],
+        "global_tree": dict(base_cert["global_tree"]),
+    }
+    nt_new = dict(base_cert["global_tree"]["nontrivial"])
+    nt_new[l_rkey] = copy.deepcopy(nt_new[l_rkey])
+    mc["global_tree"]["nontrivial"] = nt_new
+
+    cur_nd = nt_new[l_rkey]
+    for idx in l_path:
+        cur_nd = cur_nd[idx]
+    labels = cur_nd[2]
+    pos_slot4 = next((i for i, v in enumerate(labels) if int(v) == 4), 2)
+    orig_slot = int(labels[pos_slot4])
+    wrapped_slot = orig_slot + (1 << 32)  # 4294967300 when orig_slot == 4
+    labels[pos_slot4] = wrapped_slot
+
+    tamper_p = tamper_dir / f"T_narrow_slot_{wrapped_slot}.json"
+    tamper_p.write_text(json.dumps(mc, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    try:
+        modes_out: dict[str, Any] = {}
+        for threads in (1, 18):
+            proc = subprocess.run(
+                [str(cli_bin), "verify-n11", str(tamper_p), str(threads)],
+                capture_output=True,
+                text=True,
+            )
+            _require(
+                proc.returncode != 0 and "REJECT:" in proc.stderr,
+                f"2^32-wrapped local slot {wrapped_slot} was NOT rejected in {threads}t mode! "
+                f"(rc={proc.returncode}, stdout={proc.stdout!r}, stderr={proc.stderr!r})",
+            )
+            modes_out[f"{threads}t"] = {
+                "threads": threads,
+                "rejected": True,
+                "returncode": proc.returncode,
+                "stderr": proc.stderr.strip(),
+            }
+        return {
+            "root_key": l_rkey,
+            "original_slot": orig_slot,
+            "tampered_slot": wrapped_slot,
+            "modes": modes_out,
+        }
+    finally:
+        tamper_p.unlink(missing_ok=True)
+
+
 def measure_standalone_verify_n11_rss(cli_bin: Path, cert_path: Path, threads: int) -> dict[str, Any]:
     """
     Measures standalone `verify-n11` peak RSS using `/usr/bin/time -l` (macOS bytes)
-    or `/usr/bin/time -v` (Linux KiB) in an isolated process and enforces `< 50.0 MiB`.
+    or `/usr/bin/time -v` (Linux KiB) in an isolated process — with automatic fallback
+    to POSIX `os.wait4` `ru_maxrss` if `/usr/bin/time -l` hits sandbox `sysctl` limits —
+    and enforces `< 50.0 MiB`.
     """
-    time_bin = Path("/usr/bin/time")
-    _require(time_bin.exists(), "/usr/bin/time not found")
     is_darwin = sys.platform == "darwin"
-    flag = "-l" if is_darwin else "-v"
-    t0 = time.perf_counter()
-    proc = subprocess.run(
-        [str(time_bin), flag, str(cli_bin), "verify-n11", str(cert_path), str(threads)],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    wall_sec = round(time.perf_counter() - t0, 6)
-    _require(proc.stdout.strip() == "PASS", f"Unexpected verify-n11 stdout: {proc.stdout!r}")
+    time_bin = Path("/usr/bin/time")
+    rss_bytes: int | None = None
+    wall_sec = 0.0
 
-    if is_darwin:
-        m = re.search(r"(\d+)\s+maximum resident set size", proc.stderr)
-        _require(m is not None, f"Failed parsing maximum resident set size from:\n{proc.stderr}")
-        assert m is not None
-        rss_bytes = int(m.group(1))
-        rss_mib = round(rss_bytes / (1024.0 * 1024.0), 6)
-    else:
-        m = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)", proc.stderr)
-        _require(m is not None, f"Failed parsing Linux RSS from:\n{proc.stderr}")
-        assert m is not None
-        rss_bytes = int(m.group(1)) * 1024
-        rss_mib = round(rss_bytes / (1024.0 * 1024.0), 6)
+    if time_bin.exists():
+        flag = "-l" if is_darwin else "-v"
+        t0 = time.perf_counter()
+        proc = subprocess.run(
+            [str(time_bin), flag, str(cli_bin), "verify-n11", str(cert_path), str(threads)],
+            capture_output=True,
+            text=True,
+        )
+        wall_sec = round(time.perf_counter() - t0, 6)
+        if proc.returncode == 0 and proc.stdout.strip() == "PASS":
+            if is_darwin:
+                m = re.search(r"(\d+)\s+maximum resident set size", proc.stderr)
+                if m is not None:
+                    rss_bytes = int(m.group(1))
+            else:
+                m = re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)", proc.stderr)
+                if m is not None:
+                    rss_bytes = int(m.group(1)) * 1024
 
+    if rss_bytes is None:
+        r_fd, w_fd = os.pipe()
+        t0 = time.perf_counter()
+        pid = os.fork()
+        if pid == 0:
+            os.close(r_fd)
+            os.dup2(w_fd, 1)
+            os.dup2(w_fd, 2)
+            os.close(w_fd)
+            os.execv(str(cli_bin), [str(cli_bin), "verify-n11", str(cert_path), str(threads)])
+        os.close(w_fd)
+        chunks: list[bytes] = []
+        while True:
+            data = os.read(r_fd, 4096)
+            if not data:
+                break
+            chunks.append(data)
+        os.close(r_fd)
+        _, status, rusage = os.wait4(pid, 0)
+        wall_sec = round(time.perf_counter() - t0, 6)
+        out_txt = b"".join(chunks).decode("utf-8", errors="replace").strip()
+        _require(
+            os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0 and out_txt == "PASS",
+            f"Standalone verify-n11 ({threads}t) failed: status={status}, output={out_txt!r}",
+        )
+        rss_bytes = int(rusage.ru_maxrss) if is_darwin else int(rusage.ru_maxrss) * 1024
+
+    rss_mib = round(rss_bytes / (1024.0 * 1024.0), 6)
     _require(
         rss_mib < 50.0,
         f"Standalone verify-n11 ({threads}t) exceeded sealed 50 MiB Layer-1 RSS ceiling: {rss_mib:.3f} MiB",
@@ -1279,8 +1391,8 @@ def main() -> int:
     n11_receipt = json.loads(N11_RECEIPT_PATH.read_text(encoding="utf-8"))
     huang_data = json.loads(HUANG_JSON_PATH.read_text(encoding="utf-8"))
 
-    # 2. Compile C++20 + OpenMP + Native HiGHS engine into scratch/phase0_l3_fixes/cpp/phase0_cli
-    print("[Build] Compiling 18-core C++20 + OpenMP + HiGHS engine into scratch/phase0_l3_fixes/cpp/...", flush=True)
+    # 2. Compile C++20 + OpenMP + Native HiGHS engine into scratch/phase0_l3_final4/cpp/phase0_cli
+    print("[Build] Compiling 18-core C++20 + OpenMP + HiGHS engine into scratch/phase0_l3_final4/cpp/...", flush=True)
     subprocess.run(["make", "-C", str(CPP_DIR), f"BUILD_DIR={SCRATCH_DIR}"], check=True)
     _require(CLI_BIN.exists(), f"Expected compiled binary at {CLI_BIN}")
     verify_no_binaries_in_gpu_certified()
@@ -1297,10 +1409,17 @@ def main() -> int:
         flush=True,
     )
 
-    # 3. Build T1..T10 tamper fixtures in scratch/phase0_cpp/tamper/
-    print("[Probe 0.2] Generating 10 concrete tamper fixtures T1..T10 in scratch/phase0_cpp/tamper/...", flush=True)
+    # 3. Build T1..T10 tamper fixtures + 2^32 narrowing regression check in scratch/phase0_l3_final4/cpp/tamper/
+    print("[Probe 0.2] Generating T1..T10 tamper fixtures + 2^32 slot-narrowing regression check...", flush=True)
     base_n11_cert = json.loads(gzip.decompress(N11_CERT_GZ_PATH.read_bytes()).decode("utf-8"))
     tamper_dir = SCRATCH_DIR / "tamper"
+    narrowing_reg = verify_narrowing_overflow_tamper_regression(CLI_BIN, base_n11_cert, tamper_dir)
+    print(
+        f"  -> Narrowing tamper slot {narrowing_reg['original_slot']} -> {narrowing_reg['tampered_slot']}: "
+        f"1t rejected ({narrowing_reg['modes']['1t']['stderr']}) | "
+        f"18t rejected ({narrowing_reg['modes']['18t']['stderr']})",
+        flush=True,
+    )
     tamper_list = build_n11_tamper_fixtures(base_n11_cert, tamper_dir)
     del base_n11_cert  # free Python copy before launching 18-core C++ benchmark
 
@@ -1353,6 +1472,7 @@ def main() -> int:
             "single_thread_1t": standalone_1t,
             "multi_thread_18t": standalone_18t,
         },
+        "narrowing_overflow_regression": narrowing_reg,
         "n_unknown": 0,
         "unknown_fields": [],
         **raw_p02,

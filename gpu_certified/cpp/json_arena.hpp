@@ -813,19 +813,32 @@ struct JsonArena {
             bool is_int_token = true;
             if (src[pos] == '-') ++pos;
             verify_check(pos < src.size() && src[pos] >= '0' && src[pos] <= '9', "Malformed JSON number");
-            while (pos < src.size()) {
-                char ch = src[pos];
-                if (ch >= '0' && ch <= '9') {
+            if (src[pos] == '0') {
+                ++pos;
+                verify_check(pos == src.size() || !(src[pos] >= '0' && src[pos] <= '9'),
+                             "Leading zero in JSON number");
+            } else {
+                while (pos < src.size() && src[pos] >= '0' && src[pos] <= '9') {
                     ++pos;
-                } else if (ch == '.' || ch == 'e' || ch == 'E' || ch == '+' || ch == '-') {
-                    is_int_token = false;
-                    ++pos;
-                } else {
-                    break;
                 }
             }
+            if (pos < src.size() && src[pos] == '.') {
+                is_int_token = false;
+                ++pos;
+                verify_check(pos < src.size() && src[pos] >= '0' && src[pos] <= '9',
+                             "Malformed fraction in JSON number");
+                while (pos < src.size() && src[pos] >= '0' && src[pos] <= '9') ++pos;
+            }
+            if (pos < src.size() && (src[pos] == 'e' || src[pos] == 'E')) {
+                is_int_token = false;
+                ++pos;
+                if (pos < src.size() && (src[pos] == '+' || src[pos] == '-')) ++pos;
+                verify_check(pos < src.size() && src[pos] >= '0' && src[pos] <= '9',
+                             "Malformed exponent in JSON number");
+                while (pos < src.size() && src[pos] >= '0' && src[pos] <= '9') ++pos;
+            }
             size_t tlen = pos - start;
-            if (is_int_token && tlen <= 19) {
+            if (is_int_token && tlen <= 20) {
                 int64_t val = 0;
                 auto [ptr, ec] = std::from_chars(src.data() + start, src.data() + pos, val);
                 if (ec == std::errc() && ptr == src.data() + pos) {

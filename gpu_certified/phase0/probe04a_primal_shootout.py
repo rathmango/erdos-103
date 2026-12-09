@@ -10,9 +10,9 @@ Key Invariants:
   - Fixed 11 sizes: `[16, 21, 22, 29, 10, 12, 13, 14, 15, 18, 20]`
   - Deterministic base seed per size: `103400 + n`
   - Hard per-size wall-clock cap: `--cap-sec 150` (default `150.0` seconds)
-  - Early stopping ONLY if `grad_inf_norm < 1e-12` holds for `50` consecutive
-    Augmented-Lagrangian KKT stationarity steps AND precedence target is
-    Layer-1 exact-integer verified (or upon hitting `cap_sec`).
+  - Early stopping triggers whenever `grad_inf_norm < 1e-12` holds for `50`
+    consecutive Augmented-Lagrangian KKT stationarity steps (independently of
+    target attainment, per Spec 007 §3) OR upon hitting `cap_sec`.
   - ZERO GPU/float proof trust: every candidate upper bound is quantized at
     `Q = 10^12` and verified strictly in exact Python `int` / `Fraction`
     arithmetic (`min_d2 > 0`, exact `max_d2 / min_d2`), exported in
@@ -26,7 +26,12 @@ Key Invariants:
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor, TimeoutError as FuturesTimeoutError, as_completed
+from concurrent.futures import (
+    ProcessPoolExecutor,
+    ThreadPoolExecutor,
+    TimeoutError as FuturesTimeoutError,
+    as_completed,
+)
 from datetime import datetime, timezone
 from fractions import Fraction
 import hashlib
@@ -35,9 +40,11 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Any
 
@@ -141,6 +148,53 @@ class _DeadlineReached(Exception):
     """Internal control-flow signal raised when hard per-size wall-clock deadline triggers."""
 
 
+_NATIVE_SOLVER_POOL: ThreadPoolExecutor | None = None
+_NATIVE_SOLVER_PID: int | None = None
+
+
+def _get_native_solver_pool() -> ThreadPoolExecutor:
+    global _NATIVE_SOLVER_POOL, _NATIVE_SOLVER_PID
+    cur_pid = os.getpid()
+    if _NATIVE_SOLVER_POOL is None or _NATIVE_SOLVER_PID != cur_pid:
+        _NATIVE_SOLVER_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="p04a_native")
+        _NATIVE_SOLVER_PID = cur_pid
+    return _NATIVE_SOLVER_POOL
+
+
+def _call_native_with_deadline(
+    deadline: float | None,
+    min_rem_sec: float,
+    fn: Any,
+    *args: Any,
+    **kwargs: Any,
+) -> tuple[bool, Any]:
+    """
+    Executes a native SciPy/HiGHS call under a strict wall-clock `deadline`:
+      - Refuses to start if `deadline - time.perf_counter() <= min_rem_sec`.
+      - Enforces a hard wall-clock wait cap (`rem - 0.02s`) via a single-worker
+        thread pool so even a slow or blocking native/mocked call returns cleanly
+        before `deadline` without blocking on thread join.
+    """
+    global _NATIVE_SOLVER_POOL
+    if deadline is None:
+        return True, fn(*args, **kwargs)
+    rem = deadline - time.perf_counter()
+    if rem <= min_rem_sec:
+        return False, None
+    pool = _get_native_solver_pool()
+    fut = pool.submit(fn, *args, **kwargs)
+    wait_sec = max(0.01, rem - 0.08)
+    try:
+        return True, fut.result(timeout=wait_sec)
+    except (FuturesTimeoutError, _DeadlineReached):
+        try:
+            pool.shutdown(wait=False, cancel_futures=True)
+        except TypeError:
+            pool.shutdown(wait=False)
+        _NATIVE_SOLVER_POOL = None
+        return False, None
+
+
 def trajectory_seed(base_seed: int, traj_index: int) -> int:
     """Deterministic trajectory seed schedule shared identically by CPU and CUDA."""
     return base_seed * 1_000_000 + traj_index
@@ -189,41 +243,137 @@ def run_cmd_capture(cmd: list[str]) -> str | None:
 # 1. Exact Reference Target Precedence & Layer-1 Integer Witness Certifier
 # ---------------------------------------------------------------------------
 
+def verify_non_collinear_2d_int(
+    int_coords: list[list[int]] | list[tuple[int, int]],
+) -> None:
+    """Requires genuine 2D spread (at least one non-zero triangle signed area for n >= 3)."""
+    n = len(int_coords)
+    if n < 3:
+        return
+    x0, y0 = int_coords[0][0], int_coords[0][1]
+    for j in range(1, n):
+        dx1 = int_coords[j][0] - x0
+        dy1 = int_coords[j][1] - y0
+        for k in range(j + 1, n):
+            dx2 = int_coords[k][0] - x0
+            dy2 = int_coords[k][1] - y0
+            if dx1 * dy2 - dy1 * dx2 != 0:
+                return
+    raise VerificationError(f"Degenerate collinear 1D configuration (n={n}, all triangle areas == 0)")
+
+
+def _verify_a5_reference_consistency(n_val: int, ratio_frac: Fraction) -> None:
+    """
+    Verifies that an archived A5 reference D^2 belongs to the locked N_DEV set and is
+    consistent with known verified B1 display ceilings (`<= B1_frac`) and C029 brackets.
+    """
+    _require(n_val in LOCKED_SIZES, f"A5 record size n={n_val} is outside locked Phase 0 sizes")
+    _require(ratio_frac > Fraction(1, 1), f"A5 record n={n_val} has impossible D^2={ratio_frac} <= 1 for n >= 3")
+    if n_val in B1_DISPLAY_BOUNDS_STR:
+        b1_frac = Fraction(B1_DISPLAY_BOUNDS_STR[n_val])
+        _require(
+            ratio_frac <= b1_frac,
+            f"A5 record n={n_val} D^2={float(ratio_frac):.8f} exceeds verified B1 ceiling {B1_DISPLAY_BOUNDS_STR[n_val]}",
+        )
+    if n_val in HUANG_C029_BRACKETS:
+        _, n_hi, den = HUANG_C029_BRACKETS[n_val]
+        c029_hi = Fraction(n_hi, den) + MATCH_TOL
+        _require(
+            ratio_frac <= c029_hi,
+            f"A5 record n={n_val} D^2={float(ratio_frac):.12f} exceeds verified Huang C029 bracket",
+        )
+
+
+def _validate_verified_a5_entry(n_val: int, rec: dict[str, Any]) -> None:
+    """Fail-closed validator for any entry in `extra_a5_records` (blocks unverified dicts)."""
+    _require(isinstance(rec, dict) and rec.get("n") == n_val, f"Malformed A5 record object for n={n_val}")
+    src_file = rec.get("source_file")
+    src_sha = rec.get("source_sha256")
+    _require(
+        isinstance(src_file, str) and bool(src_file.strip()),
+        f"A5 record n={n_val} missing verified source_file",
+    )
+    _require(
+        isinstance(src_sha, str)
+        and re.fullmatch(r"[0-9a-f]{64}", src_sha) is not None
+        and src_sha != ("0" * 64),
+        f"A5 record n={n_val} has invalid or all-zero source_sha256",
+    )
+    sp = Path(src_file)
+    _require(sp.is_file() and sp.stat().st_size > 0, f"A5 record n={n_val} source_file missing on disk: {sp}")
+    actual_sha = sha256_file(sp)
+    _require(
+        actual_sha == src_sha,
+        f"A5 record n={n_val} live source_file SHA-256 mismatch ({actual_sha} != {src_sha})",
+    )
+    _require(rec.get("non_collinear_2d_verified") is True, f"A5 record n={n_val} lacks 2D non-collinearity proof")
+    r_lo = rec.get("ref_lo_frac")
+    r_hi = rec.get("ref_hi_frac")
+    _require(
+        isinstance(r_lo, Fraction) and isinstance(r_hi, Fraction) and r_lo == r_hi,
+        f"A5 record n={n_val} lacks exact Fraction reference bounds",
+    )
+    _verify_a5_reference_consistency(n_val, r_hi)
+
+
 def load_and_verify_a5_archive_receipt(receipt_path: Path) -> dict[int, dict[str, Any]]:
     """
-    Loads and Layer-1 exact-integer verifies an explicit `--a5-archive-receipt` JSON:
+    Loads and fail-closed Layer-1 verifies an explicit `--a5-archive-receipt` JSON:
       {
-        "archive_path": "...",        # optional external archive file whose SHA-256 is verified
-        "archive_sha256": "<64-hex>", # SHA-256 of archive_path (or self-contained witnesses)
+        "source_file": "...",         # REQUIRED existing external archive file on disk
+        "source_sha256": "<64-hex>",  # REQUIRED non-zero 64-hex SHA-256 matching source_file live
         "records": {
           "21": {"coords_int": [[x, y], ...]}
         }
       }
-    Every archived A5 record MUST carry replayable exact integer coordinates (`coords_int`),
-    verified via `verify_primal_witness_exact_int` (`min_d2 > 0`, exact `Fraction(max_d2, min_d2)`).
-    Display-only rounded decimals without replayable coordinates are strictly rejected!
+    (Backward-compatible aliases `archive_path` / `archive_sha256` are accepted ONLY when they
+    point to an existing external file on disk with a non-zero live-verified SHA-256; self-contained
+    receipts without an on-disk `source_file` or with all-zero/mismatched digests are strictly rejected.)
+    Every archived A5 record MUST pass `verify_primal_witness_exact_int`, `verify_non_collinear_2d_int`,
+    and `_verify_a5_reference_consistency`.
     """
-    _require(receipt_path.exists() and receipt_path.stat().st_size > 0, f"A5 receipt missing: {receipt_path}")
-    raw = json.loads(receipt_path.read_text(encoding="utf-8"))
+    _require(receipt_path.is_file() and receipt_path.stat().st_size > 0, f"A5 receipt missing: {receipt_path}")
+    resolved_receipt = receipt_path.resolve()
+    raw = json.loads(resolved_receipt.read_text(encoding="utf-8"))
     _require(isinstance(raw, dict), "A5 archive receipt must be a JSON object")
 
-    arch_path_str = raw.get("archive_path")
-    arch_sha = raw.get("archive_sha256")
-    if arch_path_str is not None:
-        ap = Path(arch_path_str)
-        if not ap.is_absolute():
-            ap = (receipt_path.parent / ap).resolve()
-        _require(ap.exists(), f"A5 archive_path does not exist: {ap}")
-        actual_sha = sha256_file(ap)
-        _require(
-            isinstance(arch_sha, str) and len(arch_sha) == 64 and actual_sha == arch_sha,
-            f"A5 archive_path SHA-256 mismatch: got {actual_sha}, expected {arch_sha!r}",
-        )
+    sf_raw = raw.get("source_file")
+    ap_raw = raw.get("archive_path")
+    if sf_raw is not None and ap_raw is not None:
+        _require(sf_raw == ap_raw, "Conflicting source_file and archive_path in A5 receipt")
+    src_str = sf_raw if sf_raw is not None else ap_raw
+    _require(
+        isinstance(src_str, str) and bool(src_str.strip()),
+        "A5 receipt requires an on-disk source_file (self-contained receipts without source_file are rejected)",
+    )
+    assert isinstance(src_str, str)
+
+    src_path = Path(src_str)
+    if not src_path.is_absolute():
+        src_path = (resolved_receipt.parent / src_path).resolve()
     else:
-        _require(
-            isinstance(arch_sha, str) and len(arch_sha) == 64,
-            "A5 receipt requires 64-hex archive_sha256",
-        )
+        src_path = src_path.resolve()
+    _require(src_path.is_file() and src_path.stat().st_size > 0, f"A5 source_file does not exist or is empty: {src_path}")
+    _require(src_path != resolved_receipt, "A5 source_file cannot point to the receipt file itself")
+
+    ss_raw = raw.get("source_sha256")
+    as_raw = raw.get("archive_sha256")
+    if ss_raw is not None and as_raw is not None:
+        _require(ss_raw == as_raw, "Conflicting source_sha256 and archive_sha256 in A5 receipt")
+    src_sha = ss_raw if ss_raw is not None else as_raw
+    _require(
+        isinstance(src_sha, str)
+        and re.fullmatch(r"[0-9a-f]{64}", src_sha) is not None
+        and src_sha != ("0" * 64),
+        f"A5 receipt requires a valid non-zero 64-char lowercase hex source_sha256; got {src_sha!r}",
+    )
+    assert isinstance(src_sha, str)
+
+    actual_sha = sha256_file(src_path)
+    _require(
+        actual_sha == src_sha,
+        f"A5 source_file SHA-256 mismatch: computed {actual_sha}, expected {src_sha!r}",
+    )
 
     records = raw.get("records")
     _require(isinstance(records, dict) and len(records) > 0, "A5 receipt must have non-empty records map")
@@ -231,16 +381,24 @@ def load_and_verify_a5_archive_receipt(receipt_path: Path) -> dict[int, dict[str
     for k, rec in records.items():
         n_val = int(str(k).lstrip("n"))
         _require(isinstance(rec, dict) and "coords_int" in rec, f"A5 record n={n_val} lacks replayable coords_int")
-        checked = verify_primal_witness_exact_int(rec["coords_int"])
+        coords_int = rec["coords_int"]
+        checked = verify_primal_witness_exact_int(coords_int)
         _require(checked["n"] == n_val, f"A5 record n={n_val} coordinate count mismatch ({checked['n']})")
+        verify_non_collinear_2d_int(coords_int)
         ratio_frac: Fraction = checked["_exact_ratio_frac"]
-        verified[n_val] = {
+        _verify_a5_reference_consistency(n_val, ratio_frac)
+        entry = {
             "n": n_val,
-            "source": f"Verified_A5_Archive_Receipt:{arch_sha[:16]}",
-            "archive_sha256": arch_sha,
+            "source": f"Verified_A5_Archive_Receipt:{src_sha[:16]}",
+            "source_file": str(src_path),
+            "source_sha256": src_sha,
+            "archive_sha256": src_sha,
+            "non_collinear_2d_verified": True,
             "ref_lo_frac": ratio_frac,
             "ref_hi_frac": ratio_frac,
         }
+        _validate_verified_a5_entry(n_val, entry)
+        verified[n_val] = entry
     return verified
 
 
@@ -263,6 +421,8 @@ def get_size_reference_spec(
     b1_frac = Fraction(b1_str) if b1_str is not None else None
     b1_strict_imp_frac = (b1_frac - Fraction(1, 10**5) - MATCH_TOL) if b1_frac is not None else None
     extra_rec = extra_a5_records.get(n) if extra_a5_records is not None else None
+    if extra_rec is not None:
+        _validate_verified_a5_entry(n, extra_rec)
 
     if n in HUANG_C029_BRACKETS:
         n_lo, n_hi, den = HUANG_C029_BRACKETS[n]
@@ -635,7 +795,7 @@ def slp_highs_polish(
     c_lp[2 * n] = 1.0
 
     for _ in range(n_iters):
-        if deadline is not None and time.perf_counter() >= deadline:
+        if deadline is not None and (deadline - time.perf_counter()) <= 0.15:
             break
         X -= np.mean(X, axis=0, keepdims=True)
         diff = X[iu_i] - X[iu_j]
@@ -675,13 +835,25 @@ def slp_highs_polish(
         b_d = -d2[d_idx]
 
         bounds = [(0.0, 0.0), (0.0, 0.0)] + [(-tau, tau)] * (2 * (n - 1)) + [(None, None)]
-        res = linprog(
+        lp_options: dict[str, Any] | None = None
+        if deadline is not None:
+            rem_lp = deadline - time.perf_counter()
+            if rem_lp <= 0.15:
+                break
+            lp_options = {"time_limit": max(0.05, rem_lp - 0.05)}
+        ok_lp, res = _call_native_with_deadline(
+            deadline,
+            0.15,
+            linprog,
             c_lp,
             A_ub=np.vstack([A_u, A_d]),
             b_ub=np.concatenate([b_u, b_d]),
             bounds=bounds,
             method="highs",
+            options=lp_options,
         )
+        if not ok_lp or res is None:
+            break
         if not res.success or res.x is None:
             tau *= 0.4
             continue
@@ -717,10 +889,15 @@ def check_kkt_stationarity_50_steps(
     C^1 Augmented-Lagrangian gradient steps on `(X, t)` verifying `grad_inf_norm < 1e-12`
     for `50` consecutive steps. Strictly honors `deadline` when set.
     """
-    if deadline is not None and time.perf_counter() >= deadline:
+    if deadline is not None and (deadline - time.perf_counter()) <= 0.15:
         return False, 0, float("inf"), X_best
-    _, X = slp_highs_polish(X_best, n_iters=65, deadline=deadline)
-    if deadline is not None and time.perf_counter() >= deadline:
+    pol_iters = 65
+    if deadline is not None:
+        rem_pol = deadline - time.perf_counter()
+        if rem_pol < 1.0:
+            pol_iters = min(65, max(5, int(rem_pol * 25)))
+    _, X = slp_highs_polish(X_best, n_iters=pol_iters, deadline=deadline)
+    if deadline is not None and (deadline - time.perf_counter()) <= 0.15:
         return False, 0, float("inf"), X
     n = X.shape[0]
     iu_i, iu_j = np.triu_indices(n, k=1)
@@ -732,6 +909,8 @@ def check_kkt_stationarity_50_steps(
     best_r0 = exact_float_ratio(X, iu_i, iu_j)
 
     def solve_kkt_nnls(X_pt: np.ndarray) -> tuple[np.ndarray, np.ndarray, float] | None:
+        if deadline is not None and (deadline - time.perf_counter()) <= 0.15:
+            return None
         diff = X_pt[iu_i] - X_pt[iu_j]
         d2 = np.sum(diff * diff, axis=1)
         t_cur = float(np.max(d2))
@@ -759,7 +938,21 @@ def check_kkt_stationarity_50_steps(
             M[2 * n, col] = 1.0
         rhs = np.zeros(2 * n + 1, dtype=np.float64)
         rhs[2 * n] = 1.0
-        sol = lsq_linear(M, rhs, bounds=(0.0, np.inf), tol=1e-15)
+        lsq_max_iter: int | None = None
+        if deadline is not None and (deadline - time.perf_counter()) < 1.0:
+            lsq_max_iter = 150
+        ok_nnls, sol = _call_native_with_deadline(
+            deadline,
+            0.15,
+            lsq_linear,
+            M,
+            rhs,
+            bounds=(0.0, np.inf),
+            tol=1e-15,
+            max_iter=lsq_max_iter,
+        )
+        if not ok_nnls or sol is None:
+            return None
         if not sol.success and float(np.max(np.abs(M @ sol.x - rhs))) > 1e-10:
             return None
         lam_full = np.zeros(m, dtype=np.float64)
@@ -775,9 +968,9 @@ def check_kkt_stationarity_50_steps(
     u_act = np.where(lam0 > 1e-9)[0]
     d_act = np.where(mu0 > 1e-9)[0]
 
-    if len(u_act) + len(d_act) >= 1 and (deadline is None or (deadline - time.perf_counter()) > 0.12):
+    if len(u_act) + len(d_act) >= 1 and (deadline is None or (deadline - time.perf_counter()) > 0.15):
         def active_res(xt: np.ndarray) -> np.ndarray:
-            if deadline is not None and time.perf_counter() >= deadline:
+            if deadline is not None and time.perf_counter() >= deadline - 0.02:
                 raise _DeadlineReached()
             Xp = xt[: 2 * n].reshape(n, 2)
             tv = xt[2 * n]
@@ -785,25 +978,34 @@ def check_kkt_stationarity_50_steps(
             return np.concatenate([d2p[u_act] - 1.0, d2p[d_act] - tv])
 
         try:
-            ls = least_squares(
+            ls_max_nfev = 200
+            if deadline is not None:
+                rem_ls = deadline - time.perf_counter()
+                if rem_ls < 1.0:
+                    ls_max_nfev = min(200, max(15, int(rem_ls * 80)))
+            ok_ls, ls = _call_native_with_deadline(
+                deadline,
+                0.15,
+                least_squares,
                 active_res,
                 np.append(X.ravel(), t0_val),
                 method="trf",
                 ftol=1e-15,
                 xtol=1e-15,
                 gtol=1e-15,
-                max_nfev=200,
+                max_nfev=ls_max_nfev,
             )
-            X_cand = ls.x[: 2 * n].reshape(n, 2)
-            r_cand = exact_float_ratio(X_cand, iu_i, iu_j)
-            if r_cand <= best_r0 + 1e-11:
-                X = X_cand
-                X -= np.mean(X, axis=0, keepdims=True)
-                X /= float(np.sqrt(np.min(np.sum((X[iu_i] - X[iu_j]) ** 2, axis=1))))
+            if ok_ls and ls is not None:
+                X_cand = ls.x[: 2 * n].reshape(n, 2)
+                r_cand = exact_float_ratio(X_cand, iu_i, iu_j)
+                if r_cand <= best_r0 + 1e-11:
+                    X = X_cand
+                    X -= np.mean(X, axis=0, keepdims=True)
+                    X /= float(np.sqrt(np.min(np.sum((X[iu_i] - X[iu_j]) ** 2, axis=1))))
         except Exception:
             pass
 
-    if deadline is not None and time.perf_counter() >= deadline:
+    if deadline is not None and (deadline - time.perf_counter()) <= 0.15:
         return False, 0, float("inf"), X
     kkt1 = solve_kkt_nnls(X)
     if kkt1 is None:
@@ -875,7 +1077,7 @@ def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[st
     n_trajectories = 0
 
     for seed in seeds:
-        if time.perf_counter() >= local_deadline:
+        if (local_deadline - time.perf_counter()) <= 0.15:
             break
         n_trajectories += 1
         X0 = generate_initial_point_cloud(n, seed)
@@ -883,9 +1085,14 @@ def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[st
         valid = True
         aborted = False
         for beta, rho, maxit in SMOOTH_CONTINUATION_STAGES:
-            if time.perf_counter() >= local_deadline:
+            rem_st = local_deadline - time.perf_counter()
+            if rem_st <= 0.15:
                 aborted = True
                 break
+            eff_maxit = maxit if rem_st >= 1.0 else min(maxit, max(5, int(rem_st * 40)))
+            min_opts: dict[str, Any] = {"maxiter": eff_maxit, "ftol": 1e-14, "gtol": 1e-12}
+            if rem_st < 1.0:
+                min_opts["maxfun"] = max(20, eff_maxit * 4)
             try:
                 res = minimize(
                     eval_smooth_minimax_np,
@@ -893,7 +1100,7 @@ def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[st
                     args=(n, iu_i, iu_j, beta, rho, local_deadline),
                     method="L-BFGS-B",
                     jac=True,
-                    options={"maxiter": maxit, "ftol": 1e-14, "gtol": 1e-12},
+                    options=min_opts,
                 )
                 Xc = res.x.reshape(n, 2)
             except _DeadlineReached:
@@ -929,7 +1136,7 @@ def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[st
         r_anchor = r_cur
 
         for h in range(n_hops):
-            if time.perf_counter() >= local_deadline:
+            if (local_deadline - time.perf_counter()) <= 0.15:
                 break
             rng_hop = np.random.default_rng(seed + 777777 + h)
             Xh = contact_perturbation_hop_np(X_anchor, rng_hop, h)
@@ -937,9 +1144,14 @@ def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[st
             ok_h = True
             hop_aborted = False
             for beta, rho, maxit in HOP_CONTINUATION_STAGES:
-                if time.perf_counter() >= local_deadline:
+                rem_hst = local_deadline - time.perf_counter()
+                if rem_hst <= 0.15:
                     hop_aborted = True
                     break
+                eff_maxit_h = maxit if rem_hst >= 1.0 else min(maxit, max(5, int(rem_hst * 40)))
+                hop_opts: dict[str, Any] = {"maxiter": eff_maxit_h, "ftol": 1e-14, "gtol": 1e-12}
+                if rem_hst < 1.0:
+                    hop_opts["maxfun"] = max(20, eff_maxit_h * 4)
                 try:
                     res_h = minimize(
                         eval_smooth_minimax_np,
@@ -947,7 +1159,7 @@ def _cpu_relax_worker(args: tuple[int, list[int], int, float, float]) -> dict[st
                         args=(n, iu_i, iu_j, beta, rho, local_deadline),
                         method="L-BFGS-B",
                         jac=True,
-                        options={"maxiter": maxit, "ftol": 1e-14, "gtol": 1e-12},
+                        options=hop_opts,
                     )
                     Xc_h = res_h.x.reshape(n, 2)
                 except _DeadlineReached:
@@ -1232,13 +1444,13 @@ def run_size_cpu_18core(
 
         waves_completed += 1
 
-        # Matched early-stop criterion (waves_completed >= 1 on BOTH CPU and CUDA!)
+        # Matched independent KKT early-stop criterion (Spec 007 §3: waves_completed >= 1 on BOTH CPU and CUDA,
+        # never conditioned on target attainment!)
         if (
             waves_completed >= 1
             and best_ratio_frac is not None
             and best_X_float is not None
-            and best_ratio_frac <= ref["precedence_target_frac"]
-            and (work_deadline - time.perf_counter()) > 0.08
+            and (work_deadline - time.perf_counter()) > 0.20
         ):
             ok_kkt, c_steps, g_inf, X_snapped = check_kkt_stationarity_50_steps(
                 best_X_float,
@@ -1247,16 +1459,19 @@ def run_size_cpu_18core(
             _consider_candidate(X_snapped)
             consec_low_grad = c_steps
             final_grad_inf = g_inf
-            if ok_kkt and best_ratio_frac <= ref["precedence_target_frac"]:
+            if ok_kkt:
                 kkt_converged = True
-                stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
+                if best_ratio_frac <= ref["precedence_target_frac"]:
+                    stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
+                else:
+                    stopped_reason = "converged_grad_lt_1e-12_for_50_steps"
                 break
 
     # Final KKT stationarity telemetry strictly INSIDE work_deadline (before elapsed_sec is measured!)
     if (
         final_grad_inf is None
         and best_X_float is not None
-        and (work_deadline - time.perf_counter()) > 0.12
+        and (work_deadline - time.perf_counter()) > 0.20
     ):
         _, consec_low_grad, final_grad_inf, X_snapped_end = check_kkt_stationarity_50_steps(
             best_X_float,
@@ -1669,12 +1884,13 @@ def run_size_cuda(
 
         waves_completed += 1
 
+        # Matched independent KKT early-stop criterion (Spec 007 §3: waves_completed >= 1 on BOTH CPU and CUDA,
+        # never conditioned on target attainment!)
         if (
             waves_completed >= 1
             and best_ratio_frac is not None
             and best_X_float is not None
-            and best_ratio_frac <= ref["precedence_target_frac"]
-            and (work_deadline - time.perf_counter()) > 0.08
+            and (work_deadline - time.perf_counter()) > 0.20
         ):
             ok_kkt, c_steps, g_inf, X_snapped = check_kkt_stationarity_50_steps(
                 best_X_float,
@@ -1683,15 +1899,18 @@ def run_size_cuda(
             _consider_candidate(X_snapped)
             consec_low_grad = c_steps
             final_grad_inf = g_inf
-            if ok_kkt and best_ratio_frac <= ref["precedence_target_frac"]:
+            if ok_kkt:
                 kkt_converged = True
-                stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
+                if best_ratio_frac <= ref["precedence_target_frac"]:
+                    stopped_reason = "converged_grad_lt_1e-12_for_50_steps_and_target_verified"
+                else:
+                    stopped_reason = "converged_grad_lt_1e-12_for_50_steps"
                 break
 
     if (
         final_grad_inf is None
         and best_X_float is not None
-        and (work_deadline - time.perf_counter()) > 0.12
+        and (work_deadline - time.perf_counter()) > 0.20
     ):
         _, consec_low_grad, final_grad_inf, X_snapped_end = check_kkt_stationarity_50_steps(
             best_X_float,
@@ -1830,7 +2049,14 @@ def evaluate_gate_p0_4(
 
     for n in LOCKED_SIZES:
         rec = results_by_n[f"n{n}"]
-        ref = get_size_reference_spec(n, extra_a5_records)
+        try:
+            ref = get_size_reference_spec(n, extra_a5_records)
+        except VerificationError as exc:
+            return {
+                "priority_matched": 1,
+                "verdict": "BLOCKED / [U]",
+                "reason": f"Rule 0: invalid or unverified archived A5 reference on n={n}: {exc}",
+            }
         if rec.get("layer1_exact_int_verified") is not True:
             return {
                 "priority_matched": 1,
@@ -2054,17 +2280,217 @@ def run_probe04a_self_test() -> dict[str, Any]:
         ">150s per-size overrun must BLOCK",
     )
 
+    # 3. Fail-closed `--a5-archive-receipt` tests (Audit 020 Item 3):
+    #    Self-contained receipt, all-zero digest, missing source_file, mismatched SHA-256,
+    #    collinear dummy points, and inflated (> B1) reference MUST all be strictly rejected!
+    a5_rejections_verified = 0
+    selftest_base = Path(__file__).resolve().parents[2] / "scratch" / "phase0_l3_final4"
+    selftest_base.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="p04a_selftest_", dir=str(selftest_base)) as td:
+        td_path = Path(td)
+        src_archive = td_path / "a5_vault_fixture.txt"
+        src_archive.write_text("Archived A5 coordinate fixture v1\n", encoding="utf-8")
+        real_sha = sha256_file(src_archive)
+
+        collinear_21 = [[k * QUANTIZATION_SCALE_Q, 0] for k in range(21)]
+        # Non-collinear 21-point hex patch (D^2 = 21.0 > B1 17.77499 -> must reject ceiling check)
+        hex_21_inflated = [
+            [int(round((u + 0.5 * v) * QUANTIZATION_SCALE_Q)), int(round((v * math.sqrt(3.0) / 2.0) * QUANTIZATION_SCALE_Q))]
+            for u in range(-2, 3)
+            for v in range(-2, 3)
+        ][:21]
+
+        bad_receipt_payloads = [
+            (
+                "self_contained_all_zero_sha_collinear",
+                {
+                    "archive_sha256": "0" * 64,
+                    "records": {"21": {"coords_int": collinear_21}},
+                },
+            ),
+            (
+                "missing_source_file_on_disk",
+                {
+                    "source_file": str(td_path / "nonexistent_source.json"),
+                    "source_sha256": real_sha,
+                    "records": {"21": {"coords_int": hex_21_inflated}},
+                },
+            ),
+            (
+                "all_zero_source_sha256_with_file",
+                {
+                    "source_file": str(src_archive),
+                    "source_sha256": "0" * 64,
+                    "records": {"21": {"coords_int": hex_21_inflated}},
+                },
+            ),
+            (
+                "mismatched_source_sha256",
+                {
+                    "source_file": str(src_archive),
+                    "source_sha256": ("a" * 64) if real_sha != ("a" * 64) else ("b" * 64),
+                    "records": {"21": {"coords_int": hex_21_inflated}},
+                },
+            ),
+            (
+                "collinear_points_with_valid_sha",
+                {
+                    "source_file": str(src_archive),
+                    "source_sha256": real_sha,
+                    "records": {"21": {"coords_int": collinear_21}},
+                },
+            ),
+            (
+                "inflated_d2_above_b1_ceiling",
+                {
+                    "source_file": str(src_archive),
+                    "source_sha256": real_sha,
+                    "records": {"21": {"coords_int": hex_21_inflated}},
+                },
+            ),
+        ]
+
+        for case_name, payload in bad_receipt_payloads:
+            rp = td_path / f"bad_{case_name}.json"
+            rp.write_text(json.dumps(payload), encoding="utf-8")
+            rejected = False
+            try:
+                load_and_verify_a5_archive_receipt(rp)
+            except VerificationError:
+                rejected = True
+            _require(rejected, f"A5 receipt loader failed to reject invalid case: {case_name}")
+            a5_rejections_verified += 1
+
+        # Also verify direct gate call with unverified extra_a5_records dict fails closed (BLOCKED / [U], never PASS!)
+        fake_extra = {
+            21: {
+                "n": 21,
+                "source": "FakeSelfContained",
+                "archive_sha256": "0" * 64,
+                "ref_lo_frac": Fraction(400, 1),
+                "ref_hi_frac": Fraction(400, 1),
+            }
+        }
+        res_fake_extra = evaluate_gate_p0_4(
+            _mk_results(improve_b1_only=True, improve_a5=False),
+            backend="cuda",
+            total_wall_sec=300.0,
+            estimated_cu=1.2,
+            extra_a5_records=fake_extra,
+        )
+        _require(
+            res_fake_extra["verdict"] == "BLOCKED / [U]" and res_fake_extra["priority_matched"] == 1,
+            f"Unverified extra_a5_records dict must BLOCK in Gate P0-4, got {res_fake_extra}",
+        )
+
+        # Positive valid receipt test on n=10 (known exact equilateral-lattice 10-point witness within C029 / B1):
+        repo_wit = Path(__file__).resolve().parents[1] / "results" / "probe04a_cpu_witnesses.json"
+        if repo_wit.is_file():
+            wit_doc = json.loads(repo_wit.read_text(encoding="utf-8"))
+            n21_coords = wit_doc["witnesses"]["n21"]["coords_int"]
+            valid_rp = td_path / "valid_a5_n21.json"
+            valid_rp.write_text(
+                json.dumps(
+                    {
+                        "source_file": str(src_archive),
+                        "source_sha256": real_sha,
+                        "records": {"21": {"coords_int": n21_coords}},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            loaded_ok = load_and_verify_a5_archive_receipt(valid_rp)
+            _require(21 in loaded_ok and loaded_ok[21]["source_sha256"] == real_sha, "Valid A5 receipt load failed")
+
+    # 4. Simulated slow native solver inside `slp_highs_polish` MUST honor hard deadline (Audit 020 Item 2)
+    slow_polish_elapsed_sec: float | None = None
+    if _HAS_NUMPY_SCIPY:
+        global linprog
+        orig_linprog = linprog
+        seen_time_limits: list[float] = []
+
+        def _simulated_slow_linprog(*a: Any, **kw: Any) -> Any:
+            opts = kw.get("options") or {}
+            if "time_limit" in opts:
+                seen_time_limits.append(float(opts["time_limit"]))
+            # Deliberately ignore `time_limit` and sleep 1.20s to test hard deadline enforcement!
+            time.sleep(1.20)
+            return orig_linprog(*a, **kw)
+
+        try:
+            linprog = _simulated_slow_linprog
+            X_init = generate_initial_point_cloud(10, trajectory_seed(BASE_SEED_OFFSET + 10, 0))
+            t_pol_0 = time.perf_counter()
+            deadline_budget = 0.45
+            slp_highs_polish(X_init, n_iters=10, deadline=t_pol_0 + deadline_budget)
+            slow_polish_elapsed_sec = round(time.perf_counter() - t_pol_0, 4)
+            _require(
+                len(seen_time_limits) >= 1 and seen_time_limits[0] <= deadline_budget,
+                f"Expected slp_highs_polish to pass HiGHS options['time_limit'], got {seen_time_limits}",
+            )
+            _require(
+                slow_polish_elapsed_sec <= deadline_budget,
+                f"slp_highs_polish overran deadline {deadline_budget}s under slow native call: {slow_polish_elapsed_sec}s",
+            )
+
+            # Also verify short remaining budget (<= 0.15s) skips native call immediately (< 0.05s)
+            seen_time_limits.clear()
+            t_short_0 = time.perf_counter()
+            slp_highs_polish(X_init, n_iters=10, deadline=t_short_0 + 0.10)
+            short_el = time.perf_counter() - t_short_0
+            _require(
+                len(seen_time_limits) == 0 and short_el < 0.08,
+                f"slp_highs_polish should skip linprog when rem <= 0.15s (calls={len(seen_time_limits)}, el={short_el:.4f}s)",
+            )
+        finally:
+            linprog = orig_linprog
+
+    # 5. Verify independent KKT convergence summary label when target is NOT met (`converged_grad_lt_1e-12_for_50_steps`)
+    ref22 = get_size_reference_spec(22)
+    dummy_cert = verify_primal_witness_exact_int([[0, 0], [QUANTIZATION_SCALE_Q, 0], [0, 5 * QUANTIZATION_SCALE_Q]])
+    dummy_r = dummy_cert.pop("_exact_ratio_frac")
+    indep_sum, _ = _build_size_summary_and_witness(
+        n=22,
+        base_seed=BASE_SEED_OFFSET + 22,
+        cap_sec=150.0,
+        elapsed_sec=1.5,
+        stopped_reason="converged_grad_lt_1e-12_for_50_steps",
+        replicas_per_wave=54,
+        total_trajectories=54,
+        waves_completed=1,
+        total_nonfinite=0,
+        total_degen=0,
+        ref=ref22,
+        best_cert=dummy_cert,
+        best_coords_int=[[0, 0], [QUANTIZATION_SCALE_Q, 0], [0, 5 * QUANTIZATION_SCALE_Q]],
+        best_ratio_frac=dummy_r,
+        time_to_first_verified_target=None,
+        time_to_first_b1_display=None,
+        kkt_converged=True,
+        consec_low_grad=50,
+        final_grad_inf=1e-14,
+    )
+    _require(
+        indep_sum["kkt_grad_lt_1e12_50steps"] is True
+        and indep_sum["precedence_target_verified"] is False
+        and indep_sum["stopped_reason"] == "converged_grad_lt_1e-12_for_50_steps",
+        "Independent KKT convergence summary check failed",
+    )
+
     return {
         "status": "PASS",
         "gate": "Gate P0-4",
         "max_grad_fd_err_np": max_grad_err_np,
         "max_grad_fd_err_torch": torch_grad_err,
+        "a5_invalid_receipts_rejected": a5_rejections_verified,
+        "simulated_slow_polish_elapsed_sec": slow_polish_elapsed_sec,
         "cases": {
             "all_targets_met_b1_display_only_improvement": res_b1_only["verdict"],
             "all_targets_met_archived_a5_strict_improvement": res_a5_pass["verdict"],
             "estimated_cu_null": res_cu_none["verdict"],
             "estimated_cu_gt_2_5": res_cu_over["verdict"],
             "per_size_elapsed_gt_150s": res_overrun["verdict"],
+            "fake_self_contained_a5_extra_dict": res_fake_extra["verdict"],
         },
     }
 
@@ -2140,7 +2566,7 @@ def main() -> int:
 
     default_cpu_out = repo_root / "gpu_certified" / "results" / "probe04a_cpu_baseline.json"
     default_cpu_wit = repo_root / "gpu_certified" / "results" / "probe04a_cpu_witnesses.json"
-    scratch_dir = repo_root / "scratch" / "phase0_l3_fixes" / "probe04a"
+    scratch_dir = repo_root / "scratch" / "phase0_l3_final4" / "probe04a"
 
     out_path = (
         args.output

@@ -77,7 +77,7 @@ struct LocalCert {
     int sx = 0;
     int sy = 0;
     int n_core = 0;
-    std::array<int, MAX_N> core_to_slot{};
+    std::array<int64_t, MAX_N> core_to_slot{};
 };
 
 inline bool try_match_local(const BoxState& st,
@@ -933,12 +933,13 @@ inline TreeCounts verify_arena_tree_for_root(
             verify_cone_exact(pts, nd.a_or_f, nd.i0, nd.i1, U, U2);
             ++counts.cone;
         } else if (nd.op == CertOp::Farkas) {
-            verify_check(nd.sub1 > 0 && nd.sub0 + nd.sub1 <= arena.farkas_pool.size(),
+            verify_check(nd.sub1 > 0 &&
+                         static_cast<uint64_t>(nd.sub0) + static_cast<uint64_t>(nd.sub1) <= arena.farkas_pool.size(),
                          "Clock 1B replay: Farkas slice out of bounds");
             verify_farkas_exact(pts, arena.farkas_pool.data() + nd.sub0, nd.sub1, lo, U2);
             ++counts.dual;
         } else if (nd.op == CertOp::Local) {
-            std::array<int, MAX_N> c2s{};
+            std::array<int64_t, MAX_N> c2s{};
             for (int k = 0; k < nd.n_core; ++k) c2s[k] = nd.labels[k];
             verify_local_general_exact(pts, frames, nd.a_or_f, nd.sx_or_ax, nd.sy,
                                        c2s.data(), nd.n_core, U);
