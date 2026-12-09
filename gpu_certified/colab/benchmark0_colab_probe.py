@@ -3,7 +3,7 @@
 Phase 0 / Benchmark 0 Colab Hardware, Exact Grid B Geometry, Shard/Checkpoint &
 Layer-0->Layer-1 Witness Handoff Probe for Project 103 (`research/103-gpu`).
 
-Schema: project103.gpu_certified.benchmark0.v9 (remediates L3 Audits 009-015 + B6 billing-conservation check)
+Schema: project103.gpu_certified.benchmark0.v10 (remediates L3 Audit 016 B5 post-receipt carry-forward)
 
 Design invariants:
   - Python >= 3.10 recommended (stdlib fallback included for Python 3.9 compatibility).
@@ -45,12 +45,14 @@ import tempfile
 import time
 from typing import Any
 
-SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v9"
-CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v9"
-WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v9"
+SCHEMA_VERSION = "project103.gpu_certified.benchmark0.v10"
+CHECKPOINT_SCHEMA_VERSION = "project103.gpu_certified.checkpoint.v10"
+WITNESS_SCHEMA_VERSION = "project103.gpu_certified.primal_witness.v10"
 BUDGET_LEDGER_SCHEMA = "project103.gpu_certified.budget_ledger.v3"
 INFLIGHT_LEASE_SCHEMA = "project103.gpu_certified.budget_inflight.v2"
 INFLIGHT_LEASE_FILENAME = ".budget_inflight.json"
+COMMITTED_BUDGET_SCHEMA = "project103.gpu_certified.budget_committed.v1"
+COMMITTED_BUDGET_FILENAME = ".budget_committed.json"
 
 U = 1 << 25  # 33,554,432 (Huang / Grid B integer scale)
 U2 = U * U
@@ -323,15 +325,16 @@ def load_startup_budget_ledger(
     """
     ledger_path = ckpt_dir / "budget_ledger.json"
     lease_path = ckpt_dir / INFLIGHT_LEASE_FILENAME
+    commit_path = ckpt_dir / COMMITTED_BUDGET_FILENAME
     if fresh:
-        if ledger_path.exists():
-            ledger_path.unlink()
-        if lease_path.exists():
-            lease_path.unlink()
+        for p in (ledger_path, lease_path, commit_path):
+            if p.exists():
+                p.unlink()
         return 0.0, None, 0.0, 0
 
     ledger_snap: dict[str, Any] | None = None
     lease_snap: dict[str, Any] | None = None
+    commit_snap: dict[str, Any] | None = None
     inv_count = 0
     max_recorded_cu: float | None = None
 
@@ -457,6 +460,63 @@ def load_startup_budget_ledger(
             ),
         }
 
+    if commit_path.exists():
+        _require(commit_path.stat().st_size > 0, f"{COMMITTED_BUDGET_FILENAME} is empty")
+        try:
+            comm = json.loads(commit_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            raise VerificationError(f"{COMMITTED_BUDGET_FILENAME} JSON parse failed: {exc}") from exc
+        _require(
+            isinstance(comm, dict) and comm.get("schema_version") == COMMITTED_BUDGET_SCHEMA,
+            f"Invalid {COMMITTED_BUDGET_FILENAME} schema",
+        )
+        cw = comm.get("cumulative_wall_sec")
+        cc = comm.get("cumulative_estimated_cu")
+        cuw = comm.get("unrated_wall_sec")
+        ccnt = comm.get("invocation_count")
+        chb = comm.get("last_heartbeat_epoch_sec")
+        _require(
+            isinstance(cw, (int, float)) and not isinstance(cw, bool) and math.isfinite(cw) and cw >= 0.0,
+            f"Invalid {COMMITTED_BUDGET_FILENAME} cumulative_wall_sec",
+        )
+        _require(
+            cc is None or (isinstance(cc, (int, float)) and not isinstance(cc, bool) and math.isfinite(cc) and cc >= 0.0),
+            f"Invalid {COMMITTED_BUDGET_FILENAME} cumulative_estimated_cu",
+        )
+        _require(
+            isinstance(cuw, (int, float)) and not isinstance(cuw, bool) and math.isfinite(cuw) and 0.0 <= cuw <= float(cw) + 1e-6,
+            f"Invalid {COMMITTED_BUDGET_FILENAME} unrated_wall_sec",
+        )
+        _require(_is_strict_int(ccnt) and ccnt >= 1, f"Invalid {COMMITTED_BUDGET_FILENAME} invocation_count")
+        _require(
+            isinstance(chb, (int, float)) and not isinstance(chb, bool) and math.isfinite(chb) and chb > 0.0,
+            f"Invalid {COMMITTED_BUDGET_FILENAME} last_heartbeat_epoch_sec",
+        )
+        _require(_is_hex64(comm.get("receipt_sha256")), f"Invalid {COMMITTED_BUDGET_FILENAME} receipt_sha256")
+        cap_h = comm.get("in_flight_max_wall_sec")
+        rt = comm.get("in_flight_cu_per_hour")
+        cc_val = float(cc) if cc is not None else None
+        _note_cu(cc_val)
+        inv_count = max(inv_count, ccnt)
+        commit_snap = {
+            "inv": ccnt,
+            "hb": float(chb),
+            "wall": float(cw),
+            "cu": cc_val,
+            "unrated": min(float(cuw), float(cw)),
+            "status": "COMMITTED",
+            "cap_hint": (
+                float(cap_h)
+                if isinstance(cap_h, (int, float)) and not isinstance(cap_h, bool) and math.isfinite(cap_h) and cap_h > 0.0
+                else None
+            ),
+            "rate": (
+                float(rt)
+                if isinstance(rt, (int, float)) and not isinstance(rt, bool) and math.isfinite(rt) and rt >= 0.0
+                else None
+            ),
+        }
+
     was_interrupted = (lease_snap is not None) or (
         ledger_snap is not None and ledger_snap["status"] == "IN_FLIGHT"
     )
@@ -474,12 +534,15 @@ def load_startup_budget_ledger(
             or (lease_snap is not None and ledger_snap["inv"] >= lease_snap["inv"])
         ):
             active_snaps.append(ledger_snap)
+        if commit_snap is not None and lease_snap is not None and commit_snap["inv"] >= lease_snap["inv"]:
+            active_snaps.append(commit_snap)
         best = max(active_snaps, key=lambda s: (s["inv"], s["hb"]))
         gap = max(0.0, time.time() - best["hb"])
         gap = min(gap, best["cap_hint"] if best["cap_hint"] is not None else 900.0)
         prior_wall = best["wall"] + gap
-        if ledger_snap is not None:
-            prior_wall = max(prior_wall, ledger_snap["wall"])
+        for s in (ledger_snap, commit_snap):
+            if s is not None:
+                prior_wall = max(prior_wall, s["wall"])
         base_cu = best["cu"] if best["cu"] is not None else max_recorded_cu
         # STRICT NO SYNTHETIC FILL (assay I6.a): ONLY charge CU for the interrupted gap if
         # the interrupted invocation itself had an observed rate! Never retroactively apply
@@ -490,13 +553,20 @@ def load_startup_budget_ledger(
         else:
             prior_cu = base_cu
             prior_unrated = best["unrated"] + gap
+        if commit_snap is not None:
+            prior_unrated = max(prior_unrated, commit_snap["unrated"])
         if max_recorded_cu is not None:
             prior_cu = max_recorded_cu if prior_cu is None else max(prior_cu, max_recorded_cu)
         prior_unrated = min(prior_unrated, prior_wall)
-    elif ledger_snap is not None:
-        prior_wall = ledger_snap["wall"]
-        prior_cu = ledger_snap["cu"]
-        prior_unrated = ledger_snap["unrated"]
+    else:
+        completed_snaps = [s for s in (ledger_snap, commit_snap) if s is not None]
+        if completed_snaps:
+            latest = max(completed_snaps, key=lambda s: (s["inv"], s["hb"]))
+            prior_wall = max(s["wall"] for s in completed_snaps)
+            prior_cu = latest["cu"]
+            if max_recorded_cu is not None:
+                prior_cu = max_recorded_cu if prior_cu is None else max(prior_cu, max_recorded_cu)
+            prior_unrated = min(prior_wall, max(s["unrated"] for s in completed_snaps))
 
     # Also respect any pre-existing shard checkpoint prior usage before running telemetry/work!
     if shard_ckpt_path is not None and shard_ckpt_path.exists() and shard_ckpt_path.stat().st_size > 0:
@@ -551,6 +621,32 @@ def clear_inflight_lease(ckpt_dir: Path) -> None:
     lease_path = ckpt_dir / INFLIGHT_LEASE_FILENAME
     if lease_path.exists():
         lease_path.unlink()
+
+
+def persist_committed_budget(
+    ckpt_dir: Path, guard: BudgetGuard, invocation_number: int, receipt_sha256: str
+) -> tuple[Path, dict[str, Any]]:
+    """
+    Persist post-receipt-commit cumulative usage so slow receipt/manifest/report writes
+    always carry forward into subsequent invocations and are verified by Cell 4.
+    """
+    commit_path = ckpt_dir / COMMITTED_BUDGET_FILENAME
+    cum_wall, cum_cu, unrated_wall = guard.snapshot()
+    hb_epoch = round(time.time(), 6)
+    record = {
+        "schema_version": COMMITTED_BUDGET_SCHEMA,
+        "committed_at_utc": utc_now_iso(),
+        "invocation_count": invocation_number,
+        "receipt_sha256": receipt_sha256,
+        "last_heartbeat_epoch_sec": hb_epoch,
+        "in_flight_max_wall_sec": guard.max_wall_sec,
+        "in_flight_cu_per_hour": guard.cu_per_hour,
+        "cumulative_wall_sec": cum_wall,
+        "cumulative_estimated_cu": cum_cu,
+        "unrated_wall_sec": unrated_wall,
+    }
+    atomic_write_json(commit_path, record)
+    return commit_path, record
 
 
 def persist_budget_ledger(
@@ -2053,7 +2149,7 @@ def _finite_pos_float(raw: str) -> float:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v9)"
+        description="Project 103 Phase 0 / Benchmark 0 Colab & Local CPU Probe (v10)"
     )
     parser.add_argument("--mode", choices=["smoke", "full"], default="smoke")
     parser.add_argument("--checkpoint-dir", type=Path, default=None)
@@ -2269,7 +2365,7 @@ def main() -> int:
         "benchmark0_colab_probe.py": sha256_file(Path(__file__).resolve()),
     }
     for rel in (
-        "research/seals/007-gpu-certified-geometry-phase0-v9.seal.json",
+        "research/seals/007-gpu-certified-geometry-phase0-v10.seal.json",
         "research/specs/007-gpu-certified-geometry-phase0.spec.md",
     ):
         cand = repo_root / rel
@@ -2391,7 +2487,11 @@ def main() -> int:
         receipt_sha = atomic_write_bytes(
             receipt_path, ("\n".join(receipt_lines) + "\n").encode("utf-8")
         )
-        # Commit point: disarm timer & clear crash lease strictly AFTER receipt commits!
+        # Verify cap AFTER receipt commit & carry forward post-receipt usage via .budget_committed.json!
+        guard.check("after_receipt_write")
+        persist_committed_budget(ckpt_dir, guard, invocation_final, receipt_sha)
+        guard.check("after_committed_budget")
+        # Commit point: disarm timer & clear crash lease strictly AFTER committed budget persists!
         guard.disarm_os_timer()
         clear_inflight_lease(ckpt_dir)
     except BudgetExceededError as exc:
