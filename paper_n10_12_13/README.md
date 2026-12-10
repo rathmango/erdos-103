@@ -7,6 +7,7 @@ This directory contains the self-contained manuscript (`main.tex`, `main.pdf`), 
 - **Zenodo Version DOI (v1.0.0):** `10.5281/zenodo.25035738` (https://doi.org/10.5281/zenodo.25035738)
 - **Zenodo Concept DOI (all versions):** `10.5281/zenodo.25035737` (https://doi.org/10.5281/zenodo.25035737)
 - **Zenodo Public Record:** https://zenodo.org/records/25035738
+- **Hexagon Preprint:** `hexagon:2612.01031` (https://hexagonmath.org/2612.01031, HEX 1.0)
 - **Direct Manuscript PDF:** https://zenodo.org/records/25035738/files/main.pdf?download=1
 - **GitHub Release Tag:** `n10-12-13-v1.0.0` (https://github.com/rathmango/erdos-103/releases/tag/n10-12-13-v1.0.0)
 
