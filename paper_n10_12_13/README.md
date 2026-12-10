@@ -1,6 +1,6 @@
 # Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness
 
-This directory contains the self-contained manuscript (`main.tex`, `main.pdf`), programmatic vector TikZ figures (`figures/*.tex`), primary-source locked bibliography (`references.bib`, `.bib.lock.json`), Tier-2 SSOT publication manifest (`pub.toml`, `CHARTER.md`), and portable zero-dependency verification harness (`reproduce_verify.py`) resolving Erdős Problem #103 (exact minimum diameter $D(n)$ and Euclidean congruence uniqueness $h(n) = 1$) and the fixed-$n$ every-minimizer instances of Erdős Problem #99 for $n \in \{10, 12, 13\}$.
+This directory contains the self-contained manuscript (`main.tex`, `main.pdf`), programmatic vector TikZ figures (`figures/*.tex`), primary-source locked bibliography (`references.bib`, `.bib.lock.json`), SSOT publication manifest and pre-compiled constant macros (`pub.toml`, `generated/pub_macros.tex`), streaming C++20 Layer-1 verifier (`verify_exact_cert_streaming.cpp`), and portable zero-dependency verification harness (`reproduce_verify.py`) determining the exact minimum diameters $D(n)$ and Euclidean congruence uniqueness $h(n) = 1$ for $n \in \{10, 12, 13\}$ (fixed-$n$ cases related to Erdős Problems #99 and #103, both of which remain open asymptotically).
 
 ## Main Certified Theorems
 
@@ -22,23 +22,26 @@ Let $D(n)$ denote the minimum Euclidean diameter of $n$ points in $\mathbb{R}^2$
 
 ## Quick Clean-Room Verification (`reproduce_verify.py`)
 
-`reproduce_verify.py` requires **only the Python 3 standard library** (zero third-party Python packages). It verifies all 15 bit-frozen Spec 008 file SHA-256 digests and all 3 decompressed raw certificate JSON digests against `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`, compiles the streaming C++20 verifier (`cert_engine.cpp`) inside an isolated temporary directory when a C++20 + HiGHS/OpenMP toolchain is present, and verifies `tol = 0` mathematical parity against the committed receipts without modifying any repository file:
+`reproduce_verify.py` requires **only the Python 3 standard library** (zero third-party Python packages) and zero external data downloads. It verifies all 13 sealed verification file SHA-256 digests and all 3 decompressed raw certificate JSON digests against `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`, compiles `verify_exact_cert_streaming.cpp` inside an isolated temporary directory when a C++20 + HiGHS/OpenMP toolchain is present, verifies `tol = 0` parity across all 15 proof-count fields per certificate, and optionally runs the self-contained 68-placement $V_4$ non-exclusion check and 8-class adversarial tamper suite without modifying any repository file:
 
 ```bash
-# Fast dual verification of n = 12 and n = 10 (Python -B -I -S + C++20 -O3, ~90 s):
+# Fast dual verification of n = 12 and n = 10 (Python -B -I -S + C++20 -O3, ~75 s):
 python3 paper_n10_12_13/reproduce_verify.py --fast
 
-# Fast streaming C++20 -O3 verification of n = 13 (~30 s on 18 threads, ~14 MiB RSS):
+# Fast streaming C++20 -O3 verification of n = 13 (~30-45 s on 18 threads, < 10 MiB 1t / < 18 MiB 18t RSS):
 python3 paper_n10_12_13/reproduce_verify.py --sizes 13 --skip-python
 
-# Full dual verification across all three sizes n = 12, 10, 13 (~12 min total):
-python3 paper_n10_12_13/reproduce_verify.py
+# Dual verification + 44-placement non-exclusion + 8-class tamper suite on n = 12, 10:
+python3 paper_n10_12_13/reproduce_verify.py --sizes 12,10 --non-exclusion --tamper-suite
+
+# Streaming C++20 verification + 24-placement non-exclusion + 8-class tamper suite on n = 13:
+python3 paper_n10_12_13/reproduce_verify.py --sizes 13 --skip-python --non-exclusion --tamper-suite
+
+# Full 5-mode verification (-O3 1t/18t, UBSan 1t/18t, Python) + 68-placement non-exclusion + 360-run tamper suite:
+python3 paper_n10_12_13/reproduce_verify.py --ubsan --all-cpp-threads --non-exclusion --tamper-suite
 
 # Pure-Python stdlib-only replay (no C++ compiler or HiGHS needed):
 python3 paper_n10_12_13/reproduce_verify.py --skip-cpp
-
-# Print upstream from-scratch certificate regeneration instructions:
-python3 paper_n10_12_13/reproduce_verify.py --print-regen-instructions
 ```
 
 ## Direct Layer-1 Verifier Replay Commands
@@ -53,7 +56,7 @@ python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n13_exact/n13_
 
 ## Sealed Proof Artifact Provenance (SHA-256)
 
-All 15 frozen Spec 008 artifacts are cryptographically sealed in `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`:
+All 13 verification files are cryptographically sealed in `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`:
 
 | Artifact | Size (bytes) | SHA-256 |
 |---|---:|---|
@@ -64,14 +67,14 @@ All 15 frozen Spec 008 artifacts are cryptographically sealed in `research/seals
 | `proofs/n13_exact/n13_certificate.json.gz` | `31,101,366` | `f7f7a74890610092decab54ec89403ddc510c06bc26097456fb13985245e658c` |
 | `proofs/n13_exact/n13_certificate.json` (raw) | `101,933,643` | `e508dd55eea769ce62afa363fe8a58d4c278de09395e7104962d07e7c1c970ce` |
 | `gpu_certified/phase1/verify_exact_cert.py` | `79,205` | `925176669d42595db08c64f5f5ed61ffafd62f183aa17b5530e70e507520c78a` |
-| `gpu_certified/phase1/cert_engine.cpp` | `167,343` | `8061b01fde43b0a6254dbda1b9f9d03016fab08ce49ecfaede3a25b1a726a389` |
+| `paper_n10_12_13/verify_exact_cert_streaming.cpp` | `167,365` | `9fd64164f8f9207cc61ef2151d42a5291132b4e1f8fc506d27b8515b0805971c` |
 
-## Deterministic Manuscript Build
+## Standalone Deterministic Manuscript Build
 
-To regenerate SSOT macros/metadata and compile `main.pdf` deterministically:
+`generated/pub_macros.tex` is pre-compiled and included directly in this directory, so `main.pdf` compiles standalone with `tectonic` (requiring no custom build tool):
 
 ```bash
-pub --manifest paper_n10_12_13/pub.toml build
-cd paper_n10_12_13 && SOURCE_DATE_EPOCH=0 FORCE_SOURCE_DATE=1 tectonic --keep-logs --keep-intermediates main.tex
+cd paper_n10_12_13
+SOURCE_DATE_EPOCH=0 FORCE_SOURCE_DATE=1 tectonic --keep-logs --keep-intermediates main.tex
 rm -f main.aux main.blg main.out
 ```

@@ -55,8 +55,8 @@
     $\bullet$ \texttt{python3 -B -I -S}: zero third-party packages; exact \texttt{int}, \texttt{Fraction}, \texttt{math.isqrt} only; strict JSON parser ($0$ floats/bools/dups).
   };
   \node[verbox, below=0.45cm of syn.south east, anchor=north east] (vcpp) {
-    \textbf{Verifier B: Streaming C++20 (\texttt{cert\_engine.cpp verify})}\\[1.5pt]
-    $\bullet$ Checked \texttt{\_\_int128} + \texttt{BigRat}; $< 14\text{ MiB}$ peak RSS (\texttt{-O3}), $0$ UBSan errors, \texttt{tol = 0} parity, $175/175$ tampers rejected.
+    \textbf{Verifier B: Streaming C++20 (\texttt{verify\_exact\_cert\_streaming.cpp})}\\[1.5pt]
+    $\bullet$ Checked \texttt{\_\_int128} + \texttt{BigRat}; $< 10\text{ MiB}$ ($1$t) / $< 18\text{ MiB}$ ($18$t) RSS (\texttt{-O3}), $0$ UBSan, \texttt{tol = 0}, $69/69$ tampers rejected.
   };
 
   % Bottom Row: Certified Theorems

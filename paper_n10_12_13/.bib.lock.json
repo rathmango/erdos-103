@@ -67,7 +67,7 @@
       "waiver": {
         "signed_by": "Mingyu Jeong",
         "approved_date": "2026-12-10",
-        "reason": "Bit-frozen companion n=11 manuscript in the same repository (paper_n11/, prepared for Discrete & Computational Geometry; external DOI pending Human Gate 2 release); all mathematical arguments in erdos103-n10-12-13 are 100% self-contained."
+        "reason": "Companion manuscript prepared for journal submission; no public DOI assigned yet."
       }
     }
   }

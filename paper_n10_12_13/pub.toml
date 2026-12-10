@@ -17,9 +17,9 @@ allowlist = [
   "LICENSE",
   ".pub.lock.toml",
   "paper_n10_12_13/pub.toml",
-  "paper_n10_12_13/CHARTER.md",
   "paper_n10_12_13/README.md",
   "paper_n10_12_13/reproduce_verify.py",
+  "paper_n10_12_13/verify_exact_cert_streaming.cpp",
   "paper_n10_12_13/main.tex",
   "paper_n10_12_13/main.pdf",
   "paper_n10_12_13/main.log",
@@ -40,14 +40,11 @@ allowlist = [
   "proofs/n13_exact/n13_certificate.json.gz",
   "proofs/n13_exact/n13_verification_receipt.json",
   "gpu_certified/phase1/verify_exact_cert.py",
-  "gpu_certified/phase1/cert_engine.cpp",
-  "gpu_certified/phase1/build_exact_certs.py",
   "gpu_certified/cpp/exact_bigint.hpp",
   "gpu_certified/cpp/exact_kernel.hpp",
   "gpu_certified/cpp/highs_solver.hpp",
   "gpu_certified/cpp/json_arena.hpp",
   "gpu_certified/phase0/g1_int128_common.hpp",
-  "gpu_certified/results/gate0_n12_n10_n13_feasibility.json",
 ]
 
 [generic_latex]
@@ -854,11 +851,41 @@ key = "constants.verification.cpp_verifier_bytes"
 direction = "exact"
 macro = "PubConstCppVerifierBytes"
 
+[constants.total_sealed_files]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_sealed_files"
+direction = "exact"
+macro = "PubConstTotalSealedFiles"
+
+[constants.tamper_per_size]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.tamper_attacking_per_size"
+direction = "exact"
+macro = "PubConstTamperPerSize"
+
 [constants.tamper_total]
 seal = "009-spec008-n10-12-13-paper-constants"
 key = "constants.verification.tamper_attacking_total"
 direction = "exact"
 macro = "PubConstTamperTotal"
+
+[constants.tamper_attacking_runs]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.tamper_attacking_runs"
+direction = "exact"
+macro = "PubConstTamperAttackingRuns"
+
+[constants.tamper_controls_total]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.tamper_controls_total"
+direction = "exact"
+macro = "PubConstTamperControlsTotal"
+
+[constants.tamper_control_runs]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.tamper_control_runs"
+direction = "exact"
+macro = "PubConstTamperControlRuns"
 
 [constants.tamper_runs]
 seal = "009-spec008-n10-12-13-paper-constants"
@@ -866,105 +893,165 @@ key = "constants.verification.tamper_total_runs"
 direction = "exact"
 macro = "PubConstTamperRuns"
 
-[constants.huang_placements_total]
+[constants.nonexcl_placements_total]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.huang_non_exclusion_total"
+key = "constants.verification.nonexcl_placements_total"
 direction = "exact"
-macro = "PubConstHuangPlacementsTotal"
+macro = "PubConstNonexclPlacementsTotal"
+
+[constants.nonexcl_margin_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.nonexcl_min_rf_grid_margin_n10"
+direction = "exact"
+macro = "PubConstNonexclMarginTen"
+
+[constants.nonexcl_margin_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.nonexcl_min_rf_grid_margin_n12"
+direction = "exact"
+macro = "PubConstNonexclMarginTwelve"
+
+[constants.nonexcl_margin_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.nonexcl_min_rf_grid_margin_n13"
+direction = "exact"
+macro = "PubConstNonexclMarginThirteen"
 
 [constants.py_sec_twelve]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_py_n12_sec"
+key = "constants.verification.replay_py_n12_sec"
 direction = "exact"
 macro = "PubConstPySecTwelve"
 
 [constants.py_sec_ten]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_py_n10_sec"
+key = "constants.verification.replay_py_n10_sec"
 direction = "exact"
 macro = "PubConstPySecTen"
 
 [constants.py_sec_thirteen]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_py_n13_sec"
+key = "constants.verification.replay_py_n13_sec"
 direction = "exact"
 macro = "PubConstPySecThirteen"
 
 [constants.cpp_one_sec_twelve]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_1t_n12_sec"
+key = "constants.verification.replay_cpp_o3_1t_n12_sec"
 direction = "exact"
 macro = "PubConstCppOneSecTwelve"
 
 [constants.cpp_eighteen_sec_twelve]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_18t_n12_sec"
+key = "constants.verification.replay_cpp_o3_18t_n12_sec"
 direction = "exact"
 macro = "PubConstCppEighteenSecTwelve"
 
 [constants.cpp_one_sec_ten]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_1t_n10_sec"
+key = "constants.verification.replay_cpp_o3_1t_n10_sec"
 direction = "exact"
 macro = "PubConstCppOneSecTen"
 
 [constants.cpp_eighteen_sec_ten]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_18t_n10_sec"
+key = "constants.verification.replay_cpp_o3_18t_n10_sec"
 direction = "exact"
 macro = "PubConstCppEighteenSecTen"
 
 [constants.cpp_one_sec_thirteen]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_1t_n13_sec"
+key = "constants.verification.replay_cpp_o3_1t_n13_sec"
 direction = "exact"
 macro = "PubConstCppOneSecThirteen"
 
 [constants.cpp_eighteen_sec_thirteen]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_18t_n13_sec"
+key = "constants.verification.replay_cpp_o3_18t_n13_sec"
 direction = "exact"
 macro = "PubConstCppEighteenSecThirteen"
 
+[constants.cpp_ubsan_one_sec_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_ubsan_1t_n12_sec"
+direction = "exact"
+macro = "PubConstCppUbsanOneSecTwelve"
+
+[constants.cpp_ubsan_eighteen_sec_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_ubsan_18t_n12_sec"
+direction = "exact"
+macro = "PubConstCppUbsanEighteenSecTwelve"
+
+[constants.cpp_ubsan_one_sec_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_ubsan_1t_n10_sec"
+direction = "exact"
+macro = "PubConstCppUbsanOneSecTen"
+
+[constants.cpp_ubsan_eighteen_sec_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_ubsan_18t_n10_sec"
+direction = "exact"
+macro = "PubConstCppUbsanEighteenSecTen"
+
+[constants.cpp_ubsan_one_sec_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_ubsan_1t_n13_sec"
+direction = "exact"
+macro = "PubConstCppUbsanOneSecThirteen"
+
+[constants.cpp_ubsan_eighteen_sec_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_ubsan_18t_n13_sec"
+direction = "exact"
+macro = "PubConstCppUbsanEighteenSecThirteen"
+
 [constants.cpp_one_rss_twelve]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_1t_n12_rss_mib"
+key = "constants.verification.replay_cpp_o3_1t_n12_rss_mib"
 direction = "exact"
 macro = "PubConstCppOneRssTwelve"
 
 [constants.cpp_eighteen_rss_twelve]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_18t_n12_rss_mib"
+key = "constants.verification.replay_cpp_o3_18t_n12_rss_mib"
 direction = "exact"
 macro = "PubConstCppEighteenRssTwelve"
 
 [constants.cpp_one_rss_ten]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_1t_n10_rss_mib"
+key = "constants.verification.replay_cpp_o3_1t_n10_rss_mib"
 direction = "exact"
 macro = "PubConstCppOneRssTen"
 
 [constants.cpp_eighteen_rss_ten]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_18t_n10_rss_mib"
+key = "constants.verification.replay_cpp_o3_18t_n10_rss_mib"
 direction = "exact"
 macro = "PubConstCppEighteenRssTen"
 
 [constants.cpp_one_rss_thirteen]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_1t_n13_rss_mib"
+key = "constants.verification.replay_cpp_o3_1t_n13_rss_mib"
 direction = "exact"
 macro = "PubConstCppOneRssThirteen"
 
 [constants.cpp_eighteen_rss_thirteen]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_o3_18t_n13_rss_mib"
+key = "constants.verification.replay_cpp_o3_18t_n13_rss_mib"
 direction = "exact"
 macro = "PubConstCppEighteenRssThirteen"
 
+[constants.cpp_max_rss]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.replay_cpp_o3_max_rss_mib"
+direction = "exact"
+macro = "PubConstCppMaxRss"
+
 [constants.cpp_ubsan_max_rss]
 seal = "009-spec008-n10-12-13-paper-constants"
-key = "constants.verification.audit022_cpp_ubsan_max_rss_mib"
+key = "constants.verification.replay_cpp_ubsan_max_rss_mib"
 direction = "exact"
 macro = "PubConstCppUbsanMaxRss"
 
