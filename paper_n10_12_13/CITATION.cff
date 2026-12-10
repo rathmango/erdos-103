@@ -5,6 +5,14 @@ version: "1.0.0"
 date-released: "2026-12-10"
 license: "Apache-2.0"
 repository-code: "https://github.com/rathmango/erdos-103"
+doi: "10.5281/zenodo.25035738"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25035737"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.25035738"
+    description: "Version DOI (this release)"
 authors:
   - family-names: "Jeong"
     given-names: "Mingyu"

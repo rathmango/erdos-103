@@ -2,6 +2,14 @@
 
 This directory contains the self-contained manuscript (`main.tex`, `main.pdf`), programmatic vector TikZ figures (`figures/*.tex`), primary-source locked bibliography (`references.bib`, `.bib.lock.json`), SSOT publication manifest and pre-compiled constant macros (`pub.toml`, `generated/pub_macros.tex`), zero-HiGHS standalone streaming C++20 Layer-1 verifier (`verify_exact_cert_streaming.cpp`), and portable zero-dependency verification harness (`reproduce_verify.py`) determining the exact minimum diameters $D(n)$ and Euclidean congruence uniqueness $h(n) = 1$ for $n \in \{10, 12, 13\}$ (fixed-$n$ cases related to Erdős Problems #99 and #103, both of which remain open asymptotically).
 
+## Permanent Archival Release (Zenodo v1.0.0 & GitHub)
+
+- **Zenodo Version DOI (v1.0.0):** `10.5281/zenodo.25035738` (https://doi.org/10.5281/zenodo.25035738)
+- **Zenodo Concept DOI (all versions):** `10.5281/zenodo.25035737` (https://doi.org/10.5281/zenodo.25035737)
+- **Zenodo Public Record:** https://zenodo.org/records/25035738
+- **Direct Manuscript PDF:** https://zenodo.org/records/25035738/files/main.pdf?download=1
+- **GitHub Release Tag:** `n10-12-13-v1.0.0` (https://github.com/rathmango/erdos-103/releases/tag/n10-12-13-v1.0.0)
+
 ## Main Certified Theorems
 
 Let $D(n)$ denote the minimum Euclidean diameter of $n$ points in $\mathbb{R}^2$ at pairwise distances $\ge 1$, and let $h(n) := |\Omega(D(n)) / E(2)|$ count noncongruent minimizers modulo the full planar isometry group $E(2)$ (including reflections):

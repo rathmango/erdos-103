@@ -7,6 +7,7 @@
     }
   ],
   "description": "Let D(n) be the minimum Euclidean diameter of n planar points at pairwise distances >= 1, and let h(n) count noncongruent minimizers modulo the full planar isometry group E(2) (including reflections). We establish self-contained computer-assisted proofs determining D(n) and proving congruence uniqueness h(n) = 1 for n in {10, 12, 13}: (a) D(10) = sqrt(z_10*) in [2.777310779181, 2.777310779182], where z_10* is the unique root in (7.71, 7.72) of a monic irreducible degree-22 P_10(z) in Z[z]; (b) D(12) = sqrt(5 + 2*sqrt(3)) in [2.909312911176, 2.909312911177] from P_12(z) = z^2 - 10z + 13 over Q(sqrt(3)); and (c) D(13) = sqrt(z_13*) in [3.151195929924, 3.151195929925], where z_13* is the unique root in (9.93, 9.94) of a monic irreducible degree-18 P_13(z) in Z[z]. The unique minimizers S_10*, S_12*, S_13* have E(2)-symmetries C_1 (chiral, splitting into two enantiomorphs modulo SE(2) and non-isometric to the companion n = 11 ten-point core), D_3, and Z_2, and contain 2, 7, and 2 unit equilateral triangles. With cited prior results for n <= 9 and the companion n = 11 continuum classification, D(n) and h(n) are now known for all 2 <= n <= 13; Erd\u0151s Problems #99 and #103 remain open asymptotically. Full-orbit V_4 grid enumeration (4x8 and 4x9), scale-free anchor active-cone pruning, integer Farkas certificates, rational Krawczyk contraction, Kronecker rational univariate representations, and quadratic frame propagation yield finite branch-and-bound certificates verified by a zero-dependency Python verifier and a streaming C++20 verifier with zero floating-point proof decisions.",
+  "doi": "10.5281/zenodo.25035738",
   "keywords": [
     "minimum diameter",
     "planar point sets",
@@ -21,6 +22,11 @@
   "publication_date": "2026-12-10",
   "publication_type": "preprint",
   "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25035737",
+      "relation": "isVersionOf",
+      "scheme": "doi"
+    },
     {
       "identifier": "https://github.com/rathmango/erdos-103",
       "relation": "isSupplementTo",
