@@ -1,7 +1,7 @@
 Title: Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness
 Authors: Mingyu Jeong
 Categories: math.MG math.CO
-Comments: 28 pages; 4 figures, 6 tables; dual zero-float Python stdlib and streaming C++20 verifiers included
+Comments: 29 pages; 4 figures, 6 tables; dual zero-float Python stdlib and zero-HiGHS streaming C++20 verifiers included
 Date: 2026-12-10
 Version: 1.0.0
 

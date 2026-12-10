@@ -9,15 +9,18 @@ inside `tempfile.TemporaryDirectory()`, leaving the repository working tree unto
 
 Capabilities:
   1. Cryptographic Seal Check (always active unless `--print-regen-instructions`):
-     Verifies exact byte sizes and SHA-256 digests of all 13 sealed verification files
+     Verifies exact byte sizes and SHA-256 digests of all 12 sealed verification files
      plus the decompressed raw JSON byte sizes and SHA-256 digests of all 3 certificates
      against `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`.
   2. Dual Layer-1 Verification (`--verify`, active by default):
      Executes Verifier A (`python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py`)
-     and Verifier B (`paper_n10_12_13/verify_exact_cert_streaming.cpp`, `-O3` and optional
-     `--ubsan` `-fsanitize=undefined -fno-sanitize-recover=undefined`), measuring standalone
-     child peak RSS via `os.wait4` and asserting `tol = 0` equality across all 15 proof-count
-     fields per certificate against `proofs/n{12,10,13}_exact/n*_verification_receipt.json`.
+     and Verifier B (`paper_n10_12_13/verify_exact_cert_streaming.cpp`, compiled with zero
+     HiGHS or external solver dependencies via `-O3 -lz` and optional `--ubsan`
+     `-fsanitize=undefined -fno-sanitize-recover=undefined`), measuring standalone child
+     peak RSS via `os.wait4` and asserting `tol = 0` equality across all structured
+     mathematical invariant fields (including all 15 proof-count fields per certificate,
+     treating top-level `"theorem"` prose and `"elapsed_ms"` timing explicitly as non-proof
+     metadata) against `proofs/n{12,10,13}_exact/n*_verification_receipt.json`.
   3. Complete V_4 Non-Exclusion Check (`--non-exclusion`, zero external files):
      Reconstructs the certified frame enclosures of S_10*, S_12*, S_13* directly from the
      shipped certificates and traces all 4M V_4-reflected diameter-frame placements
@@ -39,6 +42,10 @@ Usage examples (from repository root):
 
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -54,7 +61,6 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
-import sys
 import tempfile
 import time
 from typing import Any
@@ -64,10 +70,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 SEAL_REL = Path("research/seals/009-spec008-n10-12-13-paper-constants.seal.json")
 VERIFY_PY_REL = Path("gpu_certified/phase1/verify_exact_cert.py")
 STREAMING_CPP_REL = Path("paper_n10_12_13/verify_exact_cert_streaming.cpp")
-CPP_INCLUDE_REL = Path("gpu_certified/cpp")
 
 VALID_SIZES = (12, 10, 13)
-EXPECTED_SEAL_ENTRY_COUNT = 13
+EXPECTED_SEAL_ENTRY_COUNT = 12
+NON_PROOF_RECEIPT_METADATA_KEYS = frozenset({"elapsed_ms", "theorem"})
 HUANG_ZENODO_V1_DOI = "10.5281/zenodo.24812565"
 HUANG_PPL083_SHA256 = "d4a1cf9ad9c1ffdcd9c5a215802b2261908f8799994d76d7afb9e03bc780eb8f"
 
@@ -104,6 +110,7 @@ def dec_str(val: float, places: int = 2) -> str:
 
 
 def load_verify_exact_cert_module(repo_root: Path) -> Any:
+    sys.dont_write_bytecode = True
     mod_path = repo_root / VERIFY_PY_REL
     spec = importlib.util.spec_from_file_location("verify_exact_cert", str(mod_path))
     require(spec is not None and spec.loader is not None, f"Unable to load {VERIFY_PY_REL}")
@@ -188,7 +195,8 @@ def compile_cpp_verifier(
     ubsan: bool = False,
 ) -> tuple[bool, str]:
     """
-    Compile `paper_n10_12_13/verify_exact_cert_streaming.cpp` inside `tmpdir`.
+    Compile zero-HiGHS standalone `paper_n10_12_13/verify_exact_cert_streaming.cpp` inside `tmpdir`
+    using only standard C++20 + `-lz` (plus optional OpenMP when available).
     Returns `(compiled_ok, diagnostic_message)`.
     """
     cxx_env = os.environ.get("CXX")
@@ -209,30 +217,6 @@ def compile_cpp_verifier(
         p = Path(sys_p)
         if p.is_dir() and p not in prefixes:
             prefixes.append(p)
-
-    highs_inc: Path | None = None
-    highs_lib: Path | None = None
-    for pref in prefixes:
-        for inc_cand, lib_cand in (
-            (pref / "opt/highs/include/highs", pref / "opt/highs/lib"),
-            (pref / "include/highs", pref / "lib"),
-            (pref / "include/highs", pref / "lib64"),
-            (pref / "include", pref / "lib"),
-        ):
-            if (inc_cand / "Highs.h").is_file():
-                highs_inc = inc_cand
-                if lib_cand.is_dir():
-                    highs_lib = lib_cand
-                break
-        if highs_inc is not None:
-            break
-
-    if highs_inc is None:
-        return (
-            False,
-            "HiGHS header `Highs.h` not found in system prefixes "
-            "(needed to compile `verify_exact_cert_streaming.cpp`; pass `--skip-cpp` or install `highs`)",
-        )
 
     omp_inc: Path | None = None
     omp_lib: Path | None = None
@@ -258,48 +242,43 @@ def compile_cpp_verifier(
         if ubsan
         else ["-O3", cpu_flag]
     )
-    cmd: list[str] = [
+    base_cmd: list[str] = [
         cxx,
         *opt_flags,
         "-std=c++20",
         "-Wall",
         "-Wextra",
-        "-Wno-unused-parameter",
     ]
+    omp_flags: list[str] = []
     if is_darwin and "clang" in Path(cxx).name:
         if omp_inc is not None and omp_lib is not None:
-            cmd.extend(
-                [
-                    "-Xpreprocessor",
-                    "-fopenmp",
-                    "-isystem",
-                    str(omp_inc),
-                    f"-L{omp_lib}",
-                    f"-Wl,-rpath,{omp_lib}",
-                    "-lomp",
-                ]
-            )
+            omp_flags = [
+                "-Xpreprocessor",
+                "-fopenmp",
+                "-isystem",
+                str(omp_inc),
+                f"-L{omp_lib}",
+                f"-Wl,-rpath,{omp_lib}",
+                "-lomp",
+            ]
     else:
-        cmd.append("-fopenmp")
+        omp_flags = ["-fopenmp"]
 
-    cmd.extend(["-isystem", str(highs_inc)])
-    cmd.extend(["-I", str(repo_root / CPP_INCLUDE_REL)])
-    cmd.append(str(repo_root / STREAMING_CPP_REL))
-    if highs_lib is not None:
-        cmd.extend([f"-L{highs_lib}", f"-Wl,-rpath,{highs_lib}"])
-    cmd.extend(["-lhighs", "-lz", "-o", str(out_bin)])
+    src_and_libs = [str(repo_root / STREAMING_CPP_REL), "-lz", "-o", str(out_bin)]
+    cmd = [*base_cmd, *omp_flags, *src_and_libs]
 
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
-        cmd_fallback = [c for c in cmd if c not in (cpu_flag, "-fopenmp")]
-        proc2 = subprocess.run(cmd_fallback, capture_output=True, text=True)
+        # Clean single-thread fallback without OpenMP or native arch tuning
+        base_no_cpu = [c for c in base_cmd if c != cpu_flag]
+        proc2 = subprocess.run([*base_no_cpu, *src_and_libs], capture_output=True, text=True)
         if proc2.returncode != 0:
-            err_snip = (proc.stderr or proc.stdout or "").strip().splitlines()[-1:]
-            detail = err_snip[0] if err_snip else f"exit code {proc.returncode}"
+            err_snip = (proc2.stderr or proc2.stdout or proc.stderr or "").strip().splitlines()[-1:]
+            detail = err_snip[0] if err_snip else f"exit code {proc2.returncode}"
             return False, f"C++ {'UBSan' if ubsan else '-O3'} compilation failed ({detail})"
 
     mode_str = "-O1 -fsanitize=undefined" if ubsan else "-O3"
-    return True, f"Compiled C++20 streaming verifier ({cxx} {mode_str}) inside isolated tempdir"
+    return True, f"Compiled zero-HiGHS C++20 streaming verifier ({cxx} {mode_str} -lz) inside isolated tempdir"
 
 
 def run_child_with_wait4(cmd: list[str], tmpdir: Path, tag: str) -> tuple[int, str, str, float, float]:
@@ -342,17 +321,23 @@ def run_child_with_wait4(cmd: list[str], tmpdir: Path, tag: str) -> tuple[int, s
 
 
 def compare_python_receipt_tol0(n: int, fresh: dict[str, Any], frozen: dict[str, Any]) -> None:
+    """
+    Compare all machine-verified mathematical invariant fields of a fresh Python verification
+    receipt against the sealed reference receipt at `tol = 0`. Top-level `"theorem"` (uncertified
+    human-readable prose label) and `"elapsed_ms"` (wall-clock runtime) are explicitly treated as
+    non-proof metadata (`NON_PROOF_RECEIPT_METADATA_KEYS`).
+    """
     require(fresh.get("status") == "PASS", f"n={n} Python verifier status != PASS: {fresh.get('status')}")
-    frozen_keys = set(frozen.keys()) - {"elapsed_ms"}
-    fresh_keys = set(fresh.keys()) - {"elapsed_ms"}
+    frozen_keys = set(frozen.keys()) - NON_PROOF_RECEIPT_METADATA_KEYS
+    fresh_keys = set(fresh.keys()) - NON_PROOF_RECEIPT_METADATA_KEYS
     require(
         fresh_keys == frozen_keys,
-        f"n={n} Python receipt key mismatch: expected {sorted(frozen_keys)}, got {sorted(fresh_keys)}",
+        f"n={n} Python structured invariant key mismatch: expected {sorted(frozen_keys)}, got {sorted(fresh_keys)}",
     )
     for k in sorted(frozen_keys):
         require(
             fresh[k] == frozen[k],
-            f"n={n} Python receipt field `{k}` mismatch at tol=0:\n  expected: {frozen[k]}\n  got:      {fresh[k]}",
+            f"n={n} Python structured invariant `{k}` mismatch at tol=0:\n  expected: {frozen[k]}\n  got:      {fresh[k]}",
         )
 
 

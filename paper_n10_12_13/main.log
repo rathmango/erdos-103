@@ -718,53 +718,53 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <10.95> on input line 80.
  [1
 
-] [2] (figures/fig_minimizers_triptych
+] [2] [3] (figures/fig_minimizers_triptych
 LaTeX Font Info:    Trying to load font information for T1+lmss on input line 1
 6.
  (t1lmss.fd
 File: t1lmss.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)) [3] [4]
+)) [4]
+[5]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <14.4> on input line 204.
-
-[5] [6] (figures/fig_grid_4x8_vs_4x9_fbbt
+(Font)              <14.4> on input line 208.
+ [6] (figures/fig_grid_4x8_vs_4x9_fbbt
 LaTeX Font Info:    Font shape `T1/lmtt/bx/n' in size <8> not available
 (Font)              Font shape `T1/lmtt/b/n' tried instead on input line 118.
-) [7] [8] [9] [10] [11]
+) [7] [8] [9] [10] [11] [12]
 (figures/fig_locks_verification_dag
 LaTeX Font Info:    Font shape `T1/lmss/m/it' in size <8> not available
 (Font)              Font shape `T1/lmss/m/sl' tried instead on input line 49.
-) [12] [13] [14] [15] [16] [17] [18]
-(figures/fig_n10_chirality_and_b10_contrast) [19] [20] [21] [22] [23]
-Underfull \hbox (badness 1077) in paragraph at lines 750--750
+) [13] [14] [15] [16] [17] [18]
+(figures/fig_n10_chirality_and_b10_contrast) [19] [20] [21] [22] [23] [24]
+Underfull \hbox (badness 1077) in paragraph at lines 757--757
 []\T1/lmr/m/n/10.95 Table 4: []Exact $\U/msb/m/n/10.95 Q\OT1/lmr/m/n/10.95 ([])
 $ \T1/lmr/m/n/10.95 un-nor-mal-ized co-or-di-nates $\OT1/lmr/m/n/10.95 (\OML/lm
 m/m/it/10.95 x[]; y[]\OT1/lmr/m/n/10.95 )$\T1/lmr/m/n/10.95 , Frame-$\OT1/lmr/m
 /n/10.95 0$ \T1/lmr/m/n/10.95 nor-mal-ized co-or-di-nates
  []
 
-[24] [25] [26]
-Underfull \hbox (badness 1077) in paragraph at lines 907--908
+[25] [26] [27]
+Underfull \hbox (badness 1077) in paragraph at lines 920--921
 \T1/lmtt/m/n/10.95 proofs / n10 _ exact/$\T1/lmr/m/n/10.95 , $\T1/lmtt/m/n/10.9
 5 proofs / n12 _ exact/$\T1/lmr/m/n/10.95 , and $\T1/lmtt/m/n/10.95 proofs / n1
 3 _ exact/$\T1/lmr/m/n/10.95 , the dual Layer-1 ver-i-
  []
 
 
-Underfull \hbox (badness 2027) in paragraph at lines 907--908
+Underfull \hbox (badness 2027) in paragraph at lines 920--921
 \T1/lmr/m/n/10.95 fiers ($\T1/lmtt/m/n/10.95 gpu _ certified / phase1 / verify 
 _ exact _ cert . py$ \T1/lmr/m/n/10.95 and $\T1/lmtt/m/n/10.95 paper _ n10 _ 12
  _ 13 / verify _ exact _
  []
 
 
-Underfull \hbox (badness 3942) in paragraph at lines 907--908
+Underfull \hbox (badness 3942) in paragraph at lines 920--921
 \T1/lmtt/m/n/10.95 009 -[] spec008 -[] n10 -[] 12 -[] 13 -[] paper -[] constant
 s . seal . json$\T1/lmr/m/n/10.95 , and the portable har-ness $\T1/lmtt/m/n/10.
 95 paper _
  []
 
-(main.bbl [27]
+(main.bbl [28]
 Underfull \hbox (badness 1117) in paragraph at lines 52--58
 []\T1/lmr/m/n/10.95 Mingyu Jeong.  Project 103: Sharp on-set ($\OML/lmm/m/it/10
 .95 n \OMS/lmsy/m/n/10.95 ^^T \OT1/lmr/m/n/10.95 7$ \T1/lmr/m/n/10.95 vs $\OML/
@@ -772,8 +772,8 @@ lmm/m/it/10.95 n \OT1/lmr/m/n/10.95 = 8$\T1/lmr/m/n/10.95 ), pla-nar lat-tice o
 b-
  []
 
-) [28] (main.aux)
+) [29] (main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 6300CBEC258414DE54C7A49B99152131;9558.
  )
-Output written on main.xdv (28 pages, 463552 bytes).
+Output written on main.xdv (29 pages, 470500 bytes).

@@ -1,31 +1,31 @@
 # Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness
 
-This directory contains the self-contained manuscript (`main.tex`, `main.pdf`), programmatic vector TikZ figures (`figures/*.tex`), primary-source locked bibliography (`references.bib`, `.bib.lock.json`), SSOT publication manifest and pre-compiled constant macros (`pub.toml`, `generated/pub_macros.tex`), streaming C++20 Layer-1 verifier (`verify_exact_cert_streaming.cpp`), and portable zero-dependency verification harness (`reproduce_verify.py`) determining the exact minimum diameters $D(n)$ and Euclidean congruence uniqueness $h(n) = 1$ for $n \in \{10, 12, 13\}$ (fixed-$n$ cases related to Erdős Problems #99 and #103, both of which remain open asymptotically).
+This directory contains the self-contained manuscript (`main.tex`, `main.pdf`), programmatic vector TikZ figures (`figures/*.tex`), primary-source locked bibliography (`references.bib`, `.bib.lock.json`), SSOT publication manifest and pre-compiled constant macros (`pub.toml`, `generated/pub_macros.tex`), zero-HiGHS standalone streaming C++20 Layer-1 verifier (`verify_exact_cert_streaming.cpp`), and portable zero-dependency verification harness (`reproduce_verify.py`) determining the exact minimum diameters $D(n)$ and Euclidean congruence uniqueness $h(n) = 1$ for $n \in \{10, 12, 13\}$ (fixed-$n$ cases related to Erdős Problems #99 and #103, both of which remain open asymptotically).
 
 ## Main Certified Theorems
 
 Let $D(n)$ denote the minimum Euclidean diameter of $n$ points in $\mathbb{R}^2$ at pairwise distances $\ge 1$, and let $h(n) := |\Omega(D(n)) / E(2)|$ count noncongruent minimizers modulo the full planar isometry group $E(2)$ (including reflections):
 
-1. **Theorem 1.1(a) ($n = 10$, degree $22$, chiral $C_1$):**
-   - $D(10) = \sqrt{z_{10}^*} \in [2.777310779181221175204608873968, 2.777310779181221175204608873969]$, where $z_{10}^* \in (7.71, 7.72)$ is the unique real root in that interval of the monic irreducible degree-$22$ polynomial $P_{10}(z) \in \mathbb{Z}[z]$, and $h(10) = 1$.
-   - The unique minimizer $S_{10}^*$ has trivial symmetry $\operatorname{Sym}_{E(2)}(S_{10}^*) \cong C_1$ (chiral: $h_{SE(2)}(10) = 2$, splitting into two mirror-image enantiomorphs), is non-isometric ($S_{10}^* \not\cong B_{10}^*$) to the universal rigid $10$-point core $B_{10}^*$ of the companion $n = 11$ problem, and contains $\#K_3(S_{10}^*) = 2$ unit equilateral triangles ($328{,}224$ terminal leaves across $61{,}726$ canonical $4 \times 8$ Grid B roots).
+1. **Theorem 1.1(a), Theorem 1.2(a), & Corollary 1.3 ($n = 10$, degree $22$, chiral $C_1$):**
+   - **Theorem 1.1(a):** $D(10) = \sqrt{z_{10}^*} \in [2.777310779181221175204608873968, 2.777310779181221175204608873969]$, where $z_{10}^* \in (7.71, 7.72)$ is the unique real root in that interval of the monic irreducible degree-$22$ polynomial $P_{10}(z) \in \mathbb{Z}[z]$, and $h(10) = 1$ ($328{,}224$ terminal leaves across $61{,}726$ canonical $4 \times 8$ Grid B roots).
+   - **Theorem 1.2(a) & Corollary 1.3:** The unique minimizer $S_{10}^*$ has trivial symmetry $\operatorname{Sym}_{E(2)}(S_{10}^*) \cong C_1$ (chiral: $h_{SE(2)}(10) = 2$, splitting into two mirror-image enantiomorphs) and contains $\#K_3(S_{10}^*) = 2$ unit equilateral triangles. **Remark 1.4** contrasts $S_{10}^*$ against the non-isometric ten-point rigid core $B_{10}^*$ of the companion $n = 11$ classification ($S_{10}^* \not\cong B_{10}^*$).
 
-2. **Theorem 1.1(b) ($n = 12$, degree $2$, dihedral $D_3$):**
-   - $D(12) = \sqrt{5 + 2\sqrt{3}} \in [2.909312911176409464609799132020, 2.909312911176409464609799132021]$ ($P_{12}(z) = z^2 - 10z + 13$), with exact coordinates in $\mathbb{Q}(\sqrt{3})^2$, and $h(12) = 1$.
-   - The unique minimizer $S_{12}^*$ has symmetry group $\operatorname{Sym}_{E(2)}(S_{12}^*) \cong D_3$ (order $6$, transitive on all $6$ diameter edges) and contains $\#K_3(S_{12}^*) = 7$ unit equilateral triangles ($89{,}824$ terminal leaves across $75{,}114$ canonical $4 \times 8$ Grid B roots).
+2. **Theorem 1.1(b), Theorem 1.2(b), & Corollary 1.3 ($n = 12$, degree $2$, dihedral $D_3$):**
+   - **Theorem 1.1(b):** $D(12) = \sqrt{5 + 2\sqrt{3}} \in [2.909312911176409464609799132020, 2.909312911176409464609799132021]$ ($P_{12}(z) = z^2 - 10z + 13$), with exact coordinates in $\mathbb{Q}(\sqrt{3})^2$, and $h(12) = 1$ ($89{,}824$ terminal leaves across $75{,}114$ canonical $4 \times 8$ Grid B roots).
+   - **Theorem 1.2(b) & Corollary 1.3:** The unique minimizer $S_{12}^*$ has symmetry group $\operatorname{Sym}_{E(2)}(S_{12}^*) \cong D_3$ (order $6$, transitive on all $6$ diameter edges) and contains $\#K_3(S_{12}^*) = 7$ unit equilateral triangles.
 
-3. **Theorem 1.1(c) ($n = 13$, degree $18$, reflection $\mathbb{Z}_2$):**
-   - $D(13) = \sqrt{z_{13}^*} \in [3.151195929924547059988555239524, 3.151195929924547059988555239525]$, where $z_{13}^* \in (9.93, 9.94)$ is the unique real root in that interval of the monic irreducible degree-$18$ polynomial $P_{13}(z) \in \mathbb{Z}[z]$, and $h(13) = 1$.
-   - The unique minimizer $S_{13}^*$ has symmetry group $\operatorname{Sym}_{E(2)}(S_{13}^*) \cong \mathbb{Z}_2$ (order $2$) and contains $\#K_3(S_{13}^*) = 2$ unit equilateral triangles ($1{,}357{,}092$ terminal leaves across $132{,}528$ post-2-sweep FBBT canonical $4 \times 9$ non-dyadic grid roots).
+3. **Theorem 1.1(c), Theorem 1.2(c), & Corollary 1.3 ($n = 13$, degree $18$, reflection $\mathbb{Z}_2$):**
+   - **Theorem 1.1(c):** $D(13) = \sqrt{z_{13}^*} \in [3.151195929924547059988555239524, 3.151195929924547059988555239525]$, where $z_{13}^* \in (9.93, 9.94)$ is the unique real root in that interval of the monic irreducible degree-$18$ polynomial $P_{13}(z) \in \mathbb{Z}[z]$, and $h(13) = 1$ ($1{,}357{,}092$ terminal leaves across $132{,}528$ post-2-sweep FBBT canonical $4 \times 9$ non-dyadic grid roots).
+   - **Theorem 1.2(c) & Corollary 1.3:** The unique minimizer $S_{13}^*$ has symmetry group $\operatorname{Sym}_{E(2)}(S_{13}^*) \cong \mathbb{Z}_2$ (order $2$) and contains $\#K_3(S_{13}^*) = 2$ unit equilateral triangles.
 
-*Scope boundary:* Together with cited prior results for $2 \le n \le 9$ and the companion $n = 11$ continuum classification, $D(n)$ and $h(n)$ are now completely determined for all $2 \le n \le 13$. Both $n \ge 14$ and the asymptotic formulations of Erdős Problem #99 and Erdős Problem #103 remain open.
+*Scope boundary:* Nothing in the proofs of Theorems 1.1–1.2 or Corollary 1.3 depends logically on the companion $n = 11$ manuscript. Together with cited prior results for $2 \le n \le 9$ and the companion $n = 11$ continuum classification, $D(n)$ and $h(n)$ are now completely determined for all $2 \le n \le 13$. Both $n \ge 14$ and the asymptotic formulations of Erdős Problem #99 and Erdős Problem #103 remain open.
 
 ## Quick Clean-Room Verification (`reproduce_verify.py`)
 
-`reproduce_verify.py` requires **only the Python 3 standard library** (zero third-party Python packages) and zero external data downloads. It verifies all 13 sealed verification file SHA-256 digests and all 3 decompressed raw certificate JSON digests against `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`, compiles `verify_exact_cert_streaming.cpp` inside an isolated temporary directory when a C++20 + HiGHS/OpenMP toolchain is present, verifies `tol = 0` parity across all 15 proof-count fields per certificate, and optionally runs the self-contained 68-placement $V_4$ non-exclusion check and 8-class adversarial tamper suite without modifying any repository file:
+`reproduce_verify.py` requires **only the Python 3 standard library** (zero third-party Python packages), disables Python bytecode emission (`sys.dont_write_bytecode = True`), and requires zero external data downloads. It verifies all 12 sealed verification file SHA-256 digests and all 3 decompressed raw certificate JSON digests against `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`, compiles `verify_exact_cert_streaming.cpp` inside an isolated temporary directory using only a C++20 compiler and `zlib` (`-lz`, zero HiGHS or external solver headers, with optional OpenMP), verifies `tol = 0` parity across all structured mathematical invariant fields (including all 15 proof-count fields per certificate, while treating top-level `"theorem"` prose strings and `"elapsed_ms"` timings explicitly as uncertified non-proof metadata), and optionally runs the self-contained 68-placement $V_4$ non-exclusion check and 8-class adversarial tamper suite without modifying any repository file:
 
 ```bash
-# Fast dual verification of n = 12 and n = 10 (Python -B -I -S + C++20 -O3, ~75 s):
+# Fast dual verification of n = 12 and n = 10 (Python -B -I -S + zero-HiGHS C++20 -O3, ~75 s):
 python3 paper_n10_12_13/reproduce_verify.py --fast
 
 # Fast streaming C++20 -O3 verification of n = 13 (~30-45 s on 18 threads, < 10 MiB 1t / < 18 MiB 18t RSS):
@@ -40,13 +40,24 @@ python3 paper_n10_12_13/reproduce_verify.py --sizes 13 --skip-python --non-exclu
 # Full 5-mode verification (-O3 1t/18t, UBSan 1t/18t, Python) + 68-placement non-exclusion + 360-run tamper suite:
 python3 paper_n10_12_13/reproduce_verify.py --ubsan --all-cpp-threads --non-exclusion --tamper-suite
 
-# Pure-Python stdlib-only replay (no C++ compiler or HiGHS needed):
+# Pure-Python stdlib-only replay (no C++ compiler needed):
 python3 paper_n10_12_13/reproduce_verify.py --skip-cpp
 ```
 
+*Memory footprint note:* The standalone zero-HiGHS streaming C++20 verifier (`verify_exact_cert_streaming.cpp`) peaks below `10 MiB` RSS on 1 thread and below `18 MiB` RSS at 18 threads even on `n = 13`. By contrast, the isolated pure-Python verifier (`verify_exact_cert.py`) parses the decompressed JSON DOM in memory (`~1.5 GiB` RSS on `n = 13`), and running the optional Python `--non-exclusion` step on `n = 13` peaks at `~4 GiB` RAM in the parent Python process (`< 0.4 GiB` on `n = 12, 10`).
+
 ## Direct Layer-1 Verifier Replay Commands
 
-To run the isolated zero-dependency Python Layer-1 verifier directly (`-B -I -S` disables bytecode writes, user site-packages, and `site` initialization):
+To compile and run the zero-HiGHS standalone C++20 streaming verifier directly (requires only a POSIX C++20 compiler and `zlib`):
+
+```bash
+c++ -O3 -std=c++20 paper_n10_12_13/verify_exact_cert_streaming.cpp -lz -o /tmp/verify_exact_cert
+/tmp/verify_exact_cert verify proofs/n12_exact/n12_certificate.json.gz
+/tmp/verify_exact_cert verify proofs/n10_exact/n10_certificate.json.gz
+/tmp/verify_exact_cert verify proofs/n13_exact/n13_certificate.json.gz
+```
+
+Or to run the isolated zero-dependency Python Layer-1 verifier directly (`-B -I -S` disables bytecode writes, user site-packages, and `site` initialization):
 
 ```bash
 python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n12_exact/n12_certificate.json.gz
@@ -54,9 +65,11 @@ python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n10_exact/n10_
 python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py proofs/n13_exact/n13_certificate.json.gz
 ```
 
+*(Note: In both certificates and JSON receipts, top-level `"theorem"` is an uncertified human-readable summary label and `"elapsed_ms"` is wall-clock runtime; all machine-verified mathematical invariants are the structured fields `n`, `k_free`, `grid_U`, `L_n`, `core_algebra.*`, `local_frames.*`, `global_proof.*`, `active_degrees`, `min_active_degree`, `z0_active_degree_zero_vertices`, `k3_unit_triangles`, `frame_radii_R_f`, and SHA-256 digests.)*
+
 ## Sealed Proof Artifact Provenance (SHA-256)
 
-All 13 verification files are cryptographically sealed in `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`:
+All 12 zero-HiGHS verification files are cryptographically sealed in `research/seals/009-spec008-n10-12-13-paper-constants.seal.json`:
 
 | Artifact | Size (bytes) | SHA-256 |
 |---|---:|---|
@@ -67,7 +80,7 @@ All 13 verification files are cryptographically sealed in `research/seals/009-sp
 | `proofs/n13_exact/n13_certificate.json.gz` | `31,101,366` | `f7f7a74890610092decab54ec89403ddc510c06bc26097456fb13985245e658c` |
 | `proofs/n13_exact/n13_certificate.json` (raw) | `101,933,643` | `e508dd55eea769ce62afa363fe8a58d4c278de09395e7104962d07e7c1c970ce` |
 | `gpu_certified/phase1/verify_exact_cert.py` | `79,205` | `925176669d42595db08c64f5f5ed61ffafd62f183aa17b5530e70e507520c78a` |
-| `paper_n10_12_13/verify_exact_cert_streaming.cpp` | `167,365` | `9fd64164f8f9207cc61ef2151d42a5291132b4e1f8fc506d27b8515b0805971c` |
+| `paper_n10_12_13/verify_exact_cert_streaming.cpp` | `128,151` | `35a4072802fdbcf2ba6b33231c84d9a7e52e2837dfea8f1e7b522df39ebd0351` |
 
 ## Standalone Deterministic Manuscript Build
 

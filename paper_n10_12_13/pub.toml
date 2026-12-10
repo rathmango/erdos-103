@@ -42,7 +42,6 @@ allowlist = [
   "gpu_certified/phase1/verify_exact_cert.py",
   "gpu_certified/cpp/exact_bigint.hpp",
   "gpu_certified/cpp/exact_kernel.hpp",
-  "gpu_certified/cpp/highs_solver.hpp",
   "gpu_certified/cpp/json_arena.hpp",
   "gpu_certified/phase0/g1_int128_common.hpp",
 ]
@@ -73,7 +72,7 @@ arxiv_metadata = "paper_n10_12_13/ARXIV_METADATA.txt"
 orcid_bib = "paper_n10_12_13/ORCID_WORKS_RECORD.bib"
 
 [qa.pdf]
-expected_pages = 28
+expected_pages = 29
 overfull_pt_threshold = 1.0
 underfull_badness_threshold = 10000
 min_page1_ink_density = 0.015
@@ -100,8 +99,8 @@ publication_date = "2026-12-10"
 license = "Apache-2.0"
 repository_url = "https://github.com/rathmango/erdos-103"
 category = "math.MG math.CO"
-expected_pages = 28
-arxiv_comments = "4 figures, 6 tables; dual zero-float Python stdlib and streaming C++20 verifiers included"
+expected_pages = 29
+arxiv_comments = "4 figures, 6 tables; dual zero-float Python stdlib and zero-HiGHS streaming C++20 verifiers included"
 keywords = [
   "minimum diameter",
   "planar point sets",
@@ -1079,13 +1078,12 @@ hypotheses = [
   "monic irreducible",
 ]
 
-[claims.symmetry_chirality_and_core_contrast]
+[claims.symmetry_and_chirality]
 scope = "internal"
-statement = "The unique minimizers S_10*, S_12*, S_13* have E(2)-symmetry groups C_1 (chiral, splitting into two enantiomorphs modulo SE(2) and non-isometric to the companion n = 11 ten-point core B_10*), D_3 (order 6), and Z_2 (order 2)."
+statement = "The unique minimizers S_10*, S_12*, S_13* have E(2)-symmetry groups C_1 (chiral, splitting into two enantiomorphs modulo SE(2)), D_3 (order 6), and Z_2 (order 2)."
 hypotheses = [
   "chiral",
   "two enantiomorphs",
-  "non-isometric",
 ]
 
 [claims.erdos99_unit_triangles_n10_12_13]
