@@ -1,0 +1,911 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\def\UrlBreaks{\do\/\do-\do\_\do\.}
+
+\definecolor{amber}{RGB}{217,155,22}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!65!black,
+  urlcolor=blue!65!black,
+  pdftitle={Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness},
+  pdfauthor={Mingyu Jeong}
+}
+
+\setlength{\emergencystretch}{1.5em}
+
+\input{generated/pub_macros}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\CandU}{\operatorname{Cand}_U}
+\newcommand{\CandD}{\operatorname{Cand}_D}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\reach}{\operatorname{reach}}
+
+\title{\textbf{Exact Minimum Diameters of Ten, Twelve,\\
+and Thirteen Unit-Separated Planar Points:\\
+Algebraic Realizations and Congruence Uniqueness}}
+
+\author{Mingyu Jeong\thanks{Independent Researcher, South Korea. ORCID: \href{https://orcid.org/0009-0004-7781-2004}{0009-0004-7781-2004}. Companion exact proof artifacts and verification code: \url{https://github.com/rathmango/erdos-103}.}}
+
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+% pub:claim-scope-start
+Let $D(n)$ be the minimum Euclidean diameter of $n$ planar points at pairwise distances $\ge 1$, and let $h(n)$ count noncongruent minimizers modulo the full planar isometry group $E(2)$ (including reflections). We establish self-contained computer-assisted proofs determining $D(n)$ and proving congruence uniqueness $h(n) = 1$ for $n \in \{10, 12, 13\}$:
+(a) $D(10) = \sqrt{z_{10}^*} \in [\PubConstDTenTwelveLo, \PubConstDTenTwelveHi]$, where $z_{10}^*$ is the unique real root in $(\PubConstZTenBracketLo, \PubConstZTenBracketHi)$ of a monic irreducible degree-$22$ polynomial $P_{10}(z) \in \Z[z]$;
+(b) $D(12) = \sqrt{5 + 2\sqrt{3}} \in [\PubConstDTwelveTwelveLo, \PubConstDTwelveTwelveHi]$, where $z_{12}^* = 5 + 2\sqrt{3}$ is the larger root of $P_{12}(z) = z^2 - 10z + 13$ with exact coordinates in $\Q(\sqrt{3})$; and
+(c) $D(13) = \sqrt{z_{13}^*} \in [\PubConstDThirteenTwelveLo, \PubConstDThirteenTwelveHi]$, where $z_{13}^*$ is the unique real root in $(\PubConstZThirteenBracketLo, \PubConstZThirteenBracketHi)$ of a monic irreducible degree-$18$ polynomial $P_{13}(z) \in \Z[z]$.
+The unique minimizers $S_{10}^*, S_{12}^*, S_{13}^*$ have $E(2)$-symmetry groups $C_1$ (chiral, splitting into two enantiomorphs modulo $SE(2)$ and non-isometric to the companion $n = 11$ ten-point core), $D_3$, and $\Z_2$, respectively, and contain $2$, $7$, and $2$ unit equilateral triangles. Together with cited prior results for $n \le 9$ and the companion $n = 11$ continuum classification, $D(n)$ and $h(n)$ are now determined for all $2 \le n \le 13$; both Erd\H{o}s Problem~\#99 and Erd\H{o}s Problem~\#103 remain open asymptotically. Full-orbit $V_4$ canonical grid enumeration ($4 \times 8$ and non-dyadic $4 \times 9$), scale-free anchor active-cone pruning, integer Farkas certificates, rational Krawczyk contraction, Kronecker rational univariate representations, and square-root-free quadratic frame propagation produce finite branch-and-bound certificates verified independently by a zero-dependency Python verifier and a streaming C++20 verifier with zero floating-point proof decisions.
+% pub:claim-scope-end
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 52C10, 52A40; Secondary 52C15, 65G30, 90C26, 68V15.\\
+\textbf{Keywords:} minimum diameter, planar point sets, Erd\H{o}s Problem~\#103, Erd\H{o}s Problem~\#99, computer-assisted proof, rational univariate representation, Krawczyk operator, Farkas certificates.
+
+% ============================================================================
+\section{Introduction and Main Results}\label{sec:intro}
+% ============================================================================
+
+For an integer $n \ge 2$, let $\mathcal{S}_n$ denote the family of $n$-element subsets $A \subset \R^2$ satisfying $\norm{x - y} \ge 1$ for all distinct $x, y \in A$. For $D > 0$, write
+\[
+  \Omega_n(D) := \{A \in \mathcal{S}_n : \diam(A) \le D\},
+  \qquad
+  D(n) := \inf_{A \in \mathcal{S}_n} \diam(A),
+\]
+where $\diam(A) = \max_{x,y \in A} \norm{x - y}$, and let $\Omega(D(n)) := \Omega_n(D(n))$ denote the family of globally optimal $n$-point configurations. By compactness of closed bounded subsets of $(\R^2)^n$ after pinning one point at the origin, $\Omega(D(n)) \neq \emptyset$ for every $n \ge 2$. Let $E(2)$ denote the full planar Euclidean isometry group (generated by translations, rotations, and reflections), let $SE(2) \triangleleft E(2)$ be its index-$2$ subgroup of orientation-preserving rigid motions, and define the congruence multiplicity
+\[
+  h(n) := |\Omega(D(n)) / E(2)| \in \N \cup \{\infty\}
+\]
+(alongside the proper-motion multiplicity $h_{SE(2)}(n) := |\Omega(D(n)) / SE(2)|$).
+
+Two long-standing open questions of Erd\H{o}s~\cite{Erdos1994}\footnote{Problem statements and curated status summaries are maintained at \url{https://www.erdosproblems.com/99} and \url{https://www.erdosproblems.com/103}.} ask how $\Omega(D(n))$ behaves as $n$ grows:
+\begin{itemize}
+  \item \textbf{Erd\H{o}s Problem~\#103:} Does $h(n) \to \infty$ as $n \to \infty$? Even whether $h(n) \ge 2$ holds for all sufficiently large $n$ remains open.
+  \item \textbf{Erd\H{o}s Problem~\#99:} For all sufficiently large $n$, must every $A \in \Omega(D(n))$ contain three points forming a unit equilateral triangle?
+\end{itemize}
+
+For any $A \in \Omega(D(n))$, an unordered pair $\{x, y\} \subset A$ is called a \emph{unit edge} if $\norm{x - y} = 1$, a \emph{diameter edge} if $\norm{x - y} = D(n)$, and \emph{active} if it is either a unit edge or a diameter edge. We write $m(A)$ for the number of diameter edges of $A$, $\deg_{\mathrm{act}}(x; A)$ for the number of active edges incident to $x \in A$, and
+\[
+  z_0(A) := \bigl|\{x \in A : \deg_{\mathrm{act}}(x; A) = 0\}\bigr|
+\]
+for the number of isolated vertices in the active graph (often called \emph{free rattlers} in disk-packing literature~\cite{LubachevskyGraham1997}).
+
+\subsection{Statement of Main Results}
+
+Our main results determine the exact algebraic values of $D(10)$, $D(12)$, and $D(13)$, establish strict $E(2)$-congruence uniqueness $h(10) = h(12) = h(13) = 1$, determine the exact planar symmetry groups and chirality of the unique minimizers, and count their unit equilateral triangles.
+
+% pub:claim-scope-start
+\begin{theorem}[Exact minimum diameters and congruence uniqueness for $n \in \{10, 12, 13\}$]\label{thm:main-diameters}
+For each $n \in \{10, 12, 13\}$, there exists an $E(2)$-unique optimal configuration $S_n^* \in \Omega(D(n))$ (so $h(10) = h(12) = h(13) = 1$), with minimum Euclidean diameter $D(n) = \sqrt{z_n^*}$ characterized algebraically as follows:
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{($n = 10$, degree $22$).} Let $P_{10} \in \Z[z]$ be the monic irreducible polynomial
+  \begin{equation}\label{eq:p10}
+  \begin{aligned}
+    P_{10}(z) &= z^{22} - 16 z^{21} + 83 z^{20} - 132 z^{19} + 240 z^{18} - 8{,}260 z^{17} + 72{,}477 z^{16} \\
+    &\quad - 328{,}324 z^{15} + 971{,}449 z^{14} - 2{,}184{,}966 z^{13} + 4{,}394{,}183 z^{12} - 8{,}779{,}564 z^{11} \\
+    &\quad + 16{,}603{,}299 z^{10} - 26{,}716{,}230 z^{9} + 34{,}351{,}525 z^{8} - 34{,}449{,}092 z^{7} \\
+    &\quad + 26{,}633{,}235 z^{6} - 15{,}671{,}358 z^{5} + 6{,}869{,}635 z^{4} - 2{,}160{,}096 z^{3} \\
+    &\quad + 456{,}488 z^{2} - 57{,}530 z + 3{,}241.
+  \end{aligned}
+  \end{equation}
+  Then $P_{10}$ has $6$ real roots in total and a unique real root $z_{10}^* \in (\PubConstZTenBracketLo, \PubConstZTenBracketHi)$, giving $D(10) = \sqrt{z_{10}^*}$ with $30$-digit enclosures
+  \[
+  \begin{aligned}
+    z_{10}^* &\in [\PubConstZTenThirtyLo,\, \PubConstZTenThirtyHi], \\
+    D(10) &\in [\PubConstDTenThirtyLo,\, \PubConstDTenThirtyHi].
+  \end{aligned}
+  \]
+  \item[\textup{(b)}] \textbf{($n = 12$, degree $2$).} Let $P_{12}(z) = z^2 - 10z + 13 \in \Z[z]$. Its larger real root is $z_{12}^* = 5 + 2\sqrt{3} \in (\PubConstZTwelveBracketLo, \PubConstZTwelveBracketHi)$, giving exact closed-form diameter
+  \begin{equation}\label{eq:d12}
+    D(12) = \sqrt{5 + 2\sqrt{3}},
+  \end{equation}
+  exact Cartesian realizations in $\Q(\sqrt{3})^2$, and $30$-digit enclosures
+  \[
+  \begin{aligned}
+    z_{12}^* &\in [\PubConstZTwelveThirtyLo,\, \PubConstZTwelveThirtyHi], \\
+    D(12) &\in [\PubConstDTwelveThirtyLo,\, \PubConstDTwelveThirtyHi].
+  \end{aligned}
+  \]
+  \item[\textup{(c)}] \textbf{($n = 13$, degree $18$).} Let $P_{13} \in \Z[z]$ be the monic irreducible polynomial
+  \begin{equation}\label{eq:p13}
+  \begin{aligned}
+    P_{13}(z) &= z^{18} - 22 z^{17} + 182 z^{16} - 882 z^{15} + 2{,}638 z^{14} + 2{,}513 z^{13} \\
+    &\quad + 8{,}477 z^{12} - 498{,}360 z^{11} + 1{,}369{,}615 z^{10} + 3{,}837{,}571 z^{9} - 19{,}128{,}796 z^{8} \\
+    &\quad + 12{,}844{,}442 z^{7} + 45{,}552{,}497 z^{6} - 97{,}943{,}616 z^{5} + 79{,}165{,}406 z^{4} \\
+    &\quad - 30{,}073{,}926 z^{3} + 5{,}748{,}313 z^{2} - 1{,}191{,}972 z + 218{,}439.
+  \end{aligned}
+  \end{equation}
+  Then $P_{13}$ has $4$ real roots in total and a unique real root $z_{13}^* \in (\PubConstZThirteenBracketLo, \PubConstZThirteenBracketHi)$, giving $D(13) = \sqrt{z_{13}^*}$ with $30$-digit enclosures
+  \[
+  \begin{aligned}
+    z_{13}^* &\in [\PubConstZThirteenThirtyLo,\, \PubConstZThirteenThirtyHi], \\
+    D(13) &\in [\PubConstDThirteenThirtyLo,\, \PubConstDThirteenThirtyHi].
+  \end{aligned}
+  \]
+\end{enumerate}
+These classifications are certified by finite exact integer and rational branch-and-bound certificates closing $\PubConstNTenRoots$, $\PubConstNTwelveRoots$, and $\PubConstNThirteenFbbtRoots$ canonical root regions in $\PubConstNTenLeaves$, $\PubConstNTwelveLeaves$, and $\PubConstNThirteenLeaves$ terminal leaves, respectively.
+\end{theorem}
+
+\begin{theorem}[Symmetry groups, chirality at $n = 10$, and non-hereditary core contrast]\label{thm:sym-chirality}
+Let $\Sym_{E(2)}(A) := \{\phi \in E(2) : \phi(A) = A\}$ denote the full Euclidean symmetry group of $A \subset \R^2$. For the unique minimizers of Theorem~\ref{thm:main-diameters}:
+\begin{enumerate}
+  \item[\textup{(a)}] $\Sym_{E(2)}(S_{10}^*) \cong C_1$ ($|\Sym_{E(2)}(S_{10}^*)| = 1$). In particular, $S_{10}^*$ is \emph{chiral}: modulo orientation-preserving rigid motions $SE(2)$ it splits into two enantiomorphs ($h_{SE(2)}(10) = 2$) interchanged by planar reflection ($h(10) = 1$). Combined with the cited reflection-symmetric unique minimizers for $2 \le n \le 7$~\cite{BatemanErdos1951,Jeong2026} and $n = 9$~\cite{Huang2026} (while noting that the cited $n = 8$ continuum $h(8) = \infty$~\cite{BezdekFodor1999} already contains chiral interior placements), $S_{10}^*$ is the smallest \emph{unique} optimal configuration ($h(n) = 1$) that is chiral. Moreover, $S_{10}^*$ is non-isometric ($S_{10}^* \not\cong B_{10}^*$) to the universal rigid ten-point core $B_{10}^*$ of the companion $n = 11$ classification~\cite{Jeong2026n11}.
+  \item[\textup{(b)}] $\Sym_{E(2)}(S_{12}^*) \cong D_3$ ($|\Sym_{E(2)}(S_{12}^*)| = 6$, generated by a $2\pi/3$ rotation and three reflection axes), acting transitively on all $6$ diameter edges of $S_{12}^*$, so $h_{SE(2)}(12) = h(12) = 1$.
+  \item[\textup{(c)}] $\Sym_{E(2)}(S_{13}^*) \cong \Z_2$ ($|\Sym_{E(2)}(S_{13}^*)| = 2$, generated by a single reflection fixing $3$ vertices and partitioning the $6$ diameter edges into $3$ two-element reflection orbits), so $h_{SE(2)}(13) = h(13) = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Exact unit equilateral triangle counts at $n \in \{10, 12, 13\}$]\label{cor:erdos99}
+Let $\#K_3(A)$ count the unit equilateral triangles contained in $A \subset \R^2$. Every $A \in \Omega(D(10))$ satisfies $\#K_3(A) = 2$ (two triangles sharing a unit edge), every $A \in \Omega(D(12))$ satisfies $\#K_3(A) = 7$ (a central interior unit triangle surrounded by three pairs of adjacent triangles), and every $A \in \Omega(D(13))$ satisfies $\#K_3(A) = 2$ (a reflection-symmetric vertex-disjoint pair). This verifies the $n = 10$, $12$, and $13$ every-minimizer instances of Erd\H{o}s Problem~\#99; both Erd\H{o}s Problem~\#99 and Erd\H{o}s Problem~\#103 remain open asymptotically.
+\end{corollary}
+% pub:claim-scope-end
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig_minimizers_triptych}}
+\caption{Uniform-scale unnormalized realizations of the unique optimal configurations (a) $S_{10}^*$ (chiral $C_1$, $8$ convex-hull and $2$ interior vertices, $13$ unit and $5$ diameter edges, $2$ unit equilateral triangles), (b) $S_{12}^*$ (dihedral $D_3$ with $3$ dashed reflection axes, $9$ hull and $3$ interior vertices, $21$ unit and $6$ diameter edges, $7$ unit triangles), and (c) $S_{13}^*$ (reflection $\Z_2$ with vertical axis through $v_1, v_5, v_{10}$, $9$ hull and $4$ interior vertices, $19$ unit and $6$ diameter edges, $2$ unit triangles).}
+\label{fig:triptych}
+\end{figure}
+
+\subsection{Prior Literature, Attribution, and Companion Overlap Disclosure}\label{sec:literature}
+
+Classically, Bateman and Erd\H{o}s~\cite{BatemanErdos1951} determined $D(n)$ and established congruence uniqueness $h(n) = 1$ for $2 \le n \le 7$, culminating in the centered regular hexagon of diameter $D(7) = 2$. Bezdek and Fodor~\cite{BezdekFodor1999} proved $D(8) = (2\sin(\pi/14))^{-1}$, where the $8$th point moves freely inside the central pocket of the unit-side regular heptagon, yielding continuum multiplicity $h(8) = \infty$ and unit-triangle count $\#K_3(A) \in \{0, 1\}$ ($1$ at the seven boundary corners of the heptagon pocket and $0$ elsewhere). Both $n \le 7$ and $n = 8$ were recently formalized in Lean~4 by the author~\cite{Jeong2026}.
+
+For $9 \le n \le 13$, candidate point packings matching the optimal diameters proved here were discovered numerically nearly two decades ago: Erich Friedman's online packing archive\footnote{\url{https://erich-friedman.github.io/packing/maxmin/}} credits Ingo Rechenberg (2006) for the $n = 12$ configuration of squared diameter $5 + 2\sqrt{3}$ and David Cantrell (February~2009) for the $n = 9, 10, 11, 13$ candidate configurations, while Audet, Fournier, Hansen, and Messine~\cite{AudetFournierHansenMessine2010} independently obtained high-precision nonlinear-programming upper bounds on $D(n)$ up to $n = 30$.
+
+On December~4, 2026, Huang~\cite{Huang2026} (with computational supplement~\cite{Huang2026Supplement}) resolved $n = 9$ via an exact integer and rational branch-and-bound proof, establishing $D(9) = \sqrt{z_9^*} \approx 2.5692369800$ ($\deg P_9 = 13$), congruence uniqueness $h(9) = 1$, and $\#K_3(S_9^*) = 0$ (so any asymptotic threshold $n_0$ in Erd\H{o}s Problem~\#99 must satisfy $n_0 \ge 10$). In Section~4 of~\cite{Huang2026} and the dataset \path{ppl083_results.json}~\cite{Huang2026Supplement}, Huang also constructed certified local Newton--Kantorovich upper-bound boxes for $10 \le n \le 20$ (establishing rigorous existence of unit-separated packings near the candidate upper bounds), while explicitly leaving global optimality $D(n)$ and uniqueness $h(n)$ open for all $n \ge 10$.
+
+\paragraph{Chronology, thematic separation, and zero logical dependency on the companion $n = 11$ manuscript.}
+In a companion manuscript completed on December~7, 2026~\cite{Jeong2026n11} (prepared for \emph{Discrete \& Computational Geometry} and kept bit-frozen alongside its $877{,}040$-leaf certificate), the author resolved the continuum-multiplicity case $n = 11$: $D(11) = \sqrt{z_{11}^*} \approx \PubConstDElevenTwelveLo$ ($\deg P_{11} = 4$), every $A \in \Omega(D(11))$ is isometric to $B_{10}^* \cup \{p\}$ for a universal asymmetric ten-point core $B_{10}^*$ and a movable point $p$ sweeping a two-dimensional pocket containing an open disk of radius $1/20$, whence $h(11) = \infty$ and $\#K_3(A) \ge 1$ for every $A \in \Omega(D(11))$.
+
+Whereas $n = 11$ is governed by a low-degree ($\deg 4$) subcore with a movable rattler pocket, the remaining cases $n \in \{10, 12, 13\}$ present a complementary set of algebraic and algorithmic challenges suited to exact symbolic-numeric computation:
+\begin{enumerate}
+  \item \emph{High-degree single-root congruence certification:} $z_{10}^*$ ($\deg 22$) and $z_{13}^*$ ($\deg 18$) lack low-degree radical closed forms, and $S_{13}^*$ has $25$ active edges on $13$ vertices---an overdetermined system ($24$ non-anchor edges for $23$ unknowns in Frame~$0$). Certifying $h(n) = 1$ (rather than the weaker bound $h(n) \le m(S_n^*)$) without floating-point or conjugate-root ambiguity requires combining rational Krawczyk contraction, exact polynomial-span echelon reduction over a symmetry-reduced Eisenstein parameterization, Kronecker rational univariate representations (RUR) in $\Q[z]/(P_n(z))$, and square-root-free quadratic frame propagation (Section~\ref{sec:high-deg}).
+  \item \emph{Non-dyadic $4 \times 9$ grid exclusivity and exact root compression at $n = 13$:} At $n = 13$, $z_{13}^* \approx 9.93004$ causes the dyadic $4 \times 8$ Grid~B cell diagonal ($\frac{113}{1024} \approx 0.11035 > 1/z_{13}^* \approx 0.10070$) to violate single-point cell exclusivity. Introducing a non-dyadic $4 \times 9$ grid at integer scale $U_{13} = 9 \cdot 2^{25}$ restores $\Delta x^2 + \Delta y^2 < L_{13}$ with a tight $0.393\%$ integer margin, and an exact-integer $2$-sweep feasibility-based bound tightening (FBBT) pre-filter re-executed from scratch by both verifiers compresses $4{,}534{,}920$ compatible $11$-cliques ($1{,}133{,}982$ modulo $V_4$) down to $\PubConstNThirteenFbbtRoots$ roots (Section~\ref{sec:framework}).
+  \item \emph{Dual zero-float verification:} Every certificate is replayed at \texttt{tol = 0} by both an isolated pure-Python standard-library verifier (\texttt{python3 -B -I -S}) and an independent streaming C++20 verifier operating in $< 14\text{ MiB}$ peak resident memory under \texttt{-O3} (Section~\ref{sec:tcb}).
+\end{enumerate}
+To ensure complete mathematical autonomy, \emph{every} shared geometric reduction---including diameter normalization, parity-safe full-orbit $V_4$ canonicalization, scale-free Anchor Active-Cone Pruning, unit-scale interval-tolerant local rigidity, and the global zero-rattler soundness theorem---is proved from first principles in Section~\ref{sec:framework}. Nothing in the proofs of Theorems~\ref{thm:main-diameters}--\ref{thm:sym-chirality} or Corollary~\ref{cor:erdos99} depends logically on~\cite{Jeong2026n11}; citations to~\cite{Jeong2026n11} appear solely for comparative context in Table~\ref{tab:landscape} and Section~\ref{sec:geometry}.
+
+\paragraph{Organization of the paper.}
+Section~\ref{sec:framework} establishes the unified global certification framework (Locks~1, 2, and~4 and Theorem~\ref{thm:global-soundness}). Section~\ref{sec:n12} treats the pure $\Q(\sqrt{3})$ closed-form case $n = 12$. Section~\ref{sec:high-deg} develops the high-degree algebraic certification pipeline (Rabin irreducibility, Sturm isolation, rational Krawczyk, Eisenstein echelon span, Kronecker RUR, and quadratic frame propagation) for $n = 10$ and $n = 13$. Section~\ref{sec:geometry} proves Theorem~\ref{thm:sym-chirality} and Corollary~\ref{cor:erdos99}, contrasts $S_{10}^*$ against $B_{10}^*$, explains the symmetry-orbit structure of local-leaf frame hits, and synthesizes the complete $2 \le n \le 13$ landscape. Section~\ref{sec:tcb} documents the dual independent verifiers, Trusted Computing Base, adversarial tamper and non-exclusion audits, and open problems. Appendices~\ref{app:coords}--\ref{app:schema} tabulate the exact algebraic coordinates, certified enclosures, frame slacks, and certificate JSON grammar.
+
+% ============================================================================
+\section{Unified Global Certification Framework (Locks 1, 2, 4 and \texorpdfstring{$z_0 = 0$}{z0 = 0})}\label{sec:framework}
+% ============================================================================
+
+Throughout this section, fix $n \in \{10, 12, 13\}$ and $k := n - 2 \in \{8, 10, 11\}$. Suppose Lock~3 (proved independently in Section~\ref{sec:n12} for $n = 12$ and Section~\ref{sec:high-deg} for $n \in \{10, 13\}$) supplies an exact rational bracket $[z_{n,\mathrm{lo}}, z_{n,\mathrm{hi}}]$ around the target squared diameter $z_n^* > 1$ together with a certified configuration $S_n^* \in \Omega_n(\sqrt{z_n^*})$ of minimum pairwise distance $1$, diameter $\sqrt{z_n^*}$, diameter edges $D(S_n^*) = \{(a_0, b_0), \dots, (a_{M-1}, b_{M-1})\}$ ($M = m(S_n^*) \in \{5, 6\}$), minimum active degree $\min_{x \in S_n^*} \deg_{\mathrm{act}}(x; S_n^*) \ge 3$ (so $z_0(S_n^*) = 0$), and certified rational interval enclosures $Q_f^* \subset (\R^2)^n$ ($0 \le f < M$) of the $M$ unit-diameter normalized frames of $S_n^*$ all belonging to the single $E(2)$-congruence class $[S_n^*]$.
+
+Because $S_n^* \in \Omega_n(\sqrt{z_n^*})$, the true minimum diameter $D(n)$ automatically satisfies the upper bound
+\begin{equation}\label{eq:upper-bound}
+  D(n) \;\le\; \sqrt{z_n^*}.
+\end{equation}
+We now build the exact integer and rational machinery that rules out $D(n) < \sqrt{z_n^*}$ and forces every $A \in \Omega(D(n))$ to be isometric to $S_n^*$.
+
+\subsection{Lock 1: Diameter Normalization, Rectangular Grids, and Exact Cutoff \texorpdfstring{$L_n$}{Ln}}\label{sec:lock1}
+
+Fix the integer grid scale $U_n$ and grid dimensions $(n_x, n_y)$ by
+\[
+  (U_n, n_x, n_y) :=
+  \begin{cases}
+    (2^{25}, 4, 8) = (\PubConstGridFourEightU, 4, 8) & \text{if } n \in \{10, 12\}, \\
+    (9 \cdot 2^{25}, 4, 9) = (\PubConstGridFourNineU, 4, 9) & \text{if } n = 13,
+  \end{cases}
+\]
+and define the exact integer squared-distance cutoff
+\begin{equation}\label{eq:Ln-def}
+  L_n := \left\lfloor \frac{U_n^2}{z_n^*} \right\rfloor =
+  \begin{cases}
+    \PubConstLTen & (n = 10), \\
+    \PubConstLTwelve & (n = 12), \\
+    \PubConstLThirteen & (n = 13).
+  \end{cases}
+\end{equation}
+Both verifiers certify~\eqref{eq:Ln-def} without floating-point division via the cross-multiplied integer inequalities
+\[
+  L_n \, z_{n,\mathrm{hi},\mathrm{num}} \;\le\; U_n^2 \, z_{n,\mathrm{hi},\mathrm{den}}
+  \qquad \text{and} \qquad
+  (L_n + 1) \, z_{n,\mathrm{lo},\mathrm{num}} \;>\; U_n^2 \, z_{n,\mathrm{lo},\mathrm{den}}.
+\]
+
+Let $A \in \Omega(D(n))$ be \emph{any} globally optimal $n$-point configuration. By minimality of $D(n)$, $A$ must attain minimum pairwise distance $1$ (else scaling $A$ by $1/\mu$ with $\mu = \min_{x \neq y}\norm{x-y} > 1$ would yield an element of $\mathcal{S}_n$ of diameter $D(n)/\mu < D(n)$) and must attain $\diam(A) = D(n) > 0$ on at least one diameter pair $\{p_0^A, p_1^A\} \subset A$ ($m(A) \ge 1$). Let $N_A : \R^2 \to \R^2$ be an orientation-preserving similarity of scale factor $U_n / D(n)$ mapping $p_0^A \mapsto p_0 := (0,0)$ and $p_1^A \mapsto p_1 := (U_n, 0)$, and write $X = N_A(A) = (p_0, p_1, X_2, \dots, X_{n-1})$. Setting
+\[
+  s^* := \frac{U_n^2}{D(n)^2}, \qquad s_0 := \frac{U_n^2}{z_n^*},
+\]
+the upper bound~\eqref{eq:upper-bound} implies $s^* \ge s_0 > L_n$, so every pair $0 \le i < j < n$ in $X$ satisfies
+\begin{equation}\label{eq:box-bounds}
+  L_n \;<\; s_0 \;\le\; s^* \;\le\; \norm{X_i - X_j}^2 \;\le\; U_n^2.
+\end{equation}
+Moreover, each free point $X_i = (x_i, y_i)$ ($2 \le i < n$) lies in the Reuleaux lens $\norm{X_i}^2 \le U_n^2$ and $\norm{X_i - (U_n, 0)}^2 \le U_n^2$. Adding and subtracting these two circle inequalities shows $0 \le x_i \le U_n$ and $y_i^2 \le U_n^2 - (U_n/2)^2 = \frac{3}{4} U_n^2$ (attained at $x_i = U_n/2$). Setting $y_{\max} := \frac{7}{8} U_n \in \Z$, both verifiers check $4 y_{\max}^2 > 3 U_n^2$ ($4 \cdot 49 / 64 = 49/16 > 3$), proving $X_i \in [0, U_n] \times [-y_{\max}, y_{\max}]$.
+
+We partition $[0, U_n] \times [-y_{\max}, y_{\max}]$ into $n_x \times n_y$ closed axis-aligned integer cells of exact integer width $\Delta x = U_n / n_x$ and height $\Delta y = 2 y_{\max} / n_y = 7 U_n / (4 n_y)$ (note $32 \mid U_{10,12}$ and $36 \mid U_{13}$):
+\[
+  C_{i_x, i_y} := [i_x \Delta x,\; (i_x + 1)\Delta x] \times [-y_{\max} + i_y \Delta y,\; -y_{\max} + (i_y + 1)\Delta y]
+  \quad (0 \le i_x < n_x,\; 0 \le i_y < n_y).
+\]
+
+\paragraph{Why $n = 13$ requires the non-dyadic $4 \times 9$ grid.}
+Single-point cell exclusivity---guaranteeing that no closed cell $C_{i_x, i_y}$ can contain two distinct points of $X$, even on shared cell boundaries---holds whenever $\Delta x^2 + \Delta y^2 < L_n$. On the $4 \times 8$ dyadic Grid~B ($U = 2^{25}$),
+\[
+  \Delta x^2 + \Delta y^2 = \left(\frac{1}{16} + \frac{49}{1024}\right) U^2 = \frac{113}{1024} U^2 = \PubConstGridFourEightDiagSq,
+\]
+which satisfies $\Delta x^2 + \Delta y^2 < L_{12} < L_{10}$ with relative margins $(L_n - (\Delta x^2 + \Delta y^2))/L_n$ of $\PubConstNTenMarginDisp\%$ at $n = 10$ and $\PubConstNTwelveMarginDisp\%$ at $n = 12$, pruning the $4$ anchor-incident cells $(0,3), (0,4), (3,3), (3,4)$ and leaving $28$ valid cells (Figure~\ref{fig:grids-funnel}(a)). At $n = 13$, however, $1/z_{13}^* \approx 0.1007046 < 113/1024 \approx 0.1103516$, so the $4 \times 8$ diagonal exceeds $U/D(13)$ and fails cell exclusivity. Refining vertically to $4 \times 9$ at scale $U_{13} = 9 \cdot 2^{25} = \PubConstGridFourNineU$ lowers the normalized squared diagonal to $\frac{1}{16} + \frac{49}{1296} = \frac{65}{648} \approx 0.1003086 < 1/z_{13}^*$, giving exact integers
+\[
+  \Delta x^2 + \Delta y^2 = \PubConstGridFourNineDiagSq \;<\; \PubConstLThirteen = L_{13}
+\]
+(a tight but strictly verified $\PubConstNThirteenMarginDisp\%$ margin; Figure~\ref{fig:grids-funnel}(b)). On the $4 \times 9$ grid, exactly $6$ of the $36$ cells are incompatible with the anchors $\{p_0, p_1\}$: the two anchor-containing middle cells $(0,4), (3,4)$ (whose maximum squared distance to the incident anchor is $\Delta x^2 + (\Delta y/2)^2 < L_{13}$) and the four outer corner cells $(0,0), (0,8), (3,0), (3,8)$ (whose minimum squared distance to the opposite anchor is $(\frac{3}{4}U_{13})^2 + (\frac{49}{72}U_{13})^2 = \frac{5317}{5184} U_{13}^2 > U_{13}^2$, lying strictly outside the Reuleaux lens), leaving $30$ valid cells.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig_grid_4x8_vs_4x9_fbbt}}
+\caption{Normalized Reuleaux lens $[0,1] \times [-7/8, 7/8]$ and root enumeration: (a) dyadic $4 \times 8$ Grid~B ($U = 2^{25}$, $28$ valid and $4$ anchor-pruned cells) for $n = 10, 12$; (b) non-dyadic $4 \times 9$ grid ($U_{13} = 9 \cdot 2^{25}$, $30$ valid and $6$ anchor-pruned cells, tight $\PubConstNThirteenMarginDisp\%$ cell-exclusivity margin) for $n = 13$; and (c) the exact $n = 13$ root-compression funnel re-verified from scratch by both Layer-1 verifiers.}
+\label{fig:grids-funnel}
+\end{figure}
+
+\subsection{Lock 2: Parity-Safe Full-Orbit \texorpdfstring{$V_4$}{V4} Canonicalization and 2-Sweep FBBT}\label{sec:lock2}
+
+Let $\mathcal{G}_n$ denote the ordered pool of anchor-compatible grid cells ($|\mathcal{G}_{10}| = |\mathcal{G}_{12}| = 28$, $|\mathcal{G}_{13}| = 30$), indexed in column-major order $\mathrm{cid} = n_y i_x + i_y$. Two distinct cells $C, C' \in \mathcal{G}_n$ are \emph{compatible} if $\gap(C, C')^2 \le U_n^2$ and $\reach(C, C')^2 \ge L_n$. By Lock~1 ($\Delta x^2 + \Delta y^2 < L_n < s^*$), the $k$ free points of any normalized optimal configuration occupy $k$ distinct pairwise-compatible cells of $\mathcal{G}_n$, forming a $k$-clique in the compatibility graph on $\mathcal{G}_n$.
+
+When $k = n - 2$ is odd ($k = 7$ at $n = 9$~\cite{Huang2026}, $k = 9$ at $n = 11$~\cite{Jeong2026n11}), at least $\lceil k/2 \rceil$ free points lie in either the upper or lower half-plane, and no $k$-clique is fixed by the vertical mirror $x \mapsto U_n - x$. When $k$ is \emph{even} ($k = 8$ at $n = 10$ and $k = 10$ at $n = 12$), balanced $(k/2, k/2)$ upper/lower splits occur and cliques can have nontrivial stabilizer under $\sigma_x$, $\sigma_y$, or $\sigma_x \sigma_y$. To handle all parities uniformly with zero boundary ambiguity, we quotient directly by the full four-element anchor-preserving Klein group $V_4 = \{\mathrm{id}, \sigma_x, \sigma_y, \sigma_x\sigma_y\} \subset E(2)$, where $\sigma_x(x, y) = (U_n - x, y)$ (swapping $p_0 \leftrightarrow p_1$) and $\sigma_y(x, y) = (x, -y)$.
+
+\begin{lemma}[Parity-safe full-orbit $V_4$ canonical root cover]\label{lem:v4-roots}
+The $V_4$-action on $\R^2$ induces an exact group action on the valid cell pool $\mathcal{G}_n$ via $\sigma_x(i_x, i_y) = (n_x - 1 - i_x, i_y)$ and $\sigma_y(i_x, i_y) = (i_x, n_y - 1 - i_y)$, preserving anchor compatibility and pairwise cell compatibility. Calling a compatible $k$-clique $S \subset \mathcal{G}_n$ \emph{$V_4$-canonical} if and only if
+\begin{equation}\label{eq:min-lex}
+  \mathrm{sort}(S) \;=\; \min_{\mathrm{lex}} \bigl\{\mathrm{sort}(S),\; \mathrm{sort}(\sigma_x(S)),\; \mathrm{sort}(\sigma_y(S)),\; \mathrm{sort}(\sigma_x\sigma_y(S))\bigr\},
+\end{equation}
+every $V_4$-orbit of compatible $k$-cliques contains a unique $V_4$-canonical representative (with orbit-size counts $N_1 + 2 N_2 + 4 N_4 = |\mathcal{C}_k|$ satisfying Burnside's lemma), and every normalized configuration $X = N_A(A)$ of any $A \in \Omega(D(n))$ has an isometric $V_4$-image $g(X)$ ($g \in V_4$) contained in at least one $V_4$-canonical $k$-clique. Moreover, for $n = 13$, applying two exact outward-rounded integer FBBT sweeps to each of the $\PubConstNThirteenCanonCliques$ $V_4$-canonical $11$-cliques soundly prunes $1{,}001{,}454$ infeasible cliques and retains $\PubConstNThirteenFbbtRoots$ surviving root boxes with zero loss of feasible points.
+\end{lemma}
+
+\begin{proof}
+Because $[-y_{\max}, y_{\max}]$ and $[0, U_n]$ are symmetric under $y \mapsto -y$ and $x \mapsto U_n - x$ (with $\{p_0, p_1\}$ invariant under both maps), $V_4$ permutes $\mathcal{G}_n$ and preserves $\gap$ and $\reach$. On each finite $V_4$-orbit $\mathcal{O} = \{g(S) : g \in V_4\}$ of size $4 / |\mathrm{Stab}_{V_4}(S)| \in \{1, 2, 4\}$, the strict total lexicographic order on sorted $k$-tuples has a unique minimum, so~\eqref{eq:min-lex} selects exactly one element of $\mathcal{O}$ regardless of whether $\mathrm{Stab}_{V_4}(S)$ is trivial or nontrivial. Given $X = N_A(A)$, choose any compatible $k$-clique $S_0 \subset \mathcal{G}_n$ containing the $k$ free points of $X$, and choose $g \in V_4$ such that $g(S_0)$ is the unique minimum~\eqref{eq:min-lex} of $V_4 \cdot S_0$; then the free points of $g(X)$ lie in $g(S_0)$ (reordered in ascending cell index).
+
+For $n = 13$, given two boxes $B_i = [x_{i,0}, x_{i,1}] \times [y_{i,0}, y_{i,1}]$ and $B_j$, let $n_y = \max(0, y_{i,0} - y_{j,1}, y_{j,0} - y_{i,1})$ and $f_y = \max(y_{i,1} - y_{j,0}, y_{j,1} - y_{i,0})$. Any $(X_i, X_j) \in B_i \times B_j$ satisfying~\eqref{eq:box-bounds} has $(x_i - x_j)^2 \le U_{13}^2 - n_y^2 =: \mathrm{rem}$ (so $|x_i - x_j| \le \lceil\sqrt{\mathrm{rem}}\rceil = \lfloor\sqrt{\mathrm{rem}-1}\rfloor + 1$ when $\mathrm{rem} \ge 1$, and $0$ when $\mathrm{rem} = 0$) and, whenever $f_y^2 < L_{13}$, $(x_i - x_j)^2 > L_{13} - f_y^2 =: z$ (so $|x_i - x_j| > \lfloor\sqrt{z}\rfloor$, allowing one-sided trimming whenever $B_i$ cannot straddle both sides of $B_j$). Both square-root steps are outward-conservative in exact integers, so any clique whose box empties during the two sequential sweeps contains zero real solutions to~\eqref{eq:box-bounds}. Both Layer-1 verifiers regenerate all $\PubConstNThirteenCanonCliques$ cliques and re-run this exact $2$-sweep filter from scratch, leaving zero unverified omissions (Figure~\ref{fig:grids-funnel}(c)).
+\end{proof}
+
+\subsection{Outward 5-Sweep FBBT, Integer Farkas Leaves, and Scale-Free Cone Pruning}\label{sec:leaves}
+
+At every node of the global branch-and-bound tree (starting from each root box $B = (B_0, \dots, B_{n-1})$ with pinned anchors $B_0 = \{(0,0)\}$ and $B_1 = \{(U_n, 0)\}$), the verifier first applies up to five full pair sweeps of the exact integer FBBT operator of Lemma~\ref{lem:v4-roots} (\path{propagate_5sweep_flat}). Non-local leaves are certified by two exact integer mechanisms:
+
+\begin{proposition}[Soundness of interval and nonnegative integer Farkas leaves]\label{prop:interval-farkas}
+Let $B = (B_0, \dots, B_{n-1})$ be a closed integer box after outward $5$-sweep FBBT propagation.
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{Interval leaf (\texttt{0}):} If outward propagation detects $\gap(B_i, B_j)^2 > U_n^2$, $\reach(B_i, B_j)^2 < L_n$, or an empty coordinate interval on any pair $(i, j)$, then $B$ contains no real configuration satisfying~\eqref{eq:box-bounds}.
+  \item[\textup{(b)}] \emph{Integer Farkas leaf (\texttt{"F"}):} For any pair $0 \le i < j < n$ and coordinate $d \in \{x, y\}$, every $X \in B$ has $\delta_d := X_{i,d} - X_{j,d} \in [\alpha_d, \beta_d]$, where $\alpha_d = B_{i,d,\mathrm{lo}} - B_{j,d,\mathrm{hi}}$ and $\beta_d = B_{i,d,\mathrm{hi}} - B_{j,d,\mathrm{lo}}$. Writing $s_d := \alpha_d + \beta_d$, the exact algebraic identities $(\delta_d - \alpha_d)(\delta_d - \beta_d) \le 0$ and $4(\delta_d - s_d/2)^2 \ge 0$ imply that every $X \in B$ satisfying~\eqref{eq:box-bounds} obeys the linear secant and tangent inequalities
+  \begin{align}
+    -\sum_{d \in \{x,y\}} s_d (X_{i,d} - X_{j,d}) &\;\le\; -L_n - \sum_{d \in \{x,y\}} \alpha_d \beta_d && \text{(lower secant, even code $2(ni+j)$)}, \label{eq:farkas-lo} \\
+    4 \sum_{d \in \{x,y\}} s_d (X_{i,d} - X_{j,d}) &\;\le\; 4 U_n^2 + \sum_{d \in \{x,y\}} s_d^2 && \text{(upper tangent, odd code $2(ni+j)+1$)}. \label{eq:farkas-hi}
+  \end{align}
+  Aggregating a finite list of such inequalities with positive integer multipliers $w_r \in \Z_{>0}$ yields a linear inequality $\sum_{i=0}^{n-1} (c_{i,x} X_{i,x} + c_{i,y} X_{i,y}) \le \mathrm{rhs}$ with exact integer coefficients. If the exact box minimum $\sum_{i=0}^{n-1} \bigl(\min_{X_i \in B_i} c_{i,x} X_{i,x} + \min_{X_i \in B_i} c_{i,y} X_{i,y}\bigr)$ strictly exceeds $\mathrm{rhs}$, then $B$ contains no real point satisfying~\eqref{eq:box-bounds}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(a) is immediate from~\eqref{eq:box-bounds} and outward soundness of FBBT. In Part~(b), $(\delta_d - \alpha_d)(\delta_d - \beta_d) \le 0$ expands to $\delta_d^2 \le s_d \delta_d - \alpha_d \beta_d$; summing over $d \in \{x,y\}$ and using $L_n \le \delta_x^2 + \delta_y^2$ gives~\eqref{eq:farkas-lo}. Similarly, $4\delta_d^2 - 4s_d \delta_d + s_d^2 = (2\delta_d - s_d)^2 \ge 0$ gives $4 s_d \delta_d - s_d^2 \le 4\delta_d^2$; summing over $d \in \{x,y\}$ and using $\delta_x^2 + \delta_y^2 \le U_n^2$ gives~\eqref{eq:farkas-hi}. Multiplying by $w_r > 0$, summing, and minimizing termwise at box endpoints ($c \ge 0 \implies \mathrm{lo}$, $c < 0 \implies \mathrm{hi}$) yields a contradiction whenever $\min_{X \in B} c \cdot X > \mathrm{rhs}$.
+\end{proof}
+
+Near non-optimal configurations where an anchor point $p_a$ ($a \in \{0, 1\}$) is locally unlocked, linear relaxations can split deeply along lower-dimensional boundary arcs. To prune such boxes in one step \emph{without knowing the true optimal scale $s^* = U_n^2 / D(n)^2$ in advance}, define on any closed box $B = (B_0, \dots, B_{n-1})$:
+\[
+\begin{aligned}
+  S_{\max}(B) &:= \min_{0 \le i < j < n} \reach(B_i, B_j)^2, \\
+  \CandU(a, B) &:= \bigl\{j \neq a : \gap(p_a, B_j)^2 \le S_{\max}(B)\bigr\}, \\
+  \CandD(a, B) &:= \bigl\{j \neq a : \reach(p_a, B_j)^2 \ge U_n^2\bigr\}.
+\end{aligned}
+\]
+
+\begin{lemma}[Scale-free Anchor Active-Cone Pruning, \texttt{"C"} leaf]\label{lem:cone}
+Let $A \in \Omega(D(n))$ be any globally optimal configuration whose $V_4$-normalized image $X = (p_0, p_1, X_2, \dots, X_{n-1})$ lies in $B$. Suppose there exist $a \in \{0, 1\}$ and a nonzero integer vector $h = (h_x, h_y) \in \Z^2 \setminus \{(0,0)\}$ such that
+\begin{align}
+  \min_{q \in B_j} (p_a - q) \cdot h &> 0 && \text{for all } j \in \CandU(a, B), \label{eq:cone-unit} \\
+  \max_{q \in B_j} (p_a - q) \cdot h &< 0 && \text{for all } j \in \CandD(a, B). \label{eq:cone-diam}
+\end{align}
+Then for all sufficiently small $\varepsilon > 0$, replacing $p_a$ by $p_a(\varepsilon) := p_a + \varepsilon h$ and mapping back by the inverse similarity yields an $n$-point configuration $A' \in \Omega(D(n))$ satisfying $m(A') \le m(A) - 1$, $\deg_{\mathrm{act}}(a'; A') = 0$, and
+\begin{equation}\label{eq:z0-jump}
+  z_0(A') \;\ge\; z_0(A) + 1.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $X \in B$, we have $s^* = \min_{0 \le i < j < n} \norm{X_i - X_j}^2 \le \min_{0 \le i < j < n} \reach(B_i, B_j)^2 = S_{\max}(B)$, independent of the unknown value of $D(n)$. Hence every active unit neighbor $j$ of $p_a$ in $X$ ($\norm{p_a - X_j}^2 = s^*$) satisfies $\gap(p_a, B_j)^2 \le s^* \le S_{\max}(B)$, so $j \in \CandU(a, B)$ and $(p_a - X_j)\cdot h > 0$ by~\eqref{eq:cone-unit}. Likewise, every active diameter neighbor $j$ of $p_a$ in $X$ ($\norm{p_a - X_j}^2 = U_n^2$, which always includes the opposite anchor $1 - a$) belongs to $\CandD(a, B)$, so $(p_a - X_j)\cdot h < 0$ by~\eqref{eq:cone-diam}. Note that $(p_a - q)\cdot h$ is affine and coordinate-separable, so its exact extrema over $B_j$ are sums of $1$-dimensional corner evaluations checked in pure integer arithmetic.
+
+Expanding $\norm{p_a(\varepsilon) - X_j}^2 = \norm{p_a - X_j}^2 + 2\varepsilon (p_a - X_j)\cdot h + \varepsilon^2 \norm{h}^2$ for $\varepsilon > 0$ shows that every active unit edge at $p_a$ strictly lengthens above $s^*$ for all $\varepsilon > 0$, every active diameter edge at $p_a$ (including $\{0, 1\}$) strictly shortens below $U_n^2$ for small $\varepsilon > 0$, every inactive pair at $p_a$ remains strictly inside $(s^*, U_n^2)$ by continuity for small $\varepsilon > 0$, and all pairs not incident to $a$ are unchanged. Fixing $\varepsilon > 0$ below all finitely many positive thresholds, the denormalized image $A'$ satisfies $\min_{x \neq y} \norm{x - y} \ge 1$ and $\diam(A') \le D(n)$, so $A' \in \Omega(D(n))$. By minimality of $D(n)$, $A'$ still has minimum distance $1$ and diameter $D(n)$, so the active thresholds $1$ and $D(n)$ are unchanged. Every active edge incident to $a$ moved strictly into $(1, D(n))$ and no new active edge was created anywhere; hence $m(A') \le m(A) - 1$, $\deg_{\mathrm{act}}(a'; A') = 0$ (whereas $\deg_{\mathrm{act}}(a; A) \ge 1$ via $\{p_0, p_1\}$), and every vertex already isolated in the active graph of $A$ remains isolated in $A'$, proving~\eqref{eq:z0-jump}.
+\end{proof}
+
+\subsection{Lock 4: Unit-Scale Interval-Tolerant Local Rigidity (\texorpdfstring{$q_e \in \{8, 2, 0\}$}{qe in \{8, 2, 0\}})}\label{sec:lemma31}
+
+Unlike~\cite{Huang2026,Jeong2026n11}, which discretize local rigidity centers onto the integer grid $[0, U]^2$, Spec~008 operates directly on rational interval enclosures $Q_f^* = (Q_{f,0}^*, \dots, Q_{f,n-1}^*)$ in unit-diameter $[0, 1]$ coordinates ($Q_{f,a_f}^* = \{(0,0)\}$, $Q_{f,b_f}^* = \{(1,0)\}$) with refined second-order curvature multipliers $q_e \in \{8, 2, 0\}$ that exploit pinned anchor endpoints and favorable diameter curvature.
+
+\begin{lemma}[Unit-scale interval-tolerant local rigidity]\label{lem:lemma31}
+Fix a diameter frame $f \in \{0, \dots, M-1\}$ of $S_n^*$ with anchor edge $(a_f, b_f)$, ordered moving vertices $V_{\mathrm{mov}} = (v_1, \dots, v_k) = \{0, \dots, n-1\} \setminus \{a_f, b_f\}$, and exact $[0,1]$-normalized configuration $q_f^* \in Q_f^*$ realizing all unit edges $U(S_n^*)$ at squared length $u_n^* := 1/z_n^*$ and all diameter edges $D(S_n^*)$ at squared length $1$. Let $E_f := U(S_n^*) \cup \bigl(D(S_n^*) \setminus \{(a_f, b_f)\}\bigr)$. For each $e = (i, j) \in E_f$, define the curvature multiplier $q_e \in \{8, 2, 0\}$ and linear functional $\mathbf{A}_e(q_f^*) \in \R^{2k}$ (acting on $\delta = (\delta_{v_1}, \dots, \delta_{v_k}) \in (\R^2)^k$ with $\delta_{a_f} = \delta_{b_f} := (0,0)$) by
+\[
+\begin{aligned}
+  \mathbf{A}_e(q_f^*) \cdot \delta &:=
+  \begin{cases}
+    -2(q_{f,i}^* - q_{f,j}^*) \cdot (\delta_i - \delta_j), & e \in U(S_n^*), \\
+    +2(q_{f,i}^* - q_{f,j}^*) \cdot (\delta_i - \delta_j), & e \in D(S_n^*) \setminus \{(a_f, b_f)\},
+  \end{cases} \\
+  q_e &:=
+  \begin{cases}
+    8, & e \in U(S_n^*),\; |\{i, j\} \cap \{a_f, b_f\}| = 0, \\
+    2, & e \in U(S_n^*),\; |\{i, j\} \cap \{a_f, b_f\}| = 1, \\
+    0, & e \in D(S_n^*) \setminus \{(a_f, b_f)\}.
+  \end{cases}
+\end{aligned}
+\]
+Suppose there exist $R_f \in \Q \cap (0, 1)$, an integer scale $W_{\mathrm{scale}} \in \Z_{>0}$, and, for each of the $4k$ signed coordinate basis vectors $v \in \{\pm e_1, \dots, \pm e_{2k}\} \subset \R^{2k}$, nonnegative integers $\{w_{v,e}\}_{e \in E_f} \subset \Z_{\ge 0}$ such that the outward rational interval residual
+\[
+  \mathbf{r}_v(Q_f^*) := v - \frac{1}{W_{\mathrm{scale}}} \sum_{e \in E_f} w_{v,e} \mathbf{A}_e(Q_f^*),
+  \qquad
+  E_v := \sum_{m=1}^{2k} \max\bigl(|r_{v,m,\mathrm{lo}}|, |r_{v,m,\mathrm{hi}}|\bigr) \in \Q_{\ge 0}
+\]
+satisfies the strict rational inequality
+\begin{equation}\label{eq:lock4-ineq}
+  E_v + \frac{R_f}{W_{\mathrm{scale}}} \sum_{e \in E_f} q_e w_{v,e} \;<\; 1
+  \qquad \text{for all } 4k \text{ basis directions } v = \pm e_m.
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[\textup{(a)}] Any configuration $q = (q_0, \dots, q_{n-1}) \in (\R^2)^n$ satisfying $q_{a_f} = (0,0)$, $q_{b_f} = (1,0)$, $\norm{q_i - q_{f,i}^*}_\infty \le R_f$ for all $i \in V_{\mathrm{mov}}$, $\norm{q_i - q_j}^2 \ge u^* \ge u_n^*$ for all $(i,j) \in U(S_n^*)$, and $\norm{q_i - q_j}^2 \le 1$ for all $(i,j) \in D(S_n^*)$ must satisfy $q = q_f^*$ identically and $u^* = u_n^*$.
+  \item[\textup{(b)}] In a local leaf \texttt{["L",\allowbreak\,[f,sx,sy],\allowbreak\,pi]} on a contracted integer box $B = (B_0, \dots, B_{n-1})$ with $s_x, s_y \in \{0, 1\}$, let $g_{s_x, s_y}(x, y) := \bigl((-1)^{s_x} x + s_x,\; (-1)^{s_y} y\bigr)$ (mirroring $x \mapsto 1 - x$ when $s_x = 1$ and $y \mapsto -y$ when $s_y = 1$), let $\pi : \{0, \dots, k-1\} \to \{0, \dots, k-1\}$ be a verified bijection, and write $[\tilde{q}_{t,d,\mathrm{lo}}, \tilde{q}_{t,d,\mathrm{hi}}]$ for the $d$-coordinate ($d \in \{x, y\}$) of $g_{s_x, s_y}(Q_{f, v_t}^*)$. If for every free slot $s \in \{0, \dots, k-1\}$ and axis $d \in \{x, y\}$,
+  \begin{equation}\label{eq:outward-contain}
+    \frac{B_{2+s,d,\mathrm{hi}}}{U_n} - \tilde{q}_{\pi(s),d,\mathrm{lo}} \;\le\; R_f
+    \qquad \text{and} \qquad
+    \tilde{q}_{\pi(s),d,\mathrm{hi}} - \frac{B_{2+s,d,\mathrm{lo}}}{U_n} \;\le\; R_f,
+  \end{equation}
+  then every $X \in B$ satisfying~\eqref{eq:box-bounds} has $s^* = s_0$ (hence $D(n) = \sqrt{z_n^*}$) and its denormalization $A = N_A^{-1}(X)$ is isometric in $E(2)$ to $S_n^*$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For Part~(a), set $\delta_i := q_i - q_{f,i}^*$ ($\delta_{a_f} = \delta_{b_f} = 0$) and $r := \max_{i \in V_{\mathrm{mov}}} \norm{\delta_i}_\infty \le R_f$. Note first that an edge $e = (i,j) \in U(S_n^*)$ cannot have $\{i,j\} = \{a_f, b_f\}$ since $(a_f, b_f) \in D(S_n^*)$ and $z_n^* > 1$. On every unit edge $e = (i,j) \in U(S_n^*)$,
+\[
+  u_n^* \;\le\; u^* \;\le\; \norm{q_i - q_j}^2 = u_n^* + 2(q_{f,i}^* - q_{f,j}^*) \cdot (\delta_i - \delta_j) + \norm{\delta_i - \delta_j}^2,
+\]
+whence $\mathbf{A}_e(q_f^*) \cdot \delta \le \norm{\delta_i - \delta_j}^2$. If neither endpoint is an anchor, $|\delta_{i,x} - \delta_{j,x}| \le 2r$ and $|\delta_{i,y} - \delta_{j,y}| \le 2r$, so $\norm{\delta_i - \delta_j}^2 \le 8r^2 = q_e r^2$. If one endpoint lies in $\{a_f, b_f\}$, its perturbation vanishes and the moving endpoint satisfies $\delta_x^2 + \delta_y^2 \le 2r^2 = q_e r^2$. On every non-anchor diameter edge $e = (i,j) \in D(S_n^*) \setminus \{(a_f, b_f)\}$,
+\[
+  1 \;\ge\; \norm{q_i - q_j}^2 = 1 + 2(q_{f,i}^* - q_{f,j}^*) \cdot (\delta_i - \delta_j) + \norm{\delta_i - \delta_j}^2,
+\]
+whence $\mathbf{A}_e(q_f^*) \cdot \delta \le -\norm{\delta_i - \delta_j}^2 \le 0 = q_e r^2$.
+
+Choose $v \in \{\pm e_1, \dots, \pm e_{2k}\}$ such that $v \cdot \delta = \norm{\delta}_\infty = r$, and write $\tilde{w}_{v,e} := w_{v,e} / W_{\mathrm{scale}} \ge 0$. Because $q_f^* \in Q_f^*$, each true scalar component of $v - \sum_{e \in E_f} \tilde{w}_{v,e} \mathbf{A}_e(q_f^*)$ lies in the rational interval $r_{v,m}(Q_f^*)$, so $\norm{v - \sum_{e \in E_f} \tilde{w}_{v,e} \mathbf{A}_e(q_f^*)}_1 \le E_v$. By H\"older's inequality ($|\xi \cdot \delta| \le \norm{\xi}_1 \norm{\delta}_\infty = \norm{\xi}_1 r$),
+\[
+\begin{aligned}
+  r = v \cdot \delta
+  &= \sum_{e \in E_f} \tilde{w}_{v,e} \mathbf{A}_e(q_f^*) \cdot \delta
+    + \Bigl(v - \sum_{e \in E_f} \tilde{w}_{v,e} \mathbf{A}_e(q_f^*)\Bigr) \cdot \delta \\
+  &\le \sum_{e \in E_f} \tilde{w}_{v,e} q_e r^2 + E_v r
+  \;\le\; r \Bigl(E_v + R_f \sum_{e \in E_f} q_e \tilde{w}_{v,e}\Bigr).
+\end{aligned}
+\]
+By~\eqref{eq:lock4-ineq}, the parenthetical coefficient is strictly less than $1$, forcing $r = 0$, i.e., $q = q_f^*$. Evaluating $\norm{q_i - q_j}^2$ on any unit edge of $S_n^*$ then gives $u_n^* = \norm{q_{f,i}^* - q_{f,j}^*}^2 \ge u^* \ge u_n^*$, so $u^* = u_n^*$.
+
+For Part~(b), let $X \in B$ satisfy~\eqref{eq:box-bounds}, and define $q \in (\R^2)^n$ by $q_{a_f} = (0,0)$, $q_{b_f} = (1,0)$, and $q_{v_{\pi(s)}} := g_{s_x, s_y}^{-1}(X_{2+s} / U_n)$ for $0 \le s < k$. Note that $g_{s_x, s_y} = g_{s_x, s_y}^{-1} \in E(2)$ maps $\{(0,0), (1,0)\}$ bijectively onto $\{(0,0), (1,0)\}$ ($p_0 \leftrightarrow p_1$ if $s_x = 1$), so $g_{s_x, s_y}^{-1}$ maps the $n$-point tuple $X / U_n$ bijectively onto $q$, preserving all pairwise Euclidean distances. Thus every distinct pair in $q$ has squared distance in $[s^*/U_n^2, 1] = [u^*, 1]$ with $u^* \ge u_n^*$. Moreover, for each $s \in \{0, \dots, k-1\}$ and axis $d \in \{x,y\}$, $X_{2+s,d}/U_n \in [B_{2+s,d,\mathrm{lo}}/U_n, B_{2+s,d,\mathrm{hi}}/U_n]$ and $g_{s_x,s_y}(q_{f,v_{\pi(s)}}^*)_d \in [\tilde{q}_{\pi(s),d,\mathrm{lo}}, \tilde{q}_{\pi(s),d,\mathrm{hi}}]$, so~\eqref{eq:outward-contain} and isometric invariance of $|\cdot|$ under sign/mirror flips give $|q_{v_{\pi(s)},d} - q_{f,v_{\pi(s)},d}^*| \le R_f$. Part~(a) therefore forces $q = q_f^*$ and $u^* = u_n^*$, so $D(n) = \sqrt{z_n^*}$. Because $X$ and $D(n) q_f^*$ now share the exact scale factor $U_n / \sqrt{z_n^*}$ and $q_f^*$ belongs to $[S_n^*]$ by Lock~3, $A = N_A^{-1}(X)$ is congruent in $E(2)$ to $S_n^*$.
+\end{proof}
+
+\subsection{Zero-Rattler Global Soundness Synthesis (\texorpdfstring{$z_0(S_n^*) = 0$}{z0(Sn*) = 0})}\label{sec:global-soundness}
+
+Unlike continuum-multiplicity problems where rattler vertices with active degree $0$ exist ($z_0 = 1$ on open pockets at $n = 8, 11$), every vertex of $S_{10}^*$, $S_{12}^*$, and $S_{13}^*$ has active degree at least $3$, so $z_0(S_n^*) = 0$. This yields a short, self-contained proof of both global optimality and global $E(2)$-uniqueness with no diameter-count minimality restriction:
+
+\begin{theorem}[Self-contained global soundness from Locks 1--4]\label{thm:global-soundness}
+Suppose a finite binary branch-and-bound certificate for $n \in \{10, 12, 13\}$ passes Locks~1--4 for a single certified configuration $S_n^* \in \Omega_n(\sqrt{z_n^*})$ satisfying $\min_{x \in S_n^*} \deg_{\mathrm{act}}(x; S_n^*) \ge 3$ (so $z_0(S_n^*) = 0$), where every canonical root of Lemma~\ref{lem:v4-roots} terminates exclusively in verified interval (\texttt{0}), Farkas (\texttt{"F"}), cone (\texttt{"C"}), or local (\texttt{"L"}) leaves via closed binary splits $[x_{\mathrm{lo}}, \mathrm{cut}] \cup [\mathrm{cut}, x_{\mathrm{hi}}]$. Then $D(n) = \sqrt{z_n^*}$ and every $A \in \Omega(D(n))$ is congruent in $E(2)$ to $S_n^*$ ($h(n) = 1$).
+\end{theorem}
+
+\begin{proof}
+Since $\Omega(D(n)) \neq \emptyset$ and $z_0(A) \in \{0, 1, \dots, n\}$ takes finitely many integer values, there exists an optimal configuration $A^* \in \arg\max_{A \in \Omega(D(n))} z_0(A)$. By Lemma~\ref{lem:v4-roots}, some $V_4$-image $X^*$ of $N_{A^*}(A^*)$ lies in a canonical root box. Following a containing child at each closed split cut $[x_{\mathrm{lo}}, \mathrm{cut}] \cup [\mathrm{cut}, x_{\mathrm{hi}}]$ (which outward $5$-sweep FBBT never invalidates), $X^*$ reaches a terminal leaf. That leaf cannot be \texttt{0} or \texttt{"F"} by Proposition~\ref{prop:interval-farkas}, and cannot be \texttt{"C"} because Lemma~\ref{lem:cone} would produce $A' \in \Omega(D(n))$ with $z_0(A') \ge z_0(A^*) + 1$, contradicting maximality of $z_0(A^*)$. Thus $X^*$ lands in an \texttt{"L"} leaf. By Lemma~\ref{lem:lemma31}(b), $D(n) = \sqrt{z_n^*}$ and $A^* \cong S_n^*$. Since $E(2)$-isometries preserve active degrees, $\max_{A \in \Omega(D(n))} z_0(A) = z_0(A^*) = z_0(S_n^*) = 0$.
+
+Now let $A \in \Omega(D(n))$ be \emph{arbitrary}. Tracing its $V_4$-canonical normalization $X$ down the verified tree reaches a leaf that again cannot be \texttt{0} or \texttt{"F"} (Proposition~\ref{prop:interval-farkas}), and cannot be \texttt{"C"} because Lemma~\ref{lem:cone} would yield $A' \in \Omega(D(n))$ with $z_0(A') \ge z_0(A) + 1 \ge 1$, contradicting $\max_{\Omega(D(n))} z_0 = 0$. Therefore $X$ lands directly in an \texttt{"L"} leaf, and Lemma~\ref{lem:lemma31}(b) gives $A \cong S_n^*$. Since $S_n^* \in \Omega_n(\sqrt{z_n^*}) = \Omega(D(n))$, we conclude $\Omega(D(n))/E(2) = \{[S_n^*]\}$ and $h(n) = 1$.
+\end{proof}
+
+Figure~\ref{fig:locks-dag} summarizes the logical architecture of Locks~1--4, Theorem~\ref{thm:global-soundness}, and the dual independent Layer-1 verification pipeline.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{0.92\textwidth}{!}{\input{figures/fig_locks_verification_dag}}
+\caption{Logical dependency DAG of Locks~1--4, the zero-rattler global soundness synthesis (Theorem~\ref{thm:global-soundness}), and the dual zero-float Python and streaming C++20 Layer-1 verifiers.}
+\label{fig:locks-dag}
+\end{figure}
+
+% ============================================================================
+\section{Exact Closed-Form Warmup: Twelve Points over \texorpdfstring{$\Q(\sqrt{3})$}{Q(sqrt(3))}}\label{sec:n12}
+% ============================================================================
+
+We first discharge Lock~3 in pure quadratic field arithmetic for $n = 12$, where all unnormalized and normalized coordinates lie in $\Q(\sqrt{3})$.
+
+\begin{proposition}[Exact $\Q(\sqrt{3})$ realization and frame congruence for $n = 12$]\label{prop:n12-lock3}
+The quadratic $P_{12}(z) = z^2 - 10z + 13$ is irreducible over $\Q$ (discriminant $\Delta = 48 \notin \Q^2$, and $P_{12}$ has no roots in $\F_5$) with larger root $z_{12}^* = 5 + 2\sqrt{3} \in (\PubConstZTwelveBracketLo, \PubConstZTwelveBracketHi)$ and reciprocal $u_{12}^* = (z_{12}^*)^{-1} = \frac{5 - 2\sqrt{3}}{13} \in \Q(\sqrt{3})$. Let $S_{12}^* = \{w_0, \dots, w_{11}\} \subset \Q(\sqrt{3})^2$ be the $12$-point configuration listed in Table~\ref{tab:n12-coords}. Then in exact $\Q(\sqrt{3})$ arithmetic:
+\begin{enumerate}
+  \item[\textup{(a)}] $\norm{w_i - w_j}^2 = 1$ on all $21$ unit edges of Table~\ref{tab:n12-coords}, $\norm{w_i - w_j}^2 = 5 + 2\sqrt{3}$ on all $6$ diameter edges $\{(0,11), (1,4), (2,4), (3,8), (6,11), (7,8)\}$, and for all $39$ remaining inactive pairs,
+  \begin{equation}\label{eq:n12-inactive-set}
+    \norm{w_i - w_j}^2 \;\in\; \bigl\{2,\; 3,\; 2 + \sqrt{3},\; 4 + \sqrt{3},\; 4 + 2\sqrt{3}\bigr\} \;\subset\; [2,\; 4 + 2\sqrt{3}],
+  \end{equation}
+  so both exact inactive squared-distance gaps satisfy $\min_{\mathrm{inact}}(\norm{w_i - w_j}^2 - 1) = 1$ and $\min_{\mathrm{inact}}(z_{12}^* - \norm{w_i - w_j}^2) = 1$. Every vertex has active degree $4$ or $5$, so $\min \deg_{\mathrm{act}}(S_{12}^*) = 4 \ge 3$ and $z_0(S_{12}^*) = 0$.
+  \item[\textup{(b)}] Normalizing $S_{12}^*$ onto Frame~$0$ (anchor $(w_0, w_{11}) \mapsto ((0,0), (1,0))$) cancels the outer radical $\sqrt{5 + 2\sqrt{3}}$ completely, yielding exact coordinates $q_{0,k}^* \in (\frac{1}{26}\Z[\sqrt{3}])^2$ (Table~\ref{tab:n12-coords}), and propagating to every diameter edge $(a_f, b_f)$ ($0 \le f \le 5$) via $\Delta_f = q_{0,b_f}^* - q_{0,a_f}^* \in \Q(\sqrt{3})^2$ ($\norm{\Delta_f}^2 = 1$) produces six exact $\Q(\sqrt{3})^2$ representations of the single congruence class $[S_{12}^*]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Representing elements of $\Q(\sqrt{3})$ as pairs $(a, b) \mapsto a + b\sqrt{3}$ with $(a + b\sqrt{3})(c + d\sqrt{3}) = (ac + 3bd) + (ad + bc)\sqrt{3}$, both verifiers check $(5 + 2\sqrt{3})^2 - 10(5 + 2\sqrt{3}) + 13 = (37 - 50 + 13) + (20 - 20)\sqrt{3} = 0$ and $(5 + 2\sqrt{3})\frac{5 - 2\sqrt{3}}{13} = \frac{25 - 12}{13} = 1$, and evaluate all $\binom{12}{2} = 66$ squared distances $\norm{w_i - w_j}^2 \in \Q(\sqrt{3})$, confirming $21$ values equal to $1$, $6$ values equal to $5 + 2\sqrt{3}$, and $39$ values belonging to the five-element set~\eqref{eq:n12-inactive-set} (where $1 < 2 < \dots < 4 + 2\sqrt{3} < 5 + 2\sqrt{3}$ since $\sqrt{3} > 0$).
+
+For Part~(b), identify $\R^2 \cong \mathbb{C}$. Since $w_0 = 0$ and $w_{11} = \frac{1}{2} - i(2 + \frac{\sqrt{3}}{2})$, we have $|w_{11} - w_0|^2 = \frac{1}{4} + (4 + 2\sqrt{3} + \frac{3}{4}) = 5 + 2\sqrt{3} = z_{12}^*$. The orientation-preserving similarity sending $(w_0, w_{11}) \mapsto (0, 1)$ is complex division by $w_{11} - w_0$:
+\[
+  q_{0,k}^* = \frac{w_k - w_0}{w_{11} - w_0} = \frac{(w_k - w_0)\,\overline{w_{11} - w_0}}{|w_{11} - w_0|^2}
+  = u_{12}^* \, (w_k - w_0)\,\overline{w_{11} - w_0} \;\in\; \Q(\sqrt{3}) + i\,\Q(\sqrt{3}),
+\]
+so dividing by $w_{11} - w_0$ divides by $|w_{11} - w_0|^2 = z_{12}^* \in \Q(\sqrt{3})$ rather than $\sqrt{z_{12}^*}$, avoiding any quadratic extension above $\Q(\sqrt{3})$. Similarly, for each diameter edge $(a_f, b_f)$, $\Delta_f = q_{0,b_f}^* - q_{0,a_f}^* \in \Q(\sqrt{3})^2$ satisfies $\norm{\Delta_f}^2 = 1$ identically in $\Q(\sqrt{3})$, so complex multiplication by $\overline{\Delta_f}$ maps $q_0^* - q_{0,a_f}^*$ isometrically onto Frame~$f$ inside $\Q(\sqrt{3})^2$. Enclosing $\sqrt{3}$ in a verified dyadic rational interval $[s_{\mathrm{lo}}, s_{\mathrm{hi}}]$ of width $2^{-245} < 10^{-73}$ ($s_{\mathrm{lo}}^2 < 3 < s_{\mathrm{hi}}^2$) yields the outward rational frame boxes $Q_0^*, \dots, Q_5^*$ fed to Lemma~\ref{lem:lemma31}.
+\end{proof}
+
+Combining Proposition~\ref{prop:n12-lock3} with the verified $\PubConstNTwelveLeaves$-leaf Grid~B certificate ($R_f = 1/100$, uniform frame slack $\ge \PubConstNTwelveMinSlackLo$) and Theorem~\ref{thm:global-soundness} establishes Theorem~\ref{thm:main-diameters}(b).
+
+% ============================================================================
+\section{High-Degree Single-Root Algebraic Certification (\texorpdfstring{$n = 10$}{n = 10} and \texorpdfstring{$n = 13$}{n = 13})}\label{sec:high-deg}
+% ============================================================================
+
+For $n = 10$ and $n = 13$, the squared diameters $z_{10}^*$ and $z_{13}^*$ are algebraic integers of degrees $22$ and $18$. Discharging Lock~3 with zero floating-point trust requires four exact rational steps: (i) modular irreducibility and Sturm isolation of $P_n(z)$; (ii) exact rational Krawczyk contraction on Frame~$0$ (coupled at $n = 13$ with a $7 \times 7$ Eisenstein Krawczyk solve and an exact $25$-edge polynomial-span echelon proof); (iii) a Kronecker rational univariate representation (RUR) in $\Q[z]/(P_n(z))$ binding the geometric Krawczyk root to $P_n(z)$; and (iv) square-root-free quadratic propagation across all remaining diameter frames.
+
+\subsection{Rabin Modular Irreducibility and Exact Sturm Root Isolation}
+
+\begin{proposition}[Irreducibility and root isolation of $P_{10}$ and $P_{13}$]\label{prop:rabin-sturm}
+The monic integer polynomials $P_{10}(z)$~\eqref{eq:p10} of degree $22$ and $P_{13}(z)$~\eqref{eq:p13} of degree $18$ are irreducible over $\Q$. Moreover, $P_{10}$ has exactly $6$ real roots, with a unique root $z_{10}^* \in (\PubConstZTenBracketLo, \PubConstZTenBracketHi)$, and $P_{13}$ has exactly $4$ real roots, with a unique root $z_{13}^* \in (\PubConstZThirteenBracketLo, \PubConstZThirteenBracketHi)$.
+\end{proposition}
+
+\begin{proof}
+Recall Rabin's irreducibility criterion over $\F_p$: a monic polynomial $\bar{f} \in \F_p[z]$ of degree $d \ge 2$ is irreducible over $\F_p$ if and only if $\gcd(\bar{f}(z), z^{p^{d/q}} - z) = 1$ in $\F_p[z]$ for every prime divisor $q \mid d$, and $z^{p^d} \equiv z \pmod{\bar{f}(z)}$. Both verifiers check primality of $p$ by trial division and execute repeated-squaring Frobenius exponentiation modulo $\bar{f}$:
+\begin{itemize}
+  \item For $P_{10}$ ($d = 22$, prime divisors $q \in \{2, 11\}$, $d/q \in \{11, 2\}$) at $p = 5$: $\gcd(\bar{P}_{10}, z^{5^2} - z) = \gcd(\bar{P}_{10}, z^{5^{11}} - z) = 1$ and $z^{5^{22}} \equiv z \pmod{\bar{P}_{10}}$ in $\F_5[z]$.
+  \item For $P_{13}$ ($d = 18$, prime divisors $q \in \{2, 3\}$, $d/q \in \{9, 6\}$) at $p = 23$: $\gcd(\bar{P}_{13}, z^{23^6} - z) = \gcd(\bar{P}_{13}, z^{23^9} - z) = 1$ and $z^{23^{18}} \equiv z \pmod{\bar{P}_{13}}$ in $\F_{23}[z]$.
+\end{itemize}
+Because $P_{10}$ and $P_{13}$ are monic in $\Z[z]$, irreducibility modulo $p$ implies irreducibility over $\Q$.
+
+Next, exact polynomial division over $\Q$ constructs the standard Sturm chain $f_0 = P_n$, $f_1 = P_n'$, $f_{r+1} = -(f_{r-1} \bmod f_r)$. For both $n = 10$ and $n = 13$, the chain has full length $d + 1$ ($23$ and $19$) terminating in a nonzero rational constant $f_d \in \Q^\times$, certifying square-freeness. Evaluating sign-variation counts $V(x)$ at the Cauchy root bounds $\pm(1 + \max_{0 \le i < d}|c_i|)$ gives $V(-B) - V(B) = 6$ for $P_{10}$ and $4$ for $P_{13}$. Finally, both across the coarse intervals $(\PubConstZTenBracketLo, \PubConstZTenBracketHi)$ and $(\PubConstZThirteenBracketLo, \PubConstZThirteenBracketHi)$ and across the certificate brackets $[z_{n,\mathrm{lo}}, z_{n,\mathrm{hi}}]$ of width $< 10^{-35}$, $P_n$ changes sign and $V(z_{\mathrm{lo}}) - V(z_{\mathrm{hi}}) = 1$, isolating $z_n^*$ uniquely.
+\end{proof}
+
+\subsection{Frame-0 Rational Krawczyk Contraction and the \texorpdfstring{$n = 13$}{n = 13} Eisenstein Echelon Lift}
+
+To certify an isolated real solution of an active-edge system $F : \R^D \to \R^D$ without floating-point arithmetic, both verifiers implement the exact rational interval Krawczyk operator. Given a rational center $c \in \Q^D$, radius $r \in \Q_{>0}$, box $Q := c + [-r, r]^D$, integer scale $Y_{\mathrm{scale}} \in \Z_{>0}$, and integer preconditioner matrix $Y_{\mathrm{int}} \in \Z^{D \times D}$ ($Y := Y_{\mathrm{scale}}^{-1} Y_{\mathrm{int}}$), let $J(Q)$ denote the exact interval Jacobian of $F$ over $Q$. If for every row $a \in \{1, \dots, D\}$,
+\begin{equation}\label{eq:krawczyk}
+  \rho_a := \sum_{b=1}^D \max_{M \in I - Y J(Q)} |M_{ab}| \;<\; 1
+  \qquad \text{and} \qquad
+  \bigl|(Y F(c))_a\bigr| + r \, \rho_a \;<\; r,
+\end{equation}
+then the Krawczyk map $K(x) := x - Y F(x)$ maps the compact convex cube $Q$ strictly into $\operatorname{int}(Q)$ with Lipschitz constant $\max_a \rho_a < 1$ in $\norm{\cdot}_\infty$ (in particular $J(x)$ is nonsingular on $Q$); by Banach's contraction principle (equivalently Brouwer's fixed-point theorem plus $\max_a \rho_a < 1$), $F$ has a \emph{unique} zero $x^*$ inside $Q$.
+
+\paragraph{Direct $17 \times 17$ Frame-0 Krawczyk for $n = 10$.}
+At $n = 10$, $S_{10}^*$ has $13$ unit edges and $5$ diameter edges ($18$ active edges in total). Pinning the Frame-$0$ anchor edge $(v_0, v_2)$ at $((0,0), (1,0))$ leaves $k = 8$ moving vertices ($16$ coordinates) plus the normalized squared unit-edge variable $u = 1/z$, for $D = 2k + 1 = 17$ unknowns and $18 - 1 = 17$ remaining active-edge equations $F_{10}(q_{\mathrm{mov}}, u) = 0$, where each row is $\norm{q_i - q_j}^2 - u = 0$ (unit edge) or $\norm{q_i - q_j}^2 - 1 = 0$ (non-anchor diameter edge). Because $F_{10}$ is quadratic, its Jacobian entries $\pm 2(q_{i,d} - q_{j,d})$ and $-1$ are affine, so $J(Q_0)$ is exact. The verifier checks~\eqref{eq:krawczyk} at radius $r = 10^{-36}$ ($Y_{\mathrm{scale}} = 10^{15}$), certifying a unique Frame-$0$ solution $(q_0^*, u_{10}^*) \in Q_0^* \times U_{10}^*$ with $[z_{10,\mathrm{lo}}, z_{10,\mathrm{hi}}] = [1/U_{10,\mathrm{hi}}^*, 1/U_{10,\mathrm{lo}}^*]$, and checks outward across $Q_0^* \times U_{10}^*$ that all $27$ inactive pairs satisfy $U_{10,\mathrm{hi}}^* < \norm{q_i - q_j}^2_{\mathrm{lo}} \le \norm{q_i - q_j}^2_{\mathrm{hi}} < 1$.
+
+\paragraph{Overdetermined $25$-edge resolution for $n = 13$ via $7 \times 7$ Eisenstein Krawczyk and polynomial-span echelon reduction.}
+At $n = 13$, $S_{13}^*$ has $19$ unit edges and $6$ diameter edges ($25$ active edges in total). Pinning Frame~$0$ at anchor $(v_0, v_{11}) \mapsto ((0,0), (1,0))$ leaves $k = 11$ moving vertices plus $u$, i.e., $D = 23$ unknowns constrained by $25 - 1 = 24$ non-anchor active edges! Certifying a $23 \times 23$ square subsystem alone would not automatically prove that the $24$th non-anchor active edge holds with exact equality $\norm{q_i^* - q_j^*}^2 = u_{13}^*$ rather than merely up to $10^{-30}$. Spec~008 resolves this overdeterminacy exactly in three sub-steps:
+\begin{enumerate}
+  \item \emph{Symmetry-reduced $7 \times 7$ Eisenstein Krawczyk:} Using the Eisenstein-to-Cartesian map $\iota(u, v) = (u + \frac{1}{2}v, \frac{\sqrt{3}}{2}v)$ (under which $\norm{\iota(\Delta u, \Delta v)}^2 = \Delta u^2 + \Delta u \Delta v + \Delta v^2$ is rational-quadratic with no $\sqrt{3}$), the certificate specifies a $26 \times 7$ half-integer affine parameterization $(u_i(t), v_i(t))_{i=0}^{12}$ in six geometric parameters $(t_1, \dots, t_6)$ (fixing the $\Z_2$ reflection symmetry swapping $0 \leftrightarrow 2, 3 \leftrightarrow 4, 6 \leftrightarrow 9, 7 \leftrightarrow 8, 11 \leftrightarrow 12$ and fixing $1, 5, 10$), together with $t_7 = z$. Running~\eqref{eq:krawczyk} at radius $r_7 = 10^{-38}$ ($Y_{\mathrm{scale}} = 10^{15}$) on $7$ independent active equations---unit edges $(0,1), (0,4), (3,6), (5,6)$ and diameter edges $(0,11), (1,11), (3,8)$---certifies a unique real zero $(t_1^*, \dots, t_6^*, z_{13}^*)$.
+  \item \emph{Exact $25$-edge polynomial-span echelon proof:} Every active edge $e = (i, j)$ defines a quadratic polynomial $g_e(t_1, \dots, t_6, z) := \Delta u_{ij}(t)^2 + \Delta u_{ij}(t)\Delta v_{ij}(t) + \Delta v_{ij}(t)^2 - \tau_e \in \Q[t_1, \dots, t_6, z]$ ($\tau_e = 1$ for unit edges, $\tau_e = z$ for diameter edges). Performing exact rational Gaussian elimination (\texttt{verify\_all\_edges\_in\_eisenstein\_span}) over the monomial basis of degree $\le 2$ verifies that the $7$ basis polynomials $\{g_{e_1}, \dots, g_{e_7}\}$ are linearly independent over $\Q$ and that \emph{every one of the $25$ active-edge polynomials $g_e$ is an exact $\Q$-linear combination of $g_{e_1}, \dots, g_{e_7}$}! Consequently, $g_e(t_1^*, \dots, t_6^*, z_{13}^*) = 0$ holds \emph{identically} for all $25$ active edges, and outward interval evaluation with $\sqrt{3} \in [s_{\mathrm{lo}}, s_{\mathrm{hi}}]$ certifies $1 < \norm{p_i^* - p_j^*}^2 < z_{13,\mathrm{lo}}$ on all $53$ inactive pairs.
+  \item \emph{Inclusion inside symmetry-free $23 \times 23$ Frame-0 Krawczyk:} Mapping the certified unnormalized configuration outward to Frame~$0$ yields an enclosure $Q_0^{\mathrm{sym}} \times U^{\mathrm{sym}}$ of width $\le 2 \cdot 10^{-32}$ containing the true $25$-edge Frame-$0$ configuration $(q_0^*, u_{13}^*)$. Independently, the verifier certifies a full $23 \times 23$ Cartesian Frame-$0$ Krawczyk box $Q_0^{(23)} \times U^{(23)}$ at radius $r_{23} = 10^{-30}$ (with no symmetry assumption) and checks $Q_0^{\mathrm{sym}} \times U^{\mathrm{sym}} \subset Q_0^{(23)} \times U^{(23)}$, guaranteeing uniqueness of $(q_0^*, u_{13}^*)$ in $Q_0^{(23)} \times U^{(23)}$ while retaining the tighter $Q_0^{\mathrm{sym}}$ enclosure for downstream frame propagation.
+\end{enumerate}
+
+\subsection{Kronecker Rational Univariate Representation in \texorpdfstring{$\Q[z]/(P_n(z))$}{Q[z]/(Pn(z))}}
+
+Krawczyk contraction alone certifies a unique geometric root $(q_0^*, u_n^*)$ with $(u_n^*)^{-1} \in [z_{n,\mathrm{lo}}, z_{n,\mathrm{hi}}]$, while Proposition~\ref{prop:rabin-sturm} certifies a unique root $z_n^*$ of $P_n(z)$ in the same $10^{-35}$-wide bracket. To prove rigorously that $(u_n^*)^{-1} = z_n^*$ \emph{exactly} (rather than merely agreeing to $35$ decimal digits), both certificates carry an explicit Kronecker rational univariate representation (RUR) over the number field $K_n := \Q[z]/(P_n(z))$:
+
+\begin{proposition}[Exact Kronecker RUR bridge]\label{prop:rur}
+For $n \in \{10, 13\}$, let $z_n^*$ be the unique root of $P_n(z)$ in $[z_{n,\mathrm{lo}}, z_{n,\mathrm{hi}}]$, and let $[z_{t,\mathrm{lo}}, z_{t,\mathrm{hi}}] \subset [z_{n,\mathrm{lo}}, z_{n,\mathrm{hi}}]$ be a sub-bracket across which $P_n$ changes sign and $P_n'$ does not vanish. Suppose polynomials $N_{X,0}, \dots, N_{X,n-1}, N_{Y,0}, \dots, N_{Y,n-1} \in \Q[z]$ of degree $< \deg P_n$, a reference active edge $(i_{\mathrm{ref}}, j_{\mathrm{ref}})$ with $N_{Y,j_{\mathrm{ref}}} = 0$ and $N_{Y,i_{\mathrm{ref}}} = P_n'$, and a sign $\varepsilon_y \in \{\pm 1\}$ satisfy:
+\begin{enumerate}
+  \item[\textup{(a)}] With $\Delta N_{X,\mathrm{ref}} := (N_{X,i_{\mathrm{ref}}} - N_{X,j_{\mathrm{ref}}}) \bmod P_n$, $\tau_{\mathrm{ref}}(z) \in \{1, z\}$, and $S_{\mathrm{num}}(z) := \bigl(\tau_{\mathrm{ref}}(z) P_n'(z)^2 - \Delta N_{X,\mathrm{ref}}(z)^2\bigr) \bmod P_n(z)$, outward interval evaluation over $[z_{t,\mathrm{lo}}, z_{t,\mathrm{hi}}]$ gives $S_{\mathrm{num}}([z_{t,\mathrm{lo}}, z_{t,\mathrm{hi}}]) > 0$.
+  \item[\textup{(b)}] For every active edge $e = (i, j)$ of $S_n^*$ (all $18$ for $n = 10$; all $25$ for $n = 13$) with target $\tau_e(z) \in \{1, z\}$, exact polynomial division in $\Q[z]$ yields
+  \begin{equation}\label{eq:rur-mod}
+    P_n'(z)^2 \bigl(N_{X,i}(z) - N_{X,j}(z)\bigr)^2 + S_{\mathrm{num}}(z) \bigl(N_{Y,i}(z) - N_{Y,j}(z)\bigr)^2 - \tau_e(z) P_n'(z)^4 \;\equiv\; 0 \pmod{P_n(z)}.
+  \end{equation}
+  \item[\textup{(c)}] Evaluating $p_i^{\mathrm{alg}}(z_n^*) := \bigl(\frac{N_{X,i}(z_n^*)}{P_n'(z_n^*)},\; \varepsilon_y \frac{N_{Y,i}(z_n^*) \sqrt{S_{\mathrm{num}}(z_n^*)}}{P_n'(z_n^*)\,|P_n'(z_n^*)|}\bigr)$ in outward rational interval arithmetic over $[z_{t,\mathrm{lo}}, z_{t,\mathrm{hi}}]$ and normalizing anchor $(a_0, b_0)$ onto $((0,0), (1,0))$ yields an enclosure strictly contained inside the certified Frame-$0$ Krawczyk box $Q_0^* \times U_n^*$.
+\end{enumerate}
+Then the unique Krawczyk root $(q_0^*, u_n^*)$ coincides identically with the normalized algebraic realization at $z = z_n^*$; in particular, $(u_n^*)^{-1} = z_n^*$ is the exact root of $P_n(z)$.
+\end{proposition}
+
+\begin{proof}
+Because $P_n$ is irreducible over $\Q$, $P_n'(z_n^*) \neq 0$, and $S_{\mathrm{num}}(z_n^*) > 0$ by~(a), so $p_i^{\mathrm{alg}}(z_n^*) \in \R^2$ is well-defined. Evaluating~\eqref{eq:rur-mod} at $z = z_n^*$ (where $P_n(z_n^*) = 0$) and dividing by $P_n'(z_n^*)^4 > 0$ gives
+\[
+\begin{aligned}
+  \norm{p_i^{\mathrm{alg}}(z_n^*) - p_j^{\mathrm{alg}}(z_n^*)}^2
+  &= \frac{(N_{X,i}(z_n^*) - N_{X,j}(z_n^*))^2}{P_n'(z_n^*)^2}
+    + \frac{S_{\mathrm{num}}(z_n^*) (N_{Y,i}(z_n^*) - N_{Y,j}(z_n^*))^2}{P_n'(z_n^*)^4} \\
+  &= \tau_e(z_n^*) \in \{1, z_n^*\}
+\end{aligned}
+\]
+for every active edge $e = (i, j)$. Dividing by $\sqrt{z_n^*}$ and rotating/translating $(p_{a_0}^{\mathrm{alg}}(z_n^*), p_{b_0}^{\mathrm{alg}}(z_n^*)) \mapsto ((0,0), (1,0))$ therefore produces an exact real zero $(q_0^{\mathrm{alg}}, 1/z_n^*)$ of the Frame-$0$ active-edge system $F_n = 0$. By~(c), $(q_0^{\mathrm{alg}}, 1/z_n^*)$ lies inside the Krawczyk uniqueness box $Q_0^* \times U_n^*$, so uniqueness of the Krawczyk zero forces $(q_0^*, u_n^*) = (q_0^{\mathrm{alg}}, 1/z_n^*)$ identically.
+\end{proof}
+
+\subsection{Square-Root-Free Quadratic Frame Propagation (\texorpdfstring{$h(n) = 1$}{h(n) = 1})}
+
+Finally, we propagate the single certified Frame-$0$ root $(q_0^*, u_n^*)$ to every remaining diameter frame $1 \le f < M$ without solving separate Krawczyk systems on frames $1, \dots, M-1$ (which could a priori lock onto distinct Galois-conjugate or noncongruent configurations and certify only $h(n) \le M$):
+
+\begin{lemma}[Square-root-free quadratic frame propagation]\label{lem:quad-prop}
+Let $(q_0^*, u_n^*)$ be the unique certified Frame-$0$ realization of $S_n^*$ ($n \in \{10, 13\}$). For each diameter edge $(a_f, b_f) \in D(S_n^*)$ ($1 \le f < M$), set $\Delta_f := q_{0,b_f}^* - q_{0,a_f}^* = (\Delta_{f,x}, \Delta_{f,y})$. Then $\norm{\Delta_f}^2 = 1$ holds \emph{identically} at $q_0^*$, and the pure quadratic map $\Psi_f : \R^2 \to \R^2$,
+\begin{equation}\label{eq:quad-map}
+  \Psi_f(x, y) := \Bigl((x - q_{0,a_f,x}^*)\Delta_{f,x} + (y - q_{0,a_f,y}^*)\Delta_{f,y},\;\; (y - q_{0,a_f,y}^*)\Delta_{f,x} - (x - q_{0,a_f,x}^*)\Delta_{f,y}\Bigr),
+\end{equation}
+is an exact orientation-preserving Euclidean isometry in $SE(2)$ mapping $q_{0,a_f}^* \mapsto (0,0)$, $q_{0,b_f}^* \mapsto (1,0)$, and $q_0^*$ onto the exact Frame-$f$ realization $q_f^* := (\Psi_f(q_{0,0}^*), \dots, \Psi_f(q_{0,n-1}^*))$ of the same congruence class $[S_n^*]$. Consequently, evaluating~\eqref{eq:quad-map} in outward rational interval arithmetic on $Q_0^*$ (with exact pinned $(0,0)$ and $(1,0)$ at $a_f, b_f$) produces rigorous enclosures $Q_f^* \ni q_f^*$ with zero divisions and zero square roots.
+\end{lemma}
+
+\begin{proof}
+Because $(a_f, b_f) \in D(S_n^*)$ is a certified active diameter edge of $q_0^*$ (checked directly in Frame~$0$ for $n = 10$ and via the $25$-edge Eisenstein span and Proposition~\ref{prop:rur} for $n = 13$), $\Delta_{f,x}^2 + \Delta_{f,y}^2 = \norm{q_{0,b_f}^* - q_{0,a_f}^*}^2 = 1$ identically. Hence the matrix $\begin{psmallmatrix}\Delta_{f,x} & \Delta_{f,y}\\ -\Delta_{f,y} & \Delta_{f,x}\end{psmallmatrix}$ belongs to $SO(2)$, so $\Psi_f \in SE(2)$ is a rigid motion satisfying $\Psi_f(q_{0,a_f}^*) = (0,0)$ and $\Psi_f(q_{0,b_f}^*) = (\Delta_{f,x}^2 + \Delta_{f,y}^2, 0) = (1,0)$. Monotonicity of interval arithmetic guarantees $q_f^* = \Psi_f(q_0^*) \in \Psi_f(Q_0^*) =: Q_f^*$.
+\end{proof}
+
+Combining Propositions~\ref{prop:rabin-sturm}--\ref{prop:rur} and Lemma~\ref{lem:quad-prop} with the verified B\&B certificates for $n = 10$ ($R_f = 1/500$, frame slacks $\ge \PubConstNTenMinSlackLo$) and $n = 13$ ($R_f = 1/400$, frame slacks $\ge \PubConstNThirteenMinSlackLo$) and Theorem~\ref{thm:global-soundness} completes the proof of Theorem~\ref{thm:main-diameters}(a,c).
+
+% ============================================================================
+\section{Geometry, Chirality, Global Censuses, and the \texorpdfstring{$2 \le n \le 13$}{2 <= n <= 13} Landscape}\label{sec:geometry}
+% ============================================================================
+
+\subsection{Contact-Graph Symmetry Proofs, Chirality, and \texorpdfstring{$S_{10}^* \not\cong B_{10}^*$}{S10* != B10*}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sym-chirality} and Corollary~\ref{cor:erdos99}]
+Because Lock~3 classifies all $\binom{n}{2}$ pairwise distances of $S_n^*$ completely---every inactive pair lying strictly inside $(1, \sqrt{z_n^*})$ with certified positive gaps ($\ge \PubConstNTenMinGapLo$ and $\ge \PubConstNTenMaxGapLo$ for $n = 10$; $= 1$ and $= 1$ for $n = 12$; $\ge \PubConstNThirteenMinGapLo$ and $\ge \PubConstNThirteenMaxGapLo$ for $n = 13$)---every self-isometry $\phi \in \Sym_{E(2)}(S_n^*)$ induces an automorphism of the $2$-colored contact graph $(V, U(S_n^*), D(S_n^*))$ preserving unit degree $d_U$, diameter degree $d_D$, and colored adjacency (Tables~\ref{tab:n12-coords}--\ref{tab:n10-n13-coords}):
+\begin{enumerate}
+  \item[\textup{(a)}] \emph{$n = 10$ ($C_1$ and chirality):} From Table~\ref{tab:n10-n13-coords}, $v_5$ is the unique vertex with $(d_U, d_D) = (4, 0)$, so $\phi(v_5) = v_5$. Vertices with $(d_U, d_D) = (2, 2)$ are $\{v_1, v_4\}$; however, $N_U(v_4) = \{v_6, v_7\}$ contains a neighbor ($v_7$) of $v_5$ whereas $N_U(v_1) = \{v_0, v_9\}$ does not, forcing $\phi(v_4) = v_4$ and $\phi(v_1) = v_1$. In $N_U(v_4) = \{v_6, v_7\}$, $d_D(v_6) = 1 \neq 0 = d_D(v_7)$, so $\phi(v_6) = v_6$ and $\phi(v_7) = v_7$. Since $v_4, v_5, v_7$ are non-collinear (by the certified Frame-$0$ boxes in Table~\ref{tab:n10-n13-coords}, $\det(q_{0,4}^* - q_{0,7}^*, q_{0,5}^* - q_{0,7}^*) < -0.09 < 0$), any $\phi \in E(2)$ fixing all three is $\mathrm{id}$. Thus $\Sym_{E(2)}(S_{10}^*) = \{\mathrm{id}\}$. In particular, no reflection maps $S_{10}^*$ to itself, so for any reflection $m \in E(2) \setminus SE(2)$, $S_{10}^*$ and $\overline{S_{10}^*} := m(S_{10}^*)$ lie in distinct $SE(2)$-orbits (for if $\rho \in SE(2)$ satisfied $\rho(S_{10}^*) = m(S_{10}^*)$, then $m^{-1}\rho \in E(2) \setminus SE(2)$ would be a nontrivial element of $\Sym_{E(2)}(S_{10}^*)$), giving $h_{SE(2)}(10) = 2$ while $h(10) = 1$.
+
+  For the smallest-unique-chiral claim: cited prior classifications establish that every unique minimizer for $2 \le n \le 7$ ($h(n) = 1$: segment, unit triangle, unit square, regular pentagon, triangular prism/hexagon family---specifically the reflection-symmetric unit-diagonal/regular polygons of~\cite{BatemanErdos1951,Jeong2026}) and Huang's unique $n = 9$ minimizer ($h(9) = 1$, $|\Sym_{E(2)}(S_9^*)| = 2$ generated by reflection~\cite{Huang2026}) possesses at least one reflection axis, whereas $n = 8$ has continuum multiplicity $h(8) = \infty$~\cite{BezdekFodor1999} (whose interior pocket placements off the $7$ heptagon symmetry axes are individually chiral, though not unique minimizers). Finally, $S_{10}^* \not\cong B_{10}^*$ is immediate because $S_{10}^*$ has $13$ unit edges, $5$ diameter edges, $8$ hull vertices, and $2$ unit triangles of diameter $\approx \PubConstDTenTwelveLo$, whereas the companion $n = 11$ core $B_{10}^*$~\cite{Jeong2026n11} has $12$ unit edges, $6$ diameter edges, $7$ hull vertices, and $1$ unit triangle of diameter $\approx \PubConstDElevenTwelveLo$ (Figure~\ref{fig:chirality-b10}).
+  \item[\textup{(b)}] \emph{$n = 12$ ($D_3$):} In Table~\ref{tab:n12-coords}, the three interior vertices $\{v_5, v_9, v_{10}\}$ are the unique vertices with $(d_U, d_D) = (5, 0)$, and they form a unit equilateral triangle centered at $c_{12} := (\frac{1}{2}, -1 - \frac{\sqrt{3}}{6})$. Every $\phi \in \Sym_{E(2)}(S_{12}^*)$ must permute $\{v_5, v_9, v_{10}\}$ and is uniquely determined in $E(2)$ by its restriction to those three non-collinear points, so $|\Sym_{E(2)}(S_{12}^*)| \le |S_3| = 6$. Conversely, direct exact $\Q(\sqrt{3})$ verification checks that the reflection $(x, y) \mapsto (1 - x, y)$ across $x = 1/2$ (permuting $(0,6)(1,3)(2,7)(4,8)(5,9)$ and fixing $10, 11$) and the $2\pi/3$ rotation around $c_{12}$ (cycling $(5,9,10)(0,2,3)(1,7,4)(6,8,11)$) both preserve $S_{12}^*$, generating $D_3$ of order $6$ and acting transitively on all $6$ diameter edges.
+  \item[\textup{(c)}] \emph{$n = 13$ ($\Z_2$):} Exhaustive colored-graph automorphism search (verifiable directly by hand: $v_1$ is the unique vertex of active degree $5$, so $\phi(v_1) = v_1$; its unique interior unit neighbor $v_5$ has $(d_U, d_D) = (3, 0)$, so $\phi(v_5) = v_5$; the two remaining unit neighbors $\{v_0, v_2\}$ of $v_1$ are either fixed or swapped, and since $v_0, v_1, v_5$ are non-collinear, $|\Sym_{E(2)}(S_{13}^*)| \le 2$) yields at most two symmetries. Conversely, in the certified Eisenstein parameterization of Section~\ref{sec:high-deg}, the reflection across the line through $v_1, v_5, v_{10}$ swaps $(0,2)(3,4)(6,9)(7,8)(11,12)$ while preserving all coordinates identically, proving $\Sym_{E(2)}(S_{13}^*) \cong \Z_2$ of order $2$ and partitioning $D(S_{13}^*)$ into the three reflection orbits $\{(0,11), (2,12)\}$, $\{(1,11), (1,12)\}$, and $\{(3,8), (4,7)\}$.
+\end{enumerate}
+Finally, Corollary~\ref{cor:erdos99} follows directly from Theorem~\ref{thm:main-diameters} ($h(10) = h(12) = h(13) = 1$) and direct enumeration of $3$-cliques in $U(S_n^*)$: $(2,3,5)$ and $(2,5,8)$ for $S_{10}^*$ ($2$ triangles); $(0,8,9)$, $(1,8,9)$, $(2,10,11)$, $(3,4,5)$, $(4,5,6)$, $(5,9,10)$, and $(7,10,11)$ for $S_{12}^*$ ($7$ triangles); and $(3,6,7)$ and $(4,8,9)$ for $S_{13}^*$ ($2$ triangles).
+\end{proof}
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/fig_n10_chirality_and_b10_contrast}}
+\caption{(a) Chiral enantiomorphic pair $S_{10}^*$ and $\overline{S_{10}^*} = m(S_{10}^*)$ at $n = 10$: distinct modulo proper motions $SE(2)$ ($h_{SE(2)}(10) = 2$) and congruent modulo $E(2)$ ($h(10) = 1$). (b) Non-hereditary structural contrast between the optimal $10$-point configuration $S_{10}^*$ ($\deg 22$, $13$U$+5$D, $8$ hull $+ 2$ interior, $\#K_3 = 2$) and the universal rigid $10$-point core $B_{10}^*$ of the companion $n = 11$ problem~\cite{Jeong2026n11} ($\deg 4$, $12$U$+6$D, $7$ hull $+ 3$ interior, $\#K_3 = 1$).}
+\label{fig:chirality-b10}
+\end{figure}
+
+\subsection{Global Branch-and-Bound Censuses and Symmetry-Orbit Frame Hits}
+
+Table~\ref{tab:census} compares the verified global branch-and-bound proof trees for $n = 10, 12, 13$ alongside the cited $n = 9$ certificate of Huang~\cite{Huang2026,Huang2026Supplement} and the companion $n = 11$ certificate~\cite{Jeong2026n11}. In every case, the exact binary-tree partition identity $\text{total leaves} = \text{roots} + \text{splits}$ holds with zero unclosed branches.
+
+\begin{table}[!htbp]
+\centering
+\caption{Global branch-and-bound proof censuses for $n \in \{10, 12, 13\}$ (this paper, verified at \texttt{tol = 0} by both Python and C++20 verifiers), shown alongside cited $n = 9$~\cite{Huang2026,Huang2026Supplement} and companion $n = 11$~\cite{Jeong2026n11} for comparison.}
+\label{tab:census}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Metric & $n = 9$~\cite{Huang2026} & \textbf{$n = 10$ (here)} & $n = 11$~\cite{Jeong2026n11} & \textbf{$n = 12$ (here)} & \textbf{$n = 13$ (here)} \\
+\midrule
+Grid / scale $U_n$ & $4{\times}8$ / $2^{25}$ & $4{\times}8$ / $2^{25}$ & $4{\times}8$ / $2^{25}$ & $4{\times}8$ / $2^{25}$ & $4{\times}9$ / $9 \cdot 2^{25}$ \\
+Valid cells / incompat.\ pairs & $24$ / --- & $28$ / $54$ & $28$ / $54$ & $28$ / $54$ & $30$ / $30$ \\
+Total $k$-cliques & $63{,}492$ & $\PubConstNTenCliques$ & $303{,}160$ & $\PubConstNTwelveCliques$ & $\PubConstNThirteenCliques$ \\
+$V_4$-canonical cliques & $15{,}873$ & $\PubConstNTenRoots$ & $\PubConstNElevenRoots$ & $\PubConstNTwelveRoots$ & $\PubConstNThirteenCanonCliques$ \\
+Certificate roots (post-pre-filter) & $15{,}873$ & $\PubConstNTenRoots$ & $\PubConstNElevenRoots$ & $\PubConstNTwelveRoots$ & $\PubConstNThirteenFbbtRoots$ \\
+Depth-$0$ implicit interval roots & --- & $\PubConstNTenImplicitI$ & $71{,}841$ & $\PubConstNTwelveImplicitI$ & $\PubConstNThirteenImplicitI$ \\
+Nontrivial B\&B roots & --- & $\PubConstNTenNontrivial$ & $3{,}949$ & $\PubConstNTwelveNontrivial$ & $\PubConstNThirteenNontrivial$ \\
+Internal binary split nodes & $11{,}259$ & $\PubConstNTenSplits$ & $801{,}250$ & $\PubConstNTwelveSplits$ & $\PubConstNThirteenSplits$ \\
+Maximum tree depth & $53$ & $\PubConstNTenMaxDepth$ & $66$ & $\PubConstNTwelveMaxDepth$ & $\PubConstNThirteenMaxDepth$ \\
+\midrule
+Interval leaves (\texttt{0}) & $21{,}032$ & $\PubConstNTenIntervalLeaves$ & $281{,}255$ & $\PubConstNTwelveIntervalLeaves$ & $\PubConstNThirteenIntervalLeaves$ \\
+Integer Farkas leaves (\texttt{"F"}) & $6{,}087$ & $\PubConstNTenFarkasLeaves$ & $467{,}159$ & $\PubConstNTwelveFarkasLeaves$ & $\PubConstNThirteenFarkasLeaves$ \\
+Anchor active-cone leaves (\texttt{"C"}) & $0$ & $\PubConstNTenConeLeaves$ & $128{,}574$ & $\PubConstNTwelveConeLeaves$ & $\PubConstNThirteenConeLeaves$ \\
+Local rigidity leaves (\texttt{"L"}) & $13$ & $\PubConstNTenLocalLeaves$ & $52$ & $\PubConstNTwelveLocalLeaves$ & $\PubConstNThirteenLocalLeaves$ \\
+\midrule
+\textbf{Total terminal leaves} & $27{,}132$ & $\mathbf{\PubConstNTenLeaves}$ & $\PubConstNElevenLeaves$ & $\mathbf{\PubConstNTwelveLeaves}$ & $\mathbf{\PubConstNThirteenLeaves}$ \\
+\texttt{"L"} hits by frame $0, 1, \dots$ & --- & $[3,3,1,4,2]$ & $[9,2,6,7,14,14]$ & $[5,0,0,0,0,0]$ & $[9,7,0,0,7,0]$ \\
+Compressed \texttt{.json.gz} size & --- & $\PubConstNTenCertGzMib\text{ MiB}$ & $21.88\text{ MiB}$ & $\PubConstNTwelveCertGzMib\text{ MiB}$ & $\PubConstNThirteenCertGzMib\text{ MiB}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why $n = 12$ and $n = 13$ exhibit exact zeros in their local-leaf frame vectors.}
+A striking feature of Table~\ref{tab:census} is the distribution of \texttt{"L"} leaves across the $M$ certified diameter frames: $[5, 0, 0, 0, 0, 0]$ for $n = 12$, $[9, 7, 0, 0, 7, 0]$ for $n = 13$, and $[3, 3, 1, 4, 2]$ for $n = 10$. This pattern is a direct consequence of Theorem~\ref{thm:sym-chirality} interacting with $V_4$ root canonicalization:
+\begin{itemize}
+  \item \emph{$n = 12$ ($1$ transitive $D_3$-orbit):} Because $\Sym_{E(2)}(S_{12}^*) \cong D_3$ acts transitively on all $6$ diameter edges, normalizing $S_{12}^*$ on \emph{any} diameter edge $(a_f, b_f)$ produces the exact same geometric point set modulo $V_4$! Consequently, all $6 \times 4 = 24$ $V_4$-oriented frame placements of $S_{12}^*$ map into a \emph{single} $V_4$-canonical root (\texttt{root 71,774}), where the certificate matches Frame~$0$ ($5$ boundary-split \texttt{"L"} leaves) and frames $1, \dots, 5$ are never needed ($0$ hits).
+  \item \emph{$n = 13$ ($3$ reflection $\Z_2$-orbits):} The $\Z_2$ reflection of $S_{13}^*$ pairs the $6$ diameter frames into $3$ orbits $\{0, 3\}$, $\{1, 2\}$, and $\{4, 5\}$. Because $V_4$ includes orientation-reversing reflections, normalizing on Frame~$3$ (resp.\ $2, 5$) yields a $V_4$-image identical to Frame~$0$ (resp.\ $1, 4$). Matching frames in ascending index order $0, \dots, 5$ therefore routes every optimal neighborhood to the lowest-indexed orbit representatives $\{0, 1, 4\}$ ($9, 7, 7$ leaves), leaving $0$ hits on $\{2, 3, 5\}$.
+  \item \emph{$n = 10$ ($5$ singleton $C_1$-orbits):} Because $\Sym_{E(2)}(S_{10}^*) = \{\mathrm{id}\}$ is trivial, normalizing $S_{10}^*$ across its $5$ diameter edges yields $5$ pairwise $V_4$-inequivalent configurations landing in $5$ distinct canonical roots, so every frame $0, \dots, 4$ absorbs at least one \texttt{"L"} leaf.
+\end{itemize}
+Notice also that $n = 12$ requires only $\PubConstNTwelveLeaves$ leaves ($3.6\times$ fewer than $n = 10$ and $9.8\times$ fewer than $n = 11$!) because $S_{12}^*$ is an exceptionally stiff triangular-lattice patch ($\min \deg_{\mathrm{act}} = 4$, inactive gap $d^2 - 1 \ge 1$), allowing $95.35\%$ of leaves to close by pure interval propagation.
+
+\subsection{Synthesis of the Exact \texorpdfstring{$2 \le n \le 13$}{2 <= n <= 13} Classification}
+
+Combining Theorems~\ref{thm:main-diameters}--\ref{thm:sym-chirality} and Corollary~\ref{cor:erdos99} with the cited literature for $2 \le n \le 9$~\cite{BatemanErdos1951,BezdekFodor1999,Jeong2026,Huang2026} and the companion $n = 11$ classification~\cite{Jeong2026n11} yields a complete exact portrait of $D(n)$, $h(n)$, symmetry, and unit equilateral triangles for all $2 \le n \le 13$ (Table~\ref{tab:landscape}). Two structural phenomena stand out across this range:
+\begin{enumerate}
+  \item \emph{Repeated rigidity--continuum oscillation:} Multiplicity alternates $h(7) = 1$, $h(8) = \infty$, $h(9) = 1$, $h(10) = 1$, $h(11) = \infty$, $h(12) = 1$, $h(13) = 1$ (with cited values for $n \le 9$ and $n = 11$). Continuum multiplicity arises when a lower-$n$ rigid shell ($n = 7$ regular heptagon or $n = 10$ core $B_{10}^*$) encloses a nonempty slack pocket before the next point count locks the shell rigidly again.
+  \item \emph{Non-monotone algebraic complexity and post-$n=9$ triangle persistence:} The algebraic degree of $D(n)^2$ over $\Q$ jumps wildly ($1, 1, 1, 2, 2, 1, 3, 13, 22, 4, 2, 18$ for $n = 2, \dots, 13$), dropping from $22$ at chiral $S_{10}^*$ down to $2$ at $D_3$-symmetric $S_{12}^*$ and leaping back to $18$ at $\Z_2$-symmetric $S_{13}^*$. Meanwhile, after Huang's triangle-free $n = 9$ minimizer ($\#K_3 = 0$), every globally optimal configuration for $n \in \{10, 11, 12, 13\}$ contains at least one unit equilateral triangle ($2$, $\ge 1$, $7$, and $2$, respectively)---though whether $\#K_3(A) \ge 1$ persists for all $n \ge 10$ (Erd\H{o}s Problem~\#99) remains open.
+\end{enumerate}
+
+\begin{table}[!htbp]
+\centering
+\caption{Complete known exact values of $D(n)$, algebraic degree of $D(n)^2$, congruence multiplicity $h(n)$ modulo $E(2)$, symmetry group $\Sym_{E(2)}$ (for unique $h(n)=1$ cases), and unit equilateral triangle counts $\#K_3$ across $\Omega(D(n))$ for $2 \le n \le 13$. Results for $n \le 9$ and $n = 11$ are cited from prior and companion works; $n \ge 14$ and asymptotic Erd\H{o}s Problems~\#99 and~\#103 remain open.}
+\label{tab:landscape}
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\renewcommand{\arraystretch}{1.16}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rllcccl}
+\toprule
+$n$ & Exact $D(n)$ ($12$-digit value) & $\deg D(n)^2$ & $h(n)$ & $\Sym_{E(2)}$ & $\#K_3$ across $\Omega(D(n))$ & Reference / attribution \\
+\midrule
+$2$ & $1$ & $1$ & $1$ & $D_2$ & $0$ & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$3$ & $1$ & $1$ & $1$ & $D_3$ & $1$ & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$4$ & $\sqrt{2} \approx 1.414213562373$ & $1$ & $1$ & $D_4$ & $0$ & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$5$ & $\frac{1+\sqrt{5}}{2} \approx 1.618033988750$ & $2$ & $1$ & $D_5$ & $0$ & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$6$ & $\sqrt{(5+\sqrt{5})/2} \approx 1.902113032590$ & $2$ & $1$ & $D_5$ & $0$ & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$7$ & $2$ & $1$ & $1$ & $D_6$ & $6$ & Bateman--Erd\H{o}s~\cite{BatemanErdos1951}; \cite{Jeong2026} \\
+$8$ & $(2\sin(\pi/14))^{-1} \approx 2.246979603717$ & $3$ & $\infty$ & continuum & $\{0, 1\}$ ($0$ int.; $1$ at $7$ corners) & Bezdek--Fodor~\cite{BezdekFodor1999}; \cite{Jeong2026} \\
+$9$ & $\sqrt{z_9^*} \approx 2.569236979951$ & $13$ & $1$ & $\Z_2$ & $0$ & Huang~\cite{Huang2026,Huang2026Supplement} (cand.\ Cantrell~09) \\
+\textbf{$10$} & $\mathbf{\sqrt{z_{10}^*} \approx \PubConstDTenTwelveLo}$ & $\mathbf{22}$ & $\mathbf{1}$ & $\mathbf{C_1}$ \textbf{(chiral)} & $\mathbf{2}$ \textbf{(every opt.)} & \textbf{This paper} (cand.\ Cantrell~09) \\
+$11$ & $\sqrt{z_{11}^*} \approx \PubConstDElevenTwelveLo$ & $4$ & $\infty$ & continuum & $\ge 1$ ($1$ on disk; $3$ at $p_H$) & Companion~\cite{Jeong2026n11} (cand.\ Cantrell~09) \\
+\textbf{$12$} & $\mathbf{\sqrt{5+2\sqrt{3}} \approx \PubConstDTwelveTwelveLo}$ & $\mathbf{2}$ & $\mathbf{1}$ & $\mathbf{D_3}$ & $\mathbf{7}$ \textbf{(every opt.)} & \textbf{This paper} (cand.\ Rechenberg~06) \\
+\textbf{$13$} & $\mathbf{\sqrt{z_{13}^*} \approx \PubConstDThirteenTwelveLo}$ & $\mathbf{18}$ & $\mathbf{1}$ & $\mathbf{\Z_2}$ & $\mathbf{2}$ \textbf{(every opt.)} & \textbf{This paper} (cand.\ Cantrell~09) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ============================================================================
+\section{Dual Independent Verifiers, Trusted Computing Base, and Open Problems}\label{sec:tcb}
+% ============================================================================
+
+Because Theorem~\ref{thm:main-diameters} rests on finite branch-and-bound certificates totaling $\PubConstTotalLeavesTrio$ terminal leaves across $\PubConstTotalRootsTrio$ canonical root regions ($\PubConstTotalCertGzMib\text{ MiB}$ compressed, $\PubConstTotalCertRawMib\text{ MiB}$ raw JSON), we eliminate single-implementation and memory-footprint bottlenecks by shipping \emph{two} independent zero-float Layer-1 verifiers and subjecting both to an independent adversarial audit.
+
+\subsection{Dual Layer-1 Verifier Architecture and Trusted Computing Base}
+
+\begin{enumerate}
+  \item \emph{Verifier A --- Zero-dependency Python standard-library verifier (\path{gpu_certified/phase1/verify_exact_cert.py}, $\PubConstPyVerifierLines$ lines, $\PubConstPyVerifierBytes\text{ B}$):} Runnable under total environment isolation via \texttt{python3 -B -I -S}, importing only Python's built-in \texttt{argparse}, \texttt{collections.Counter}, \texttt{fractions.Fraction}, \texttt{gzip}, \texttt{hashlib}, \texttt{itertools}, \texttt{json}, \texttt{math.isqrt}, \texttt{pathlib}, \texttt{re}, \texttt{sys}, and \texttt{time}. Its strict JSON loader (\texttt{strict\_json\_loads}) rejects IEEE floating-point literals, \texttt{NaN}/\texttt{Infinity}, booleans, \texttt{null}, duplicate object keys, and non-canonical rational strings at parse time, and every Lock~1--4 check executes exclusively in unbounded \texttt{int} and \texttt{Fraction} arithmetic.
+  \item \emph{Verifier B --- Streaming $< 14\text{ MiB}$ C++20 verifier (\path{gpu_certified/phase1/cert_engine.cpp} \texttt{verify}, $\PubConstCppVerifierLines$ lines, $\PubConstCppVerifierBytes\text{ B}$):} Streams the \texttt{.json.gz} tree via \texttt{zlib} without materializing the full DOM in memory, using hardware-checked \texttt{\_\_int128} arithmetic (\texttt{\_\_builtin\_*\_overflow} throwing fail-closed exceptions on overflow) for integer FBBT/Farkas/cone checks and an exact arbitrary-precision limb rational library (\path{exact_bigint.hpp}) for Lock~3 and Lock~4 algebra. Under \texttt{-O3}, peak resident set size (RSS) measured via \texttt{wait4} stays below $14\text{ MiB}$ even on the $\PubConstNThirteenCertRawMib\text{ MiB}$ raw $n = 13$ certificate ($\PubConstCppOneRssTwelve / \PubConstCppEighteenRssTwelve\text{ MiB}$ for $n = 12$; $\PubConstCppOneRssTen / \PubConstCppEighteenRssTen\text{ MiB}$ for $n = 10$; $\PubConstCppOneRssThirteen / \PubConstCppEighteenRssThirteen\text{ MiB}$ for $n = 13$ at $1 / 18$ threads, and $\le \PubConstCppUbsanMaxRss\text{ MiB}$ under \texttt{-fsanitize=undefined} with $0$ UBSan runtime errors).
+\end{enumerate}
+
+Table~\ref{tab:tcb} records the exact Trusted Computing Base (TCB) boundary. Notice that floating-point LP solvers (\texttt{HiGHS}) and rational Newton/LLL discovery scripts are used \emph{solely} upstream to propose candidate weights and boxes; neither enters the verification path of Verifier~A or Verifier~B.
+
+\begin{table}[!htbp]
+\centering
+\caption{Trusted Computing Base (TCB) and independent verification layers for Theorems~\ref{thm:main-diameters}--\ref{thm:sym-chirality} and Corollary~\ref{cor:erdos99}.}
+\label{tab:tcb}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.71\textwidth}}
+\toprule
+Layer & Exact status and verification scope \\
+\midrule
+\textbf{Trusted Base (Either Verifier)} &
+Pen-and-paper reductions in Sections~\ref{sec:framework}--\ref{sec:geometry} (Lemmas~\ref{lem:v4-roots}, \ref{lem:cone}, \ref{lem:lemma31}, \ref{lem:quad-prop}; Propositions~\ref{prop:interval-farkas}, \ref{prop:n12-lock3}--\ref{prop:rur}; Theorem~\ref{thm:global-soundness}) \emph{plus} either CPython exact \texttt{int}/\texttt{Fraction}/\texttt{math.isqrt} arithmetic (\path{verify_exact_cert.py}) or C++20 overflow-checked \texttt{\_\_int128}/\texttt{BigRat} streaming verification (\path{cert_engine.cpp} \texttt{verify}), which agree at \texttt{tol = 0} on all $15$ proof-count fields. \\
+\addlinespace[3pt]
+\textbf{Independent Third Replay \& Tamper Suite} &
+Supplementary blind audit checks outside the TCB: (i) an independently written third B\&B replay (zero shared code with either author verifier, validating \texttt{"L"} leaves directly against Huang's~\cite{Huang2026Supplement} coordinate enclosures via contact-graph isomorphism) replayed all $\PubConstTotalLeavesTrio$ leaves with $0$ failures; (ii) $\PubConstTamperTotal/\PubConstTamperTotal$ attacking certificate mutations were rejected across all $5$ verification modes ($\PubConstTamperRuns$ runs); and (iii) $0/\PubConstHuangPlacementsTotal$ false exclusions occurred across all $V_4$-reflected diameter-frame placements. \\
+\addlinespace[3pt]
+\textbf{Untrusted / Excluded} &
+Upstream certificate-generation heuristics (\texttt{cert\_engine generate}, floating-point \texttt{HiGHS} simplex LP solves, rational Newton/PSLQ/LLL polynomial discovery) and wall-clock timing fields (\texttt{elapsed\_ms}). \\
+\addlinespace[3pt]
+\textbf{Explicitly Not Claimed} &
+Lean~4 kernel formalization of the $n \in \{10, 12, 13\}$ proof trees; exact determination of $D(n)$ or $h(n)$ for $n \ge 14$; asymptotic resolution of Erd\H{o}s Problem~\#99 or Erd\H{o}s Problem~\#103; or exact characterization of $\#K_3$ across uncertified degree-$3$ boundary corners at companion $n = 11$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Replay Timings, Non-Exclusion, and Adversarial Tamper Suite}
+
+An independent audit (conducted on an 18-core Apple Silicon host with Apple \texttt{clang++}, CPython~3.14.6 \texttt{-B -I -S}, and \texttt{-fsanitize=undefined -fno-sanitize-recover=undefined}) executed three end-to-end validation batteries on the bit-frozen artifacts:
+\begin{enumerate}
+  \item \emph{$15$-run full parity replay ($3$ sizes $\times 5$ modes):} Replaying $n = 12, 10, 13$ through Python \texttt{-B -I -S} ($\PubConstPySecTwelve\text{ s}$, $\PubConstPySecTen\text{ s}$, $\PubConstPySecThirteen\text{ s}$), C++ \texttt{-O3} $1$-thread ($\PubConstCppOneSecTwelve\text{ s}$, $\PubConstCppOneSecTen\text{ s}$, $\PubConstCppOneSecThirteen\text{ s}$), C++ \texttt{-O3} $18$-thread ($\PubConstCppEighteenSecTwelve\text{ s}$, $\PubConstCppEighteenSecTen\text{ s}$, $\PubConstCppEighteenSecThirteen\text{ s}$), and C++ UBSan $1$-thread and $18$-thread ($1.87/1.38\text{ s}$, $10.52/9.03\text{ s}$, $88.5/74.6\text{ s}$) exited with code $0$ on all $15/15$ runs, $0$ UBSan diagnostics, and exact \texttt{tol = 0} equality across all $15$ proof-count fields.
+  \item \emph{Non-exclusion of all $\PubConstHuangPlacementsTotal$ $V_4$-reflected candidate placements:} Reconstructing $S_{10}^*, S_{12}^*, S_{13}^*$ independently from Huang's dataset \path{ppl083_results.json}~\cite{Huang2026Supplement} and tracing all $4 M$ $V_4$-reflected diameter-frame placements ($20$ for $n = 10$, $24$ for $n = 12$, $24$ for $n = 13$, totaling $\PubConstHuangPlacementsTotal$) through the certificate trees reached \texttt{"L"} leaves $\PubConstHuangPlacementsTotal/\PubConstHuangPlacementsTotal$ times with $0$ false exclusions and minimum box-boundary slot margins of $414$, $7{,}223$, and $4{,}566$ integer grid units.
+  \item \emph{$\PubConstTamperRuns$-run adversarial tamper battery:} Across all $8$ soundness classes---(1) deleted nontrivial/local roots with re-balanced header counts, (2) perturbed cutoffs $L_n \pm 1$ and $2L_n$, (3) zero/negative/nonseparating Farkas multipliers, (4) out-of-box cuts, anchor splits, flipped axes, and swapped structurally distinct split children, (5) flipped $V_4$ orientations, transplanted local leaves, and inflated $R_f$, (6) non-bijective or transposed $\pi$, (7) $2^{32}$-wrapped slot, index, and code integers, and (8) perturbed $\Q(\sqrt{3})$, Krawczyk, Eisenstein, RUR, Rabin, degree, and JSON-type fields---all $\PubConstTamperTotal/\PubConstTamperTotal$ attacking mutants ($58$ for $n = 12$, $58$ for $n = 10$, $59$ for $n = 13$) were rejected with nonzero exit status across all $5$ verifier modes ($0$ crashes, $0$ UBSan errors).\footnote{Of $192$ total generated mutants ($960$ runs), the remaining $17$ non-attacking controls comprised $3$ unmodified re-serialization controls (accepted $15/15$), $11$ informational metadata-strictness probes, $2$ vacuous swaps of identical \texttt{[0,0]} leaf pairs (accepted $10/10$ and supplemented by non-vacuous child swaps rejected $30/30$), and $1$ valid dual-weight perturbation at $n = 13$ where tripling a single Lemma~\ref{lem:lemma31} weight kept $\mathrm{LHS} = 0.7209 < 1$ (correctly accepted $5/5$ and supplemented by a $\times 1000$ perturbation with $\mathrm{LHS} = 228.9$ rejected $15/15$).}
+\end{enumerate}
+
+\subsection{Artifact Provenance and Open Problems}
+
+All $15$ bit-frozen proof artifacts are cryptographically sealed in the read-only manifest \path{research/seals/009-spec008-n10-12-13-paper-constants.seal.json} with the following exact byte sizes and SHA-256 digests:
+\begin{itemize}
+  \item \path{proofs/n10_exact/n10_certificate.json.gz} ($\PubConstNTenCertGzBytes\text{ B}$ gz, $\PubConstNTenCertRawBytes\text{ B}$ raw):\\
+  gz \texttt{696c8bcd9bd7dbbc5955907c9bd166b14fd72b0e14812c5612f4a66d2b7f67aa},\\
+  raw \texttt{d4598ed1717bba855e81ac5917ea14d83f1559067662e368912a03073b5f7576};
+  \item \path{proofs/n12_exact/n12_certificate.json.gz} ($\PubConstNTwelveCertGzBytes\text{ B}$ gz, $\PubConstNTwelveCertRawBytes\text{ B}$ raw):\\
+  gz \texttt{175e88672382823f2184c9def4302f167331235c6bd74c4f8fc2f59b29324002},\\
+  raw \texttt{d64c195a5c8ff2a91458ec0b4b25c4b8f70c6faa6d0048325005412771fec4cd};
+  \item \path{proofs/n13_exact/n13_certificate.json.gz} ($\PubConstNThirteenCertGzBytes\text{ B}$ gz, $\PubConstNThirteenCertRawBytes\text{ B}$ raw):\\
+  gz \texttt{f7f7a74890610092decab54ec89403ddc510c06bc26097456fb13985245e658c},\\
+  raw \texttt{e508dd55eea769ce62afa363fe8a58d4c278de09395e7104962d07e7c1c970ce};
+  \item \path{gpu_certified/phase1/verify_exact_cert.py} ($\PubConstPyVerifierBytes\text{ B}$):\\
+  \texttt{925176669d42595db08c64f5f5ed61ffafd62f183aa17b5530e70e507520c78a};
+  \item \path{gpu_certified/phase1/cert_engine.cpp} ($\PubConstCppVerifierBytes\text{ B}$):\\
+  \texttt{8061b01fde43b0a6254dbda1b9f9d03016fab08ce49ecfaede3a25b1a726a389}.
+\end{itemize}
+The portable standard-library script \path{paper_n10_12_13/reproduce_verify.py} verifies all $15$ frozen Spec~008 file digests directly against Seal~009, runs both Python and C++20 verifiers inside an isolated temporary directory, and checks field-for-field mathematical parity against the committed receipts without modifying the working tree.
+
+\paragraph{Open problems.}
+For $n = 14$, both $D(14)$ and $h(14)$ remain open (the best known candidate packing from Cantrell's 2009 construction and~\cite{AudetFournierHansenMessine2010,Huang2026} satisfies $D(14) \le 3.3282689\dots$); extending exact branch-and-bound certification to $n \ge 14$ will require finer non-dyadic grids or higher-order semidefinite/Farkas relaxations to tame clique explosion in $12$ or more free points. Globally, both asymptotic Erd\H{o}s Problem~\#103 ($h(n) \to \infty$) and asymptotic Erd\H{o}s Problem~\#99 (existence of a unit equilateral triangle in every minimizer for all sufficiently large $n$) remain wide open.
+
+\paragraph{AI assistance disclosure.}
+AI coding and reasoning assistants (Google Antigravity / Gemini, Anthropic Claude, and OpenAI Codex) assisted in implementing the C++20 and Python standard-library verification engines, executing blind independent clean-room replays and adversarial tamper audits, and preparing the manuscript and programmatic TikZ figures. Every theorem statement, pen-and-paper proof, algebraic identity, and computational verification replay was checked independently by the author, who takes full responsibility for the paper.
+
+% ============================================================================
+\appendix
+\section{Exact Algebraic Coordinates, Contact Graphs, and Enclosures}\label{app:coords}
+% ============================================================================
+
+Table~\ref{tab:n12-coords} gives the complete exact $\Q(\sqrt{3})$ unnormalized coordinates $w_i = (x_i, y_i)$ and Frame-$0$ normalized coordinates $q_{0,i}^*$ (anchor $(w_0, w_{11}) \mapsto ((0,0), (1,0))$) of $S_{12}^*$, together with its unit and diameter adjacency lists. Table~\ref{tab:n10-n13-coords} records the complete contact-graph adjacency lists and certified $12$-decimal-place Frame-$0$ coordinate enclosures of $S_{10}^*$ and $S_{13}^*$ (outward-rounded from the exact $< 10^{-35}$ rational Krawczyk boxes and accompanied in the bit-frozen certificates \path{n10_certificate.json.gz} and \path{n13_certificate.json.gz} by the exact Kronecker RUR numerator polynomials $N_{X,i}(z), N_{Y,i}(z) \in \Q[z]$ of Proposition~\ref{prop:rur}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact $\Q(\sqrt{3})$ unnormalized coordinates $(x_i, y_i)$, Frame-$0$ normalized coordinates $(q_{0,i,x}^*, q_{0,i,y}^*)$ (anchor $(0, 11)$), unit neighbors ($21$ edges), diameter neighbors ($6$ edges), and active degrees of $S_{12}^*$ ($D(12)^2 = 5 + 2\sqrt{3}$).}
+\label{tab:n12-coords}
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{clllllllc}
+\toprule
+$i$ & Role & $x_i$ & $y_i$ & $q_{0,i,x}^*$ & $q_{0,i,y}^*$ & Unit nbrs & Diam nbrs & $\deg_{\mathrm{act}}$ \\
+\midrule
+0 & Hull & $0$ & $0$ & $0$ & $0$ & $6, 8, 9$ & $11$ & $4$ \\
+1 & Hull & $-\tfrac{1}{2}\sqrt{3}$ & $-\tfrac{3}{2}$ & $\tfrac{12}{13} - \tfrac{7}{26}\sqrt{3}$ & $-\tfrac{3}{26} - \tfrac{2}{13}\sqrt{3}$ & $2, 8, 9$ & $4$ & $4$ \\
+2 & Hull & $\tfrac{1}{2} - \tfrac{1}{2}\sqrt{3}$ & $-\tfrac{3}{2} - \tfrac{1}{2}\sqrt{3}$ & $\tfrac{11}{13} - \tfrac{1}{26}\sqrt{3}$ & $\tfrac{7}{26} - \tfrac{4}{13}\sqrt{3}$ & $1, 10, 11$ & $4$ & $4$ \\
+3 & Hull & $1 + \tfrac{1}{2}\sqrt{3}$ & $-\tfrac{3}{2}$ & $\tfrac{23}{26} - \tfrac{2}{13}\sqrt{3}$ & $\tfrac{1}{13} + \tfrac{7}{26}\sqrt{3}$ & $4, 5, 7$ & $8$ & $4$ \\
+4 & Hull & $1 + \tfrac{1}{2}\sqrt{3}$ & $-\tfrac{1}{2}$ & $\tfrac{9}{26} - \tfrac{1}{26}\sqrt{3}$ & $\tfrac{7}{26} + \tfrac{5}{26}\sqrt{3}$ & $3, 5, 6$ & $1, 2$ & $5$ \\
+5 & Int. & $1$ & $-1$ & $\tfrac{19}{26} - \tfrac{5}{26}\sqrt{3}$ & $\tfrac{9}{26} - \tfrac{1}{26}\sqrt{3}$ & $3, 4, 6, 9, 10$ & $\text{---}$ & $5$ \\
+6 & Hull & $1$ & $0$ & $\tfrac{5}{26} - \tfrac{1}{13}\sqrt{3}$ & $\tfrac{7}{13} - \tfrac{3}{26}\sqrt{3}$ & $0, 4, 5$ & $11$ & $4$ \\
+7 & Hull & $\tfrac{1}{2} + \tfrac{1}{2}\sqrt{3}$ & $-\tfrac{3}{2} - \tfrac{1}{2}\sqrt{3}$ & $\tfrac{8}{13} + \tfrac{2}{13}\sqrt{3}$ & $-\tfrac{1}{13} + \tfrac{3}{13}\sqrt{3}$ & $3, 10, 11$ & $8$ & $4$ \\
+8 & Hull & $-\tfrac{1}{2}\sqrt{3}$ & $-\tfrac{1}{2}$ & $\tfrac{5}{13} - \tfrac{2}{13}\sqrt{3}$ & $\tfrac{1}{13} - \tfrac{3}{13}\sqrt{3}$ & $0, 1, 9$ & $3, 7$ & $5$ \\
+9 & Int. & $0$ & $-1$ & $\tfrac{7}{13} - \tfrac{3}{26}\sqrt{3}$ & $-\tfrac{5}{26} + \tfrac{1}{13}\sqrt{3}$ & $0, 1, 5, 8, 10$ & $\text{---}$ & $5$ \\
+10 & Int. & $\tfrac{1}{2}$ & $-1 - \tfrac{1}{2}\sqrt{3}$ & $\tfrac{6}{13} + \tfrac{3}{26}\sqrt{3}$ & $\tfrac{5}{26} - \tfrac{1}{13}\sqrt{3}$ & $2, 5, 7, 9, 11$ & $\text{---}$ & $5$ \\
+11 & Hull & $\tfrac{1}{2}$ & $-2 - \tfrac{1}{2}\sqrt{3}$ & $1$ & $0$ & $2, 7, 10$ & $0, 6$ & $5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Certified outward $12$-decimal-place Frame-$0$ coordinate enclosures $(q_{0,i,x}^*, q_{0,i,y}^*)$ and complete active contact graphs of $S_{10}^*$ (top, anchor $(0, 2)$, $13$ unit $+ 5$ diameter edges) and $S_{13}^*$ (bottom, anchor $(0, 11)$, $19$ unit $+ 6$ diameter edges).}
+\label{tab:n10-n13-coords}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{clllllc}
+\toprule
+$i$ & Role & Certified Frame-$0$ $q_{0,i,x}^*$ enclosure & Certified Frame-$0$ $q_{0,i,y}^*$ enclosure & Unit nbrs & Diam nbrs & $\deg_{\mathrm{act}}$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{$S_{10}^*$ ($n = 10$, Frame-$0$ anchor $(0, 2)$, Krawczyk radius $10^{-36}$, $h(10) = 1$, chiral $C_1$)}} \\
+0 & Hull & $0 \text{ (exact)}$ & $0 \text{ (exact)}$ & $1, 7$ & $2$ & $3$ \\
+1 & Hull & $[0.114099710295,\; 0.114099710296]$ & $[-0.341503797454,\; -0.341503797453]$ & $0, 9$ & $6, 8$ & $4$ \\
+2 & Hull & $1 \text{ (exact)}$ & $0 \text{ (exact)}$ & $3, 5, 8$ & $0$ & $4$ \\
+3 & Hull & $[0.786774189028,\; 0.786774189029]$ & $[-0.290135039422,\; -0.290135039421]$ & $2, 5, 9$ & $4$ & $4$ \\
+4 & Hull & $[0.210168620782,\; 0.210168620783]$ & $[0.526887615507,\; 0.526887615508]$ & $6, 7$ & $3, 9$ & $4$ \\
+5 & Int. & $[0.642122779847,\; 0.642122779848]$ & $[0.039591449333,\; 0.039591449334]$ & $2, 3, 7, 8$ & $\text{---}$ & $4$ \\
+6 & Hull & $[0.569564824048,\; 0.569564824049]$ & $[0.548749835032,\; 0.548749835033]$ & $4, 8$ & $1$ & $3$ \\
+7 & Int. & $[0.311105684564,\; 0.311105684565]$ & $[0.181264559680,\; 0.181264559681]$ & $0, 4, 5$ & $\text{---}$ & $3$ \\
+8 & Hull & $[0.855348590819,\; 0.855348590820]$ & $[0.329726488754,\; 0.329726488755]$ & $2, 5, 6$ & $1$ & $4$ \\
+9 & Hull & $[0.460026516075,\; 0.460026516076]$ & $[-0.441394901199,\; -0.441394901198]$ & $1, 3$ & $4$ & $3$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{$S_{13}^*$ ($n = 13$, Frame-$0$ anchor $(0, 11)$, $7 \times 7$ Eisenstein radius $10^{-38}$ inside $23 \times 23$ radius $10^{-30}$, $h(13) = 1$, $\Z_2$)}} \\
+0 & Hull & $0 \text{ (exact)}$ & $0 \text{ (exact)}$ & $1, 4$ & $11$ & $3$ \\
+1 & Hull & $[0.050352285795,\; 0.050352285796]$ & $[-0.313319675264,\; -0.313319675263]$ & $0, 2, 5$ & $11, 12$ & $5$ \\
+2 & Hull & $[0.324971562830,\; 0.324971562831]$ & $[-0.472344277992,\; -0.472344277991]$ & $1, 3$ & $12$ & $3$ \\
+3 & Hull & $[0.642300397347,\; 0.642300397348]$ & $[-0.474986696579,\; -0.474986696578]$ & $2, 6, 7$ & $8$ & $4$ \\
+4 & Hull & $[0.110964448053,\; 0.110964448054]$ & $[0.297307017845,\; 0.297307017846]$ & $0, 8, 9$ & $7$ & $4$ \\
+5 & Int. & $[0.311792910178,\; 0.311792910179]$ & $[-0.133449245470,\; -0.133449245469]$ & $1, 6, 9$ & $\text{---}$ & $3$ \\
+6 & Int. & $[0.628184672812,\; 0.628184672813]$ & $[-0.157960959591,\; -0.157960959590]$ & $3, 5, 7, 10$ & $\text{---}$ & $4$ \\
+7 & Hull & $[0.909794876964,\; 0.909794876965]$ & $[-0.304249252046,\; -0.304249252045]$ & $3, 6, 11$ & $4$ & $4$ \\
+8 & Hull & $[0.366039526149,\; 0.366039526150]$ & $[0.486095990314,\; 0.486095990315]$ & $4, 9, 12$ & $3$ & $4$ \\
+9 & Int. & $[0.401998033213,\; 0.401998033214]$ & $[0.170800006575,\; 0.170800006576]$ & $4, 5, 8, 10$ & $\text{---}$ & $4$ \\
+10 & Int. & $[0.718389795847,\; 0.718389795848]$ & $[0.146288292454,\; 0.146288292455]$ & $6, 9, 11, 12$ & $\text{---}$ & $4$ \\
+11 & Hull & $1 \text{ (exact)}$ & $0 \text{ (exact)}$ & $7, 10$ & $0, 1$ & $4$ \\
+12 & Hull & $[0.682431288783,\; 0.682431288784]$ & $[0.461584276192,\; 0.461584276193]$ & $8, 10$ & $1, 2$ & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Exact Rational Lemma~\ref{lem:lemma31} Frame Slacks}\label{app:slacks}
+% ============================================================================
+
+Table~\ref{tab:slacks} reports the certified Lemma~\ref{lem:lemma31} local-uniqueness parameters across all $5 + 6 + 6 = 17$ diameter frames of $S_{10}^*$, $S_{12}^*$, and $S_{13}^*$ ($W_{\mathrm{scale}} = 10^{12}$), computed in exact rational arithmetic over the propagated frame boxes $Q_f^*$ with directional outward rounding ($\lceil \max_v E_v \rceil$, $\lceil \max_v \mathrm{LHS}_v \rceil$, $\lfloor \min_v (1 - \mathrm{LHS}_v) \rfloor$, and supremal admissible radius lower bound $\lfloor \min_v (1 - E_v) W_{\mathrm{scale}} / \sum_e q_e w_{v,e} \rfloor$). Notice how $D_3$ transitivity at $n = 12$ makes all six rows identical ($0.319264$ slack), while $\Z_2$ symmetry at $n = 13$ pairs frames $\{0, 3\}$, $\{1, 2\}$, and $\{4, 5\}$ identically.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact outward-rounded rational Lemma~\ref{lem:lemma31} diagnostics across all $17$ diameter frames of $n \in \{10, 12, 13\}$ ($W_{\mathrm{scale}} = 10^{12}$). Here $\mathrm{LHS}_v = E_v + (R_f / W_{\mathrm{scale}})\sum_{e \in E_f} q_e w_{v,e} < 1$.}
+\label{tab:slacks}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{ccccccccc}
+\toprule
+$n$ & Frame $f$ & Anchor $(a_f, b_f)$ & Certified $R_f$ & $\max_v E_v$ ($\le$) & $\max_v \mathrm{LHS}_v$ ($\le$) & Min slack ($\ge$) & $R_{\max}$ ($\ge$) & \texttt{"L"} hits \\
+\midrule
+$10$ & $0$ & $(0, 2)$ & $1/500$ & $10^{-9}$ & $0.570739$ & $0.429261$ & $0.003504$ & $3$ \\
+$10$ & $1$ & $(1, 6)$ & $1/500$ & $10^{-9}$ & $0.595757$ & $0.404243$ & $0.003357$ & $3$ \\
+$10$ & $2$ & $(1, 8)$ & $1/500$ & $10^{-9}$ & $0.792004$ & $0.207996$ & $0.002525$ & $1$ \\
+$10$ & $3$ & $(3, 4)$ & $1/500$ & $10^{-9}$ & $0.438908$ & $0.561092$ & $0.004556$ & $4$ \\
+$10$ & $4$ & $(4, 9)$ & $1/500$ & $10^{-9}$ & $0.553742$ & $0.446258$ & $0.003611$ & $2$ \\
+\midrule
+$12$ & $0$ & $(0, 11)$ & $1/100$ & $10^{-9}$ & $0.680736$ & $0.319264$ & $0.014689$ & $5$ \\
+$12$ & $1$ & $(1, 4)$ & $1/100$ & $10^{-9}$ & $0.680736$ & $0.319264$ & $0.014689$ & $0$ \\
+$12$ & $2$ & $(2, 4)$ & $1/100$ & $10^{-9}$ & $0.680736$ & $0.319264$ & $0.014689$ & $0$ \\
+$12$ & $3$ & $(3, 8)$ & $1/100$ & $10^{-9}$ & $0.680736$ & $0.319264$ & $0.014689$ & $0$ \\
+$12$ & $4$ & $(6, 11)$ & $1/100$ & $10^{-9}$ & $0.680736$ & $0.319264$ & $0.014689$ & $0$ \\
+$12$ & $5$ & $(7, 8)$ & $1/100$ & $10^{-9}$ & $0.680736$ & $0.319264$ & $0.014689$ & $0$ \\
+\midrule
+$13$ & $0$ & $(0, 11)$ & $1/400$ & $10^{-9}$ & $0.563219$ & $0.436781$ & $0.004438$ & $9$ \\
+$13$ & $1$ & $(1, 11)$ & $1/400$ & $10^{-9}$ & $0.683901$ & $0.316099$ & $0.003655$ & $7$ \\
+$13$ & $2$ & $(1, 12)$ & $1/400$ & $10^{-9}$ & $0.683901$ & $0.316099$ & $0.003655$ & $0$ \\
+$13$ & $3$ & $(2, 12)$ & $1/400$ & $10^{-9}$ & $0.563219$ & $0.436781$ & $0.004438$ & $0$ \\
+$13$ & $4$ & $(3, 8)$ & $1/400$ & $10^{-9}$ & $0.777030$ & $0.222970$ & $0.003217$ & $7$ \\
+$13$ & $5$ & $(4, 7)$ & $1/400$ & $10^{-9}$ & $0.777030$ & $0.222970$ & $0.003217$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Certificate Schema and Verification Command Reference}\label{app:schema}
+% ============================================================================
+
+Each gzipped certificate in \path{proofs/n10_exact/}, \path{proofs/n12_exact/}, and \path{proofs/n13_exact/} is a strict UTF-8 JSON object ($0$ floats, $0$ booleans, $0$ nulls, $0$ duplicate keys) conforming to schema \path{erdos103_spec008_exact_certificate_v1} with seven required top-level keys:
+\begin{enumerate}
+  \item \path{schema} (\path{erdos103_spec008_exact_certificate_v1}) and \path{theorem} (human-readable theorem summary);
+  \item \path{n} ($\in \{10, 12, 13\}$) and \path{k_free} ($= n - 2$);
+  \item \path{core_algebra}: stores \path{L_n}, sorted \path{unit_edges} and \path{diam_edges}, \path{active_degrees}, \path{min_active_degree} ($\ge 3$), \path{k3_unit_triangles}, \path{minimal_polynomial} (\path{coefficients_lo_to_hi}, \path{rabin_prime}, canonical rational \path{z_bracket}), and the mode-specific Lock~3 witness:
+  \begin{itemize}
+    \item \path{q_sqrt3_exact} ($n = 12$): dyadic \path{sqrt3_bracket}, \path{z_q_sqrt3}, \path{u_q_sqrt3}, \path{unnorm_coords_q_sqrt3}, and \path{frame0_coords_q_sqrt3};
+    \item \path{krawczyk_frame0_17x17} ($n = 10$): \path{frame0_krawczyk} (\path{anchor}, \path{moving_vertices}, $17$ active \path{equations}, rational \path{center}, \path{radius}, \path{Y_scale}, integer matrix \path{Y_int}) and \path{kronecker_rur_witness} (\path{ref_vertex}, \path{ref_edge}, \path{y_sign}, \path{z_tight_bracket}, \path{nx_polys}, \path{ny_polys});
+    \item \path{krawczyk_eisenstein_7x7_and_frame0_23x23} ($n = 13$): dyadic \path{sqrt3_bracket}, \path{eisenstein_7x7_krawczyk} ($26 \times 7$ \path{forms}, $7$ \path{equations}, \path{center}, \path{radius}, \path{Y_scale}, \path{Y_int}), \path{frame0_krawczyk} ($23 \times 23$), and \path{kronecker_rur_witness};
+  \end{itemize}
+  \item \path{local_frames}: array of $M$ frame objects storing \path{frame_id}, \path{anchor}, \path{moving_vertices}, canonical rational \path{R_f}, integer \path{weight_scale}, and the $4k \times |E_f|$ nonnegative integer matrix \path{weights};
+  \item \path{global_tree}: stores \path{grid_U}, \path{nx}, \path{ny}, \path{ymax_num} ($7$), \path{ymax_den} ($8$), \path{lower_squared_grid} ($= L_n$), \path{v4_canonical_mode} (\path{full_orbit_min_lex}), \path{root_pre_sweeps} ($0$ or $2$), \path{total_cliques}, \path{v4_canonical_cliques}, \path{roots}, \path{nontrivial_count}, \path{total_leaves}, \path{depth}, \path{counts} (\path{interval}, \path{cone}, \path{dual}, \path{local}, \path{split}), and \path{nontrivial} mapping canonical root index strings to recursive nodes: literal \texttt{0} (interval exclusion), \texttt{["F", [[code, w], ...]]} (Farkas exclusion), \texttt{["C", a, hx, hy]} (Anchor Active-Cone Pruning), \texttt{["L", [f, sx, sy], pi]} (Lemma~\ref{lem:lemma31} local uniqueness), or \texttt{[idx, axis, cut, left, right]} ($2 \le \texttt{idx} < n$, $\texttt{axis} \in \{0, 1\}$, binary split). Any root index omitted from \path{nontrivial} defaults to depth-$0$ interval closure \texttt{0}.
+\end{enumerate}
+
+\paragraph{Standalone verification commands.}
+From the repository root, all three certificates can be verified via the portable standard-library harness (which validates all $15$ SHA-256 digests against Seal~009 and runs fresh replays strictly inside a temporary directory):
+{\footnotesize
+\begin{verbatim}
+python3 paper_n10_12_13/reproduce_verify.py --fast
+python3 paper_n10_12_13/reproduce_verify.py --sizes 13 --skip-python
+python3 paper_n10_12_13/reproduce_verify.py
+\end{verbatim}
+}
+Or directly with the isolated pure-Python Layer-1 verifier (zero third-party packages):
+{\footnotesize
+\begin{verbatim}
+python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py \
+    proofs/n12_exact/n12_certificate.json.gz
+python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py \
+    proofs/n10_exact/n10_certificate.json.gz
+python3 -B -I -S gpu_certified/phase1/verify_exact_cert.py \
+    proofs/n13_exact/n13_certificate.json.gz
+\end{verbatim}
+}
+
+\section*{Statements and Declarations}
+
+\paragraph{Funding.}
+No funding was received for conducting this study.
+
+\paragraph{Competing Interests.}
+The author has no competing interests to declare that are relevant to the content of this article.
+
+\paragraph{Data and Code Availability.}
+All bit-frozen exact proof certificates and receipts under \path{proofs/n10_exact/}, \path{proofs/n12_exact/}, and \path{proofs/n13_exact/}, the dual Layer-1 verifiers (\path{gpu_certified/phase1/verify_exact_cert.py} and \path{gpu_certified/phase1/cert_engine.cpp} with its C++20 headers), the read-only constant seal \path{research/seals/009-spec008-n10-12-13-paper-constants.seal.json}, and the portable harness \path{paper_n10_12_13/reproduce_verify.py} matching the SHA-256 digests in Section~\ref{sec:tcb} are hosted at \url{https://github.com/rathmango/erdos-103} and archived on Zenodo.
+
+\paragraph{AI Assistance.}
+See Section~\ref{sec:tcb} for the AI assistance disclosure.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,1068 @@
+unit_id = "erdos103-n10-12-13"
+tier = 2
+adapter = "generic_latex"
+release_class = "paper"
+export_mode = "clean-room-repo"
+
+[paths]
+manuscript_tex = "paper_n10_12_13/main.tex"
+manuscript_pdf = "paper_n10_12_13/main.pdf"
+manuscript_log = "paper_n10_12_13/main.log"
+bib_file = "paper_n10_12_13/references.bib"
+bib_lock = "paper_n10_12_13/.bib.lock.json"
+generated_dir = "paper_n10_12_13/generated"
+figures_dir = "paper_n10_12_13/figures"
+seals_dir = "research/seals"
+allowlist = [
+  "LICENSE",
+  ".pub.lock.toml",
+  "paper_n10_12_13/pub.toml",
+  "paper_n10_12_13/CHARTER.md",
+  "paper_n10_12_13/README.md",
+  "paper_n10_12_13/reproduce_verify.py",
+  "paper_n10_12_13/main.tex",
+  "paper_n10_12_13/main.pdf",
+  "paper_n10_12_13/main.log",
+  "paper_n10_12_13/main.bbl",
+  "paper_n10_12_13/references.bib",
+  "paper_n10_12_13/.bib.lock.json",
+  "paper_n10_12_13/generated/pub_macros.tex",
+  "paper_n10_12_13/figures/*.tex",
+  "paper_n10_12_13/CITATION.cff",
+  "paper_n10_12_13/.zenodo.json",
+  "paper_n10_12_13/ARXIV_METADATA.txt",
+  "paper_n10_12_13/ORCID_WORKS_RECORD.bib",
+  "research/seals/009-spec008-n10-12-13-paper-constants.seal.json",
+  "proofs/n12_exact/n12_certificate.json.gz",
+  "proofs/n12_exact/n12_verification_receipt.json",
+  "proofs/n10_exact/n10_certificate.json.gz",
+  "proofs/n10_exact/n10_verification_receipt.json",
+  "proofs/n13_exact/n13_certificate.json.gz",
+  "proofs/n13_exact/n13_verification_receipt.json",
+  "gpu_certified/phase1/verify_exact_cert.py",
+  "gpu_certified/phase1/cert_engine.cpp",
+  "gpu_certified/phase1/build_exact_certs.py",
+  "gpu_certified/cpp/exact_bigint.hpp",
+  "gpu_certified/cpp/exact_kernel.hpp",
+  "gpu_certified/cpp/highs_solver.hpp",
+  "gpu_certified/cpp/json_arena.hpp",
+  "gpu_certified/phase0/g1_int128_common.hpp",
+  "gpu_certified/results/gate0_n12_n10_n13_feasibility.json",
+]
+
+[generic_latex]
+tex_engine = "tectonic"
+main_tex = "paper_n10_12_13/main.tex"
+require_pdftoppm = true
+build_timeout_seconds = 300
+
+[clean_room]
+source_repo = "../103-gpu"
+
+[ssot]
+targets = [
+  "pub_macros",
+  "citation_cff",
+  "zenodo_json",
+  "arxiv_metadata",
+  "orcid_bib",
+]
+
+[ssot.outputs]
+pub_macros = "paper_n10_12_13/generated/pub_macros.tex"
+citation_cff = "paper_n10_12_13/CITATION.cff"
+zenodo_json = "paper_n10_12_13/.zenodo.json"
+arxiv_metadata = "paper_n10_12_13/ARXIV_METADATA.txt"
+orcid_bib = "paper_n10_12_13/ORCID_WORKS_RECORD.bib"
+
+[qa.pdf]
+expected_pages = 28
+overfull_pt_threshold = 1.0
+underfull_badness_threshold = 10000
+min_page1_ink_density = 0.015
+min_page1_ink_row_fraction = 0.08
+min_last_page_ink_density = 0.012
+min_last_page_ink_row_fraction = 0.06
+
+[figures."fig:triptych"]
+panels = ["a", "b", "c"]
+
+[figures."fig:chirality-b10"]
+panels = ["a", "b"]
+
+[figures."fig:grids-funnel"]
+panels = ["a", "b", "c"]
+
+[release]
+downstream_targets = ["arxiv", "orcid"]
+
+[metadata]
+title = "Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness"
+version = "1.0.0"
+publication_date = "2026-12-10"
+license = "Apache-2.0"
+repository_url = "https://github.com/rathmango/erdos-103"
+category = "math.MG math.CO"
+expected_pages = 28
+arxiv_comments = "4 figures, 6 tables; dual zero-float Python stdlib and streaming C++20 verifiers included"
+keywords = [
+  "minimum diameter",
+  "planar point sets",
+  "Erdos Problem #103",
+  "Erdos Problem #99",
+  "computer-assisted proof",
+  "rational univariate representation",
+  "Krawczyk operator",
+  "Farkas certificates",
+]
+arxiv_abstract = 'Let $D(n)$ be the minimum Euclidean diameter of $n$ planar points at pairwise distances $\ge 1$, and let $h(n)$ count noncongruent minimizers modulo the full planar isometry group $E(2)$ (including reflections). We establish self-contained computer-assisted proofs determining $D(n)$ and proving congruence uniqueness $h(n) = 1$ for $n \in \{10, 12, 13\}$: (a) $D(10) = \sqrt{z_{10}^*} \in [2.777310779181, 2.777310779182]$, where $z_{10}^*$ is the unique root in $(7.71, 7.72)$ of a monic irreducible degree-$22$ $P_{10}(z) \in \mathbb{Z}[z]$; (b) $D(12) = \sqrt{5 + 2\sqrt{3}} \in [2.909312911176, 2.909312911177]$ from $P_{12}(z) = z^2 - 10z + 13$ over $\mathbb{Q}(\sqrt{3})$; and (c) $D(13) = \sqrt{z_{13}^*} \in [3.151195929924, 3.151195929925]$, where $z_{13}^*$ is the unique root in $(9.93, 9.94)$ of a monic irreducible degree-$18$ $P_{13}(z) \in \mathbb{Z}[z]$. The unique minimizers $S_{10}^*, S_{12}^*, S_{13}^*$ have $E(2)$-symmetries $C_1$ (chiral, splitting into two enantiomorphs modulo $SE(2)$ and non-isometric to the companion $n = 11$ ten-point core), $D_3$, and $\mathbb{Z}_2$, and contain $2$, $7$, and $2$ unit equilateral triangles. With cited prior results for $n \le 9$ and the companion $n = 11$ continuum classification, $D(n)$ and $h(n)$ are now known for all $2 \le n \le 13$; Erd\H{o}s Problems #99 and #103 remain open asymptotically. Full-orbit $V_4$ grid enumeration ($4 \times 8$ and $4 \times 9$), scale-free anchor active-cone pruning, integer Farkas certificates, rational Krawczyk contraction, Kronecker rational univariate representations, and quadratic frame propagation yield finite branch-and-bound certificates verified by a zero-dependency Python verifier and a streaming C++20 verifier with zero floating-point proof decisions.'
+description = "Let D(n) be the minimum Euclidean diameter of n planar points at pairwise distances >= 1, and let h(n) count noncongruent minimizers modulo the full planar isometry group E(2) (including reflections). We establish self-contained computer-assisted proofs determining D(n) and proving congruence uniqueness h(n) = 1 for n in {10, 12, 13}: (a) D(10) = sqrt(z_10*) in [2.777310779181, 2.777310779182], where z_10* is the unique root in (7.71, 7.72) of a monic irreducible degree-22 P_10(z) in Z[z]; (b) D(12) = sqrt(5 + 2*sqrt(3)) in [2.909312911176, 2.909312911177] from P_12(z) = z^2 - 10z + 13 over Q(sqrt(3)); and (c) D(13) = sqrt(z_13*) in [3.151195929924, 3.151195929925], where z_13* is the unique root in (9.93, 9.94) of a monic irreducible degree-18 P_13(z) in Z[z]. The unique minimizers S_10*, S_12*, S_13* have E(2)-symmetries C_1 (chiral, splitting into two enantiomorphs modulo SE(2) and non-isometric to the companion n = 11 ten-point core), D_3, and Z_2, and contain 2, 7, and 2 unit equilateral triangles. With cited prior results for n <= 9 and the companion n = 11 continuum classification, D(n) and h(n) are now known for all 2 <= n <= 13; Erdős Problems #99 and #103 remain open asymptotically. Full-orbit V_4 grid enumeration (4x8 and 4x9), scale-free anchor active-cone pruning, integer Farkas certificates, rational Krawczyk contraction, Kronecker rational univariate representations, and quadratic frame propagation yield finite branch-and-bound certificates verified by a zero-dependency Python verifier and a streaming C++20 verifier with zero floating-point proof decisions."
+
+# --- Exact & Directional SSOT Constants (read-only from Assay Seal 009; ALPHABETIC-ONLY macros!) ---
+
+# Shared Grids
+[constants.grid_four_eight_u]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.algebra.grid_4x8_U"
+direction = "exact"
+macro = "PubConstGridFourEightU"
+
+[constants.grid_four_nine_u]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.algebra.grid_4x9_U"
+direction = "exact"
+macro = "PubConstGridFourNineU"
+
+[constants.grid_four_eight_diag_sq]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.algebra.grid_4x8_cell_diag_sq"
+direction = "exact"
+macro = "PubConstGridFourEightDiagSq"
+
+[constants.grid_four_nine_diag_sq]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.algebra.grid_4x9_cell_diag_sq"
+direction = "exact"
+macro = "PubConstGridFourNineDiagSq"
+
+# n = 10 Algebra, Gaps, Slacks, & Tree
+[constants.z_ten_thirty_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.z_exact30_lo"
+direction = "exact"
+macro = "PubConstZTenThirtyLo"
+
+[constants.z_ten_thirty_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.z_exact30_hi"
+direction = "exact"
+macro = "PubConstZTenThirtyHi"
+
+[constants.d_ten_thirty_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.d_exact30_lo"
+direction = "exact"
+macro = "PubConstDTenThirtyLo"
+
+[constants.d_ten_thirty_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.d_exact30_hi"
+direction = "exact"
+macro = "PubConstDTenThirtyHi"
+
+[constants.z_ten_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.z_exact12_lo"
+direction = "exact"
+macro = "PubConstZTenTwelveLo"
+
+[constants.z_ten_twelve_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.z_exact12_hi"
+direction = "exact"
+macro = "PubConstZTenTwelveHi"
+
+[constants.d_ten_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.d_exact12_lo"
+direction = "exact"
+macro = "PubConstDTenTwelveLo"
+
+[constants.d_ten_twelve_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.d_exact12_hi"
+direction = "exact"
+macro = "PubConstDTenTwelveHi"
+
+[constants.z_ten_bracket_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.z_bracket_lo"
+direction = "exact"
+macro = "PubConstZTenBracketLo"
+
+[constants.z_ten_bracket_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.z_bracket_hi"
+direction = "exact"
+macro = "PubConstZTenBracketHi"
+
+[constants.l_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.L_n"
+direction = "exact"
+macro = "PubConstLTen"
+
+[constants.n_ten_margin_disp]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.cell_margin_pct_disp"
+direction = "exact"
+macro = "PubConstNTenMarginDisp"
+
+[constants.n_ten_margin_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.cell_margin_pct_lo"
+direction = "lower"
+precision = 3
+macro = "PubConstNTenMarginLo"
+
+[constants.n_ten_min_gap_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.inactive_min_gap_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNTenMinGapLo"
+
+[constants.n_ten_max_gap_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.inactive_max_gap_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNTenMaxGapLo"
+
+[constants.n_ten_min_dsq_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.inactive_min_d2_lo"
+direction = "lower"
+precision = 8
+macro = "PubConstNTenMinDsqLo"
+
+[constants.n_ten_max_dsq_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.inactive_max_d2_hi"
+direction = "upper"
+precision = 8
+macro = "PubConstNTenMaxDsqHi"
+
+[constants.n_ten_frame_rad_dec]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.frame_radius_dec"
+direction = "exact"
+macro = "PubConstNTenFrameRadDec"
+
+[constants.n_ten_min_slack_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.min_frame_slack_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNTenMinSlackLo"
+
+[constants.n_ten_cliques]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.total_cliques"
+direction = "exact"
+macro = "PubConstNTenCliques"
+
+[constants.n_ten_roots]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.roots"
+direction = "exact"
+macro = "PubConstNTenRoots"
+
+[constants.n_ten_nontrivial]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.nontrivial_roots"
+direction = "exact"
+macro = "PubConstNTenNontrivial"
+
+[constants.n_ten_implicit_i]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.implicit_interval_roots"
+direction = "exact"
+macro = "PubConstNTenImplicitI"
+
+[constants.n_ten_splits]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.split_nodes"
+direction = "exact"
+macro = "PubConstNTenSplits"
+
+[constants.n_ten_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.total_leaves"
+direction = "exact"
+macro = "PubConstNTenLeaves"
+
+[constants.n_ten_max_depth]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.max_depth"
+direction = "exact"
+macro = "PubConstNTenMaxDepth"
+
+[constants.n_ten_interval_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.interval_leaves"
+direction = "exact"
+macro = "PubConstNTenIntervalLeaves"
+
+[constants.n_ten_explicit_i]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.explicit_interval_leaves"
+direction = "exact"
+macro = "PubConstNTenExplicitI"
+
+[constants.n_ten_cone_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.cone_leaves"
+direction = "exact"
+macro = "PubConstNTenConeLeaves"
+
+[constants.n_ten_farkas_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.farkas_leaves"
+direction = "exact"
+macro = "PubConstNTenFarkasLeaves"
+
+[constants.n_ten_local_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.local_leaves"
+direction = "exact"
+macro = "PubConstNTenLocalLeaves"
+
+[constants.n_ten_cert_gz_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.cert_gz_bytes"
+direction = "exact"
+macro = "PubConstNTenCertGzBytes"
+
+[constants.n_ten_cert_gz_mib]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.cert_gz_mib_dec"
+direction = "exact"
+macro = "PubConstNTenCertGzMib"
+
+[constants.n_ten_cert_raw_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.cert_raw_bytes"
+direction = "exact"
+macro = "PubConstNTenCertRawBytes"
+
+[constants.n_ten_receipt_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n10.receipt_bytes"
+direction = "exact"
+macro = "PubConstNTenReceiptBytes"
+
+# n = 12 Algebra, Gaps, Slacks, & Tree
+[constants.z_twelve_thirty_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.z_exact30_lo"
+direction = "exact"
+macro = "PubConstZTwelveThirtyLo"
+
+[constants.z_twelve_thirty_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.z_exact30_hi"
+direction = "exact"
+macro = "PubConstZTwelveThirtyHi"
+
+[constants.d_twelve_thirty_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.d_exact30_lo"
+direction = "exact"
+macro = "PubConstDTwelveThirtyLo"
+
+[constants.d_twelve_thirty_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.d_exact30_hi"
+direction = "exact"
+macro = "PubConstDTwelveThirtyHi"
+
+[constants.z_twelve_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.z_exact12_lo"
+direction = "exact"
+macro = "PubConstZTwelveTwelveLo"
+
+[constants.z_twelve_twelve_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.z_exact12_hi"
+direction = "exact"
+macro = "PubConstZTwelveTwelveHi"
+
+[constants.d_twelve_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.d_exact12_lo"
+direction = "exact"
+macro = "PubConstDTwelveTwelveLo"
+
+[constants.d_twelve_twelve_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.d_exact12_hi"
+direction = "exact"
+macro = "PubConstDTwelveTwelveHi"
+
+[constants.z_twelve_bracket_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.z_bracket_lo"
+direction = "exact"
+macro = "PubConstZTwelveBracketLo"
+
+[constants.z_twelve_bracket_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.z_bracket_hi"
+direction = "exact"
+macro = "PubConstZTwelveBracketHi"
+
+[constants.l_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.L_n"
+direction = "exact"
+macro = "PubConstLTwelve"
+
+[constants.n_twelve_margin_disp]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.cell_margin_pct_disp"
+direction = "exact"
+macro = "PubConstNTwelveMarginDisp"
+
+[constants.n_twelve_margin_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.cell_margin_pct_lo"
+direction = "lower"
+precision = 3
+macro = "PubConstNTwelveMarginLo"
+
+[constants.n_twelve_max_dsq_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.inactive_max_d2_hi"
+direction = "upper"
+precision = 8
+macro = "PubConstNTwelveMaxDsqHi"
+
+[constants.n_twelve_frame_rad_dec]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.frame_radius_dec"
+direction = "exact"
+macro = "PubConstNTwelveFrameRadDec"
+
+[constants.n_twelve_min_slack_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.min_frame_slack_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNTwelveMinSlackLo"
+
+[constants.n_twelve_cliques]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.total_cliques"
+direction = "exact"
+macro = "PubConstNTwelveCliques"
+
+[constants.n_twelve_roots]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.roots"
+direction = "exact"
+macro = "PubConstNTwelveRoots"
+
+[constants.n_twelve_nontrivial]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.nontrivial_roots"
+direction = "exact"
+macro = "PubConstNTwelveNontrivial"
+
+[constants.n_twelve_implicit_i]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.implicit_interval_roots"
+direction = "exact"
+macro = "PubConstNTwelveImplicitI"
+
+[constants.n_twelve_splits]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.split_nodes"
+direction = "exact"
+macro = "PubConstNTwelveSplits"
+
+[constants.n_twelve_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.total_leaves"
+direction = "exact"
+macro = "PubConstNTwelveLeaves"
+
+[constants.n_twelve_max_depth]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.max_depth"
+direction = "exact"
+macro = "PubConstNTwelveMaxDepth"
+
+[constants.n_twelve_interval_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.interval_leaves"
+direction = "exact"
+macro = "PubConstNTwelveIntervalLeaves"
+
+[constants.n_twelve_explicit_i]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.explicit_interval_leaves"
+direction = "exact"
+macro = "PubConstNTwelveExplicitI"
+
+[constants.n_twelve_cone_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.cone_leaves"
+direction = "exact"
+macro = "PubConstNTwelveConeLeaves"
+
+[constants.n_twelve_farkas_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.farkas_leaves"
+direction = "exact"
+macro = "PubConstNTwelveFarkasLeaves"
+
+[constants.n_twelve_local_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.local_leaves"
+direction = "exact"
+macro = "PubConstNTwelveLocalLeaves"
+
+[constants.n_twelve_cert_gz_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.cert_gz_bytes"
+direction = "exact"
+macro = "PubConstNTwelveCertGzBytes"
+
+[constants.n_twelve_cert_gz_mib]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.cert_gz_mib_dec"
+direction = "exact"
+macro = "PubConstNTwelveCertGzMib"
+
+[constants.n_twelve_cert_raw_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.cert_raw_bytes"
+direction = "exact"
+macro = "PubConstNTwelveCertRawBytes"
+
+[constants.n_twelve_receipt_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n12.receipt_bytes"
+direction = "exact"
+macro = "PubConstNTwelveReceiptBytes"
+
+# n = 13 Algebra, Gaps, Slacks, & Tree
+[constants.z_thirteen_thirty_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.z_exact30_lo"
+direction = "exact"
+macro = "PubConstZThirteenThirtyLo"
+
+[constants.z_thirteen_thirty_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.z_exact30_hi"
+direction = "exact"
+macro = "PubConstZThirteenThirtyHi"
+
+[constants.d_thirteen_thirty_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.d_exact30_lo"
+direction = "exact"
+macro = "PubConstDThirteenThirtyLo"
+
+[constants.d_thirteen_thirty_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.d_exact30_hi"
+direction = "exact"
+macro = "PubConstDThirteenThirtyHi"
+
+[constants.z_thirteen_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.z_exact12_lo"
+direction = "exact"
+macro = "PubConstZThirteenTwelveLo"
+
+[constants.z_thirteen_twelve_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.z_exact12_hi"
+direction = "exact"
+macro = "PubConstZThirteenTwelveHi"
+
+[constants.d_thirteen_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.d_exact12_lo"
+direction = "exact"
+macro = "PubConstDThirteenTwelveLo"
+
+[constants.d_thirteen_twelve_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.d_exact12_hi"
+direction = "exact"
+macro = "PubConstDThirteenTwelveHi"
+
+[constants.z_thirteen_bracket_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.z_bracket_lo"
+direction = "exact"
+macro = "PubConstZThirteenBracketLo"
+
+[constants.z_thirteen_bracket_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.z_bracket_hi"
+direction = "exact"
+macro = "PubConstZThirteenBracketHi"
+
+[constants.l_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.L_n"
+direction = "exact"
+macro = "PubConstLThirteen"
+
+[constants.n_thirteen_margin_disp]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cell_margin_pct_disp"
+direction = "exact"
+macro = "PubConstNThirteenMarginDisp"
+
+[constants.n_thirteen_margin_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cell_margin_pct_lo"
+direction = "lower"
+precision = 3
+macro = "PubConstNThirteenMarginLo"
+
+[constants.n_thirteen_min_gap_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.inactive_min_gap_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNThirteenMinGapLo"
+
+[constants.n_thirteen_max_gap_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.inactive_max_gap_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNThirteenMaxGapLo"
+
+[constants.n_thirteen_min_dsq_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.inactive_min_d2_lo"
+direction = "lower"
+precision = 8
+macro = "PubConstNThirteenMinDsqLo"
+
+[constants.n_thirteen_max_dsq_hi]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.inactive_max_d2_hi"
+direction = "upper"
+precision = 8
+macro = "PubConstNThirteenMaxDsqHi"
+
+[constants.n_thirteen_frame_rad_dec]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.frame_radius_dec"
+direction = "exact"
+macro = "PubConstNThirteenFrameRadDec"
+
+[constants.n_thirteen_min_slack_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.min_frame_slack_lo"
+direction = "lower"
+precision = 6
+macro = "PubConstNThirteenMinSlackLo"
+
+[constants.n_thirteen_cliques]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.total_cliques"
+direction = "exact"
+macro = "PubConstNThirteenCliques"
+
+[constants.n_thirteen_canon_cliques]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.v4_canonical_cliques"
+direction = "exact"
+macro = "PubConstNThirteenCanonCliques"
+
+[constants.n_thirteen_fbbt_roots]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.roots"
+direction = "exact"
+macro = "PubConstNThirteenFbbtRoots"
+
+[constants.n_thirteen_nontrivial]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.nontrivial_roots"
+direction = "exact"
+macro = "PubConstNThirteenNontrivial"
+
+[constants.n_thirteen_implicit_i]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.implicit_interval_roots"
+direction = "exact"
+macro = "PubConstNThirteenImplicitI"
+
+[constants.n_thirteen_splits]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.split_nodes"
+direction = "exact"
+macro = "PubConstNThirteenSplits"
+
+[constants.n_thirteen_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.total_leaves"
+direction = "exact"
+macro = "PubConstNThirteenLeaves"
+
+[constants.n_thirteen_max_depth]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.max_depth"
+direction = "exact"
+macro = "PubConstNThirteenMaxDepth"
+
+[constants.n_thirteen_interval_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.interval_leaves"
+direction = "exact"
+macro = "PubConstNThirteenIntervalLeaves"
+
+[constants.n_thirteen_explicit_i]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.explicit_interval_leaves"
+direction = "exact"
+macro = "PubConstNThirteenExplicitI"
+
+[constants.n_thirteen_cone_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cone_leaves"
+direction = "exact"
+macro = "PubConstNThirteenConeLeaves"
+
+[constants.n_thirteen_farkas_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.farkas_leaves"
+direction = "exact"
+macro = "PubConstNThirteenFarkasLeaves"
+
+[constants.n_thirteen_local_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.local_leaves"
+direction = "exact"
+macro = "PubConstNThirteenLocalLeaves"
+
+[constants.n_thirteen_cert_gz_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cert_gz_bytes"
+direction = "exact"
+macro = "PubConstNThirteenCertGzBytes"
+
+[constants.n_thirteen_cert_gz_mib]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cert_gz_mib_dec"
+direction = "exact"
+macro = "PubConstNThirteenCertGzMib"
+
+[constants.n_thirteen_cert_raw_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cert_raw_bytes"
+direction = "exact"
+macro = "PubConstNThirteenCertRawBytes"
+
+[constants.n_thirteen_receipt_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.receipt_bytes"
+direction = "exact"
+macro = "PubConstNThirteenReceiptBytes"
+
+# Companion n = 11 Reference & Verification Battery Constants
+[constants.d_eleven_twelve_lo]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n11_ref.d11_short12_lo"
+direction = "exact"
+macro = "PubConstDElevenTwelveLo"
+
+[constants.n_eleven_roots]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n11_ref.canonical_roots"
+direction = "exact"
+macro = "PubConstNElevenRoots"
+
+[constants.n_eleven_leaves]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n11_ref.total_leaves"
+direction = "exact"
+macro = "PubConstNElevenLeaves"
+
+[constants.total_cert_gz_mib]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_cert_gz_mib_dec"
+direction = "exact"
+macro = "PubConstTotalCertGzMib"
+
+[constants.total_cert_gz_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_cert_gz_bytes"
+direction = "exact"
+macro = "PubConstTotalCertGzBytes"
+
+[constants.total_cert_raw_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_cert_raw_bytes"
+direction = "exact"
+macro = "PubConstTotalCertRawBytes"
+
+[constants.total_roots_trio]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_roots_trio"
+direction = "exact"
+macro = "PubConstTotalRootsTrio"
+
+[constants.total_leaves_trio]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_leaves_trio"
+direction = "exact"
+macro = "PubConstTotalLeavesTrio"
+
+[constants.py_verifier_lines]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.py_verifier_lines"
+direction = "exact"
+macro = "PubConstPyVerifierLines"
+
+[constants.py_verifier_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.py_verifier_bytes"
+direction = "exact"
+macro = "PubConstPyVerifierBytes"
+
+[constants.cpp_verifier_lines]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.cpp_verifier_lines"
+direction = "exact"
+macro = "PubConstCppVerifierLines"
+
+[constants.cpp_verifier_bytes]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.cpp_verifier_bytes"
+direction = "exact"
+macro = "PubConstCppVerifierBytes"
+
+[constants.tamper_total]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.tamper_attacking_total"
+direction = "exact"
+macro = "PubConstTamperTotal"
+
+[constants.tamper_runs]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.tamper_total_runs"
+direction = "exact"
+macro = "PubConstTamperRuns"
+
+[constants.huang_placements_total]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.huang_non_exclusion_total"
+direction = "exact"
+macro = "PubConstHuangPlacementsTotal"
+
+[constants.py_sec_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_py_n12_sec"
+direction = "exact"
+macro = "PubConstPySecTwelve"
+
+[constants.py_sec_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_py_n10_sec"
+direction = "exact"
+macro = "PubConstPySecTen"
+
+[constants.py_sec_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_py_n13_sec"
+direction = "exact"
+macro = "PubConstPySecThirteen"
+
+[constants.cpp_one_sec_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_1t_n12_sec"
+direction = "exact"
+macro = "PubConstCppOneSecTwelve"
+
+[constants.cpp_eighteen_sec_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_18t_n12_sec"
+direction = "exact"
+macro = "PubConstCppEighteenSecTwelve"
+
+[constants.cpp_one_sec_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_1t_n10_sec"
+direction = "exact"
+macro = "PubConstCppOneSecTen"
+
+[constants.cpp_eighteen_sec_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_18t_n10_sec"
+direction = "exact"
+macro = "PubConstCppEighteenSecTen"
+
+[constants.cpp_one_sec_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_1t_n13_sec"
+direction = "exact"
+macro = "PubConstCppOneSecThirteen"
+
+[constants.cpp_eighteen_sec_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_18t_n13_sec"
+direction = "exact"
+macro = "PubConstCppEighteenSecThirteen"
+
+[constants.cpp_one_rss_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_1t_n12_rss_mib"
+direction = "exact"
+macro = "PubConstCppOneRssTwelve"
+
+[constants.cpp_eighteen_rss_twelve]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_18t_n12_rss_mib"
+direction = "exact"
+macro = "PubConstCppEighteenRssTwelve"
+
+[constants.cpp_one_rss_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_1t_n10_rss_mib"
+direction = "exact"
+macro = "PubConstCppOneRssTen"
+
+[constants.cpp_eighteen_rss_ten]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_18t_n10_rss_mib"
+direction = "exact"
+macro = "PubConstCppEighteenRssTen"
+
+[constants.cpp_one_rss_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_1t_n13_rss_mib"
+direction = "exact"
+macro = "PubConstCppOneRssThirteen"
+
+[constants.cpp_eighteen_rss_thirteen]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_o3_18t_n13_rss_mib"
+direction = "exact"
+macro = "PubConstCppEighteenRssThirteen"
+
+[constants.cpp_ubsan_max_rss]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.audit022_cpp_ubsan_max_rss_mib"
+direction = "exact"
+macro = "PubConstCppUbsanMaxRss"
+
+[constants.total_cert_raw_mib]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.verification.total_cert_raw_mib_dec"
+direction = "exact"
+macro = "PubConstTotalCertRawMib"
+
+[constants.n_thirteen_cert_raw_mib]
+seal = "009-spec008-n10-12-13-paper-constants"
+key = "constants.n13.cert_raw_mib_dec"
+direction = "exact"
+macro = "PubConstNThirteenCertRawMib"
+
+# --- Structured Claims & External Attribution Boundaries ---
+
+[claims.exact_diameters_and_uniqueness_n10_12_13]
+scope = "internal"
+statement = "D(10) = sqrt(z_10*), D(12) = sqrt(5 + 2*sqrt(3)), and D(13) = sqrt(z_13*) with congruence uniqueness h(10) = h(12) = h(13) = 1 modulo the full planar isometry group E(2), where z_10* is the unique real root in (7.71, 7.72) of monic irreducible degree-22 P_10(z), z_12* = 5 + 2*sqrt(3) is the larger root of z^2 - 10z + 13, and z_13* is the unique real root in (9.93, 9.94) of monic irreducible degree-18 P_13(z)."
+hypotheses = [
+  "full planar isometry group",
+  "congruence uniqueness",
+  "z^2 - 10z + 13",
+  "monic irreducible",
+]
+
+[claims.symmetry_chirality_and_core_contrast]
+scope = "internal"
+statement = "The unique minimizers S_10*, S_12*, S_13* have E(2)-symmetry groups C_1 (chiral, splitting into two enantiomorphs modulo SE(2) and non-isometric to the companion n = 11 ten-point core B_10*), D_3 (order 6), and Z_2 (order 2)."
+hypotheses = [
+  "chiral",
+  "two enantiomorphs",
+  "non-isometric",
+]
+
+[claims.erdos99_unit_triangles_n10_12_13]
+scope = "internal"
+statement = "The unique minimizers S_10*, S_12*, S_13* contain exactly 2, 7, and 2 unit equilateral triangles, establishing the n = 10, 12, 13 instances of Erdos Problem #99 while both #99 and #103 remain open asymptotically."
+hypotheses = [
+  "unit equilateral triangles",
+  "remain open asymptotically",
+]
+
+[claims.dual_zero_float_verification]
+scope = "internal"
+statement = "Full-orbit V_4 canonical grid enumeration, scale-free anchor active-cone pruning, integer Farkas certificates, rational Krawczyk contraction, Kronecker rational univariate representations, and square-root-free quadratic frame propagation produce finite branch-and-bound certificates verified independently by a zero-dependency Python verifier and a streaming C++20 verifier with zero floating-point proof decisions."
+hypotheses = [
+  "branch-and-bound certificates",
+  "zero-dependency Python verifier",
+  "streaming C++20 verifier",
+  "zero floating-point proof decisions",
+]
+
+[claims.prior_and_companion_small_n]
+scope = "external"
+tokens = ["D(8)", "D(9)", "D(11)", "h(8)", "h(9)", "h(11)"]
+required_external_qualifiers = [
+  "cited",
+  "prior",
+  "companion",
+  "literature",
+  "known",
+  "Bateman",
+  "Bezdek",
+  "Huang",
+  "Jeong",
+  "classical",
+]
+forbidden_internal_phrases = [
+  "we prove D(8)",
+  "we prove D(9)",
+  "we prove D(11)",
+  "we prove h(8)",
+  "we prove h(9)",
+  "we prove h(11)",
+]
+
+[claims.asymptotic_erdos99_103]
+scope = "external"
+tokens = ["asymptotic Erdos Problem #99", "asymptotic Erdos Problem #103", "D(14)", "h(14)"]
+required_external_qualifiers = [
+  "open",
+  "unproved",
+  "cited",
+  "literature",
+  "not",
+  "remains",
+  "remain",
+  "prior",
+  "conjectured",
+  "candidate",
+]
+forbidden_internal_phrases = [
+  "we resolve Erdos Problem #99",
+  "we prove Erdos Problem #99",
+  "we resolve Erdos Problem #103",
+  "we prove Erdos Problem #103",
+  "we prove D(14)",
+  "we prove h(14)",
+]

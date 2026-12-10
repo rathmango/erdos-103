@@ -1,0 +1,199 @@
+% Programmatically generated chiral enantiomorph pair S_10* / bar(S_10*) and B_10* comparison
+\begin{tikzpicture}[
+  >=stealth,
+  unit/.style={draw=blue!68!black, line width=0.88pt},
+  diam/.style={draw=red!72!black, line width=0.68pt, densely dashed},
+  hullnode/.style={circle, fill=blue!72!black, draw=white, line width=0.45pt, inner sep=1.65pt},
+  intnode/.style={circle, fill=orange!82!black, draw=white, line width=0.45pt, inner sep=1.75pt},
+  vlabel/.style={font=\scriptsize\sffamily, inner sep=0.5pt},
+  ptitle/.style={font=\footnotesize\sffamily, align=center},
+  pmeta/.style={font=\scriptsize\sffamily, align=center, text=black!80}
+]
+  % ================= Panel (a): Chiral Enantiomorphic Pair =================
+  \node[ptitle] at (2.45, 2.82) {\textbf{(a)} Chiral enantiomorphs at $n = 10$:\\[-1pt]$S_{10}^* \not\cong_{SE(2)} \overline{S_{10}^*}$,\quad $S_{10}^* \cong_{E(2)} \overline{S_{10}^*}$};
+  \begin{scope}[shift={(0.0, 0.0)}]
+    \coordinate (l0) at (-1.387261, -0.115373);
+    \coordinate (l1) at (-1.070370, -1.063835);
+    \coordinate (l2) at (1.390050, -0.115373);
+    \coordinate (l3) at (0.797856, -0.921168);
+    \coordinate (l4) at (-0.803557, 1.347958);
+    \coordinate (l5) at (0.396114, -0.005415);
+    \coordinate (l6) at (0.194598, 1.408676);
+    \coordinate (l7) at (-0.523223, 0.388055);
+    \coordinate (l8) at (0.988308, 0.800380);
+    \coordinate (l9) at (-0.109624, -1.341264);
+    \fill[gray!8] (l0) -- (l1) -- (l9) -- (l3) -- (l2) -- (l8) -- (l6) -- (l4) -- cycle;
+    \fill[amber!30, fill opacity=0.78] (l2) -- (l3) -- (l5) -- cycle;
+    \fill[amber!30, fill opacity=0.78] (l2) -- (l5) -- (l8) -- cycle;
+    \draw[gray!55, line width=0.45pt, densely dotted] (l0) -- (l1) -- (l9) -- (l3) -- (l2) -- (l8) -- (l6) -- (l4) -- cycle;
+    \draw[diam] (l0) -- (l2);
+    \draw[diam] (l1) -- (l6);
+    \draw[diam] (l1) -- (l8);
+    \draw[diam] (l3) -- (l4);
+    \draw[diam] (l4) -- (l9);
+    \draw[unit] (l0) -- (l1);
+    \draw[unit] (l0) -- (l7);
+    \draw[unit] (l1) -- (l9);
+    \draw[unit] (l2) -- (l3);
+    \draw[unit] (l2) -- (l5);
+    \draw[unit] (l2) -- (l8);
+    \draw[unit] (l3) -- (l5);
+    \draw[unit] (l3) -- (l9);
+    \draw[unit] (l4) -- (l6);
+    \draw[unit] (l4) -- (l7);
+    \draw[unit] (l5) -- (l7);
+    \draw[unit] (l5) -- (l8);
+    \draw[unit] (l6) -- (l8);
+    \node[hullnode] at (l0) {};
+    \node[hullnode] at (l1) {};
+    \node[hullnode] at (l2) {};
+    \node[hullnode] at (l3) {};
+    \node[hullnode] at (l4) {};
+    \node[intnode] at (l5) {};
+    \node[hullnode] at (l6) {};
+    \node[intnode] at (l7) {};
+    \node[hullnode] at (l8) {};
+    \node[hullnode] at (l9) {};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-1.65715, -0.10767) {$v_{0}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-1.25730, -1.25866) {$v_{1}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (1.65841, -0.14506) {$v_{2}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.96874, -1.13021) {$v_{3}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.96175, 1.56676) {$v_{4}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.72499, 0.14101) {$v_{5}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.27351, 1.66689) {$v_{6}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.86560, 0.49930) {$v_{7}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (1.20075, 0.96702) {$v_{8}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.08907, -1.61048) {$v_{9}$};
+    \node[pmeta] at (0.0, -2.26) {$S_{10}^*$\\(enantiomorph 1)};
+  \end{scope}
+  % Mirror plane m
+  \draw[teal!75!black, line width=0.95pt, densely dashed] (2.45, -2.02) -- (2.45, 2.02);
+  \node[vlabel, teal!75!black, fill=white, inner sep=1.5pt] at (2.45, 2.18) {mirror $m \in E(2) \setminus SE(2)$};
+  \begin{scope}[shift={(4.90, 0.0)}]
+    \coordinate (r0) at (1.387261, -0.115373);
+    \coordinate (r1) at (1.070370, -1.063835);
+    \coordinate (r2) at (-1.390050, -0.115373);
+    \coordinate (r3) at (-0.797856, -0.921168);
+    \coordinate (r4) at (0.803557, 1.347958);
+    \coordinate (r5) at (-0.396114, -0.005415);
+    \coordinate (r6) at (-0.194598, 1.408676);
+    \coordinate (r7) at (0.523223, 0.388055);
+    \coordinate (r8) at (-0.988308, 0.800380);
+    \coordinate (r9) at (0.109624, -1.341264);
+    \fill[gray!8] (r4) -- (r6) -- (r8) -- (r2) -- (r3) -- (r9) -- (r1) -- (r0) -- cycle;
+    \fill[amber!30, fill opacity=0.78] (r2) -- (r3) -- (r5) -- cycle;
+    \fill[amber!30, fill opacity=0.78] (r2) -- (r5) -- (r8) -- cycle;
+    \draw[gray!55, line width=0.45pt, densely dotted] (r4) -- (r6) -- (r8) -- (r2) -- (r3) -- (r9) -- (r1) -- (r0) -- cycle;
+    \draw[diam] (r0) -- (r2);
+    \draw[diam] (r1) -- (r6);
+    \draw[diam] (r1) -- (r8);
+    \draw[diam] (r3) -- (r4);
+    \draw[diam] (r4) -- (r9);
+    \draw[unit] (r0) -- (r1);
+    \draw[unit] (r0) -- (r7);
+    \draw[unit] (r1) -- (r9);
+    \draw[unit] (r2) -- (r3);
+    \draw[unit] (r2) -- (r5);
+    \draw[unit] (r2) -- (r8);
+    \draw[unit] (r3) -- (r5);
+    \draw[unit] (r3) -- (r9);
+    \draw[unit] (r4) -- (r6);
+    \draw[unit] (r4) -- (r7);
+    \draw[unit] (r5) -- (r7);
+    \draw[unit] (r5) -- (r8);
+    \draw[unit] (r6) -- (r8);
+    \node[hullnode] at (r0) {};
+    \node[hullnode] at (r1) {};
+    \node[hullnode] at (r2) {};
+    \node[hullnode] at (r3) {};
+    \node[hullnode] at (r4) {};
+    \node[intnode] at (r5) {};
+    \node[hullnode] at (r6) {};
+    \node[intnode] at (r7) {};
+    \node[hullnode] at (r8) {};
+    \node[hullnode] at (r9) {};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (1.65715, -0.10767) {$v_{0}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (1.25730, -1.25866) {$v_{1}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-1.65841, -0.14506) {$v_{2}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.96874, -1.13021) {$v_{3}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.96175, 1.56676) {$v_{4}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.72499, 0.14101) {$v_{5}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.27351, 1.66689) {$v_{6}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.86560, 0.49930) {$v_{7}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-1.20075, 0.96702) {$v_{8}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.08907, -1.61048) {$v_{9}$};
+    \node[pmeta] at (0.0, -2.26) {$\overline{S_{10}^*} = m(S_{10}^*)$\\(enantiomorph 2)};
+  \end{scope}
+  \node[pmeta] at (2.45, -2.98) {$|\operatorname{Sym}_{E(2)}(S_{10}^*)| = 1 \implies h_{SE(2)}(10) = 2,\; h(10) = 1$};
+
+  % Vertical separator between Panel (a) and Panel (b) (terminated above bottom captions)
+  \draw[gray!45, line width=0.6pt] (7.55, -2.50) -- (7.55, 3.02);
+
+  % ================= Panel (b): Non-Hereditary Core B_10* Contrast =================
+  \node[ptitle] at (12.40, 2.82) {\textbf{(b)} Non-hereditary $10$-point core $B_{10}^*$ of $n = 11$:\\[-1pt]$S_{10}^* \not\cong B_{10}^*$};
+  \begin{scope}[shift={(10.25, 0.06)}]
+    \coordinate (k0) at (-1.685936, -0.192257);
+    \coordinate (k1) at (-0.390993, 1.652519);
+    \coordinate (k2) at (0.619638, 1.266264);
+    \coordinate (k3) at (1.119638, -0.784752);
+    \coordinate (k4) at (-0.890993, -1.171007);
+    \coordinate (k5) at (0.109007, -1.171007);
+    \coordinate (k6) at (1.119638, 0.400239);
+    \coordinate (k7) at (0.314064, -0.192257);
+    \coordinate (k8) at (-0.685936, -0.192257);
+    \coordinate (k9) at (-0.185936, 0.673769);
+    \fill[gray!8] (k0) -- (k4) -- (k5) -- (k3) -- (k6) -- (k2) -- (k1) -- cycle;
+    \fill[amber!30, fill opacity=0.78] (k7) -- (k8) -- (k9) -- cycle;
+    \draw[gray!55, line width=0.45pt, densely dotted] (k0) -- (k4) -- (k5) -- (k3) -- (k6) -- (k2) -- (k1) -- cycle;
+    \draw[diam] (k0) -- (k3);
+    \draw[diam] (k0) -- (k6);
+    \draw[diam] (k1) -- (k3);
+    \draw[diam] (k1) -- (k4);
+    \draw[diam] (k1) -- (k5);
+    \draw[diam] (k2) -- (k4);
+    \draw[unit] (k0) -- (k8);
+    \draw[unit] (k1) -- (k9);
+    \draw[unit] (k2) -- (k6);
+    \draw[unit] (k2) -- (k9);
+    \draw[unit] (k3) -- (k7);
+    \draw[unit] (k4) -- (k5);
+    \draw[unit] (k4) -- (k8);
+    \draw[unit] (k5) -- (k7);
+    \draw[unit] (k6) -- (k7);
+    \draw[unit] (k7) -- (k8);
+    \draw[unit] (k7) -- (k9);
+    \draw[unit] (k8) -- (k9);
+    \node[hullnode] at (k0) {};
+    \node[hullnode] at (k1) {};
+    \node[hullnode] at (k2) {};
+    \node[hullnode] at (k3) {};
+    \node[hullnode] at (k4) {};
+    \node[hullnode] at (k5) {};
+    \node[hullnode] at (k6) {};
+    \node[intnode] at (k7) {};
+    \node[intnode] at (k8) {};
+    \node[intnode] at (k9) {};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-1.95577, -0.20172) {$v_{0}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.46997, 1.91071) {$v_{1}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.79484, 1.47170) {$v_{2}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (1.34204, -0.93784) {$v_{3}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-1.00705, -1.41479) {$v_{4}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.15802, -1.43652) {$v_{5}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (1.38044, 0.47012) {$v_{6}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (0.36604, 0.05228) {$v_{7}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.80906, 0.14603) {$v_{8}$};
+    \node[vlabel, fill=white, fill opacity=0.92, text opacity=1, rounded corners=1pt, inner sep=0.80pt] at (-0.40259, 0.63557) {$v_{9}$};
+  \end{scope}
+  % Compact invariant comparison card
+  \node[draw=blue!45!black, fill=blue!4, rounded corners=2.5pt, font=\scriptsize\sffamily, align=left, inner sep=4.5pt] at (14.50, 0.05) {
+    \textbf{Invariant contrast ($S_{10}^*$ vs.\ $B_{10}^*$)}\\[2pt]
+    $\bullet$ \textbf{Alg.\ deg.:} $22$ vs.\ $4$\\
+    $\bullet$ \textbf{Diam.:} $2.7773$ vs.\ $2.8675$\\
+    $\bullet$ \textbf{Unit edges:} $13$ vs.\ $12$\\
+    $\bullet$ \textbf{Diam.\ edges:} $5$ vs.\ $6$\\
+    $\bullet$ \textbf{Hull / int.:} $8{+}2$ vs.\ $7{+}3$\\
+    $\bullet$ \textbf{Unit $K_3$:} $2$ vs.\ $1$\\
+    $\bullet$ \textbf{$E(2)$ sym.:} $C_1$ vs.\ $C_1$
+  };
+  \node[pmeta] at (12.40, -2.98) {Universal $n = 11$ core $B_{10}^*$ ($\deg P_{11} = 4$, $12$U $+ 6$D, $7$ hull $+ 3$ int., $\#K_3 = 1$)};
+\end{tikzpicture}

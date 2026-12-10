@@ -1,0 +1,127 @@
+% Programmatically generated 4x8 Grid B vs 4x9 non-dyadic grid + n=13 FBBT root-compression funnel
+\begin{tikzpicture}[
+  >=stealth,
+  vlabel/.style={font=\footnotesize\sffamily},
+  slabel/.style={font=\scriptsize\sffamily}
+]
+  % ================= Panel (a): 4 x 8 Dyadic Grid B (n = 10, 12) =================
+  \begin{scope}[shift={(0.0, 0.0)}, scale=2.55]
+    \node[vlabel, align=center, text width=4.95cm] at (0.50, 1.25) {\textbf{(a)} $4 \times 8$ Grid B ($n = 10, 12$)\\[-1pt]{\scriptsize $U = 2^{25}$, $28$ valid / $4$ pruned}};
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.00000, -0.87500) rectangle (0.25000, -0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.00000, -0.65625) rectangle (0.25000, -0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.00000, -0.43750) rectangle (0.25000, -0.21875);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.00000, -0.21875) rectangle (0.25000, 0.00000);
+    \draw[red!65!black, line width=0.35pt] (0.00000, -0.21875) -- (0.25000, 0.00000) (0.00000, 0.00000) -- (0.25000, -0.21875);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.00000, 0.00000) rectangle (0.25000, 0.21875);
+    \draw[red!65!black, line width=0.35pt] (0.00000, 0.00000) -- (0.25000, 0.21875) (0.00000, 0.21875) -- (0.25000, 0.00000);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.00000, 0.21875) rectangle (0.25000, 0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.00000, 0.43750) rectangle (0.25000, 0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.00000, 0.65625) rectangle (0.25000, 0.87500);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, -0.87500) rectangle (0.50000, -0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, -0.65625) rectangle (0.50000, -0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, -0.43750) rectangle (0.50000, -0.21875);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, -0.21875) rectangle (0.50000, 0.00000);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, 0.00000) rectangle (0.50000, 0.21875);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, 0.21875) rectangle (0.50000, 0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, 0.43750) rectangle (0.50000, 0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.25000, 0.65625) rectangle (0.50000, 0.87500);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, -0.87500) rectangle (0.75000, -0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, -0.65625) rectangle (0.75000, -0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, -0.43750) rectangle (0.75000, -0.21875);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, -0.21875) rectangle (0.75000, 0.00000);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, 0.00000) rectangle (0.75000, 0.21875);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, 0.21875) rectangle (0.75000, 0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, 0.43750) rectangle (0.75000, 0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.50000, 0.65625) rectangle (0.75000, 0.87500);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.75000, -0.87500) rectangle (1.00000, -0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.75000, -0.65625) rectangle (1.00000, -0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.75000, -0.43750) rectangle (1.00000, -0.21875);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.75000, -0.21875) rectangle (1.00000, 0.00000);
+    \draw[red!65!black, line width=0.35pt] (0.75000, -0.21875) -- (1.00000, 0.00000) (0.75000, 0.00000) -- (1.00000, -0.21875);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.75000, 0.00000) rectangle (1.00000, 0.21875);
+    \draw[red!65!black, line width=0.35pt] (0.75000, 0.00000) -- (1.00000, 0.21875) (0.75000, 0.21875) -- (1.00000, 0.00000);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.75000, 0.21875) rectangle (1.00000, 0.43750);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.75000, 0.43750) rectangle (1.00000, 0.65625);
+    \filldraw[fill=blue!8, draw=blue!42!black, line width=0.35pt] (0.75000, 0.65625) rectangle (1.00000, 0.87500);
+    \draw[teal!72!black, line width=0.95pt] (0,0) ++(60:1) arc[start angle=60, end angle=-60, radius=1];
+    \draw[teal!72!black, line width=0.95pt] (1,0) ++(120:1) arc[start angle=120, end angle=240, radius=1];
+    \draw[black!70, line width=0.60pt, densely dashed] (-0.12, 0) -- (1.14, 0);
+    \draw[black!70, line width=0.60pt, densely dashed] (0.5, -0.96) -- (0.5, 0.96);
+    \fill[black] (0,0) circle[radius=0.024]; \fill[black] (1,0) circle[radius=0.024];
+    \node[slabel, below left=1.5pt] at (0,0) {$p_0$}; \node[slabel, below right=1.5pt] at (1,0) {$p_1$};
+    \node[slabel, align=center, text=black!80, text width=5.05cm] at (0.50, -1.16) {$\mathrm{diag}^2 / L_n$ margin: $14.88\%$ ($n{=}10$), $6.60\%$ ($n{=}12$)\\$61{,}726$ \& $75{,}114$ $V_4$ \texttt{min\_lex} roots};
+  \end{scope}
+
+  % ================= Panel (b): 4 x 9 Non-Dyadic Grid (n = 13) =================
+  \begin{scope}[shift={(5.50, 0.0)}, scale=2.55]
+    \node[vlabel, align=center, text width=4.95cm] at (0.50, 1.25) {\textbf{(b)} $4 \times 9$ Non-Dyadic Grid ($n = 13$)\\[-1pt]{\scriptsize $U_{13} = 9 \cdot 2^{25}$, $30$ valid / $6$ pruned}};
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.00000, -0.87500) rectangle (0.25000, -0.68056);
+    \draw[red!65!black, line width=0.35pt] (0.00000, -0.87500) -- (0.25000, -0.68056) (0.00000, -0.68056) -- (0.25000, -0.87500);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.00000, -0.68056) rectangle (0.25000, -0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.00000, -0.48611) rectangle (0.25000, -0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.00000, -0.29167) rectangle (0.25000, -0.09722);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.00000, -0.09722) rectangle (0.25000, 0.09722);
+    \draw[red!65!black, line width=0.35pt] (0.00000, -0.09722) -- (0.25000, 0.09722) (0.00000, 0.09722) -- (0.25000, -0.09722);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.00000, 0.09722) rectangle (0.25000, 0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.00000, 0.29167) rectangle (0.25000, 0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.00000, 0.48611) rectangle (0.25000, 0.68056);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.00000, 0.68056) rectangle (0.25000, 0.87500);
+    \draw[red!65!black, line width=0.35pt] (0.00000, 0.68056) -- (0.25000, 0.87500) (0.00000, 0.87500) -- (0.25000, 0.68056);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, -0.87500) rectangle (0.50000, -0.68056);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, -0.68056) rectangle (0.50000, -0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, -0.48611) rectangle (0.50000, -0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, -0.29167) rectangle (0.50000, -0.09722);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, -0.09722) rectangle (0.50000, 0.09722);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, 0.09722) rectangle (0.50000, 0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, 0.29167) rectangle (0.50000, 0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, 0.48611) rectangle (0.50000, 0.68056);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.25000, 0.68056) rectangle (0.50000, 0.87500);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, -0.87500) rectangle (0.75000, -0.68056);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, -0.68056) rectangle (0.75000, -0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, -0.48611) rectangle (0.75000, -0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, -0.29167) rectangle (0.75000, -0.09722);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, -0.09722) rectangle (0.75000, 0.09722);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, 0.09722) rectangle (0.75000, 0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, 0.29167) rectangle (0.75000, 0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, 0.48611) rectangle (0.75000, 0.68056);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.50000, 0.68056) rectangle (0.75000, 0.87500);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.75000, -0.87500) rectangle (1.00000, -0.68056);
+    \draw[red!65!black, line width=0.35pt] (0.75000, -0.87500) -- (1.00000, -0.68056) (0.75000, -0.68056) -- (1.00000, -0.87500);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.75000, -0.68056) rectangle (1.00000, -0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.75000, -0.48611) rectangle (1.00000, -0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.75000, -0.29167) rectangle (1.00000, -0.09722);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.75000, -0.09722) rectangle (1.00000, 0.09722);
+    \draw[red!65!black, line width=0.35pt] (0.75000, -0.09722) -- (1.00000, 0.09722) (0.75000, 0.09722) -- (1.00000, -0.09722);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.75000, 0.09722) rectangle (1.00000, 0.29167);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.75000, 0.29167) rectangle (1.00000, 0.48611);
+    \filldraw[fill=amber!14, draw=orange!55!black, line width=0.35pt] (0.75000, 0.48611) rectangle (1.00000, 0.68056);
+    \filldraw[fill=red!18, draw=red!70!black, line width=0.50pt] (0.75000, 0.68056) rectangle (1.00000, 0.87500);
+    \draw[red!65!black, line width=0.35pt] (0.75000, 0.68056) -- (1.00000, 0.87500) (0.75000, 0.87500) -- (1.00000, 0.68056);
+    \draw[teal!72!black, line width=0.95pt] (0,0) ++(60:1) arc[start angle=60, end angle=-60, radius=1];
+    \draw[teal!72!black, line width=0.95pt] (1,0) ++(120:1) arc[start angle=120, end angle=240, radius=1];
+    \draw[black!70, line width=0.60pt, densely dashed] (-0.12, 0) -- (1.14, 0);
+    \draw[black!70, line width=0.60pt, densely dashed] (0.5, -0.96) -- (0.5, 0.96);
+    \fill[black] (0,0) circle[radius=0.024]; \fill[black] (1,0) circle[radius=0.024];
+    \node[slabel, below left=1.5pt] at (0,0) {$p_0$}; \node[slabel, below right=1.5pt] at (1,0) {$p_1$};
+    \node[slabel, align=center, text=black!80, text width=5.05cm] at (0.50, -1.16) {$\Delta x^2 + \Delta y^2 = 9{,}147.94 \times 10^{12} < L_{13}$\\tight $0.393\%$ cell-exclusivity margin};
+  \end{scope}
+
+  % ================= Panel (c): n = 13 Exact Root-Compression Funnel =================
+  \begin{scope}[shift={(10.55, 0.0)}]
+    \tikzset{
+      fbox/.style={rectangle, rounded corners=2.5pt, line width=0.7pt, align=center, font=\scriptsize\sffamily, inner sep=4.5pt}
+    }
+    \node[vlabel, align=center, text width=5.4cm] (ftitle) at (2.50, 3.18) {\textbf{(c)} $n = 13$ Exact Root Funnel\\[-1pt]{\scriptsize (re-verified from scratch by Layer-1)}};
+    \node[fbox, draw=blue!65!black, fill=blue!7, text width=4.35cm, below=0.26cm of ftitle] (f1)
+      {\textbf{Compatible $11$-cliques}\\$4{,}534{,}920$ ($100.0\%$)};
+    \node[fbox, draw=blue!65!black, fill=blue!11, text width=4.05cm, below=0.52cm of f1] (f2)
+      {\textbf{Full-orbit $V_4$ \texttt{min\_lex}}\\$1{,}133{,}982$ ($25.01\%$, Burnside $\checkmark$)};
+    \node[fbox, draw=teal!75!black, fill=teal!12, text width=3.75cm, below=0.52cm of f2] (f3)
+      {\textbf{Post-2-sweep exact FBBT}\\$132{,}528$ roots ($2.92\%$, $-88.31\%$)};
+    \node[fbox, draw=orange!78!black, fill=amber!20, text width=4.05cm, below=0.52cm of f3] (f4)
+      {\textbf{5-sweep \& B\&B closure}\\$98{,}868$ depth-$0$ \texttt{I} $+ 33{,}660$ subtrees\\($1{,}357{,}092$ leaves, $0$ open)};
+    \draw[->, line width=0.8pt, black!75] (f1.south) -- node[right=2pt, font=\scriptsize\sffamily] {$\div 3.999$ ($V_4$)} (f2.north);
+    \draw[->, line width=0.8pt, black!75] (f2.south) -- node[right=2pt, font=\scriptsize\sffamily] {$-1{,}001{,}454$ infeasible} (f3.north);
+    \draw[->, line width=0.8pt, black!75] (f3.south) -- node[right=2pt, font=\scriptsize\sffamily] {all roots closed} (f4.north);
+  \end{scope}
+\end{tikzpicture}
