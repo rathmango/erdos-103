@@ -559,6 +559,30 @@ theorem exists_rootCells {k : ℕ} {g : Grid} (hg : g.WF) (hdiag : g.DX ^ 2 + g.
 /-- The `V₄` maps induced on pool indices (`g_1, g_2, g_3` in `ISA.md`). -/
 def poolMaps (g : Grid) : List (ℕ → ℕ) := (rhoList g.ny).map (poolMap g)
 
+/-- Each induced map `g_t` sends pool indices in range to pool indices in range. -/
+theorem poolMaps_lt {g : Grid} (hg : g.WF) {g' : ℕ → ℕ} (hg' : g' ∈ poolMaps g) {v : ℕ}
+    (hv : v < (pool g).length) : g' v < (pool g).length := by
+  unfold poolMaps at hg'
+  obtain ⟨ρ, hρ, rfl⟩ := List.mem_map.1 hg'
+  exact poolIdx_lt (validCell_of_mem_rhoList hg hρ (validCell_poolCell hv))
+
+/-- Each induced map `g_t` is injective on the pool indices in range (the hypothesis of
+`symPruned_full_iff` for sets of pool indices). -/
+theorem poolMaps_injOn {g : Grid} (hg : g.WF) {g' : ℕ → ℕ} (hg' : g' ∈ poolMaps g) :
+    Set.InjOn g' ↑(Finset.range (pool g).length) := by
+  unfold poolMaps at hg'
+  obtain ⟨ρ, hρ, rfl⟩ := List.mem_map.1 hg'
+  intro a ha b hb hab
+  have ha' : a < (pool g).length := Finset.mem_range.1 (Finset.mem_coe.1 ha)
+  have hb' : b < (pool g).length := Finset.mem_range.1 (Finset.mem_coe.1 hb)
+  have hva := validCell_of_mem_rhoList hg hρ (validCell_poolCell ha')
+  have hvb := validCell_of_mem_rhoList hg hρ (validCell_poolCell hb')
+  have h1 : ρ (poolCell g a) = ρ (poolCell g b) := by
+    rw [← poolCell_poolIdx hva, ← poolCell_poolIdx hvb]
+    exact congrArg (poolCell g) hab
+  exact poolCell_injOn ha' hb'
+    (inj_of_mem_rhoList hg.ny_pos hρ (validCell_poolCell ha').lt (validCell_poolCell hb').lt h1)
+
 /-- Every `RootCells` list is found by the pruned search on pool indices: its set `P` of pool
 indices is a state of `Visit` at depth `k`, and the cells of `P` are the members of `C`. -/
 theorem RootCells.visit {k : ℕ} {g : Grid} (hg : g.WF) {C : List ℕ} (hC : RootCells g k C) :

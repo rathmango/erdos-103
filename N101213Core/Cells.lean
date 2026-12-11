@@ -306,6 +306,14 @@ theorem poolCell_lt_poolCell {g : Grid} {v w : ℕ} (hw : w < (pool g).length) (
   rw [List.getD_eq_getElem _ _ (hvw.trans hw), List.getD_eq_getElem _ _ hw]
   exact List.pairwise_iff_getElem.1 (pool_pairwise g) v w (hvw.trans hw) hw hvw
 
+/-- Pool index `↦` cell id is injective on the pool indices in range. -/
+theorem poolCell_injOn {g : Grid} {v w : ℕ} (hv : v < (pool g).length)
+    (hw : w < (pool g).length) (h : poolCell g v = poolCell g w) : v = w := by
+  rcases Nat.lt_trichotomy v w with hlt | heq | hgt
+  · exact absurd h (poolCell_lt_poolCell hw hlt).ne
+  · exact heq
+  · exact absurd h (poolCell_lt_poolCell hv hgt).ne'
+
 /-! ### The `V₄` maps on cell ids -/
 
 /-- `ρ1(ix, iy) = (3 - ix, iy)`: the cell-id form of `x ↦ U - x`. -/
