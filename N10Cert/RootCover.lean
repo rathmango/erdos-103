@@ -14,6 +14,7 @@ Instance of the generic root cover of `N101213Core.RootCover` (Milestone M3b) fo
 * `pool10`, `pool10_length` — the pool of valid cells is the explicit list of 28 cell ids.
 * `root_cover10` — every admissible configuration is `GridEquiv` to an admissible configuration
   in the root box of a `RootCells grid10 8` list.
+* `exists_rootCells10` — non-vacuity of `RootCells grid10 8`.
 * `cover10_of_rootCells`, `cover10_of_visit` — `Cover10` from closed root boxes (the bridging
   contract of `N101213Core/README_M3b.md`); `n10_of_rootCells`, `n10_of_visit` — the conclusion
   of `n10_conditional` under the same hypotheses.
@@ -62,6 +63,10 @@ theorem root_cover10 {s : ℝ} (hs : (L10 : ℝ) ≤ s) {X : Fin 10 → ℝ × �
     ∃ (X' : Fin 10 → ℝ × ℝ) (C : List ℕ), GridEquiv X X' ∧ Admissible (k := 8) U10 s X' ∧
       RootCells grid10 8 C ∧ InBoxes (rootBox grid10 C) X' :=
   root_cover (k := 8) grid10_wf grid10_diag hs hX
+
+/-- Non-vacuity for `n = 10`: some list satisfies `RootCells grid10 8`. -/
+theorem exists_rootCells10 : ∃ C : List ℕ, RootCells grid10 8 C :=
+  exists_rootCells (k := 8) grid10_wf grid10_diag z10_pos S10 S10_sep S10_le_z10 cutoff10
 
 /-- Bridging contract for `n = 10`, cell-id form: if the root box of every
 `RootCells grid10 8` list is `BoxClosed`, the covering hypothesis `Cover10` holds. -/

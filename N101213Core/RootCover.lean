@@ -24,6 +24,7 @@ Generic in the grid parameters (`Grid`, `Grid.WF`) and in the number `k` of free
   configuration inside `rootBox g C` for some `RootCells g k C`.
 * `boxCover_of_rootCells`, `RootCells.visit`, `boxCover_of_visit` — the covering hypothesis of
   `global_soundness_of_boxCover` from closed root boxes, in cell-id and in search form.
+* `exists_rootCells` — non-vacuity: some list satisfies `RootCells g k`.
 -/
 
 @[expose] public section
@@ -532,6 +533,28 @@ theorem boxCover_of_rootCells {k : ℕ} {g : Grid} (hg : g.WF)
   intro s X hs hX
   obtain ⟨X', C, hge, hX', hC, hin⟩ := root_cover hg hdiag (hL.trans hs) hX
   exact ⟨X', hge, hX', rootBox g C, hin, hclosed C hC⟩
+
+/-- **Non-vacuity.** If a candidate `S` with all squared distances in `[1, z]` exists and
+`L ≤ U² / z`, then some list satisfies `RootCells g k` (the cells of a normalized minimiser), so
+the hypothesis of `boxCover_of_rootCells` is never vacuous. -/
+theorem exists_rootCells {k : ℕ} {g : Grid} (hg : g.WF) (hdiag : g.DX ^ 2 + g.DY ^ 2 < g.L)
+    {z : ℝ} (hz : 0 < z) (S : Fin (k + 2) → ℝ × ℝ)
+    (hS1 : ∀ i j, i ≠ j → 1 ≤ distSq (S i) (S j)) (hS2 : ∀ i j, distSq (S i) (S j) ≤ z)
+    (hL : (g.L : ℝ) ≤ (g.U : ℝ) ^ 2 / z) : ∃ C : List ℕ, RootCells g k C := by
+  obtain ⟨-, hSmem, hSdiam⟩ := candidateSet_mem hS1 hS2
+  have hDle : Erdos103.minDiam (k + 2) ≤ Real.sqrt z :=
+    (Erdos103.minDiam_le_of_mem hSmem).trans hSdiam
+  have hD : 0 < Erdos103.minDiam (k + 2) := by linarith [one_le_minDiam k]
+  have hD2le : Erdos103.minDiam (k + 2) ^ 2 ≤ z := by
+    have := pow_le_pow_left₀ hD.le hDle 2
+    rwa [Real.sq_sqrt hz.le] at this
+  have hUR : (0 : ℝ) < (g.U : ℝ) := by exact_mod_cast hg.U_pos
+  have hcz : (g.U : ℝ) ^ 2 / z ≤ (g.U : ℝ) ^ 2 / Erdos103.minDiam (k + 2) ^ 2 :=
+    div_le_div_of_nonneg_left (by positivity) (by positivity) hD2le
+  obtain ⟨A, hA⟩ := Erdos103.exists_isMinimiser (k + 2)
+  obtain ⟨X, -, hX⟩ := exists_normalized_frame hg.U_pos hA
+  obtain ⟨-, C, -, -, hC, -⟩ := root_cover hg hdiag (hL.trans hcz) hX
+  exact ⟨C, hC⟩
 
 /-- The `V₄` maps induced on pool indices (`g_1, g_2, g_3` in `ISA.md`). -/
 def poolMaps (g : Grid) : List (ℕ → ℕ) := (rhoList g.ny).map (poolMap g)
