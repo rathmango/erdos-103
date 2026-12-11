@@ -1,30 +1,50 @@
 cff-version: 1.2.0
-title: "Project 103: Sharp Onset (n <= 7 vs n = 8), Planar Lattice Obstructions, and Constructive Families for Erdős Problem #103"
-message: "If you use this software or formalization, please cite it as below."
+title: "Exact minimum diameters and congruence uniqueness for Erdős Problem #103 at n = 10, 12, 13 (Lean 4 Formalization, PALOMAR-2026-12-13-000036)"
+message: "If you use this Lean 4 formalization, please cite it alongside PALOMAR-2026-12-13-000036 and the companion manuscript (10.5281/zenodo.25035738)."
 type: software
-version: "1.2.0"
-date-released: "2026-11-30"
+version: "n10-12-13-lean4-v1.0.0"
+date-released: "2026-12-13"
 authors:
   - family-names: Jeong
     given-names: Mingyu
+    affiliation: "Independent Researcher, South Korea"
     orcid: "https://orcid.org/0009-0004-7781-2004"
 repository-code: "https://github.com/rathmango/erdos-103"
+url: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-13-000036&version=1"
 license: Apache-2.0
 abstract: >-
-  Machine-checked Lean 4 (v4.36.0 + Mathlib) formalization and 90-digit Krawczyk-certified
-  computational study around Erdős Problem #103 (multiplicity h(n) of pairwise incongruent
-  diameter-minimizing unit-separated n-point sets in R^2). Formalizes 25 compared theorems
-  across four pillars: (1) complete unconditional exact small-n classification (n = 0..8:
-  Bateman-Erdős 1951 for n = 5, 6, 7 and Bezdek-Fodor 1999 for n = 8) establishing the sharp
-  onset threshold (h n = 1 for all n <= 7, h 8 = top, and IsLeast {n | 2 <= h n} 8);
-  (2) the exact algebraic n = 48 non-congruent rigid twin pair and planar lattice dichotomy;
-  (3) uniform covolume-gap exclusion, quantitative off-lattice defect bounds (Omega(n) and
-  > n^(1/m) for m >= 9), and interior degree >= 3 caging; and (4) constructive Lubachevsky-Graham
-  6k-gon multiplicity families (n = 55, 61, 91, 1 + 3k(k+1)) together with an unconditional
-  refutation of 6k-gon optimality for all k >= 8 (n >= 217).
+  Unconditional Lean 4 (v4.36.0 + Mathlib) formalization of the exact minimum diameters and
+  congruence uniqueness for Erdős Problem #103 at n = 10, 12, 13: D(12) = sqrt(5 + 2 sqrt 3);
+  D(10) = sqrt(z10) and D(13) = sqrt(z13), with z10, z13 the unique real roots in
+  [7.71, 7.72] and [9.93, 9.94] of explicit monic integer polynomials of degree 22 and 18
+  (also isolated in brackets of width about 1.19e-34 and 2.0e-38); and h(10) = h(12) = h(13) = 1. Five compared
+  theorems (N101213Release/comparator_n10_12_13.json), no sorry, no native_decide, standard
+  axioms only, at pinned commit 06403d798e9a9b3173b6d3bebe5855d03435ef92. Registered in the Palomar
+  Registry as PALOMAR-2026-12-13-000036 v1 (high trust; re-checked there by the con-ron and nanoda
+  checkers) at that commit.
 keywords:
   - erdos-problems
   - discrete-geometry
   - minimum-diameter-point-sets
-  - circle-packing
   - lean4
+  - computer-assisted-proof
+  - palomar-registry
+references:
+  - type: article
+    title: "Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    doi: "10.5281/zenodo.25035738"
+    notes: "Companion manuscript (Zenodo preprint v1.0.0; Hexagon hexagon:2612.01031)"
+  - type: software
+    title: "Exact minimum diameters and congruence uniqueness for Erdős Problem #103 at n = 10, 12, 13 (Palomar Registry PALOMAR-2026-12-13-000036 v1)"
+    authors:
+      - family-names: Jeong
+        given-names: Mingyu
+        affiliation: "Independent Researcher, South Korea"
+        orcid: "https://orcid.org/0009-0004-7781-2004"
+    url: "https://palomar-registry.org/entry?id=PALOMAR-2026-12-13-000036&version=1"
+    date-released: "2026-12-13"
