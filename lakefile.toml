@@ -62,3 +62,9 @@ name = "N10Replay"
 
 [[lean_lib]]
 name = "N10Final"
+
+[[lean_lib]]
+name = "N101213CoreVM"
+
+[[lean_lib]]
+name = "N13Replay"

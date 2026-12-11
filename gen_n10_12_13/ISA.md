@@ -375,6 +375,82 @@ one with free points in all cells of `C`: `g_t(C)` is refuted as well. Hence a p
 contains `g_t(C)` has no admissible completion, and skipping it is sound. A prefix that is
 not closed is searched exactly as in `root_sweep = 0`, which is sound without any word.
 
+### 6.6 Segmented core-table stream (kernel replay layout, `root_sweep = 2`)
+
+Added for Milestone M5b. This subsection adds no word and no fact: it is a layout of the
+run of 6.5 in pieces of bounded size, with the tree chunk of every emitted root attached to
+the place where the root is emitted. It is defined for streams without `NOP` words only (an
+emitter must refuse a stream that contains one). `emulate.py` does not implement it;
+`emit_lean.py check --n 13` re-derives the unsegmented stream from a segmented program and
+compares it with `root.bin`.
+
+**Events and positions.** Run the DFS of 6.5. An **event** is a reached child that is either
+closed by a `CORE` word (*close event*) or emitted as a root (*leaf event*). The DFS orders
+the events. The **position** of an event at the prefix `P ∪ {v} = [c_1 < … < c_d]` is
+
+```
+pos = 16 · (Σ_{t=1…d} c_t · 32^(d−t)) + d          (1 ≤ d ≤ k ≤ 14, c_t < 32, so pos ≠ 0)
+```
+
+Position `0` means "before the first event" as a start and "the search is exhausted" as an
+end.
+
+**State after an event.** Right after an event at `[c_1 … c_d]` the DFS holds, for each
+`t = 1 … d`, one frame for the prefix `[c_1 … c_{t−1}]` whose remaining candidates are the
+candidates of that prefix above `c_t`, and nothing else (a closed prefix and a leaf have no
+frame of their own). This state is a function of the position, so the DFS can be resumed
+after any position; a resume that meets a digit that is not a candidate rejects.
+
+**Items.** There is one item per event, in event order:
+
+- `CLOSE(w)`: a close event that consumes the word `w`;
+- `LEAF(w, chunk)`: a leaf event; `chunk = (deps, words)` is a tree chunk (section 4) and `w`
+  is the **peek word**, the next unconsumed word of the stream at that moment (`0` if the
+  stream is exhausted).
+
+**Segments.** A segment is `(p, h, q, h', items)` with positions `p`, `q` and **holds** `h`,
+`h'`. It is accepted iff the following run does not reject. Resume the DFS after `p`; set
+`hold := h`. For each item, with its word `w`, in order:
+
+1. require `hold = 0` or `hold = w + 1`;
+2. continue the DFS of 6.5 with a stream that consists of the single word `w` (the empty
+   stream if `w = 0`) until the next event; exhaustion before an event rejects;
+3. `CLOSE(w)`: the event must be a close event (it consumed `w` under the requirements of 6.5
+   on `id` and `g_t(C)`); then `hold := 0`;
+4. `LEAF(w, chunk)`: the event must be a leaf event, and `chunk` must be accepted (4.9) when
+   started with `cur = snap =` the emitted raw box (so it is the chunk with that root key);
+   then `hold := w + 1`.
+
+After the last item: if `q ≠ 0`, the position of the last event must be `q` and `hold = h'`;
+if `q = 0`, require `hold ≤ 1`, `h' = 0`, and the DFS, continued with the empty stream, must
+be exhausted without a further event.
+
+The hold records that a `LEAF` item named `w` as the next unconsumed word: the next item
+must then be about the same word. `hold = 1` (after `LEAF(0, ·)`) says the stream is
+exhausted, so every later item is a `LEAF(0, ·)`.
+
+**Program.** The segmented root layer is accepted iff there are segments
+`(p_i, h_i, q_i, h'_i, items_i)`, `i = 1 … s`, with `(p_1, h_1) = (0, 0)`,
+`(q_i, h'_i) = (p_{i+1}, h_{i+1})`, `q_s = 0`, all accepted; every core of the table is
+refuted (4.10); and every dependency key of a `LEAF` chunk is covered (section 5).
+
+**Equivalence with 6.5.** Let `W` be the list of the words of the `CLOSE` items in chain
+order. If the segmented layer is accepted, then the DFS of 6.5 on the stream `W` is accepted,
+closes the same prefixes with the same words, and emits the same roots in the same order;
+the chunk of the `i`-th `LEAF` item is a chunk whose root key is the `i`-th emitted root.
+Reason: by induction along the chain both runs are in the same DFS state before each item,
+and the next unconsumed word of `W` is the item's word `w`. (For a `CLOSE` item this is the
+definition of `W` together with rule 1: every `LEAF` item since the last `CLOSE` set
+`hold = w' + 1` and was followed by an item about `w'`. For `LEAF(0, ·)`: `hold = 1` forces
+every later item to be `LEAF(0, ·)`, so `W` has no further word.) Between two events no word
+is consumed, so the run of 6.5 peeks at `w` only, which is what rule 2 does. At the end,
+`hold ≤ 1` says no named word is left over, and the final exhaustion is the end of the DFS
+of 6.5 with the stream fully consumed. Conversely an accepted run of 6.5 on a `NOP`-free
+stream determines the items, and any cut of the item list into segments is accepted.
+
+Soundness does not depend on this equivalence: a consumed word closes its prefix because of
+the requirements on `id` and `g_t(C)` alone, and a leaf is covered by its chunk.
+
 ## 7. One-line fact index
 
 | op | real-number fact |

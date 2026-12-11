@@ -1,0 +1,32 @@
+{
+ "n": 13,
+ "build": "n13_regen_b1000",
+ "visits": 423027,
+ "steps": 864601,
+ "closes": 149477,
+ "leaves": 24992,
+ "segments": 3702,
+ "walk_modules": [
+  "Walk0",
+  "Walk1",
+  "Walk2",
+  "Walk3",
+  "Walk4",
+  "Walk5",
+  "Walk6",
+  "Walk7",
+  "Walk8",
+  "Walk9",
+  "Walk10"
+ ],
+ "hits": {
+  "stride": 5,
+  "triples": 29896,
+  "theorems": 60,
+  "modules": [
+   "Hits0",
+   "Hits1",
+   "Hits2"
+  ]
+ }
+}

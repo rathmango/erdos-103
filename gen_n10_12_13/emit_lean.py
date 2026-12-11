@@ -19,6 +19,20 @@ Layout of the emitted program (see N101213VM/Root.lean):
   * a chunk that is the target of a `DELEGATE` (a peeled subtree) gets an explicit packed
     root key and its own theorem `BoxCovered env key`;
   * words are packed 48 per 2880-bit literal, first word in the low 60 bits.
+
+Core-table mode (`root_sweep = 2`, ISA 6.5 / 6.6; Milestone M5b), selected by the build:
+    python3 -B -I gen_n10_12_13/emit_lean.py shards --n 13 --tag _regen_b1000   # N13Replay/*
+    python3 -B -I gen_n10_12_13/emit_lean.py check --n 13 --tag _regen_b1000
+    python3 -B -I gen_n10_12_13/emit_lean.py bench --n 13 --tag _regen_b1000    # N13Replay/Bench
+    python3 -B -I gen_n10_12_13/emit_lean.py tamper --n 13 --tag _regen_b1000 --run
+  * `Pool.lean`: the pool cells as named records; `C*.lean`: the cores of `cores.bin` in
+    groups (`CoreTree`), one theorem `treeOK env t = true` per group; `Tab.lean`: `coreTab`
+    and `cores_refuted`;
+  * the `CORE` stream of `root.bin` is segmented along the search (ISA 6.6): one item per
+    event (`CSeg.close w` / `CSeg.leaf w deps code`), one theorem
+    `csegOK env coreTab p h q h' seg = true` per segment (`N101213CoreVM/Root.lean`);
+  * `check` re-derives the unsegmented stream from the emitted text and compares it with
+    `root.bin` (the emulator itself is not changed by the segmentation).
 """
 from __future__ import annotations
 
@@ -1497,6 +1511,1590 @@ def run_tamper(n: int, build: Path, outdir: Path, tag: str, run: bool, maxw: int
 
 
 # ---------------------------------------------------------------------------------------
+# Core-table mode (root_sweep = 2, ISA 6.5 / 6.6): libraries N101213CoreVM and N13Replay
+# ---------------------------------------------------------------------------------------
+
+SH27 = 1 << 27
+CORE_TAG = 2 | (3 << 3)        # the low five bits of a CTRL/CORE word
+
+
+class CoreBad(Exception):
+    """The Lean-faithful model of the core-table search rejects."""
+
+
+class CoreSearch:
+    """Lean-faithful model of `N101213CoreVM.Root` (`cadvanceBurst`, `cresume`): arithmetic
+    rules on the per-cell constants only.  `pool` is a `Pool` or a `DecPool`, `cores` a list of
+    cell-index tuples (file order).  A frame is
+    `[tmp, cnt, x, need, code, i1, i2, i3, pc, mask, P]`; the top of the stack is its last
+    element."""
+
+    def __init__(self, m: int, k: int, pool, cores) -> None:
+        self.m, self.k, self.pool, self.cores = m, k, pool, cores
+        self.tm = 2 ** m
+        self.steps = self.visits = 0
+
+    def root(self):
+        m = self.m
+        return [[list(range(m)), m, sum(self.pool.bitB), self.k, 0, 0, 0, 0, 0, 0, ()]]
+
+    def hit(self, pk: int, M: int, mrev: int) -> bool:
+        """`coreHit`: False = miss, True = closed, CoreBad = bad."""
+        if pk // SH27 != M or pk % 32 != CORE_TAG:
+            return False
+        t = (pk // 32) % 4
+        cid = (pk // 128) % 1048576
+        if cid >= len(self.cores):
+            raise CoreBad("CORE: bad core id")
+        pool = self.pool
+        sel = pool.rbit if t == 0 else pool.g[t - 1]
+        for c in self.cores[cid]:
+            if (mrev // sel[c]) % 2 != 1:
+                raise CoreBad("CORE: image of the core is not inside the prefix")
+        return True
+
+    def advance(self, stack, pk: int):
+        """Continue to the next event with `pk` as the only word.  Returns `("X",)`,
+        `("C", pos, P)` or `("L", pos, P)`; the stack is updated in place."""
+        pool = self.pool
+        while stack:
+            f = stack[-1]
+            tmp, cnt, x, need, code, i1, i2, i3, pc, mask, P = f
+            self.steps += 1
+            if cnt < need:
+                stack.pop()
+                continue
+            c = tmp[0]
+            tl = tmp[1:]
+            f[0] = tl
+            f[1] = cnt - 1
+            f[2] = x - pool.bitB[c]
+            nc = None
+            if need != 1:
+                nc = ((f[2] * pool.rowRev[c]) // pool.bm) % B
+                if nc < need - 1:
+                    continue
+            lim = code + pool.w[c]
+            c1 = i1 + pool.g[0][c]
+            c2 = i2 + pool.g[1][c]
+            c3 = i3 + pool.g[2][c]
+            if lim <= c1 or lim <= c2 or lim <= c3:
+                continue
+            self.visits += 1
+            m2 = mask + self.tm // pool.w[c]
+            code2 = code + pool.rbit[c]
+            pc2 = pc * 32 + c
+            pos = pc2 * 16 + (len(P) + 1)
+            if self.hit(pk, m2, code2):
+                return ("C", pos, P + (c,))
+            if need == 1:
+                return ("L", pos, P + (c,))
+            nt = [u for u in tl if (pool.row[c] // pool.bitB[u]) % 2 == 1]
+            if len(nt) != nc:
+                raise CoreBad("count rule and row filter disagree")
+            stack.append([nt, nc, sum(pool.bitB[u] for u in nt), need - 1, code2, c1, c2, c3, pc2,
+                          m2, P + (c,)])
+        return ("X",)
+
+    def resume(self, pos: int):
+        """`cresume`: the stack after position `pos`, or None."""
+        pool = self.pool
+        f = self.root()[0]
+        if pos == 0:
+            return [f]
+        d = pos % 16
+        p = pos // 16
+        if d == 0:
+            return None
+        div = 32 ** (d - 1)
+        below = []
+        for n in range(d - 1, -1, -1):
+            tmp, cnt, x, need, code, i1, i2, i3, pc, mask, P = f
+            digit = (p // div) % 32
+            if digit not in tmp:
+                return None
+            c = digit
+            tl = tmp[tmp.index(c) + 1:]
+            f2 = [tl, len(tl), sum(pool.bitB[u] for u in tl), need, code, i1, i2, i3, pc, mask, P]
+            if n == 0:
+                return below + [f2]
+            if need == 1:
+                return None
+            nt = [u for u in tl if (pool.row[c] // pool.bitB[u]) % 2 == 1]
+            below.append(f2)
+            f = [nt, len(nt), sum(pool.bitB[u] for u in nt), need - 1, code + pool.rbit[c],
+                 i1 + pool.g[0][c], i2 + pool.g[1][c], i3 + pool.g[2][c], pc * 32 + c,
+                 mask + self.tm // pool.w[c], P + (c,)]
+            div //= 32
+        return None
+
+
+def event_pos(P) -> int:
+    """ISA 6.6: `16 · (packed prefix) + depth`."""
+    return pack_prefix(P) * 16 + len(P)
+
+
+def core_events(m: int, k: int, pool, cores, stream):
+    """The run of ISA 6.5 on the unsegmented stream, as a list of events
+    `(kind, P, word, steps, visits)`: `word` is the consumed word of a close event and the peek
+    word of a leaf event; `steps`, `visits` count the search since the previous event.
+    Returns (events, tail steps, tail visits)."""
+    cs = CoreSearch(m, k, pool, cores)
+    stack = cs.root()
+    events = []
+    i = 0
+    while True:
+        pk = stream[i] if i < len(stream) else 0
+        ev = cs.advance(stack, pk)
+        st, vi = cs.steps, cs.visits
+        cs.steps = cs.visits = 0
+        if ev[0] == "X":
+            if i != len(stream):
+                raise CoreBad("root layer: stream words left over")
+            return events, st, vi
+        assert ev[1] == event_pos(ev[2])
+        events.append((ev[0], ev[2], pk, st, vi))
+        if ev[0] == "C":
+            i += 1
+
+
+def load_program_core(n: int, build: Path):
+    """The n = 13 program in core-table mode: environment, cores, events with the chunk of
+    every leaf event, peeled chunks in dependency order."""
+    env = load_env(n, build)
+    if env.root_sweep != 2:
+        raise SystemExit("emit_lean.py: core-table mode needs root_sweep = 2")
+    pool = Pool(env)
+    cores = E.read_cores_bin(build / "cores.bin")
+    segs = E.read_root_bin(build / "root.bin", n)
+    if len(segs) != 1 or segs[0][0] != ():
+        raise SystemExit("core-table mode needs exactly the top segment")
+    stream = tuple(segs[0][2])
+    if any(w == 0 for w in stream):
+        raise SystemExit("ISA 6.6: the CORE stream contains a NOP word")
+    for cells, words in cores:
+        if not 1 <= len(cells) <= env.k or any(not c < env.m for c in cells) \
+                or any(cells[t] >= cells[t + 1] for t in range(len(cells) - 1)):
+            raise SystemExit("bad core cell list")
+        if any(w == 0 for w in words):
+            raise SystemExit("NOP word in a core body")
+    events, tail_steps, tail_visits = core_events(env.m, env.k, pool, [c for c, _ in cores], stream)
+    leaves = [ev[1] for ev in events if ev[0] == "L"]
+    by_key = {}
+    for f in sorted(build.glob("chunks_*.bin")):
+        for key, deps, words in E.read_chunks(f, env.k):
+            if key in by_key:
+                raise SystemExit("duplicate chunk key")
+            by_key[key] = (tuple(deps), tuple(words))
+    root_keys = [tuple(leaf_box(env, P)[8:]) for P in leaves]
+    root_set = set(root_keys)
+    for rk in root_keys:
+        if rk not in by_key:
+            raise SystemExit("root-layer box without chunk")
+    root_chunks = [by_key[rk] for rk in root_keys]
+    peeled = []
+    seen = set()
+
+    def visit(key0):
+        st = [(key0, 0)]
+        while st:
+            key, state = st.pop()
+            if state == 1:
+                if key not in seen:
+                    seen.add(key)
+                    peeled.append((key, by_key[key][0], by_key[key][1]))
+                continue
+            if key in seen:
+                continue
+            if key not in by_key:
+                raise SystemExit("dependency key without chunk")
+            st.append((key, 1))
+            for d in reversed(by_key[key][0]):
+                if d not in seen:
+                    st.append((d, 0))
+
+    for deps, _ in root_chunks:
+        for d in deps:
+            if d in root_set:
+                raise SystemExit("a root-layer box is used as a dependency (unsupported)")
+            visit(d)
+    if len(set(root_keys) | seen) != len(by_key):
+        raise SystemExit("some chunks are unreachable from the root layer")
+    stats = {"visits": sum(ev[4] for ev in events) + tail_visits,
+             "steps": sum(ev[3] for ev in events) + tail_steps,
+             "tail_steps": tail_steps, "max_gap_steps": max(ev[3] for ev in events),
+             "close_events": sum(1 for ev in events if ev[0] == "C"), "leaves": len(leaves),
+             "cores": len(cores), "core_words": sum(len(w) for _, w in cores),
+             "core_cells": sum(len(c) for c, _ in cores),
+             "roots_sha256": roots_sha(env, leaves)}
+    return env, pool, cores, stream, events, tail_steps, root_chunks, peeled, stats
+
+
+# ---- shards of a core-table program ------------------------------------------------------
+
+HEADER_CORE = """module
+
+public import N101213VM
+public import N101213CoreVM
+{imports}
+/-! {doc}
+Generated by `gen_n10_12_13/emit_lean.py`; do not edit. -/
+
+namespace {ns}
+
+open N101213VM N101213CoreVM
+
+public section
+
+"""
+
+
+def write_module_core(outdir: Path, name: str, ns: str, doc: str, imports, body, manifest) -> None:
+    text = HEADER_CORE.format(doc=doc, ns=ns,
+                              imports="".join(f"public import {m}\n" for m in imports))
+    text += "\n".join(body) + FOOTER.format(ns=ns)
+    lines = text.split("\n")
+    assert max(len(s) for s in lines) <= 120, name
+    assert len(lines) <= 10000, (name, len(lines))
+    path = outdir / (name.replace(".", "/") + ".lean")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    if manifest is not None:
+        manifest["files"].append({"module": f"{ns}.{name}", "lines": len(lines), "bytes": len(text)})
+
+
+def flow_toks(fl: Flow, toks) -> None:
+    for t in toks:
+        fl.tok(t)
+
+
+def cell_term(env: E.Env, pool: Pool, v: int) -> str:
+    return "⟨%s, %s,\n   %s,\n   %s,\n   %s,\n   %s, %s, %s, %s, %s⟩" % (
+        box_term(env.cells[v]), nl(v), nl(pool.bitB[v]), nl(pool.row[v]), nl(pool.rowRev[v]),
+        nl(pool.w[v]), nl(pool.rbit[v]), nl(pool.g[0][v]), nl(pool.g[1][v]), nl(pool.g[2][v]))
+
+
+def flow_core_tree(fl: Flow, cores) -> None:
+    """Balanced `CoreTree` over `cores` = list of (cells, words); nodes store the left size."""
+    if len(cores) == 1:
+        cells, words = cores[0]
+        fl.tok("(.leaf")
+        for t, c in enumerate(cells):
+            fl.tok(("⟨[" if t == 0 else "") + f"pl{c}" + ("]," if t + 1 == len(cells) else ","))
+        flow_code(fl, words)
+        fl.glue("⟩)")
+        return
+    h = (len(cores) + 1) // 2
+    fl.tok("(.node")
+    fl.tok(nl(h))
+    flow_core_tree(fl, cores[:h])
+    flow_core_tree(fl, cores[h:])
+    fl.glue(")")
+
+
+def flow_cseg(fl: Flow, items) -> None:
+    """Balanced `CSeg`; items = list of ("C", word) or ("L", word, dep names, words)."""
+    if len(items) == 1:
+        it = items[0]
+        if it[0] == "C":
+            fl.tok("(.close")
+            fl.nat(it[1])
+            fl.glue(")")
+        else:
+            fl.tok("(.leaf")
+            fl.nat(it[1])
+            flow_names(fl, it[2])
+            flow_code(fl, it[3])
+            fl.glue(")")
+        return
+    h = (len(items) + 1) // 2
+    fl.tok("(.node")
+    flow_cseg(fl, items[:h])
+    flow_cseg(fl, items[h:])
+    fl.glue(")")
+
+
+def plan_core_groups(cores, budget: int):
+    """Consecutive cores; a group holds at most `budget` units (body words + 4 per cell)
+    unless it is a single core.  Returns list of (first id, last id exclusive)."""
+    groups = []
+    s = 0
+    acc = 0
+    for cid, (cells, words) in enumerate(cores):
+        c = len(words) + 4 * len(cells)
+        if cid > s and acc + c > budget:
+            groups.append((s, cid))
+            s = cid
+            acc = 0
+        acc += c
+    groups.append((s, len(cores)))
+    return groups
+
+
+def plan_event_segments(events, tail_steps, leaf_words, budget, step_cost, close_cost):
+    """Greedy packing of consecutive events.  The cost of an event is `step_cost` per search
+    step since the previous event plus `close_cost` (close) or the words of its chunk (leaf);
+    the steps of the final exhaustion are charged to the last event."""
+    segs = []
+    s = 0
+    acc = 0.0
+    li = 0
+    costs = []
+    for e, ev in enumerate(events):
+        c = step_cost * ev[3]
+        if ev[0] == "C":
+            c += close_cost
+        else:
+            c += leaf_words[li]
+            li += 1
+        if e + 1 == len(events):
+            c += step_cost * tail_steps
+        if e > s and acc + c > budget:
+            segs.append((s, e))
+            costs.append(acc)
+            s = e
+            acc = 0.0
+        acc += c
+    segs.append((s, len(events)))
+    costs.append(acc)
+    return segs, costs
+
+
+def hold_after(ev) -> int:
+    return 0 if ev[0] == "C" else ev[2] + 1
+
+
+def emit_shards_core(n: int, build: Path, outdir: Path, budget: int, max_lines: int, ns: str,
+                     step_cost: float, close_cost: float, limit_segments: int = 0) -> dict:
+    env, pool, cores, stream, events, tail_steps, root_chunks, peeled, stats = \
+        load_program_core(n, build)
+    envname = f"env{n}"
+    outdir.mkdir(parents=True, exist_ok=True)
+    for pat in ("S[0-9]*.lean", "P[0-9]*.lean", "C[0-9]*.lean"):
+        for old in outdir.glob(pat):
+            old.unlink()
+    manifest = {"n": n, "build": build.name, "budget": budget, "step_cost": step_cost,
+                "close_cost": close_cost, "namespace": ns, "files": [], "theorems": [],
+                "search": stats}
+
+    # ---- pool cells ----------------------------------------------------------------------
+    body = []
+    for v in range(env.m):
+        body.append(f"@[expose] public def pl{v} : Cell :=")
+        body.append("  " + cell_term(env, pool, v))
+        body.append("")
+    write_module_core(outdir, "Pool", ns,
+                      f"The {env.m} pool cells of `{envname}` as named records (copies of "
+                      f"`{envname}.pool`;\n`coreOK` compares every cell of a core with the pool).",
+                      [], body, manifest)
+
+    # ---- core groups: one kernel theorem per group ---------------------------------------
+    groups = plan_core_groups(cores, budget)
+    gname = [f"cr{a}_{b - 1}" for a, b in groups]
+    cfiles = []
+    cur, cur_first = [], 0
+
+    def close_cfile(upto):
+        nonlocal cur, cur_first
+        if not cur:
+            return
+        ci = len(cfiles)
+        a0, b0 = groups[cur_first][0], groups[upto - 1][1]
+        write_module_core(outdir, f"C{ci}", ns,
+                          f"Cores {a0} … {b0 - 1} of the core table (ISA 4.10, 8.4), in groups; "
+                          f"one refutation\ntheorem per group.", [f"{ns}.Pool"], cur, manifest)
+        cfiles.append(f"C{ci}")
+        cur, cur_first = [], upto
+
+    for gi, (a, b) in enumerate(groups):
+        blk = [f"@[expose] public def {gname[gi]} : CoreTree :="]
+        blk += term_lines(flow_core_tree, cores[a:b])
+        blk.append(f"public theorem ok_{gname[gi]} : treeOK {envname} {gname[gi]} = true :=")
+        blk.append(f"  {PROOF}")
+        blk.append("")
+        if cur and len(cur) + len(blk) > max_lines - 40:
+            close_cfile(gi)
+        cur.extend(blk)
+        manifest["theorems"].append({
+            "name": f"{ns}.ok_{gname[gi]}", "module": f"{ns}.C{len(cfiles)}", "kind": "cores",
+            "cores": b - a, "first_core": a, "words": sum(len(cores[c][1]) for c in range(a, b)),
+            "cells": sum(len(cores[c][0]) for c in range(a, b))})
+    close_cfile(len(groups))
+
+    # ---- the table: a tree over the groups, TreeRefuted as a proof term -------------------
+    tb = []
+    counter = [0]
+
+    def build_tab(lo, hi):
+        """Returns (tree name, proof name) for the groups lo … hi-1."""
+        if hi - lo == 1:
+            nm = gname[lo]
+            tb.append(f"public theorem ref_{nm} : TreeRefuted {envname} {nm} :=")
+            tb.append(f"  TreeRefuted.eval {nm} ok_{nm}")
+            return nm, f"ref_{nm}"
+        mid = (lo + hi + 1) // 2
+        ln, lp = build_tab(lo, mid)
+        rn, rp = build_tab(mid, hi)
+        i = counter[0]
+        counter[0] += 1
+        sz = groups[mid - 1][1] - groups[lo][0]
+        tb.append(f"@[expose] public def ct{i} : CoreTree := .node {nl(sz)} {ln} {rn}")
+        tb.append(f"public theorem ref_ct{i} : TreeRefuted {envname} ct{i} :=")
+        tb.append(f"  TreeRefuted.node {nl(sz)} {ln} {rn} (by decide +kernel) {lp} {rp}")
+        return f"ct{i}", f"ref_ct{i}"
+
+    top_tree, top_proof = build_tab(0, len(groups))
+    tb.append("")
+    tb.append(f"/-- The core table of `n = {n}`: `tm = 2^{env.m}` and the {len(cores)} cores of "
+              f"`cores.bin` in file order. -/")
+    tb.append(f"@[expose] public def coreTab : CoreTab := ⟨{nl(2 ** env.m)}, {top_tree}⟩")
+    tb.append("")
+    tb.append(f"/-- Every core of the table is refuted (ISA 4.10). -/")
+    tb.append(f"public theorem cores_refuted : TreeRefuted {envname} coreTab.tree :=")
+    tb.append(f"  {top_proof}")
+    tb.append("")
+    write_module_core(outdir, "Tab", ns,
+                      f"The core table `coreTab` ({len(cores)} cores in {len(groups)} groups) and "
+                      f"`cores_refuted`.", [f"{ns}.{cf}" for cf in cfiles], tb, manifest)
+
+    # ---- peeled chunks: explicit keys, one theorem each ------------------------------------
+    key_name = {}
+    blocks = []
+    for j, (key, deps, words) in enumerate(peeled):
+        key_name[key] = f"k{j}"
+        dn = [key_name[d] for d in deps]
+        blk = [f"@[expose] public def k{j} : Key :="]
+        blk += term_lines(flow_key, pack_key(key, env.k))
+        blk.append(f"@[expose] public def c{j} : Code :=")
+        blk += term_lines(flow_code, words)
+        blk.append(f"@[expose] public def d{j} : List Key :=")
+        blk += term_lines(flow_names, dn)
+        blk.append(f"public theorem ok{j} : verifyChunk {envname} k{j} d{j} c{j} = true :=")
+        blk.append(f"  {PROOF}")
+        blk.append(f"public theorem cov{j} : BoxCovered {envname} k{j} :=")
+        blk.append(f"  BoxCovered.chunk k{j} d{j} c{j} ok{j}")
+        blk += cover_lines(["cov" + d[1:] for d in dn])
+        blk.append("")
+        blocks.append((blk, [int(d[1:]) for d in dn], len(words)))
+    file_of = {}
+    pgroups = [[]]
+    nlines = 0
+    for j, (blk, dj, nw) in enumerate(blocks):
+        if pgroups[-1] and nlines + len(blk) > max_lines - 60:
+            pgroups.append([])
+            nlines = 0
+        pgroups[-1].append(j)
+        file_of[j] = len(pgroups) - 1
+        nlines += len(blk)
+    pfiles = []
+    for gi, g in enumerate(pgroups):
+        if not g:
+            continue
+        need = sorted({file_of[d] for j in g for d in blocks[j][1]} - {gi})
+        body = []
+        for j in g:
+            body.extend(blocks[j][0])
+            manifest["theorems"].append({"name": f"{ns}.ok{j}", "module": f"{ns}.P{gi}",
+                                         "kind": "peeled", "words": blocks[j][2], "leaves": 0})
+        write_module_core(outdir, f"P{gi}", ns,
+                          f"Peeled chunks (targets of `DELEGATE`), part {gi}.",
+                          [f"{ns}.P{t}" for t in need], body, manifest)
+        pfiles.append(f"P{gi}")
+
+    # ---- segments of events (ISA 6.6) --------------------------------------------------------
+    leaf_words = [len(w) for _, w in root_chunks]
+    segs, costs = plan_event_segments(events, tail_steps, leaf_words, budget, step_cost,
+                                      close_cost)
+    if limit_segments:
+        segs = segs[:limit_segments]
+    leaf_no = []
+    li = 0
+    for ev in events:
+        leaf_no.append(li)
+        if ev[0] == "L":
+            li += 1
+
+    def seg_ends(i):
+        a, b = segs[i]
+        p = event_pos(events[a - 1][1]) if a > 0 else 0
+        h = hold_after(events[a - 1]) if a > 0 else 0
+        if b < len(events):
+            return p, h, event_pos(events[b - 1][1]), hold_after(events[b - 1])
+        return p, h, 0, 0
+
+    def seg_items(i):
+        a, b = segs[i]
+        items = []
+        for e in range(a, b):
+            ev = events[e]
+            if ev[0] == "C":
+                items.append(("C", ev[2]))
+            else:
+                deps, words = root_chunks[leaf_no[e]]
+                items.append(("L", ev[2], [key_name[d] for d in deps], words))
+        return items
+
+    chains = []
+    state = {"body": [], "first": 0, "sidx": 0, "chain": 0}
+
+    def chain_part(i, last):
+        p, h, q, h2 = seg_ends(i)
+        dn = [d for it in seg_items(i) if it[0] == "L" for d in it[2]]
+        fl = Flow()
+        if last:
+            flow_toks(fl, ["(CRootCovered.last", nl(p), nl(h), f"s{i}", f"seg{i}"])
+        else:
+            flow_toks(fl, ["(CRootCovered.seg", nl(p), nl(h), nl(q), nl(h2), f"s{i}", f"seg{i}"])
+        for nm in dn:
+            fl.tok("(BoxListCovered.cons cov" + nm[1:])
+        fl.tok("BoxListCovered.nil")
+        for _ in dn:
+            fl.glue(")")
+        if last:
+            fl.glue(")")
+        return fl.done()
+
+    def close_file(upto):
+        first, sidx = state["first"], state["sidx"]
+        p0, h0, _, _ = seg_ends(first)
+        _, _, qlast, hlast = seg_ends(upto - 1)
+        is_last = (upto == len(segs)) and segs[upto - 1][1] == len(events)
+        lines = []
+        if is_last:
+            lines.append(f"public theorem chain{sidx} :")
+            lines.append(f"    CRootCovered {envname} coreTab {nl(p0)} {nl(h0)} :=")
+        else:
+            lines.append(f"public theorem chain{sidx}")
+            lines.append(f"    (h : CRootCovered {envname} coreTab {nl(qlast)} {nl(hlast)}) :")
+            lines.append(f"    CRootCovered {envname} coreTab {nl(p0)} {nl(h0)} :=")
+        for i in range(first, upto):
+            lines += chain_part(i, i == upto - 1 and is_last)
+        closing = ")" * (upto - first - (1 if is_last else 0))
+        lines.append(("" if is_last else "  h") + closing[:100])
+        closing = closing[100:]
+        while closing:
+            lines.append("  " + closing[:100])
+            closing = closing[100:]
+        body = state["body"] + lines
+        write_module_core(outdir, f"S{sidx}", ns,
+                          f"Root-layer segments {first} … {upto - 1} (ISA 6.6) and their chain "
+                          f"theorem.", [f"{ns}.Tab"] + [f"{ns}.{pf}" for pf in pfiles], body, manifest)
+        chains.append((f"S{sidx}", sidx, is_last))
+        state["body"] = []
+        state["first"] = upto
+        state["sidx"] = sidx + 1
+        state["chain"] = 0
+
+    for i, (a, b) in enumerate(segs):
+        p, h, q, h2 = seg_ends(i)
+        items = seg_items(i)
+        blk = [f"@[expose] public def s{i} : CSeg :="]
+        blk += term_lines(flow_cseg, items)
+        blk.append(f"public theorem seg{i} :")
+        blk += term_lines(flow_toks, ["   csegOK", envname, "coreTab", nl(p), nl(h), nl(q), nl(h2),
+                                      f"s{i}", "=", "true", ":="])
+        blk.append(f"  {PROOF}")
+        blk.append("")
+        cp = len(chain_part(i, False)) + 1
+        # header and footer of the module, chain statement, closing parentheses
+        fixed = 40 + (i - state["first"] + 1) // 100
+        if state["body"] and len(state["body"]) + len(blk) + state["chain"] + cp + fixed > max_lines:
+            close_file(i)
+        state["chain"] += cp
+        state["body"].extend(blk)
+        nleaf = sum(1 for it in items if it[0] == "L")
+        manifest["theorems"].append({
+            "name": f"{ns}.seg{i}", "module": f"{ns}.S{state['sidx']}", "kind": "segment",
+            "words": sum(len(it[3]) for it in items if it[0] == "L"), "leaves": nleaf,
+            "closes": len(items) - nleaf,
+            "steps": sum(events[e][3] for e in range(a, b)) + (tail_steps if b == len(events) else 0),
+            "visits": sum(events[e][4] for e in range(a, b)),
+            "p": p, "h": h, "q": q, "h2": h2})
+    close_file(len(segs))
+
+    # ---- top ---------------------------------------------------------------------------------
+    tw = sum(leaf_words) + sum(len(w) for _, _, w in peeled)
+    complete = chains[-1][2]
+    top = ["module\n"]
+    for name, _, _ in chains:
+        top.append(f"public import {ns}.{name}")
+    top.append("")
+    top.append("/-!")
+    top.append(f"# `{ns}.Top`: the whole `n = {n}` replay program (core-table root layer) is accepted")
+    top.append("")
+    top.append(f"Root layer (ISA 6.5, 6.6): {stats['visits']} visited prefixes, {stats['steps']} search")
+    top.append(f"steps, {stats['close_events']} `CORE` words, {stats['leaves']} leaves")
+    top.append(f"(root-list SHA-256 `{stats['roots_sha256']}`).")
+    top.append(f"Cores: {stats['cores']} with {stats['core_words']} body words in {len(groups)} groups.")
+    top.append(f"Tree words: {tw} in {len(root_chunks) + len(peeled)} chunks "
+               f"({len(segs)} segments, {len(peeled)} peeled chunks).")
+    top.append("Generated by `gen_n10_12_13/emit_lean.py`; do not edit.")
+    top.append("-/\n")
+    top.append(f"namespace {ns}\n")
+    top.append("open N101213VM N101213CoreVM\n")
+    top.append("public section\n")
+    if complete:
+        top.append(f"/-- The `n = {n}` program (core table, root layer and all chunks) is accepted. -/")
+        top.append(f"public theorem n{n}_program_accepted : CoreProgramAccepted {envname} coreTab :=")
+        fl = Flow()
+        fl.tok("⟨cores_refuted,")
+        for name, si, is_last in chains:
+            fl.tok(f"chain{si}" if is_last else f"(chain{si}")
+        for _ in chains[:-1]:
+            fl.glue(")")
+        fl.glue("⟩")
+        top += fl.done()
+    top.append("\nend\n")
+    top.append(f"end {ns}")
+    (outdir / "Top.lean").write_text("\n".join(top) + "\n")
+    manifest["files"].append({"module": f"{ns}.Top", "lines": len(top) + 8, "bytes": 0})
+    (outdir.parent / f"{ns}.lean").write_text(
+        f"module\n\npublic import {ns}.Top\n\n/-! # `{ns}`: kernel replay of the `n = {n}` "
+        f"program with the core-table root layer\n(Milestone M5b)\n\nSee `{ns}/README_M5b.md`. -/\n")
+    manifest["total_tree_words"] = tw
+    manifest["chunks"] = len(root_chunks) + len(peeled)
+    manifest["segments"] = len(segs)
+    manifest["peeled"] = len(peeled)
+    manifest["core_groups"] = len(groups)
+    manifest["chains"] = len(chains)
+    manifest["complete"] = complete
+    manifest["max_segment_cost"] = max(costs)
+    (outdir / "shards.json").write_text(json.dumps(manifest, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in manifest.items() if k not in ("files", "theorems")}, indent=1))
+    print(f"files: {len(manifest['files'])}, max lines "
+          f"{max(f['lines'] for f in manifest['files'])}, bytes {sum(f['bytes'] for f in manifest['files'])}")
+    return manifest
+
+
+# ---- check of a core-table program -----------------------------------------------------------
+
+def parse_core_tree(tk: Toks, out) -> int:
+    """Leaves of a `CoreTree` term as (cell names, words), appended to `out`; every stored left
+    size is compared with the number of leaves of the left subtree.  Returns the leaf count."""
+    tk.take("p", "(")
+    head = tk.take("i")
+    if head == ".leaf":
+        tk.take("p", "⟨")
+        names = parse_names(tk)
+        tk.take("p", ",")
+        lits = []
+        parse_code(tk, lits)
+        tk.take("p", "⟩")
+        out.append((names, lits_to_words(lits)))
+        cnt = 1
+    elif head == ".node":
+        sz = parse_nat(tk)
+        a = parse_core_tree(tk, out)
+        b = parse_core_tree(tk, out)
+        if sz != a:
+            raise SystemExit("check: CoreTree node with a wrong left size")
+        cnt = a + b
+    else:
+        raise SystemExit(f"check: bad CoreTree head {head}")
+    tk.take("p", ")")
+    return cnt
+
+
+def parse_cseg(tk: Toks, out) -> None:
+    tk.take("p", "(")
+    head = tk.take("i")
+    if head == ".close":
+        out.append(("C", parse_nat(tk)))
+    elif head == ".leaf":
+        w = parse_nat(tk)
+        names = parse_names(tk)
+        lits = []
+        parse_code(tk, lits)
+        out.append(("L", w, names, lits_to_words(lits)))
+    elif head == ".node":
+        parse_cseg(tk, out)
+        parse_cseg(tk, out)
+    else:
+        raise SystemExit(f"check: bad CSeg head {head}")
+    tk.take("p", ")")
+
+
+NL = r"\(nat_lit (\d+)\)"
+DOCC = re.compile(r"/--.*?-/", re.S)
+
+
+def decode_core_shards(outdir: Path, envname: str, k: int):
+    """Decodes the text of a core-table library.  Returns a dict with the pool cells, the
+    cores (file order of the table), `tm`, the peeled chunks and the segments."""
+    def norm(s):
+        return " ".join(s.split())
+
+    def stmt(head):
+        return " ".join(head.split()[2:])
+
+    # pool
+    pool = []
+    for name, head, body in split_decls((outdir / "Pool.lean").read_text()):
+        if name != f"pl{len(pool)}" or ": Cell" not in head:
+            raise SystemExit(f"check: unexpected declaration {name} in Pool.lean")
+        nums = [int(x) for x in re.findall(NL, body)]
+        if len(nums) != 13 or norm(re.sub(NL, "N", body)) != \
+                "⟨⟨N, N, N, N⟩, N, N, N, N, N, N, N, N, N⟩":
+            raise SystemExit(f"check: bad cell record {name}")
+        pool.append(nums)
+
+    # core groups
+    group = {}
+    oks = set()
+    for f in sorted(outdir.glob("C[0-9]*.lean"), key=lambda f: int(f.stem[1:])):
+        for name, head, body in split_decls(f.read_text()):
+            if name.startswith("cr") and ": CoreTree" in head:
+                tk = Toks(body)
+                lv = []
+                parse_core_tree(tk, lv)
+                assert tk.end()
+                group[name] = lv
+            elif name.startswith("ok_cr"):
+                g = name[3:]
+                if stmt(head) != f"{name} : treeOK {envname} {g} = true" or body.split() != PROOF.split() \
+                        or g not in group:
+                    raise SystemExit(f"check: unexpected statement of {name}")
+                oks.add(g)
+            else:
+                raise SystemExit(f"check: unexpected declaration {name} in {f.name}")
+    if oks != set(group):
+        raise SystemExit("check: core groups without a theorem")
+
+    # table
+    tree = dict(group)
+    refs = set()
+    shape = {}
+    tm = top = None
+    refuted = False
+    for name, head, body in split_decls(DOCC.sub("", (outdir / "Tab.lean").read_text())):
+        b = norm(body)
+        if name.startswith("ref_cr"):
+            g = name[4:]
+            if stmt(head) != f"{name} : TreeRefuted {envname} {g}" or b != f"TreeRefuted.eval {g} ok_{g}" \
+                    or g not in group:
+                raise SystemExit(f"check: unexpected {name}")
+            refs.add(g)
+        elif name.startswith("ct") and ": CoreTree" in head:
+            mo = re.fullmatch(rf"\.node {NL} (\w+) (\w+)", b)
+            if not mo or mo.group(2) not in tree or mo.group(3) not in tree \
+                    or int(mo.group(1)) != len(tree[mo.group(2)]):
+                raise SystemExit(f"check: bad table node {name}")
+            tree[name] = tree[mo.group(2)] + tree[mo.group(3)]
+            shape[name] = (mo.group(1), mo.group(2), mo.group(3))
+        elif name.startswith("ref_ct"):
+            g = name[4:]
+            sz, ln, rn = shape[g]
+            want = f"TreeRefuted.node (nat_lit {sz}) {ln} {rn} ({PROOF}) ref_{ln} ref_{rn}"
+            if stmt(head) != f"{name} : TreeRefuted {envname} {g}" or b != want \
+                    or ln not in refs or rn not in refs:
+                raise SystemExit(f"check: unexpected {name}")
+            refs.add(g)
+        elif name == "coreTab":
+            mo = re.fullmatch(rf"⟨{NL}, (\w+)⟩", b)
+            if not mo or ": CoreTab" not in head:
+                raise SystemExit("check: bad coreTab")
+            tm, top = int(mo.group(1)), mo.group(2)
+        elif name == "cores_refuted":
+            if stmt(head) != f"cores_refuted : TreeRefuted {envname} coreTab.tree" or b != f"ref_{top}" \
+                    or top not in refs:
+                raise SystemExit("check: bad cores_refuted")
+            refuted = True
+        else:
+            raise SystemExit(f"check: unexpected declaration {name} in Tab.lean")
+    if not refuted:
+        raise SystemExit("check: cores_refuted missing")
+
+    # peeled chunks and segments
+    peeled = {}
+    cur = {}
+    poks = set()
+    sdef = {}
+    segs = {}
+    chains = {}
+    files = sorted(outdir.glob("P[0-9]*.lean"), key=lambda f: int(f.stem[1:])) + \
+        sorted(outdir.glob("S[0-9]*.lean"), key=lambda f: int(f.stem[1:]))
+    for f in files:
+        for name, head, body in split_decls(f.read_text()):
+            kind = re.match(r"[a-z]+", name).group(0)
+            num = name[len(kind):]
+            if kind == "k" and ": Key" in head:
+                tk = Toks(body)
+                tk.take("p", "⟨")
+                ks = []
+                for t in range(4):
+                    ks.append(parse_nat(tk))
+                    tk.take("p", "," if t < 3 else "⟩")
+                assert tk.end()
+                cur[("k", num)] = unpack_key(ks, k)
+            elif kind == "c" and ": Code" in head:
+                tk = Toks(body)
+                lits = []
+                parse_code(tk, lits)
+                assert tk.end()
+                cur[("c", num)] = lits_to_words(lits)
+            elif kind == "d" and ": List Key" in head:
+                tk = Toks(body)
+                cur[("d", num)] = parse_names(tk)
+                assert tk.end()
+            elif kind == "ok":
+                if stmt(head) != f"ok{num} : verifyChunk {envname} k{num} d{num} c{num} = true" \
+                        or body.split() != PROOF.split():
+                    raise SystemExit(f"check: unexpected statement of ok{num} in {f.name}")
+                poks.add(num)
+            elif kind == "cov":
+                if stmt(head) != f"cov{num} : BoxCovered {envname} k{num}":
+                    raise SystemExit(f"check: unexpected statement of cov{num}")
+                names = re.findall(r"BoxListCovered\.cons (cov\d+)", body)
+                if ["k" + s[3:] for s in names] != cur[("d", num)]:
+                    raise SystemExit(f"check: cov{num} does not cover d{num}")
+                peeled["k" + num] = (cur[("k", num)], cur[("d", num)], cur[("c", num)])
+            elif kind == "s" and ": CSeg" in head:
+                tk = Toks(body)
+                items = []
+                parse_cseg(tk, items)
+                assert tk.end()
+                sdef[num] = items
+            elif kind == "seg":
+                mo = re.fullmatch(rf"seg{num} : csegOK {envname} coreTab {NL} {NL} {NL} {NL} s{num} = true",
+                                  stmt(head))
+                if not mo or body.split() != PROOF.split():
+                    raise SystemExit(f"check: unexpected statement of seg{num}")
+                segs[int(num)] = tuple(int(mo.group(t)) for t in range(1, 5)) + (sdef[num],)
+            elif kind == "chain":
+                goal = rf"CRootCovered {envname} coreTab {NL} {NL}"
+                mo = re.fullmatch(rf"chain{num} (?:\(h : {goal}\) )?: {goal}", stmt(head))
+                if not mo:
+                    raise SystemExit(f"check: unexpected statement of chain{num}")
+                hyp = (int(mo.group(1)), int(mo.group(2))) if mo.group(1) is not None else None
+                parts = []
+                pat = re.compile(rf"\(CRootCovered\.seg {NL} {NL} {NL} {NL} s(\d+) seg(\d+)"
+                                 rf"|\(CRootCovered\.last {NL} {NL} s(\d+) seg(\d+)"
+                                 r"|\(BoxListCovered\.cons cov(\d+)|BoxListCovered\.nil|h|[()]")
+                pos = 0
+                b = norm(body)
+                while pos < len(b):
+                    if b[pos] == " ":
+                        pos += 1
+                        continue
+                    m2 = pat.match(b, pos)
+                    if not m2:
+                        raise SystemExit(f"check: cannot read chain{num} at {b[pos:pos + 40]!r}")
+                    pos = m2.end()
+                    if m2.group(1) is not None:
+                        if m2.group(5) != m2.group(6):
+                            raise SystemExit("check: chain uses mismatched names")
+                        parts.append([int(m2.group(5)), tuple(int(m2.group(t)) for t in range(1, 5)), []])
+                    elif m2.group(7) is not None:
+                        if m2.group(9) != m2.group(10):
+                            raise SystemExit("check: chain uses mismatched names")
+                        parts.append([int(m2.group(9)), (int(m2.group(7)), int(m2.group(8)), 0, 0), []])
+                    elif m2.group(11) is not None:
+                        parts[-1][2].append("k" + m2.group(11))
+                for si, ends, covs in parts:
+                    if segs[si][:4] != ends or covs != [d for it in segs[si][4] if it[0] == "L"
+                                                        for d in it[2]]:
+                        raise SystemExit(f"check: chain{num} does not fit segment {si}")
+                if [x[0] for x in parts] != list(range(parts[0][0], parts[0][0] + len(parts))):
+                    raise SystemExit(f"check: chain{num} is not consecutive")
+                first, last = segs[parts[0][0]], segs[parts[-1][0]]
+                if (int(mo.group(3)), int(mo.group(4))) != first[:2] \
+                        or (hyp if hyp is not None else (0, 0)) != last[2:4]:
+                    raise SystemExit(f"check: chain{num} statement does not fit its segments")
+                chains[int(num)] = (parts[0][0], parts[-1][0], hyp is None)
+            else:
+                raise SystemExit(f"check: unexpected declaration {name} in {f.name}")
+    if set(n_[1:] for n_ in peeled) != poks:
+        raise SystemExit("check: ok/cov theorems do not match")
+    if sorted(segs) != list(range(len(segs))) or sorted(chains) != list(range(len(chains))):
+        raise SystemExit("check: segment numbering")
+    nxt = 0
+    for ci in range(len(chains)):
+        a, b, last = chains[ci]
+        if a != nxt or last != (ci + 1 == len(chains)):
+            raise SystemExit("check: chain files are not consecutive")
+        nxt = b + 1
+    if nxt != len(segs):
+        raise SystemExit("check: chains do not cover the segments")
+    top_text = "".join((outdir / "Top.lean").read_text().split())
+    want = f"publictheoremn{envname[3:]}_program_accepted:CoreProgramAccepted{envname}coreTab:=⟨cores_refuted," \
+        + "".join(("chain%d" if ci + 1 == len(chains) else "(chain%d") % ci for ci in range(len(chains))) \
+        + ")" * (len(chains) - 1) + "⟩end"
+    if want not in top_text:
+        raise SystemExit("check: unexpected top theorem")
+    return {"pool": pool, "cores": tree[top], "groups": len(group), "tm": tm, "peeled": peeled,
+            "segs": [segs[i] for i in range(len(segs))], "chains": len(chains)}
+
+
+def run_check_core(n: int, build: Path, outdir: Path, tag: str) -> int:
+    t0 = time.time()
+    env = load_env(n, build)
+    problems = []
+    rep = {"schema": "erdos103_n10_12_13_lean_check_core_v1", "n": n, "build": build.name}
+
+    # 1. independent data: compile.py output, emulate.py traces, root list and report
+    by_key = {}
+    trace = {}
+    for f in sorted(build.glob("chunks_*.bin")):
+        tl = (f.parent / f.name.replace("chunks_", "trace_").replace(".bin", ".txt")).read_text()
+        tl = tl.split("\n")
+        for ci, (key, deps, words) in enumerate(E.read_chunks(f, env.k)):
+            by_key[key] = (tuple(tuple(d) for d in deps), tuple(words))
+            trace[key] = tl[ci]
+    roots, sha_file = read_roots_bin(build, env)
+    emu = json.loads((HERE / "results" / f"n{n}{tag}_emulate.json").read_text())
+    rep["emulate_verdict"] = emu["verdict"]
+    rep["roots_sha256_emulate_json"] = emu["root_layer"]["roots_sha256"]
+    rep["roots_sha256_roots_bin"] = sha_file
+    if sha_file != emu["root_layer"]["roots_sha256"] or emu["verdict"] != "ACCEPT":
+        problems.append("roots.bin does not match an accepting emulator report")
+    cores_bin = [(tuple(c), tuple(w)) for c, w in E.read_cores_bin(build / "cores.bin")]
+    rsegs = E.read_root_bin(build / "root.bin", n)
+    stream = tuple(rsegs[0][2])
+
+    # 2. environment text
+    dec = decode_env(REPO / "N101213VM" / f"Env{n}.lean", env)
+    pool = Pool(env)
+    ok_env = (dec["n"] == env.n and dec["U2"] == env.U2 and dec["L"] == env.L and dec["U"] == env.U
+              and dec["S"] == env.S and dec["SU"] == env.S + env.U and dec["k"] == env.k
+              and dec["m"] == env.m and dec["bm"] == pool.bm
+              and dec["frames"] == [[[tuple(b) for b in env.T[f][sx][sy]] for sx in range(2)
+                                     for sy in range(2)] for f in range(len(env.T))])
+    dp = DecPool(dec)
+    ok_env = ok_env and dp.box == [tuple(c) for c in env.cells] and dp.bitB == pool.bitB \
+        and dp.row == pool.row and dp.rowRev == pool.rowRev and dp.w == pool.w \
+        and dp.rbit == pool.rbit and dp.g == pool.g
+    rep["env_text_equals_env_json"] = ok_env
+    if not ok_env:
+        problems.append("Env text differs from env.json")
+
+    # 3. the text of the library
+    D = decode_core_shards(outdir, f"env{n}", env.k)
+    rep["pool_text_equals_env_text"] = D["pool"] == dec["cells"]
+    if D["pool"] != dec["cells"]:
+        problems.append("Pool.lean differs from the pool of the environment")
+    dq = DecPool({"cells": D["pool"], "m": len(D["pool"]), "k": dec["k"], "bm": dec["bm"]})
+    cores_dec = []
+    for names, words in D["cores"]:
+        if any(not re.fullmatch(r"pl\d+", nm) for nm in names):
+            raise SystemExit("check: core cell that is not a pool constant")
+        cores_dec.append((tuple(int(nm[2:]) for nm in names), words))
+    rep["cores"] = {"decoded": len(cores_dec), "groups": D["groups"],
+                    "body_words": sum(len(w) for _, w in cores_dec),
+                    "cells": sum(len(c) for c, _ in cores_dec),
+                    "text_equals_cores_bin": cores_dec == cores_bin,
+                    "tm_is_2_pow_m": D["tm"] == 2 ** env.m}
+    if cores_dec != cores_bin:
+        problems.append("decoded cores differ from cores.bin")
+    if D["tm"] != 2 ** env.m:
+        problems.append("coreTab.tm is not 2^m")
+    es = emu["root_layer"]["stats"]
+    if (es["cores"], es["core_words"], es["core_cells"]) != \
+            (len(cores_dec), rep["cores"]["body_words"], rep["cores"]["cells"]):
+        problems.append("core counts differ from the emulator report")
+    acc = 0
+    for cid, (cells, words) in enumerate(cores_dec):
+        key = []
+        for c in cells:
+            key.extend(dq.box[c])
+        try:
+            E.run_chunk(env, key, [], list(words), trace=False, core_q=len(cells))
+            acc += 1
+        except E.Reject as exc:
+            problems.append(f"core {cid}: emulator rejects the decoded body ({exc})")
+    rep["cores"]["emulator_accepts_decoded"] = acc
+
+    # 4. segments: the unsegmented stream, the peek words, and the Lean-faithful model run of
+    #    every segment over the decoded constants
+    segs = D["segs"]
+    closes = tuple(it[1] for sg in segs for it in sg[4] if it[0] == "C")
+    rep["segments"] = len(segs)
+    rep["chain_files"] = D["chains"]
+    rep["close_items"] = len(closes)
+    rep["stream_words_root_bin"] = len(stream)
+    rep["close_words_equal_root_bin_stream"] = closes == stream
+    if closes != stream:
+        problems.append("the CLOSE words of the segments are not the stream of root.bin")
+    ci = 0
+    peek_ok = True
+    for sg in segs:
+        for it in sg[4]:
+            want = stream[ci] if ci < len(stream) else 0
+            if it[1] != want:
+                peek_ok = False
+            if it[0] == "C":
+                ci += 1
+    rep["peek_words_are_next_stream_words"] = peek_ok
+    if not peek_ok:
+        problems.append("an item does not carry the next word of the stream")
+    cs = CoreSearch(dq.m, dq.k, dq, [c for c, _ in cores_dec])
+    leaves = []
+    bad = 0
+    for i, (p, h, q, h2, items) in enumerate(segs):
+        try:
+            stack = cs.resume(p)
+            if stack is None:
+                raise CoreBad("the start position cannot be resumed")
+            hold, last = h, p
+            for it in items:
+                w = it[1]
+                if hold != 0 and hold != w + 1:
+                    raise CoreBad("hold rule")
+                ev = cs.advance(stack, w)
+                if ev[0] != it[0]:
+                    raise CoreBad(f"item {it[0]} meets event {ev[0]}")
+                last = ev[1]
+                hold = 0 if it[0] == "C" else w + 1
+                if it[0] == "L":
+                    leaves.append(ev[2])
+            if q == 0:
+                if hold > 1 or h2 != 0 or cs.advance(stack, 0) != ("X",):
+                    raise CoreBad("the last segment does not end the search")
+            elif (last, hold) != (q, h2):
+                raise CoreBad("end position or hold")
+        except CoreBad as exc:
+            bad += 1
+            if bad <= 5:
+                problems.append(f"segment {i}: {exc}")
+        nxt = segs[i + 1][:2] if i + 1 < len(segs) else (0, 0)
+        if (q, h2) != nxt or (i == 0 and (p, h) != (0, 0)):
+            problems.append(f"segment {i}: positions do not chain")
+    rep["model"] = {"segments_accepted": len(segs) - bad, "visits": cs.visits, "steps": cs.steps,
+                    "leaves": len(leaves)}
+    if cs.visits != emu["root_layer"]["nodes_total"] or len(leaves) != emu["root_layer"]["roots"] \
+            or len(closes) != es["rw_core"]:
+        problems.append("node / leaf / CORE counts differ from the emulator report")
+    S, SU = dec["S"], dec["SU"]
+    hsh = hashlib.sha256()
+    dec_boxes = []
+    for P in leaves:
+        box = [S, S, S, S, SU, SU, S, S]
+        for c in P:
+            box.extend(dq.box[c])
+        dec_boxes.append(tuple(box))
+        hsh.update(E.ser(box, S))
+    rep["roots_sha256_segments"] = hsh.hexdigest()
+    rep["root_boxes_equal_roots_bin"] = dec_boxes == roots
+    if hsh.hexdigest() != emu["root_layer"]["roots_sha256"] or dec_boxes != roots:
+        problems.append("the leaves of the segments are not the emulator's root list")
+
+    # 5. chunks: text against compile.py, verdicts and digests against the emulator traces
+    peeled = D["peeled"]
+    decoded = {}
+    r = 0
+    for sg in segs:
+        for it in sg[4]:
+            if it[0] != "L":
+                continue
+            if r < len(roots):
+                key = roots[r][8:]
+                if key in decoded:
+                    problems.append("duplicate root key")
+                decoded[key] = (tuple(peeled[nm][0] for nm in it[2]), it[3])
+            r += 1
+    rep["root_leaves_in_segments"] = r
+    if r != len(roots):
+        problems.append("segments do not cover the root list")
+    for nm, (key, names, words) in peeled.items():
+        if key in decoded:
+            problems.append(f"peeled key {nm} duplicates another chunk")
+        decoded[key] = (tuple(peeled[x][0] for x in names), words)
+    rep["peeled"] = len(peeled)
+    rep["chunks_decoded"] = len(decoded)
+    rep["words_decoded"] = sum(len(v[1]) for v in decoded.values())
+    rep["chunks_compiled"] = len(by_key)
+    rep["words_compiled"] = sum(len(v[1]) for v in by_key.values())
+    rep["text_equals_compile_output"] = decoded == by_key
+    if decoded != by_key:
+        problems.append("decoded chunks differ from compile.py output")
+    agree = rejects = 0
+    for key, (deps, words) in decoded.items():
+        try:
+            sd, bd, md, dd = E.run_chunk(env, key, deps, words)
+            line = f"{sd} {bd} {md} {' '.join(map(str, dd))}"
+        except E.Reject:
+            rejects += 1
+            line = "REJECT"
+        if trace.get(key, "").strip() == line.strip():
+            agree += 1
+    rep["emulate_rejects_on_decoded_chunks"] = rejects
+    rep["trace_digests_equal"] = agree
+    if agree != len(decoded) or rejects:
+        problems.append("per-chunk verdicts/digests differ from the emulator traces")
+    rep["total_words"] = rep["words_decoded"] + len(closes) + rep["cores"]["body_words"] + rep["cores"]["cells"]
+    if rep["total_words"] != emu["total_words"]:
+        problems.append("total word count differs from the emulator report")
+    rep["problems"] = problems
+    rep["verdict"] = "PASS" if not problems else "FAIL"
+    rep["seconds"] = round(time.time() - t0, 1)
+    (HERE / "results" / f"n{n}{tag}_lean_check.json").write_text(json.dumps(rep, indent=1) + "\n")
+    print(json.dumps(rep, indent=1))
+    return 0 if not problems else 1
+
+
+# ---- bench of a core-table program: root layer alone, coreHit alone ----------------------------
+
+BENCH_HEADER_CORE = """module
+
+{imports}
+/-! {doc}
+Generated by `gen_n10_12_13/emit_lean.py bench`; do not edit.  Not part of the default build. -/
+
+namespace {ns}
+
+open N101213VM N101213CoreVM {open}
+
+public section
+
+"""
+
+
+def event_ends(events, a: int, b: int):
+    """(p, h, q, h') of the segment of the events a … b-1 (ISA 6.6)."""
+    p = event_pos(events[a - 1][1]) if a > 0 else 0
+    h = hold_after(events[a - 1]) if a > 0 else 0
+    if b < len(events):
+        return p, h, event_pos(events[b - 1][1]), hold_after(events[b - 1])
+    return p, h, 0, 0
+
+
+def flow_hits(fl: Flow, triples) -> None:
+    if len(triples) == 1:
+        fl.tok("(.one")
+        for v in triples[0]:
+            fl.nat(v)
+        fl.glue(")")
+        return
+    h = (len(triples) + 1) // 2
+    fl.tok("(.node")
+    flow_hits(fl, triples[:h])
+    flow_hits(fl, triples[h:])
+    fl.glue(")")
+
+
+def emit_bench_core(n: int, build: Path, outdir: Path, ns: str, stride: int = 5, per: int = 500,
+                    max_lines: int = 9000) -> int:
+    env, pool, cores, stream, events, tail_steps, root_chunks, peeled, stats = \
+        load_program_core(n, build)
+    man = json.loads((outdir / "shards.json").read_text())
+    envname = f"env{n}"
+    bdir = outdir / "Bench"
+    bdir.mkdir(parents=True, exist_ok=True)
+    for pat in ("Walk[0-9]*.lean", "Hits[0-9]*.lean"):
+        for old in bdir.glob(pat):
+            old.unlink()
+    bns = f"{ns}.Bench"
+
+    def write(name, doc, imports, body):
+        text = BENCH_HEADER_CORE.format(doc=doc, ns=bns, open=ns,
+                                        imports="".join(f"public import {m}\n" for m in imports))
+        text += "\n".join(body) + f"\nend\n\nend {bns}\n"
+        lines = text.split("\n")
+        assert max(len(s) for s in lines) <= 120, name
+        assert len(lines) <= 10000, (name, len(lines))
+        (bdir / f"{name}.lean").write_text(text)
+        print(f"wrote {outdir.name}/Bench/{name}.lean ({len(lines)} lines)")
+
+    # the segments of the program without their chunks
+    leaf_words = [len(w) for _, w in root_chunks]
+    segs, _ = plan_event_segments(events, tail_steps, leaf_words, man["budget"], man["step_cost"],
+                                  man["close_cost"])
+    assert len(segs) == man["segments"]
+    walk_modules = []
+    cur = []
+    first = 0
+
+    def close_walk(upto):
+        nonlocal cur, first
+        name = f"Walk{len(walk_modules)}"
+        write(name, f"Root layer alone: segments {first} … {upto - 1} of `n = {n}` without their "
+              f"chunks.", [f"{bns}.Defs", f"{ns}.Tab"], cur)
+        walk_modules.append(name)
+        cur, first = [], upto
+
+    for i, (a, b) in enumerate(segs):
+        p, h, q, h2 = event_ends(events, a, b)
+        items = [("C", ev[2]) if ev[0] == "C" else ("L", ev[2], [], ()) for ev in events[a:b]]
+        blk = [f"@[expose] public def ws{i} : CSeg :="]
+        blk += term_lines(flow_cseg, items)
+        blk.append(f"public theorem w{i} :")
+        blk += term_lines(flow_toks, ["   wsegOK", envname, "coreTab", nl(p), nl(h), nl(q), nl(h2),
+                                      f"ws{i}", "=", "true", ":="])
+        blk.append(f"  {PROOF}")
+        blk.append("")
+        if cur and len(cur) + len(blk) > max_lines - 30:
+            close_walk(i)
+        cur.extend(blk)
+    close_walk(len(segs))
+
+    # coreHit alone on every `stride`-th close event
+    triples = []
+    for e, ev in enumerate(ev for ev in events if ev[0] == "C"):
+        if e % stride == 0:
+            P = ev[1]
+            triples.append((ev[2], sum(1 << c for c in P), sum(pool.rbit[c] for c in P)))
+    cs = CoreSearch(env.m, env.k, pool, [c for c, _ in cores])
+    assert all(cs.hit(*t) for t in triples)
+    hit_modules = []
+    cur = []
+    nth = 0
+
+    def close_hits():
+        nonlocal cur
+        name = f"Hits{len(hit_modules)}"
+        write(name, f"`coreHit` alone on every {stride}-th close event of `n = {n}`.",
+              [f"{bns}.Defs", f"{ns}.Tab"], cur)
+        hit_modules.append(name)
+        cur = []
+
+    for s in range(0, len(triples), per):
+        blk = [f"@[expose] public def hl{nth} : Hits :="]
+        blk += term_lines(flow_hits, triples[s:s + per])
+        blk.append(f"public theorem hits{nth} : hitsOK coreTab.tree hl{nth} = true :=")
+        blk.append(f"  {PROOF}")
+        blk.append("")
+        if cur and len(cur) + len(blk) > max_lines - 30:
+            close_hits()
+        cur.extend(blk)
+        nth += 1
+    close_hits()
+    info = {"n": n, "build": build.name, "visits": stats["visits"], "steps": stats["steps"],
+            "closes": stats["close_events"], "leaves": stats["leaves"], "segments": len(segs),
+            "walk_modules": walk_modules,
+            "hits": {"stride": stride, "triples": len(triples), "theorems": nth, "modules": hit_modules}}
+    (bdir / "bench.json").write_text(json.dumps(info, indent=1) + "\n")
+    print(json.dumps(info, indent=1))
+    return 0
+
+
+# ---- tamper of a core-table program ------------------------------------------------------------
+
+TAMPER_HEAD_CORE = """module
+
+public import N13Replay.Tab
+
+/-! Tamper experiment `{name}` (expected: {expect}).
+{doc}
+Generated by `gen_n10_12_13/emit_lean.py tamper`; not part of any library. -/
+
+namespace N13Tamper
+
+open N101213VM N101213CoreVM N13Replay
+
+public section
+
+"""
+
+
+def run_tamper_core(n: int, build: Path, outdir: Path, tag: str, run: bool) -> int:
+    import textwrap
+    from collections import Counter
+    env, pool, cores, stream, events, tail_steps, root_chunks, peeled, stats = \
+        load_program_core(n, build)
+    envname = f"env{n}"
+    tdir = REPO / "scratch" / f"tamper_n{n}{tag}"
+    tdir.mkdir(parents=True, exist_ok=True)
+    for old in tdir.glob("*.lean"):
+        old.unlink()
+    ncores = len(cores)
+    core_cells = [tuple(c) for c, _ in cores]
+    masks = [sum(1 << c for c in cs_) for cs_ in core_cells]
+    root_box = E.read_root_bin(build / "root.bin", n)[0][1]
+    cases = []
+
+    have_chunk = {tuple(ev[1]) for ev in events if ev[0] == "L"}
+
+    def emu_stream(words):
+        """Verdict of the independent emulator on the program with the whole stream `words`:
+        its root layer (ISA 6.5), then the covering rule for the emitted roots (ISA 5; the
+        chunks are those of the unmutated program)."""
+        try:
+            roots_, _ = E.run_root_layer(env, [((), list(root_box), tuple(words))], Counter(), [0] * 16,
+                                         core_masks=masks)
+            missing = sum(1 for r in roots_ if tuple(r[0]) not in have_chunk)
+            if missing:
+                return "REJECT", f"covering: {missing} root-layer boxes have no chunk"
+            return "ACCEPT", ""
+        except E.Reject as exc:
+            return "REJECT", str(exc)
+        except Exception as exc:                      # malformed input for the emulator
+            return "REJECT", f"{type(exc).__name__}: {exc}"
+
+    def emu_chunk(key, deps, words, core_q=None):
+        try:
+            E.run_chunk(env, list(key), list(deps), list(words), trace=False, core_q=core_q)
+            return "ACCEPT", ""
+        except E.Reject as exc:
+            return "REJECT", str(exc)
+        except Exception as exc:
+            return "REJECT", f"{type(exc).__name__}: {exc}"
+
+    def emit(name, expect, doc, body, emu_v, emu_msg, extra=None):
+        text = TAMPER_HEAD_CORE.format(name=name, expect=expect,
+                                       doc="\n".join(textwrap.wrap(doc, 100))) + "\n".join(body)
+        text += "\n\nend\n\nend N13Tamper\n"
+        assert max(len(s) for s in text.split("\n")) <= 120, name
+        (tdir / f"{name}.lean").write_text(text)
+        c = {"name": name, "file": f"scratch/{tdir.name}/{name}.lean", "expect_lean": expect,
+             "emulate": emu_v, "emulate_message": emu_msg[:200], "doc": doc}
+        c.update(extra or {})
+        cases.append(c)
+
+    def seg_case(name, expect, doc, ends, items, emu_v, emu_msg, extra=None):
+        body = ["@[expose] public def s : CSeg :="] + term_lines(flow_cseg, items)
+        body += ["public theorem t :"]
+        body += term_lines(flow_toks, ["   csegOK", envname, "coreTab"] + [nl(v) for v in ends]
+                           + ["s", "=", "true", ":="])
+        body += [f"  {PROOF}"]
+        emit(name, expect, doc, body, emu_v, emu_msg, extra)
+
+    # ---- a window of consecutive events: at least three CORE words, small chunks without deps ---
+    leaf_no = []
+    li = 0
+    for ev in events:
+        leaf_no.append(li)
+        if ev[0] == "L":
+            li += 1
+    close_no = []
+    ci = 0
+    for ev in events:
+        close_no.append(ci)
+        if ev[0] == "C":
+            ci += 1
+    cs = CoreSearch(env.m, env.k, pool, core_cells)
+
+    def fields(w):
+        return (w // 32) % 4, (w // 128) % 1048576, w // SH27
+
+    def fits(cid, t, P):
+        sel = pool.rbit if t == 0 else pool.g[t - 1]
+        mrev = sum(pool.rbit[c] for c in P)
+        return all((mrev // sel[c]) % 2 == 1 for c in core_cells[cid])
+
+    def window_ok(a, b):
+        evs = events[a:b]
+        if sum(1 for ev in evs if ev[0] == "C") < 4 or sum(1 for ev in evs if ev[0] == "L") < 2:
+            return False
+        if evs[0][0] != "C" or evs[1][0] != "C" or evs[0][2] == evs[1][2]:
+            return False
+        for e in range(a, b):
+            if events[e][0] == "L":
+                deps, words = root_chunks[leaf_no[e]]
+                if deps or len(words) > 150:
+                    return False
+        # a wrong t and a wrong id must exist for the first close event
+        t, cid, _ = fields(evs[0][2])
+        if all(fits(cid, t2, evs[0][1]) for t2 in range(4)):
+            return False
+        return evs[-1][0] == "L" and events[b][0] == "C"
+
+    a = next(a for a in range(1, len(events) - 12) if window_ok(a, a + 10))
+    b = a + 10
+    ends = event_ends(events, a, b)
+
+    def items_of(lo, hi):
+        out = []
+        for e in range(lo, hi):
+            ev = events[e]
+            if ev[0] == "C":
+                out.append(("C", ev[2]))
+            else:
+                deps, words = root_chunks[leaf_no[e]]
+                out.append(("L", ev[2], [], tuple(words)))
+        return out
+
+    items = items_of(a, b)
+    si = close_no[a]                                    # index of the first CORE word in the stream
+    assert stream[si] == items[0][1]
+    wdoc = f"Events {a} … {b - 1} of the root layer as one segment"
+    seg_case("control_segment", "PASS", wdoc + ".", ends, items, *emu_stream(stream))
+
+    def with_word(w2):
+        return stream[:si] + (w2,) + stream[si + 1:]
+
+    w0 = items[0][1]
+    t0_, cid0, m0 = fields(w0)
+    P0 = events[a][1]
+    # CORE word with a wrong mask
+    w2 = w0 ^ (SH27 << min(P0))
+    seg_case("core_wrong_mask", "FAIL", wdoc + f"; first CORE word {w0:#x} -> {w2:#x} (one mask bit).",
+             ends, [("C", w2)] + items[1:], *emu_stream(with_word(w2)), {"old": hex(w0), "new": hex(w2)})
+    # CORE word with a wrong core id (image not inside the prefix)
+    cid2 = next(c for c in list(range(cid0 + 1, ncores)) + list(range(cid0)) if not fits(c, t0_, P0))
+    w2 = w0 + (cid2 - cid0) * 128
+    seg_case("core_wrong_id", "FAIL", wdoc + f"; first CORE word names core {cid2} instead of {cid0}.",
+             ends, [("C", w2)] + items[1:], *emu_stream(with_word(w2)), {"old": hex(w0), "new": hex(w2)})
+    w2 = w0 + (ncores - cid0) * 128
+    seg_case("core_id_out_of_range", "FAIL", wdoc + f"; first CORE word names core {ncores} "
+             f"(the table has {ncores} cores).", ends, [("C", w2)] + items[1:],
+             *emu_stream(with_word(w2)), {"old": hex(w0), "new": hex(w2)})
+    # CORE word whose g_t does not fit the prefix
+    t2 = next(t for t in range(4) if not fits(cid0, t, P0))
+    w2 = w0 + (t2 - t0_) * 32
+    seg_case("core_wrong_gt", "FAIL", wdoc + f"; first CORE word with t = {t2} instead of {t0_}: "
+             f"g_t(C) is not inside the prefix.", ends, [("C", w2)] + items[1:],
+             *emu_stream(with_word(w2)), {"old": hex(w0), "new": hex(w2)})
+    # dropped / exchanged / repeated CORE words
+    seg_case("core_dropped", "FAIL", wdoc + "; first CORE word dropped.", ends, items[1:],
+             *emu_stream(stream[:si] + stream[si + 1:]))
+    seg_case("core_swapped", "FAIL", wdoc + "; first two CORE words exchanged.", ends,
+             [items[1], items[0]] + items[2:],
+             *emu_stream(stream[:si] + (stream[si + 1], stream[si]) + stream[si + 2:]))
+    seg_case("core_repeated", "FAIL", wdoc + "; first CORE word repeated.", ends, [items[0]] + items,
+             *emu_stream(stream[:si + 1] + stream[si:]))
+    # a tree word of a leaf chunk
+    done = False
+    for e in range(a, b):
+        if events[e][0] != "L" or done:
+            continue
+        deps, words = root_chunks[leaf_no[e]]
+        key = tuple(leaf_box(env, events[e][1])[8:])
+        for mname, op, fn in WORD_MUTATIONS:
+            for t, w in enumerate(words):
+                if w & 7 != op:
+                    continue
+                w2 = fn(w)
+                if w2 is None or w2 == w or not 0 < w2 < (1 << 60):
+                    continue
+                mut = tuple(words[:t]) + (w2,) + tuple(words[t + 1:])
+                v, msg = emu_chunk(key, (), mut)
+                if v == "REJECT":
+                    it2 = list(items)
+                    it2[e - a] = ("L", items[e - a][1], [], mut)
+                    seg_case("tree_word", "FAIL", wdoc + f"; chunk of event {e}, word {t}: {w:#x} -> "
+                             f"{w2:#x} ({mname}).", ends, it2, v, msg, {"old": hex(w), "new": hex(w2)})
+                    done = True
+                    break
+            if done:
+                break
+    assert done
+    # layout rules of ISA 6.6 (no counterpart in the unsegmented stream)
+    na = "layout rule of ISA 6.6 only"
+    le = next(e for e in range(a, b) if events[e][0] == "L")
+    it2 = list(items)
+    it2[le - a] = ("L", 0, [], items[le - a][3])
+    seg_case("leaf_peek_wrong", "FAIL", wdoc + f"; the leaf item of event {le} carries the peek word 0 "
+             f"instead of {items[le - a][1]:#x}.", ends, it2, "n/a", na)
+    seg_case("leaf_dropped", "FAIL", wdoc + f"; the leaf item of event {le} dropped.", ends,
+             items[:le - a] + items[le - a + 1:], "n/a", na)
+    seg_case("segment_wrong_start", "FAIL", wdoc + ", resumed one event too late.",
+             event_ends(events, a + 1, b), items, "n/a", na)
+    seg_case("segment_wrong_end", "FAIL", wdoc + ", with the end position of the next event.",
+             ends[:2] + event_ends(events, a, b + 1)[2:], items, "n/a", na)
+    seg_case("segment_wrong_hold_in", "FAIL", wdoc + ", entered with a hold that is not the first word.",
+             (ends[0], items[0][1] + 2) + ends[2:], items, "n/a", na)
+    seg_case("segment_wrong_hold_out", "FAIL", wdoc + ", left with hold 0 after a leaf.",
+             ends[:3] + (0,), items, "n/a", na)
+
+    # ---- cores -----------------------------------------------------------------------------
+    def core_case(name, expect, doc, tree_lines, emu_v, emu_msg, extra=None):
+        body = ["@[expose] public def c : CoreTree :="] + tree_lines
+        body += [f"public theorem t : treeOK {envname} c = true :=", f"  {PROOF}"]
+        emit(name, expect, doc, body, emu_v, emu_msg, extra)
+
+    def emu_core(cells, words):
+        if not 1 <= len(cells) <= env.k or any(not c < env.m for c in cells) \
+                or any(cells[t] >= cells[t + 1] for t in range(len(cells) - 1)):
+            return "REJECT", "bad cell list"
+        key = []
+        for c in cells:
+            key.extend(env.cells[c])
+        return emu_chunk(key, (), words, core_q=len(cells))
+
+    cid = next(c for c, (cl, w) in enumerate(cores) if len(cl) >= 3 and 12 <= len(w) <= 60)
+    cells, words = tuple(cores[cid][0]), tuple(cores[cid][1])
+    cdoc = f"Core {cid} ({len(cells)} cells, {len(words)} words)"
+    core_case("control_core", "PASS", cdoc + ".", term_lines(flow_core_tree, [(cells, words)]),
+              *emu_core(cells, words))
+    done = False
+    for mname, op, fn in WORD_MUTATIONS:
+        for t, w in enumerate(words):
+            if w & 7 != op or done:
+                continue
+            w2 = fn(w)
+            if w2 is None or w2 == w or not 0 < w2 < (1 << 60):
+                continue
+            mut = words[:t] + (w2,) + words[t + 1:]
+            v, msg = emu_core(cells, mut)
+            if v == "REJECT":
+                core_case("core_body_word", "FAIL", cdoc + f"; body word {t}: {w:#x} -> {w2:#x} ({mname}).",
+                          term_lines(flow_core_tree, [(cells, mut)]), v, msg,
+                          {"old": hex(w), "new": hex(w2)})
+                done = True
+        if done:
+            break
+    assert done
+    core_case("core_body_dropped_word", "FAIL", cdoc + "; last body word dropped.",
+              term_lines(flow_core_tree, [(cells, words[:-1])]), *emu_core(cells, words[:-1]))
+    ctrl = 2 | (3 << 3) | (cid << 7)                   # a CTRL/CORE word inside a body
+    mut = (ctrl,) + words[1:]
+    core_case("core_body_ctrl_word", "FAIL", cdoc + f"; first body word replaced by the CTRL word "
+              f"{ctrl:#x}.", term_lines(flow_core_tree, [(cells, mut)]), *emu_core(cells, mut))
+    for c2 in range(env.m):
+        cl2 = tuple(sorted(set(cells[:-1]) | {c2}))
+        if c2 in cells or len(cl2) != len(cells):
+            continue
+        v, msg = emu_core(cl2, words)
+        if v == "REJECT":
+            core_case("core_cell_replaced", "FAIL", cdoc + f"; cell {cells[-1]} replaced by cell {c2}.",
+                      term_lines(flow_core_tree, [(cl2, words)]), v, msg)
+            break
+    cl2 = (cells[1], cells[0]) + cells[2:]
+    core_case("core_cells_unsorted", "FAIL", cdoc + "; first two cells exchanged.",
+              term_lines(flow_core_tree, [(cl2, words)]), *emu_core(cl2, words))
+    # a cell record that is not a pool record: `w` of the last cell doubled
+    v = cells[-1]
+    rec = "⟨%s, %s,\n   %s,\n   %s,\n   %s,\n   %s, %s, %s, %s, %s⟩" % (
+        box_term(env.cells[v]), nl(v), nl(pool.bitB[v]), nl(pool.row[v]), nl(pool.rowRev[v]),
+        nl(2 * pool.w[v]), nl(pool.rbit[v]), nl(pool.g[0][v]), nl(pool.g[1][v]), nl(pool.g[2][v]))
+    body = ["@[expose] public def bad : Cell :=", "  " + rec, "@[expose] public def c : CoreTree :="]
+    lines = term_lines(flow_core_tree, [(cells, words)])
+    joined = "\n".join(lines)
+    assert joined.count(f"pl{v}]") == 1
+    body += joined.replace(f"pl{v}]", "bad]").split("\n")
+    body += [f"public theorem t : treeOK {envname} c = true :=", f"  {PROOF}"]
+    emit("core_cell_record_altered", "FAIL", cdoc + f"; the record of cell {v} with its `w` field "
+         f"doubled (not a pool record).", body, "n/a", "cell records exist only in the Lean text")
+    # the table: stored sizes
+    two = [(tuple(cores[cid][0]), tuple(cores[cid][1])), (tuple(cores[cid + 1][0]), tuple(cores[cid + 1][1]))]
+    good = term_lines(flow_core_tree, two)
+    assert good[0].startswith(" (.node (nat_lit 1)")
+    both = [emu_core(*c2) for c2 in two]
+    core_case("control_table", "PASS", f"Cores {cid}, {cid + 1} as a table with the stored left size 1.",
+              good, "ACCEPT" if all(v_ == "ACCEPT" for v_, _ in both) else "REJECT", "")
+    core_case("table_wrong_size", "FAIL", f"Cores {cid}, {cid + 1} as a table with the stored left size 2.",
+              [good[0].replace(" (.node (nat_lit 1)", " (.node (nat_lit 2)", 1)] + good[1:], "n/a",
+              "stored sizes exist only in the Lean text")
+
+    rep = {"schema": "erdos103_n10_12_13_tamper_core_v1", "n": n, "build": build.name,
+           "window": {"first_event": a, "events": b - a}, "cases": cases}
+    if run:
+        for c in cases:
+            t0 = time.time()
+            pr = subprocess.run(["lake", "env", "lean", c["file"]], cwd=REPO, capture_output=True,
+                                text=True)
+            out = (pr.stdout + pr.stderr).strip().split("\n")
+            c["lean_rc"] = pr.returncode
+            c["lean_first_line"] = out[0][:300] if out and out[0] else ""
+            c["lean_seconds"] = round(time.time() - t0, 2)
+            c["lean"] = "PASS" if pr.returncode == 0 else "FAIL"
+            c["as_expected"] = c["lean"] == c["expect_lean"] and \
+                (c["emulate"] == "n/a" or (c["emulate"] == "ACCEPT") == (c["lean"] == "PASS"))
+            print(f"{c['name']:26s} emulate={c['emulate']:7s} lean={c['lean']} rc={pr.returncode} "
+                  f"{c['lean_first_line'][:110]}")
+        done_ = [c for c in cases if "lean" in c]
+        rep["mutations_rejected_by_lean"] = sum(1 for c in done_ if c["expect_lean"] == "FAIL"
+                                                and c["lean"] == "FAIL")
+        rep["mutations_total"] = sum(1 for c in done_ if c["expect_lean"] == "FAIL")
+        rep["controls_accepted_by_lean"] = sum(1 for c in done_ if c["expect_lean"] == "PASS"
+                                               and c["lean"] == "PASS")
+        rep["controls_total"] = sum(1 for c in done_ if c["expect_lean"] == "PASS")
+        rep["verdict"] = "PASS" if all(c["as_expected"] for c in done_) else "FAIL"
+    (HERE / "results" / f"n{n}{tag}_tamper.json").write_text(json.dumps(rep, indent=1) + "\n")
+    print(json.dumps({k: v for k, v in rep.items() if k != "cases"}, indent=1))
+    return 0 if rep.get("verdict", "PASS") == "PASS" else 1
+
+
+# ---------------------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------------------
 
@@ -1516,6 +3114,10 @@ def main() -> int:
     ap.add_argument("--walk-only", action="store_true", help="bench: only Defs, Walk and Fp")
     ap.add_argument("--run", action="store_true", help="tamper: also run Lean on the copies")
     ap.add_argument("--timeout", type=int, default=7200)
+    ap.add_argument("--step-cost", type=float, default=1.0,
+                    help="core-table mode: planning cost of one search step, in words")
+    ap.add_argument("--close-cost", type=float, default=1.0,
+                    help="core-table mode: planning cost of one CORE word, in words")
     args = ap.parse_args()
     signal.alarm(args.timeout)
     n = args.n
@@ -1525,6 +3127,16 @@ def main() -> int:
         emit_env(n, build, out)
         return 0
     out = Path(args.out) if args.out else REPO / f"N{n}Replay"
+    if load_env(n, build).root_sweep == 2:        # core-table mode (ISA 6.5, 6.6)
+        if args.mode == "shards":
+            emit_shards_core(n, build, out, args.budget, args.max_lines, f"N{n}Replay",
+                             args.step_cost, args.close_cost, args.limit_segments)
+            return 0
+        if args.mode == "check":
+            return run_check_core(n, build, out, args.tag)
+        if args.mode == "bench":
+            return emit_bench_core(n, build, out, f"N{n}Replay")
+        return run_tamper_core(n, build, out, args.tag, args.run)
     if args.mode == "shards":
         emit_shards(n, build, out, args.budget, args.max_lines, f"N{n}Replay", args.limit_segments,
                     args.max_leaves)
