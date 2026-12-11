@@ -1,0 +1,265 @@
+version: "v0.4"
+
+project:
+  name: "Exact minimum diameters and congruence uniqueness for Erdős Problem #103 at n = 10, 12, 13"
+  description: |-
+    This Lean 4 formalization proves the exact minimum diameter D(n) and congruence uniqueness h(n) = 1 for n = 10, 12, 13 in Erdős Problem #103. Here h(n) is the number of pairwise noncongruent unit-separated n-point planar diameter minimizers, modulo planar isometries including reflections, and the problem asks whether h(n) -> infinity. The Challenge is stated over Mathlib alone and uses the core definitions of PALOMAR-2026-11-30-000030 and PALOMAR-2026-12-09-000040, which restate those of DeepMind's Formal Conjectures over Mathlib.
+
+    For n = 12 we prove D(12) = sqrt(5 + 2 sqrt 3). For n = 10 (resp. 13) we prove D(n) = sqrt(z), where z is the unique real root in [7.71, 7.72] (resp. [9.93, 9.94]) of an explicit monic integer polynomial of degree 22 (resp. 18), and we also isolate z in a 50-decimal bracket. In all three cases Erdos103.h n = 1. This confirms global optimality and uniqueness of the candidate configurations credited to Ingo Rechenberg (n = 12, 2006) and David Cantrell (n = 10, 13, 2009). Each proof combines exact algebraic certificates for the candidate configuration and its diameter with Lemma 3.1 local-rigidity frames. It adds kernel evaluation (decide +kernel) of a replay program for a Nat-only verification machine that closes every canonical root region of the branch-and-bound search, and soundness proofs for that machine over the reals. All five compared theorems are proved without sorry, native_decide, or nonstandard axioms.
+
+    This entry covers the exact-diameter and congruence-uniqueness conclusions of Theorem 1.1 of the companion manuscript (Zenodo DOI: 10.5281/zenodo.25035738). Outside its scope are the symmetry groups and chirality (Theorem 1.2) and the unit equilateral triangle counts (Corollary 1.3, the Erdős Problem #99 instances). Also outside its scope are irreducibility and real-root counts of the polynomials, enclosures of D(n) itself, all other n, and h(n) -> infinity.
+  authors:
+    - name: "Mingyu Jeong"
+      github: "rathmango"
+      orcid: "0009-0004-7781-2004"
+  responsible_maintainers:
+    - name: "Mingyu Jeong"
+      github: "rathmango"
+      orcid: "0009-0004-7781-2004"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+  msc2020:
+    - "52C15"
+    - "52C10"
+    - "52A40"
+
+sources:
+  - title: "Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness"
+    authors:
+      - "Mingyu Jeong"
+    type: "paper"
+    id: "doi:10.5281/zenodo.25035738"
+    location: "paper_n10_12_13/main.tex"
+    relationship: "formalizes"
+    note: >-
+      Companion manuscript. It is archived at Zenodo (DOI 10.5281/zenodo.25035738, concept DOI
+      10.5281/zenodo.25035737) and as Hexagon preprint hexagon:2612.01031, and is under
+      submission to Mathematics of Computation. This Lean 4 entry unconditionally formalizes
+      the exact-diameter and congruence-uniqueness conclusions of Theorem 1.1:
+      D(12) = sqrt(5 + 2 sqrt 3); D(10) = sqrt(z10) and D(13) = sqrt(z13), with z10 and z13
+      the unique real roots of the stated degree-22 and degree-18 polynomials in [7.71, 7.72]
+      and [9.93, 9.94] and isolated in 50-decimal brackets inside the paper's 30-digit
+      enclosures; and h(10) = h(12) = h(13) = 1. It does not state the irreducibility or the
+      total real-root counts of the polynomials, the 30-digit enclosures of D(n), the
+      Q(sqrt 3)^2 realization at n = 12, or the certificate sizes. Theorem 1.2 (symmetry
+      groups C1, D3, Z2 and chirality) and Corollary 1.3 (unit equilateral triangle counts
+      2, 7, 2) are outside the scope of this entry.
+  - title: "The minimum diameter of nine planar points with pairwise distances at least one"
+    authors:
+      - "Hanchu Huang"
+    type: "paper"
+    location: "https://hexagonmath.org/2612.00404v1"
+    relationship: "background"
+    note: >-
+      Settles n = 9 (h(9) = 1) by an exact integer and rational branch-and-bound proof. It
+      introduces the integer branch-and-bound, Farkas relaxation and local rigidity paradigm
+      that the companion manuscript extends to n = 10, 12, 13, and leaves global optimality
+      open for n >= 10.
+  - title: "Geometrical extrema suggested by a lemma of Besicovitch"
+    authors:
+      - "Paul Bateman"
+      - "Paul Erdős"
+    type: "paper"
+    id: "doi:10.1080/00029890.1951.11999682"
+    location: "The American Mathematical Monthly 58(5), 306-314 (1951)"
+    relationship: "background"
+    note: >-
+      Determines exact minimum diameters and uniqueness (h(n) = 1) for all n <= 7.
+  - title: "Minimal diameter of certain sets in the plane"
+    authors:
+      - "András Bezdek"
+      - "Ferenc Fodor"
+    type: "paper"
+    id: "doi:10.1006/jcta.1998.2889"
+    location: "Journal of Combinatorial Theory, Series A 85(1), 105-111 (1999)"
+    relationship: "background"
+    note: >-
+      Determines D(8) = 1 / (2 sin(pi/14)), with h(8) = infinity via a movable interior point.
+  - title: "Some problems in number theory, combinatorics and combinatorial geometry"
+    authors:
+      - "Paul Erdős"
+    type: "paper"
+    location: "Mathematica Pannonica 5(2), 261-269 (1994)"
+    relationship: "background"
+    note: >-
+      Poses Erdős Problem #103 asking whether h(n) -> infinity as n -> infinity (still open).
+  - title: "A note on diameters of point sets"
+    authors:
+      - "Charles Audet"
+      - "Xavier Fournier"
+      - "Pierre Hansen"
+      - "Frédéric Messine"
+    type: "paper"
+    id: "doi:10.1007/s11590-010-0185-y"
+    location: "Optimization Letters 4(4), 585-595 (2010)"
+    relationship: "background"
+    note: >-
+      Computes optimization upper bounds on D(n) for small planar point sets up to n = 30.
+  - title: "Erdős Problem #103"
+    contributors:
+      - name: "Thomas Bloom"
+        role: "problem-curator"
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/103"
+    relationship: "background"
+    note: "Canonical online problem page and literature record for Erdős Problem #103."
+  - title: "Minimizing the Ratio of Maximum to Minimum Distance"
+    authors:
+      - "Erich Friedman"
+    contributors:
+      - name: "Ingo Rechenberg"
+        role: "record-contributor"
+      - name: "David Cantrell"
+        role: "record-contributor"
+    type: "web discussion"
+    location: "https://erich-friedman.github.io/packing/maxmin/"
+    relationship: "background"
+    note: >-
+      Benchmark archive crediting the candidate n = 12 configuration (squared diameter
+      5 + 2 sqrt 3) to Ingo Rechenberg (2006) and the n = 10 and n = 13 candidates to David
+      Cantrell (February 2009). The compared theorems prove that these candidate diameters
+      are the exact global minima and that the minimizers are unique up to isometry.
+
+related_formalizations:
+  - id: "PALOMAR-2026-11-30-000030"
+    relationship: "independent"
+    note: >-
+      Prior Palomar entry from this repository (n <= 8 exact classifications, planar lattice
+      obstructions, constructive families). This entry uses the identical core definitions
+      (Erdos103.Plane .. Erdos103.minDiam from Erdos103/Defs.lean, unchanged) and proves
+      distinct theorems at n = 10, 12, 13.
+  - id: "PALOMAR-2026-12-09-000040"
+    relationship: "independent"
+    note: >-
+      Prior Palomar entry from this repository (n = 11: exact D(11) and h(11) = infinity).
+      This entry uses the same core definitions and the same overall design (certified core
+      algebra, Lemma 3.1 frames, kernel-evaluated replay of a branch-and-bound certificate)
+      with new libraries; no N11Gate2 file is imported or modified.
+  - id: "google-deepmind/formal-conjectures"
+    relationship: "adapts"
+    note: >-
+      Core problem definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h)
+      correspond to FormalConjectures/ErdosProblems/103.lean and FormalConjecturesForMathlib's
+      Metric.IsSeparated' up to the Plane/R^2 abbreviation and the Erdos103.IsSeparated'
+      namespace. N101213Release/Challenge.lean restates them over Mathlib alone, together with
+      the auxiliary diamImage and minDiam definitions of PALOMAR-2026-11-30-000030.
+
+status:
+  scope: >-
+    All five compared theorems are proved unconditionally and sorry-free:
+    N101213Release.erdos103_n10, erdos103_n10_seal, erdos103_n12, erdos103_n13 and
+    erdos103_n13_seal. They depend only on the standard axioms [propext, Quot.sound,
+    Classical.choice] and use zero native_decide. Each is one of the final theorems
+    N10Final.n10_main, N10Final.n10_main_seal, N12Final.n12_main, N13Final.n13_main and
+    N13Final.n13_main_seal, restated with the polynomials written out. The proofs span the
+    libraries N101213Core, N12Cert, N10Cert, N13Cert, N101213VM, N101213CoreVM, N12Replay,
+    N10Replay, N13Replay, N101213RootSound, N101213Sound, N101213CoreSound,
+    N101213CoreRootSound, N13Bridge, N10Final, N12Final, N13Final and N101213Release.
+    N101213Release/Challenge.lean intentionally contains five sorrys for the compared
+    statements and imports Mathlib alone. Outside the compared statements are Erdős Problem
+    #103 asymptotically (h(n) -> infinity), all other n, and the following claims of the
+    companion manuscript: irreducibility and real-root counts of the polynomials, enclosures
+    of D(n), the symmetry groups and chirality (Theorem 1.2), and the unit equilateral
+    triangle counts (Corollary 1.3).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "N101213Release.erdos103_n10"
+      file: "N101213Release/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "N101213Release/comparator_n10_12_13.json"
+    - declaration: "N101213Release.erdos103_n10_seal"
+      file: "N101213Release/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "N101213Release/comparator_n10_12_13.json"
+    - declaration: "N101213Release.erdos103_n12"
+      file: "N101213Release/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "N101213Release/comparator_n10_12_13.json"
+    - declaration: "N101213Release.erdos103_n13"
+      file: "N101213Release/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "N101213Release/comparator_n10_12_13.json"
+    - declaration: "N101213Release.erdos103_n13_seal"
+      file: "N101213Release/Solution.lean"
+      sorry_count: 0
+      axioms: ["propext", "Quot.sound", "Classical.choice"]
+      comparator_config: "N101213Release/comparator_n10_12_13.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "claude-opus-5-5"
+        - "claude-fable-5-2"
+        - "codex-astra-6.2"
+      framework: >-
+        Human-directed multi-agent research workflow (AGENTS.md). A lead researcher (Claude
+        Opus 5.5) planned milestones after blind two-stage cross-family strategy debates
+        (Claude Fable 5.2 and Codex Astra 6.2 partners; archived in research/debates/ and
+        research/decisions/). Claude Fable 5.2 workers carried out the generator and Lean
+        milestones. Every milestone was audited by an independent, debate-isolated Claude
+        Opus 5.5 verifier in a separate workspace (reports archived in research/audits/,
+        024-031).
+      tool_setup: >-
+        Lean 4 v4.36.0 with Mathlib v4.36.0 and Lake. The built-in lake comparator was run
+        locally before submission on macOS with --paranoid --inadvisably-no-sandbox, across
+        Lean's kernel in paranoid and default modes and the external checkers lean4lean,
+        nanoda, con-leche and con-ron; this is distinct from official Palomar Linux CI.
+        leanchecker-paranoid replayed the full kernel exports in the independent audits.
+        Python generators and an independent Python emulator (gen_n10_12_13/) emit the
+        replay programs as Nat literals, and the kernel evaluates them with decide +kernel
+        (zero native_decide).
+
+fidelity:
+  divergences: >-
+    The core definitions in N101213Release/Challenge.lean are byte-identical to those of
+    N11Gate2/N11FullChallenge.lean (PALOMAR-2026-12-09-000040), which match
+    PALOMAR-2026-11-30-000030 (Challenge.lean) over canonical Mathlib alone. They are
+    mathematically equivalent to FormalConjectures/ErdosProblems/103.lean plus
+    FormalConjecturesForMathlib's Metric.IsSeparated', restated up to the Plane/R^2
+    abbreviation, the Erdos103.IsSeparated' namespace, and the auxiliary diamImage and minDiam
+    definitions. The solution side uses Erdos103/Defs.lean unchanged. Compared with Theorem
+    1.1 of paper_n10_12_13/main.tex: (i) the root brackets are closed intervals [7.71, 7.72]
+    and [9.93, 9.94], with uniqueness of the root on the closed interval, where the paper
+    writes open intervals; (ii) the 30-digit enclosures of z10 and z13 are implied by the
+    50-decimal brackets of the _seal theorems, while the 30-digit enclosures of D(n) are not
+    stated; (iii) irreducibility over Q and the total real-root counts (6 and 4) of the
+    polynomials, the Q(sqrt 3)^2 realization at n = 12, and the certificate sizes are not
+    stated; and (iv) the Lean proof does not rely on the paper's certificate files. Data taken
+    from them (candidate coordinates, root brackets) are re-checked in Lean, and the
+    branch-and-bound cover is obtained by kernel evaluation of replay programs derived from
+    covering trees regenerated for this purpose, with soundness proved for every accepted
+    program. Theorem 1.2 and Corollary 1.3
+    of the manuscript are not formalized.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (independent debate-isolated L3 soundness audits 024-031 of every library in the proof, archived in research/audits/)"
+    - "Claude Opus 5.5 (independent local Palomar-standard 7-pass pre-flight review, archived in docs/verifications/palomar_preflight_n10_12_13_review.json)"
+  notes: >-
+    Eight independent audits (024-031) found zero blockers. Their scope: clean builds, axiom
+    sweeps, statement fidelity including exact coefficient checks of the polynomials,
+    leanchecker-paranoid replay of the full kernel exports, lake comparator runs with
+    auditor-written challenges and rejected negative statements, byte-identical regeneration
+    of the replay shards, and tamper tests. The local six-check lake comparator --paranoid
+    receipt for the five compared theorems is
+    docs/verifications/n10_12_13_lean4_comparator_paranoid.json (macOS,
+    --inadvisably-no-sandbox, distinct from official Palomar Linux bwrap CI). Local pre-flight
+    checks are not an issued Palomar Registry ID, and no external human peer review of the
+    formalization has been conducted yet.

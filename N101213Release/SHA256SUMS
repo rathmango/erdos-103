@@ -1,0 +1,29 @@
+# SHA-256 of the integrated n = 10, 12, 13 Lean release (N101213Release).
+# Part 1: individual files (sha256sum format).
+# Part 2: one aggregate hash per library: the SHA-256 of the output of
+#   git ls-files -z <dir> <dir>.lean | xargs -0 shasum -a 256 | LC_ALL=C sort -k2
+# (one line '<hex>  <path>' per file, sorted by path).
+5d737e7775470b340e6fbd3d01789b62998f2eedcace32bfe92a7caf4c4404f2  N101213Release/Challenge.lean
+b14291072f0a8e56cdd13bf0d48a7930db8c41d8c217efca817eda6e5bc44cf1  N101213Release/Solution.lean
+ec587722c79b5e2ba8a93ff443c877162d3e3d57c025c1908e673f8a5abb51ed  N101213Release/comparator_n10_12_13.json
+15bc4ad8b1d488072b91596992847e6fdeaa4c898decbd1416b2c365bb74581b  Erdos103/Defs.lean
+19f24c49d0e5565af6a8382ea14a0173af2951dd131bc29b347f8ccb04cfd927  N10Final.lean
+84d5a768112905b34157b88b8c7392702c447db1a1b49eaf1c21fed510b30612  N12Final.lean
+17abc83aab72469a99f31638a76a824ad58e76f73dccb2894fbc44a1d5b8fa21  N13Final.lean
+83f9fd680581fe3440ed3a72c0109a8bcf418f5d6f7ab3aa229cfaffca7cb4cf  lakefile.toml
+6f86766f64328c55d2b5fc6c427e916702e94bd95a9c329c7b4992d235858390  lake-manifest.json
+582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a  lean-toolchain
+f7c947d7d7e480d5ac75361dcf17d0f6bbd7964b3e6fdf9c1d951d218c01a45d  N101213Core/ (22 files, aggregate)
+9645cc18096f56327df32699d01e5150589029e8efdc04985ac2c1a125a2a96e  N12Cert/ (17 files, aggregate)
+c67271463a23ba50f883e1e2bd92cbaef0a736f36aba026112796854a85645b7  N10Cert/ (19 files, aggregate)
+ec9f51d0b279b6cbac93038e567a04de2afa791dbcb30a90f3b76cfbe7ea615b  N13Cert/ (20 files, aggregate)
+1b09ba2fe827f965f9f8295fc0199295b1abb8c39cfa2aca3bd27cd17a732313  N101213VM/ (8 files, aggregate)
+25cab3551799f6fa40caa5623a14f8b5c1fd0530223ffaedc4f169469217c8fe  N12Replay/ (77 files, aggregate)
+9446e24a5d955f951600325726ad4b63d5c7b28b892b688343c7d542c7fe644c  N101213RootSound/ (17 files, aggregate)
+6f9658932c50bf5ff04bbf299b7dab40945d602214bae18af370983522a73aa0  N101213Sound/ (18 files, aggregate)
+20c966c2b8e0824899ae33c18c89d7831c38ae2f3e23e8c5bb842f209cb04d83  N13Bridge/ (5 files, aggregate)
+22316ffcc02eece1f99532ff29f961554ff9d2a5267a4657a887e7dcdadafd2b  N10Replay/ (32 files, aggregate)
+cb52fc6f267b0523a5a70576f1f3461a20dd82f309118b3ef1988fb61b35fa70  N101213CoreVM/ (4 files, aggregate)
+a8e5aa1c33fa33312cfef96c54f91409213e846cd1c27f768b1bc934e90e0eb1  N13Replay/ (90 files, aggregate)
+cec8f6b16f6cbdd662fd602f1a78f3ff9f7c39157b1e88b62baec339d84c643b  N101213CoreSound/ (7 files, aggregate)
+583c86ff84eb5343dc1692e54d3823919aa4354ffccf2a0e29dd4752ba70fb78  N101213CoreRootSound/ (8 files, aggregate)
