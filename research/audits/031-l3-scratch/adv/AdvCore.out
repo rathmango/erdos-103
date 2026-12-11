@@ -1,0 +1,40 @@
+l3_scratch/adv/AdvCore.lean:57:75: error: Tactic `decide` proved that the proposition
+  coreOK env13 A1_body_bitflip = true
+is false
+l3_scratch/adv/AdvCore.lean:59:81: error: Tactic `decide` proved that the proposition
+  coreOK env13 A1c_fterm_weight_1 = true
+is false
+l3_scratch/adv/AdvCore.lean:60:81: error: Tactic `decide` proved that the proposition
+  coreOK env13 A1d_narrow_k_plus1 = true
+is false
+l3_scratch/adv/AdvCore.lean:61:77: error: Tactic `decide` proved that the proposition
+  coreOK env13 A2_cell_replaced = true
+is false
+l3_scratch/adv/AdvCore.lean:62:81: error: Tactic `decide` proved that the proposition
+  coreOK env13 A3_cells_reordered = true
+is false
+l3_scratch/adv/AdvCore.lean:63:79: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4a_empty_slot_q2 = true
+is false
+l3_scratch/adv/AdvCore.lean:64:87: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4a_ctrl_empty_in_box = true
+is false
+l3_scratch/adv/AdvCore.lean:65:79: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4b_fterm_slot_q2 = true
+is false
+l3_scratch/adv/AdvCore.lean:66:79: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4c_local_in_body = true
+is false
+l3_scratch/adv/AdvCore.lean:67:77: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4d_cone_in_body = true
+is false
+l3_scratch/adv/AdvCore.lean:68:85: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4e_delegate_in_body = true
+is false
+l3_scratch/adv/AdvCore.lean:69:71: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4f_q_above_k = true
+is false
+l3_scratch/adv/AdvCore.lean:70:75: error: Tactic `decide` proved that the proposition
+  coreOK env13 A4g_empty_cells = true
+is false
+rc 1

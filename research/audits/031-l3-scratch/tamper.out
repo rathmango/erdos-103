@@ -1,0 +1,38 @@
+control_segment            emulate=ACCEPT  lean=PASS rc=0 
+core_wrong_mask            emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_wrong_mask.lean:25:5: error: Tactic `decide` proved that the proposition
+core_wrong_id              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_wrong_id.lean:24:5: error: Tactic `decide` proved that the proposition
+core_id_out_of_range       emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_id_out_of_range.lean:25:5: error: Tactic `decide` proved that the proposit
+core_wrong_gt              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_wrong_gt.lean:25:5: error: Tactic `decide` proved that the proposition
+core_dropped               emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_dropped.lean:23:5: error: Tactic `decide` proved that the proposition
+core_swapped               emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_swapped.lean:24:5: error: Tactic `decide` proved that the proposition
+core_repeated              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_repeated.lean:24:5: error: Tactic `decide` proved that the proposition
+tree_word                  emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/tree_word.lean:25:5: error: Tactic `decide` proved that the proposition
+leaf_peek_wrong            emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/leaf_peek_wrong.lean:25:5: error: Tactic `decide` proved that the proposition
+leaf_dropped               emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/leaf_dropped.lean:23:5: error: Tactic `decide` proved that the proposition
+segment_wrong_start        emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/segment_wrong_start.lean:25:5: error: Tactic `decide` proved that the propositi
+segment_wrong_end          emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/segment_wrong_end.lean:24:5: error: Tactic `decide` proved that the proposition
+segment_wrong_hold_in      emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/segment_wrong_hold_in.lean:25:5: error: Tactic `decide` proved that the proposi
+segment_wrong_hold_out     emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/segment_wrong_hold_out.lean:24:5: error: Tactic `decide` proved that the propos
+control_core               emulate=ACCEPT  lean=PASS rc=0 
+core_body_word             emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_body_word.lean:21:5: error: Tactic `decide` proved that the proposition
+core_body_dropped_word     emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_body_dropped_word.lean:21:5: error: Tactic `decide` proved that the propos
+core_body_ctrl_word        emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_body_ctrl_word.lean:21:5: error: Tactic `decide` proved that the propositi
+core_cell_replaced         emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_cell_replaced.lean:21:5: error: Tactic `decide` proved that the propositio
+core_cells_unsorted        emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_cells_unsorted.lean:21:5: error: Tactic `decide` proved that the propositi
+core_cell_record_altered   emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/core_cell_record_altered.lean:27:5: error: Tactic `decide` proved that the prop
+control_table              emulate=ACCEPT  lean=PASS rc=0 
+table_wrong_size           emulate=n/a     lean=FAIL rc=1 scratch/tamper_n13_regen_b1000/table_wrong_size.lean:23:5: error: Tactic `decide` proved that the proposition
+{
+ "schema": "erdos103_n10_12_13_tamper_core_v1",
+ "n": 13,
+ "build": "n13_regen_b1000",
+ "window": {
+  "first_event": 4,
+  "events": 10
+ },
+ "mutations_rejected_by_lean": 21,
+ "mutations_total": 21,
+ "controls_accepted_by_lean": 3,
+ "controls_total": 3,
+ "verdict": "PASS"
+}

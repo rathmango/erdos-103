@@ -1,0 +1,163 @@
+[
+ [
+  "AdvCore.lean",
+  "ctrl_core39",
+  true,
+  "ACCEPT",
+  "control: core 39 re-encoded by the auditor"
+ ],
+ [
+  "AdvCore.lean",
+  "A1_body_bitflip",
+  false,
+  "REJECT(NARROW LO: witness too large)",
+  "core 39, word 0 (NARROW) bit 20 flipped"
+ ],
+ [
+  "AdvCore.lean",
+  "A1b_fterm_weight",
+  null,
+  "ACCEPT",
+  "core 39, word 13 (FTERM) weight w+1"
+ ],
+ [
+  "AdvCore.lean",
+  "A1c_fterm_weight_1",
+  null,
+  "REJECT(FFIN: not separating)",
+  "core 39, word 14 (FTERM) weight 2^27 -> 1"
+ ],
+ [
+  "AdvCore.lean",
+  "A1d_narrow_k_plus1",
+  null,
+  "REJECT(NARROW LO: witness too large)",
+  "core 39, word 2 (NARROW) witness k+1"
+ ],
+ [
+  "AdvCore.lean",
+  "A2_cell_replaced",
+  null,
+  "REJECT(NARROW LO: witness too large)",
+  "core 39, cell 15 -> 16 (still sorted)"
+ ],
+ [
+  "AdvCore.lean",
+  "A3_cells_reordered",
+  false,
+  "REJECT(cells)",
+  "core 39, cells 3, 12 exchanged"
+ ],
+ [
+  "AdvCore.lean",
+  "A4a_empty_slot_q2",
+  false,
+  "REJECT(EMPTY: bad point indices)",
+  "core [1], body EMPTY gap i=0 j=3 (slot q+2, outside the core box)"
+ ],
+ [
+  "AdvCore.lean",
+  "A4a_ctrl_empty_in_box",
+  false,
+  "REJECT(EMPTY gap: not separated)",
+  "core [1], body EMPTY gap i=0 j=2 (inside the box; must fail: cell 1 is feasible)"
+ ],
+ [
+  "AdvCore.lean",
+  "A4b_fterm_slot_q2",
+  false,
+  "REJECT(FTERM: bad edge)",
+  "core [1], body FTERM upper i=0 j=3 w=1, FFIN"
+ ],
+ [
+  "AdvCore.lean",
+  "A4c_local_in_body",
+  false,
+  "REJECT(LOCAL in a core body)",
+  "core [1], body LOCAL word"
+ ],
+ [
+  "AdvCore.lean",
+  "A4d_cone_in_body",
+  false,
+  "REJECT(CONE in a core body)",
+  "core [1], body CONE word (fields 0)"
+ ],
+ [
+  "AdvCore.lean",
+  "A4e_delegate_in_body",
+  false,
+  "REJECT(CTRL in a core body)",
+  "core [1], body CTRL/DELEGATE"
+ ],
+ [
+  "AdvCore.lean",
+  "A4f_q_above_k",
+  false,
+  "REJECT(cells)",
+  "12 cells 0..11 (> k = 11) with the body of core 39"
+ ],
+ [
+  "AdvCore.lean",
+  "A4g_empty_cells",
+  false,
+  "REJECT(cells)",
+  "no cells, body EMPTY gap i=0 j=1"
+ ],
+ [
+  "AdvSeg.lean",
+  "ctrl_s0",
+  true,
+  "n/a",
+  "control: s0 re-nested by the auditor"
+ ],
+ [
+  "AdvSeg.lean",
+  "A5_core_id_plus1",
+  false,
+  "pending",
+  "s0 first CORE word: id 0 -> 1"
+ ],
+ [
+  "AdvSeg.lean",
+  "A6a_t_0_to_1",
+  false,
+  "pending",
+  "s0 first CORE word: t 0 -> 1"
+ ],
+ [
+  "AdvSeg.lean",
+  "A6b_t_0_to_3",
+  false,
+  "pending",
+  "s0 first CORE word: t 0 -> 3"
+ ],
+ [
+  "AdvSeg.lean",
+  "A7a_close_swapped",
+  false,
+  "pending",
+  "s0 items 0 and 1 (both close) exchanged"
+ ],
+ [
+  "AdvSeg.lean",
+  "A7b_close_moved",
+  false,
+  "pending",
+  "s0 close item 0 moved behind the first leaf item (item 8)"
+ ],
+ [
+  "AdvSeg.lean",
+  "A8_leaf_chunks_swapped",
+  false,
+  "n/a",
+  "s0 chunks of leaf items 8 and 13 exchanged"
+ ],
+ [
+  "AdvSeg.lean",
+  "A8b_leaf_chunk_dup",
+  false,
+  "n/a",
+  "s0 leaf item 8 carries the chunk of leaf item 13"
+ ]
+]

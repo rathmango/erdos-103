@@ -1,0 +1,29 @@
+{
+ "n": 13,
+ "build": "n13_regen_b1000",
+ "budget": 1000,
+ "step_cost": 1.0,
+ "close_cost": 1.0,
+ "namespace": "N13Replay",
+ "search": {
+  "visits": 423027,
+  "steps": 864601,
+  "tail_steps": 1385,
+  "max_gap_steps": 2278,
+  "close_events": 149477,
+  "leaves": 24992,
+  "cores": 3125,
+  "core_words": 187293,
+  "core_cells": 26596,
+  "roots_sha256": "f9c2f5d2639b0eaab59d9162c9d840278dd5d272d14bf105727c9cb7cb4fb7d7"
+ },
+ "total_tree_words": 3095959,
+ "chunks": 25861,
+ "segments": 3702,
+ "peeled": 869,
+ "core_groups": 313,
+ "chains": 49,
+ "complete": true,
+ "max_segment_cost": 2279.0
+}
+files: 69, max lines 8954, bytes 62854239

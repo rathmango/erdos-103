@@ -1,0 +1,28 @@
+N13Final.n13_main : (∃ z,
+    N13Cert.P13 z = 0 ∧
+      993 / 100 ≤ z ∧
+        z ≤ 994 / 100 ∧
+          (∀ (w : ℝ), 993 / 100 ≤ w → w ≤ 994 / 100 → N13Cert.P13 w = 0 → w = z) ∧ Erdos103.minDiam 13 = √z) ∧
+  Erdos103.h 13 = 1
+N13Final.n13_main_existsUnique : (∃! z,
+    z ∈ Set.Icc (993 / 100) (994 / 100) ∧ N13Cert.P13 z = 0 ∧ Erdos103.minDiam 13 = √z) ∧
+  Erdos103.h 13 = 1
+N13Final.n13_main_seal : (∃ z,
+    N13Cert.P13 z = 0 ∧
+      ↑N13Cert.zSealLo ≤ z ∧
+        z ≤ ↑N13Cert.zSealHi ∧
+          (∀ (w : ℝ), ↑N13Cert.zSealLo ≤ w → w ≤ ↑N13Cert.zSealHi → N13Cert.P13 w = 0 → w = z) ∧
+            Erdos103.minDiam 13 = √z) ∧
+  Erdos103.h 13 = 1
+'N13Final.n13_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'N13Final.n13_main_existsUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'N13Final.n13_main_seal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'N13Replay.n13_program_accepted' does not depend on any axioms
+project modules: 152, constants: 22044, theorems: 13468
+axiom union: [Quot.sound, Classical.choice, propext]
+constants with other axioms: 0 []
+axiom decls: [], opaque decls: 0 [], unsafe: 12 [N101213VM.Seg.ctorIdx._impl,
+ N101213VM.Burst.ctorIdx._impl,
+ N101213VM.RS.ctorIdx._impl,
+ N101213CoreVM.Hit.ctorIdx._impl,
+ N101213CoreVM.CBurst.ctorIdx._impl], partial: 15

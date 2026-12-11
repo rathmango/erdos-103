@@ -1,0 +1,172 @@
+l3_scratch/adv/AdvEnv.lean:31:73: error: Tactic `decide` proved that the proposition
+  ¬↑env13.U = grid13.U
+is false
+l3_scratch/adv/AdvEnv.lean:33:171: error: Tactic `decide` proved that the proposition
+  ¬∀ v < (pool grid13).length,
+      (env13.pool.getD v default).g1 = 2 ^ ((pool grid13).length - 1 - poolMap grid13 (rho1 grid13.ny) v)
+is false
+l3_scratch/adv/AdvEnv.lean:35:156: error: Tactic `decide` proved that the proposition
+  ¬∀ v < (pool grid13).length, boxInt env13.S (env13.pool.getD v default).box = cellBox grid13 (poolCell grid13 v)
+is false
+l3_scratch/adv/AdvEnv.lean:37:56: error: Tactic `decide` proved that the proposition
+  ¬envU.wfScalars = true
+is false
+l3_scratch/adv/AdvEnv.lean:38:62: error: Tactic `decide` proved that the proposition
+  ↑envU.U = grid13.U
+is false
+l3_scratch/adv/AdvEnv.lean:40:70: error: Tactic `decide` proved that the proposition
+  chunkTablesCheck envU U13 Fs13 = true
+is false
+l3_scratch/adv/AdvEnv.lean:42:161: error: Tactic `decide` proved that the proposition
+  ∀ v < (pool grid13).length,
+    (envG1.pool.getD v default).g1 = 2 ^ ((pool grid13).length - 1 - poolMap grid13 (rho1 grid13.ny) v)
+is false
+l3_scratch/adv/AdvEnv.lean:44:148: error: Tactic `decide` proved that the proposition
+  ∀ v < (pool grid13).length, boxInt envBox.S (envBox.pool.getD v default).box = cellBox grid13 (poolCell grid13 v)
+is false
+l3_scratch/adv/AdvEnv.lean:47:75: error: Tactic `decide` failed to reduce
+  @decide (¬chunkTablesCheck env13 U13 Fs13 = true) instDecidableNot
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F13 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:48:113: error: Tactic `decide` failed to reduce
+  @decide (chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 - 1, y1 := b.y1 }) U13 Fs13 = true)
+    (instDecidableEqBool
+      (chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 - 1, y1 := b.y1 }) U13 Fs13) true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F13 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:50:121: error: Tactic `decide` failed to reduce
+  @decide
+    (chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 - 3019898, y1 := b.y1 }) U13 Fs13 = true)
+    (instDecidableEqBool
+      (chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 - 3019898, y1 := b.y1 }) U13 Fs13) true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F13 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:53:122: error: Tactic `decide` failed to reduce
+  @decide (¬chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 + 1, y1 := b.y1 }) U13 Fs13 = true)
+    instDecidableNot
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F13 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:54:113: error: Tactic `decide` failed to reduce
+  @decide (chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1 + 1, y0 := b.y0, y1 := b.y1 }) U13 Fs13 = true)
+    (instDecidableEqBool
+      (chunkTablesCheck (envFr fun b => { x0 := b.x0, x1 := b.x1 + 1, y0 := b.y0, y1 := b.y1 }) U13 Fs13) true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F13 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:56:119: error: Tactic `decide` failed to reduce
+  @decide
+    (chunkTablesCheck
+        (let __src := env13;
+        { geo := __src.geo, U := __src.U, S := __src.S, SU := __src.SU, k := __src.k,
+          frames := List.take 5 env13.frames, m := __src.m, bm := __src.bm, pool := __src.pool })
+        U13 Fs13 =
+      true)
+    (instDecidableEqBool
+      (chunkTablesCheck
+        (let __src := env13;
+        { geo := __src.geo, U := __src.U, S := __src.S, SU := __src.SU, k := __src.k,
+          frames := List.take 5 env13.frames, m := __src.m, bm := __src.bm, pool := __src.pool })
+        U13 Fs13)
+      true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F13 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:59:72: error: Tactic `decide` failed to reduce
+  @decide (¬↑L13 * zCertHi ≤ ↑U13 ^ 2) instDecidableNot
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - (↑L13 * zCertHi).num with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:60:80: error: Tactic `decide` failed to reduce
+  @decide (↑(L13 + 1) * zCertHi ≤ ↑U13 ^ 2) ((↑(L13 + 1) * zCertHi).instDecidableLe (↑U13 ^ 2))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - (↑(L13 + 1) * zCertHi).num with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:62:80: error: Tactic `decide` failed to reduce
+  @decide (↑(L13 + 1) * zCertLo ≤ ↑U13 ^ 2) ((↑(L13 + 1) * zCertLo).instDecidableLe (↑U13 ^ 2))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - (↑(L13 + 1) * zCertLo).num with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:64:60: error: Tactic `decide` proved that the proposition
+  ↑envL.geo.L = L13
+is false
+l3_scratch/adv/AdvEnv.lean:67:62: error: Tactic `decide` failed to reduce
+  @decide (¬Bracket13 zSealLo zSealHi) instDecidableNot
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - (993 / 100).num with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:68:76: error: Tactic `decide` failed to reduce
+  @decide (Bracket13 (9935 / 1000) (994 / 100)) (instDecidableBracket13 (9935 / 1000) (994 / 100))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((9935 / 1000).num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:70:84: error: Tactic `decide` failed to reduce
+  @decide (Bracket13 (993 / 100) (99300357 / 10000000)) (instDecidableBracket13 (993 / 100) (99300357 / 10000000))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((993 / 100).num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:72:71: error: Tactic `decide` failed to reduce
+  @decide (Bracket13 (992 / 100) (994 / 100)) (instDecidableBracket13 (992 / 100) (994 / 100))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((992 / 100).num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:75:96: error: Tactic `decide` failed to reduce
+  @decide (¬Bracket13 (99300357 / 10000000) (99300358 / 10000000)) instDecidableNot
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((99300357 / 10000000).num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯
+l3_scratch/adv/AdvEnv.lean:77:76: error: Tactic `decide` proved that the proposition
+  ¬Nat.beq 16 N13Replay.cr0_15.size = true
+is false
+l3_scratch/adv/AdvEnv.lean:78:104: error: Tactic `decide` proved that the proposition
+  treeSized (CoreTree.node 17 N13Replay.cr0_15 N13Replay.cr16_32) = true
+is false
+l3_scratch/adv/AdvEnv.lean:80:72: error: Tactic `decide` proved that the proposition
+  Nat.beq 17 N13Replay.cr0_15.size = true
+is false
+rc 1

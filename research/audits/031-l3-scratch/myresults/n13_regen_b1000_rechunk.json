@@ -1,0 +1,34 @@
+{
+ "schema": "erdos103_n10_12_13_rechunk_v1",
+ "n": 13,
+ "source": "n13_l3a",
+ "build": "n13_regen_b1000",
+ "budget": 1000,
+ "roots": 24992,
+ "tree_nodes": 170514,
+ "tree_words": 3095090,
+ "source_words": 3095170,
+ "source_chunks": 25072,
+ "source_delegates": 80,
+ "words": 3095959,
+ "chunks": 25861,
+ "peeled": 869,
+ "classes": {
+  "narrow": 2513341,
+  "split": 72761,
+  "fterm": 411235,
+  "terminal": 97753,
+  "delegate": 869
+ },
+ "max_chunk_words": 1000,
+ "chunks_above_budget": 0,
+ "tree_sha256": "589eade01b1d5dec388e93f14c6638d71e05fd58028fe4d6b1261a52bc6d3264",
+ "checks": {
+  "emitter_reproduces_every_node": true,
+  "entry_boxes_equal_source_chunk_keys": true,
+  "words_equal_tree_words_plus_delegates": true,
+  "peeled_equal_delegates": true
+ },
+ "seconds": 0.8,
+ "verdict": "PASS"
+}

@@ -1,0 +1,22 @@
+l3_scratch/adv/AdvSeg.lean:36:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A5_core_id_plus1 = true
+is false
+l3_scratch/adv/AdvSeg.lean:38:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A6a_t_0_to_1 = true
+is false
+l3_scratch/adv/AdvSeg.lean:40:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A6b_t_0_to_3 = true
+is false
+l3_scratch/adv/AdvSeg.lean:42:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A7a_close_swapped = true
+is false
+l3_scratch/adv/AdvSeg.lean:44:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A7b_close_moved = true
+is false
+l3_scratch/adv/AdvSeg.lean:46:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A8_leaf_chunks_swapped = true
+is false
+l3_scratch/adv/AdvSeg.lean:48:2: error: Tactic `decide` proved that the proposition
+  csegOK env13 coreTab 0 0 619167491076507 13546508716605499 A8b_leaf_chunk_dup = true
+is false
+rc 1

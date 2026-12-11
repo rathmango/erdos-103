@@ -1,0 +1,82 @@
+{
+ "schema": "erdos103_n10_12_13_emulate_v1",
+ "n": 13,
+ "verdict": "REJECT",
+ "scope": "root-only",
+ "roots_covered": 0,
+ "problems": [
+  "root layer REJECT: root layer: segment words left over"
+ ],
+ "root_layer": {
+  "stats": {
+   "segments": 1,
+   "root_words": 363366,
+   "max_segment_words": 149477,
+   "w_empty": 2446,
+   "nodes_I": 2446,
+   "narrow_I": 75302,
+   "core_words": 187293,
+   "core_cells": 26596,
+   "w_fterm": 10954,
+   "w_ffin": 1475,
+   "nodes_F": 1475,
+   "narrow_F": 71920,
+   "nodes_S": 796,
+   "narrow_S": 24400,
+   "w_split": 796,
+   "cores": 3125,
+   "canonical_leaves": 1099915,
+   "rw_core": 1,
+   "core_closed_depth_4": 1
+  },
+  "nodes_per_depth": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "nodes_total": 0,
+  "roots": 0,
+  "roots_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "pool_cells": 30
+ },
+ "tree": {
+  "duplicate_root_keys": 0
+ },
+ "leaves": 0,
+ "splits": 0,
+ "leaves_eq_roots_plus_splits": true,
+ "max_depth": 0,
+ "field_maxima": {
+  "narrow_k": 301989888,
+  "split_cut": 0,
+  "farkas_w": 0,
+  "cone_abs_h": 0,
+  "key_coord_max": 0,
+  "key_coord_min": 0,
+  "farkas_code": 0,
+  "farkas_terms": 0
+ },
+ "field_max_bits": {
+  "narrow_k": 29,
+  "split_cut": 0,
+  "farkas_w": 0,
+  "cone_abs_h": 0,
+  "key_coord_max": 0,
+  "key_coord_min": 0,
+  "farkas_code": 0,
+  "farkas_terms": 0
+ },
+ "total_words": 363366,
+ "seconds": {
+  "root_layer": 4.5,
+  "chunks": 0.0
+ }
+}

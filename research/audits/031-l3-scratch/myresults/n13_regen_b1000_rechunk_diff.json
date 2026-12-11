@@ -1,0 +1,38 @@
+{
+ "schema": "erdos103_n10_12_13_rechunk_diff_v1",
+ "n": 13,
+ "a": "n13_l3a",
+ "b": "n13_regen_b1000",
+ "verdict": "PASS",
+ "gates": {
+  "D1_root_keys_equal": true,
+  "D2_joined_word_streams_equal": true,
+  "D3_leaf_boxes_equal_under_emulator": true,
+  "D4_node_counts_and_depth_equal": true,
+  "D5_same_roots_env_root_layer": true,
+  "D6_emulator_reports_agree": true
+ },
+ "compared": {
+  "roots": 24992,
+  "tree_words": 3095090,
+  "chunks_a": 25072,
+  "chunks_b": 25861,
+  "leaves_FCL": 48165,
+  "nodes": {
+   "S": 72761,
+   "I": 49588,
+   "F": 43998,
+   "C": 4159,
+   "L": 8
+  },
+  "max_depth": 75,
+  "first_problems": []
+ },
+ "tree_sha256": "589eade01b1d5dec388e93f14c6638d71e05fd58028fe4d6b1261a52bc6d3264",
+ "roots_sha256": "f9c2f5d2639b0eaab59d9162c9d840278dd5d272d14bf105727c9cb7cb4fb7d7",
+ "total_words": {
+  "a": 3458536,
+  "b": 3459325
+ },
+ "seconds": 1.1
+}

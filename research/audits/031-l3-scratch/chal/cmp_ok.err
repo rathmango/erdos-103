@@ -1,0 +1,20 @@
+WARNING: Sandbox disabled, this run is not trustworthy.
+     1176.74 real      1172.38 user         3.33 sys
+          2059796480  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              166970  page reclaims
+                  37  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  24  voluntary context switches
+              110238  involuntary context switches
+        710557314039  instructions retired
+        108681070560  cycles elapsed
+           495993912  peak memory footprint
+EXIT 0

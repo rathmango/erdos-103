@@ -1,0 +1,15 @@
+{
+  "challenge_module": "L3Chal",
+  "solution_module": "N13Final",
+  "theorem_names": [
+    "N13Final.n13_main",
+    "N13Final.n13_main_existsUnique",
+    "N13Final.n13_main_seal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
