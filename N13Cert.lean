@@ -17,3 +17,4 @@ public import N13Cert.Frames
 public import N13Cert.Main
 public import N13Cert.TamperData
 public import N13Cert.Tamper
+public import N13Cert.RootCover
