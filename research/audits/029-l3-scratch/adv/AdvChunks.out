@@ -1,0 +1,1 @@
+LEAN_NUM_THREADS=6 lake env lean l3_scratch/adv/AdvChunks.lean  5.51s user 1.21s system 125% cpu 5.350 total

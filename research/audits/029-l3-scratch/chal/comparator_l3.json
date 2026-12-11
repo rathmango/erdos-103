@@ -1,0 +1,7 @@
+{
+  "challenge_module": "L3Challenge",
+  "solution_module": "N12Final",
+  "theorem_names": ["N12Final.n12_main"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

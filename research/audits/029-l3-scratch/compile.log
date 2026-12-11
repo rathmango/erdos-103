@@ -1,0 +1,84 @@
+START 1796980155 18:09  up 4 days,  6:53, 46 users, load averages: 44.82 31.50 25.24
+{
+ "n": 12,
+ "root_layer": {
+  "canonical_leaves": 75114,
+  "sym_pruned": 49081,
+  "count_pruned": 1202,
+  "segments": 1,
+  "root_words_total": 0,
+  "max_segment_words": 0,
+  "pool_cells": 28,
+  "nodes_per_depth": [
+   7,
+   62,
+   283,
+   1013,
+   2906,
+   7029,
+   13853,
+   25822,
+   44418,
+   75114
+  ],
+  "nodes_total": 170507,
+  "row_words_per_depth": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "roots": 75114
+ },
+ "tree": {
+  "nodes_I": 85651,
+  "tree_nodes": 104534,
+  "narrow_I": 2597213,
+  "trivial_root_words": 2014934,
+  "chunks": 76211,
+  "delegates": 1097,
+  "words": 3403557,
+  "max_chunk_words": 1000,
+  "nodes_S": 14710,
+  "fterm_words": 48460,
+  "nodes_F": 3712,
+  "narrow_S": 437901,
+  "narrow_F": 258731,
+  "nodes_C": 456,
+  "narrow_C": 40676,
+  "nodes_L": 5,
+  "narrow_L": 596
+ },
+ "max_depth": 37,
+ "total_words": 3403557,
+ "seconds": {
+  "header": 0.2,
+  "root_layer": 0.3,
+  "trees": 3.2
+ }
+}
+        3.88 real        16.61 user         0.22 sys
+           102891520  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               52552  page reclaims
+                 129  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 197  voluntary context switches
+               14286  involuntary context switches
+          8199973506  instructions retired
+          1955356220  cycles elapsed
+            91554344  peak memory footprint
+RC=0 END 1796980159 18:09  up 4 days,  6:53, 46 users, load averages: 45.07 31.78 25.37

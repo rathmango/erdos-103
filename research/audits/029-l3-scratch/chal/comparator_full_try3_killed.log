@@ -1,0 +1,24 @@
+EXPORT START 1796981315 18:28  up 4 days,  7:13, 46 users, load averages: 31.73 27.41 24.49
+EXPORT RC=0 END 1796981538 18:32  up 4 days,  7:16, 46 users, load averages: 34.92 30.06 26.09
+      223.00 real       181.19 user         4.12 sys
+          3069444096  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              180845  page reclaims
+               89580  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               17363  voluntary context switches
+              318795  involuntary context switches
+          3735950156  instructions retired
+          1919889375  cycles elapsed
+           129856752  peak memory footprint
+-rw-r--r--  1 <user>  wheel  246268103 Dec 11 18:32 l3_scratch/chal/solution2.ndjson
+COMPARATOR START 1796981538 18:32  up 4 days,  7:16, 46 users, load averages: 34.92 30.06 26.09
+WARNING: Sandbox disabled, this run is not trustworthy.
+Running Lean default kernel on solution

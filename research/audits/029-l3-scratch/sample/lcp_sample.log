@@ -1,0 +1,21 @@
+START 1796983583 19:06  up 4 days,  7:50, 46 users, load averages: 26.12 31.68 35.35
+Lean default kernel accepts the solution
+      276.25 real       233.38 user         9.45 sys
+          1731887104  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              668081  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+              194760  involuntary context switches
+       1980736771275  instructions retired
+        945560112633  cycles elapsed
+          1539770168  peak memory footprint
+RC=0 END 1796983859 19:10  up 4 days,  7:55, 46 users, load averages: 36.32 32.26 34.64

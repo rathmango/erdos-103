@@ -1,0 +1,3 @@
+EXPORT START 1796983534 19:05  up 4 days,  7:50, 46 users, load averages: 24.36 32.65 35.91
+EXPORT RC=0 END 1796983555 19:05  up 4 days,  7:50, 46 users, load averages: 21.34 31.30 35.33
+-rw-r--r--  1 <user>  wheel  174317715 Dec 11 19:05 l3_scratch/sample/sample.ndjson

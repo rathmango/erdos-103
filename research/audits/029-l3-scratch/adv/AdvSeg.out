@@ -1,0 +1,1 @@
+LEAN_NUM_THREADS=6 lake env lean l3_scratch/adv/AdvSeg.lean  1.62s user 0.88s system 101% cpu 2.463 total

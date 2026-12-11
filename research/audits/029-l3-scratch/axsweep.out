@@ -1,0 +1,34 @@
+N12Final.n12_main : Erdos103.minDiam 12 = √(5 + 2 * √3) ∧ Erdos103.h 12 = 1
+theorem N12Final.n12_main : And
+  (@Eq Real (Erdos103.minDiam (@OfNat.ofNat Nat (nat_lit 12) (instOfNatNat (nat_lit 12))))
+    (Real.sqrt
+      (@HAdd.hAdd Real Real Real (@instHAdd Real Real.instAdd)
+        (@OfNat.ofNat Real (nat_lit 5) (@instOfNatAtLeastTwo Real (nat_lit 5) Real.instNatCast ⋯))
+        (@HMul.hMul Real Real Real (@instHMul Real Real.instMul)
+          (@OfNat.ofNat Real (nat_lit 2) (@instOfNatAtLeastTwo Real (nat_lit 2) Real.instNatCast ⋯))
+          (Real.sqrt (@OfNat.ofNat Real (nat_lit 3) (@instOfNatAtLeastTwo Real (nat_lit 3) Real.instNatCast ⋯)))))))
+  (@Eq ENat (Erdos103.h (@OfNat.ofNat Nat (nat_lit 12) (instOfNatNat (nat_lit 12))))
+    (@OfNat.ofNat ENat (nat_lit 1) (@One.toOfNat1 ENat instOneENat))) :=
+N12Cert.n12_conditional (N101213Sound.cover12_of_accepted N12Replay.n12_program_accepted)
+'N12Final.n12_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+env constants: 460625; project constants: 18269 (theorems 10789, defs 7314, other 166)
+axiom-set histogram over project constants: [([Classical.choice, Quot.sound, propext], 1177),
+ ([Quot.sound, propext], 157),
+ ([propext], 803),
+ ([], 16132)]
+union of axioms reached from project constants: [propext, Quot.sound, Classical.choice]
+constants with a non-standard axiom: 0 []
+axiom declarations in project modules: []
+all axiom declarations in the environment (12): [lcUnreachable,
+ lcAny,
+ propext,
+ Quot.sound,
+ sorryAx,
+ lcProof,
+ isScalarObj,
+ Quot.lcInv,
+ lcErased,
+ lcCast,
+ lcVoid,
+ Classical.choice]
+LEAN_NUM_THREADS=6 lake env lean l3_scratch/AxSweep.lean  4.68s user 2.18s system 86% cpu 7.891 total
