@@ -31,7 +31,7 @@ Data produced by `build_model()` (all from the certificate unless stated):
                       `yrefIv`, `cartIv`; `C`, `Cz` -- `cartIv` rounded outward to the dyadic
                       grid `2^-200` (rational boxes and integer numerators); `q0Iv[k]` -- the
                       frame-0 enclosures computed from `C`; `d2Iv` -- squared distances on `C`;
-* `Q0`, `D0`, `Q0z`-- the reference's frame-0 enclosure `Q_0^sym` (reference lines 1009-1097:
+* `Q0`, `D0`, `Q0z`-- the reference's frame-0 enclosure `Q_0^sym` (reference lines 1027-1095:
                       Eisenstein 7x7 Krawczyk box, sqrt(3) bracket, certificate `z_bracket`;
                       anchors exact), used as enclosure data only; common denominator and
                       integer numerators;
