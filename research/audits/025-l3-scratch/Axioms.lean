@@ -1,0 +1,145 @@
+import N101213Core
+import N12Cert
+
+set_option pp.fullNames true
+
+#print axioms N101213Core.IntBox.subset_def
+#print axioms N101213Core.IntBox.subset_refl
+#print axioms N101213Core.IntBox.subset_trans
+#print axioms N101213Core.InBox.mono
+#print axioms N101213Core.InBoxes.mono
+#print axioms N101213Core.BoxClosed.mono
+#print axioms N101213Core.gap1_comm
+#print axioms N101213Core.reach1_comm
+#print axioms N101213Core.NarrowWit.valid_of_check
+#print axioms N101213Core.fbbt_narrowXY_sound
+#print axioms N101213Core.pairStep_self_right
+#print axioms N101213Core.pairStep_self_left
+#print axioms N101213Core.pairStep_of_ne
+#print axioms N101213Core.fbbt_pairStep_sound
+#print axioms N101213Core.boxClosed_pairStep
+#print axioms N101213Core.boxClosed_pairStep_of_subset
+#print axioms N101213Core.boxClosed_reach1_x
+#print axioms N101213Core.boxClosed_reach1_y
+#print axioms N101213Core.maxQ2_eq
+#print axioms N101213Core.max_abs_abs_of_le
+#print axioms N101213Core.QIv.Mem.lo_le_hi
+#print axioms N101213Core.qBoxValid_of_inQBox
+#print axioms N101213Core.qcoord_valid
+#print axioms N101213Core.Edge.acoefIv_valid
+#print axioms N101213Core.colIv_valid
+#print axioms N101213Core.resBound_eq_colBoundW
+#print axioms N101213Core.EvQ_eq_EWQ_div
+#print axioms N101213Core.Frame31.dirCheckFast_eq
+#print axioms N101213Core.Frame31.checkFast_eq_check
+#print axioms N101213Core.Frame31.checkFast_sound
+#print axioms N101213Core.Frame31.check_of_checkFast
+#print axioms N101213Core.qcoord_castBox
+#print axioms N101213Core.Edge.acoefIv_castBox
+#print axioms N101213Core.cast_int_list_sum_map
+#print axioms N101213Core.colIv_castBox
+#print axioms N101213Core.maxZ_eq
+#print axioms N101213Core.colBoundW_cast
+#print axioms N101213Core.tgtQ_eq_cast
+#print axioms N101213Core.EWQ_castBox
+#print axioms N101213Core.Frame31Z.dirCheck_eq
+#print axioms N101213Core.Frame31Z.check_eq
+#print axioms N101213Core.Frame31Z.pos_of_check
+#print axioms N101213Core.Frame31Z.checkFast_of_check
+#print axioms N101213Core.Frame31Z.check_toFrame31
+#print axioms N101213Core.Frame31Z.check_sound
+#print axioms N101213Core.sanity_two
+#print axioms N101213Core.sanity_sqrt3_bounds
+#print axioms N101213Core.sanityTriB_closed
+#print axioms N101213Core.three_via_local_leaf
+#print axioms N12Cert.sqrt3_mul_self
+#print axioms N12Cert.q3_add
+#print axioms N12Cert.q3_sub
+#print axioms N12Cert.q3_mul
+#print axioms N12Cert.q3_rat
+#print axioms N12Cert.q3_zero
+#print axioms N12Cert.q3_nonneg
+#print axioms N12Cert.q3_le
+#print axioms N12Cert.distSq_pt3
+#print axioms N12Cert.pt3_zero
+#print axioms N12Cert.pt3_one_zero
+#print axioms N12Cert.q3_mem
+#print axioms N12Cert.inQBox_pt3
+#print axioms N12Cert.z12_eq
+#print axioms N12Cert.z12_pos
+#print axioms N12Cert.z12_root
+#print axioms N12Cert.S12_distSq
+#print axioms N12Cert.S12c_sep
+#print axioms N12Cert.S12c_le_z
+#print axioms N12Cert.S12c_active
+#print axioms N12Cert.S12c_unit_edges
+#print axioms N12Cert.S12c_diam_edges
+#print axioms N12Cert.S12c_active_degree
+#print axioms N12Cert.cutoff12c
+#print axioms N12Cert.S12_sep
+#print axioms N12Cert.S12_le_z12
+#print axioms N12Cert.S12_active
+#print axioms N12Cert.S12_unit_edges
+#print axioms N12Cert.S12_diam_edges
+#print axioms N12Cert.cutoff12
+#print axioms N12Cert.U12_pos
+#print axioms N12Cert.Z12_0_check
+#print axioms N12Cert.Z12_1_check
+#print axioms N12Cert.Z12_2_check
+#print axioms N12Cert.Z12_3_check
+#print axioms N12Cert.Z12_4_check
+#print axioms N12Cert.Z12_5_check
+#print axioms N12Cert.Z12_check
+#print axioms N12Cert.Z12_anchors
+#print axioms N12Cert.Z12_edges
+#print axioms N12Cert.Z12_params
+#print axioms N12Cert.F12_params
+#print axioms N12Cert.Z12_wt_length
+#print axioms N12Cert.Q12_eq_bracket
+#print axioms N12Cert.qs12c_mem
+#print axioms N12Cert.qs12c_anchor0
+#print axioms N12Cert.qs12c_anchor1
+#print axioms N12Cert.qs12c_frame
+#print axioms N12Cert.Z12_unit
+#print axioms N12Cert.Z12_diam
+#print axioms N12Cert.qs12_inQBox
+#print axioms N12Cert.qs12_anchor0
+#print axioms N12Cert.qs12_anchor1
+#print axioms N12Cert.qs12_frame
+#print axioms N12Cert.qs12_unit
+#print axioms N12Cert.qs12_diam
+#print axioms N12Cert.qs12_isFrameOf
+#print axioms N12Cert.F12_check
+#print axioms N12Cert.lemma31_n12
+#print axioms N12Cert.boxClosed_local_n12
+#print axioms N12Cert.is
+#print axioms N12Cert.n12_global
+#print axioms N12Cert.n12_conditional
+#print axioms N12Cert.n12_conditional_of_cover
+#print axioms N12Cert.Z12_0_tw_rejected
+#print axioms N12Cert.Z12_0_tR_rejected
+#print axioms N12Cert.Z12_0_tW_rejected
+#print axioms N12Cert.Z12_1_tw_rejected
+#print axioms N12Cert.Z12_1_tR_rejected
+#print axioms N12Cert.Z12_1_tW_rejected
+#print axioms N12Cert.Z12_2_tw_rejected
+#print axioms N12Cert.Z12_2_tR_rejected
+#print axioms N12Cert.Z12_2_tW_rejected
+#print axioms N12Cert.Z12_3_tw_rejected
+#print axioms N12Cert.Z12_3_tR_rejected
+#print axioms N12Cert.Z12_3_tW_rejected
+#print axioms N12Cert.Z12_4_tw_rejected
+#print axioms N12Cert.Z12_4_tR_rejected
+#print axioms N12Cert.Z12_4_tW_rejected
+#print axioms N12Cert.Z12_5_tw_rejected
+#print axioms N12Cert.Z12_5_tR_rejected
+#print axioms N12Cert.Z12_5_tW_rejected
+
+#check @N12Cert.n12_conditional
+#check @N12Cert.n12_global
+#print N12Cert.Cover12
+#print N12Cert.z12
+#check @N101213Core.global_soundness_of_boxCover
+#print Erdos103.minDiam
+#print Erdos103.h
+example : (1 : Nat) = 2 := by decide

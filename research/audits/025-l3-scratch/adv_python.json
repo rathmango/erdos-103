@@ -1,0 +1,52 @@
+{
+ "P1 f3 row5 w[7] 1170753175473->2341506350946": [
+  "REJECT: Lock 4 interval Lemma 3.1 failed at frame 3, dir 5",
+  "REJECT",
+  "(5, 7, 2341506350946)"
+ ],
+ "P2a R just below R* = 459/31250": [
+  "ACCEPT",
+  "ACCEPT",
+  "(459, 31250)"
+ ],
+ "P2b R just above R* = 1469/100000": [
+  "REJECT: Lock 4 interval Lemma 3.1 failed at frame 4, dir 11",
+  "REJECT",
+  "(1469, 100000)"
+ ],
+ "P3 f1 W = 10^12+1": [
+  "ACCEPT",
+  "ACCEPT",
+  "None"
+ ],
+ "P4 f2 swap sg rows of m=0": [
+  "REJECT: Lock 4 interval Lemma 3.1 failed at frame 2, dir 0",
+  "REJECT",
+  "0"
+ ],
+ "P5 f5 row7 w[4] += 1": [
+  "ACCEPT",
+  "ACCEPT",
+  "(7, 4)"
+ ],
+ "P6 f0 edge (5,9) dropped, weights kept": [
+  "REJECT: n=12 edge counts",
+  "REJECT",
+  "14"
+ ],
+ "P6b f0 edge (5,9) + its weight column dropped": [
+  "(ref: same header reject)",
+  "REJECT",
+  "14"
+ ],
+ "P7 f0 anchors swapped": [
+  "n/a",
+  "ACCEPT",
+  "None"
+ ],
+ "P8 f0 extra fake unit edge (0,1), weight 0": [
+  "n/a",
+  "ACCEPT",
+  "None"
+ ]
+}
