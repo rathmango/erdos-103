@@ -1,0 +1,1240 @@
+{
+ "schema": "erdos103_n10_12_13_m1_measurements_v1",
+ "n": 12,
+ "pertheorem": {
+  "uptime": "14:13  up 4 days,  2:58, 45 users, load averages: 11.46 15.43 16.06",
+  "rows": [
+   {
+    "theorem": "N12Replay.ok142",
+    "kind": "peeled",
+    "words": 486,
+    "leaves": 0,
+    "ndjson_bytes": 711788,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_ok142.ndjson",
+      "rc": 0,
+      "wall_s": 0.19,
+      "user_s": 0.17,
+      "sys_s": 0.01,
+      "peak_rss_mib": 57.8,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_ok142.ndjson",
+      "rc": 0,
+      "wall_s": 0.3,
+      "user_s": 0.28,
+      "sys_s": 0.01,
+      "peak_rss_mib": 71.7,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_ok142.ndjson",
+      "rc": 0,
+      "wall_s": 0.3,
+      "user_s": 0.29,
+      "sys_s": 0.0,
+      "peak_rss_mib": 45.4,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_ok142_j1.json",
+      "rc": 0,
+      "wall_s": 0.1,
+      "user_s": 0.09,
+      "sys_s": 0.01,
+      "peak_rss_mib": 125.8,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.ok942",
+    "kind": "peeled",
+    "words": 550,
+    "leaves": 0,
+    "ndjson_bytes": 712966,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_ok942.ndjson",
+      "rc": 0,
+      "wall_s": 0.16,
+      "user_s": 0.15,
+      "sys_s": 0.0,
+      "peak_rss_mib": 64.2,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_ok942.ndjson",
+      "rc": 0,
+      "wall_s": 0.29,
+      "user_s": 0.28,
+      "sys_s": 0.01,
+      "peak_rss_mib": 77.6,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_ok942.ndjson",
+      "rc": 0,
+      "wall_s": 0.33,
+      "user_s": 0.31,
+      "sys_s": 0.0,
+      "peak_rss_mib": 51.5,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_ok942_j1.json",
+      "rc": 0,
+      "wall_s": 0.12,
+      "user_s": 0.11,
+      "sys_s": 0.01,
+      "peak_rss_mib": 147.3,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.ok962",
+    "kind": "peeled",
+    "words": 700,
+    "leaves": 0,
+    "ndjson_bytes": 715903,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_ok962.ndjson",
+      "rc": 0,
+      "wall_s": 0.2,
+      "user_s": 0.19,
+      "sys_s": 0.0,
+      "peak_rss_mib": 79.6,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_ok962.ndjson",
+      "rc": 0,
+      "wall_s": 0.35,
+      "user_s": 0.34,
+      "sys_s": 0.01,
+      "peak_rss_mib": 105.4,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_ok962.ndjson",
+      "rc": 0,
+      "wall_s": 0.39,
+      "user_s": 0.39,
+      "sys_s": 0.0,
+      "peak_rss_mib": 65.0,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_ok962_j1.json",
+      "rc": 0,
+      "wall_s": 0.13,
+      "user_s": 0.12,
+      "sys_s": 0.0,
+      "peak_rss_mib": 160.3,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.ok601",
+    "kind": "peeled",
+    "words": 850,
+    "leaves": 0,
+    "ndjson_bytes": 718929,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_ok601.ndjson",
+      "rc": 0,
+      "wall_s": 0.24,
+      "user_s": 0.23,
+      "sys_s": 0.0,
+      "peak_rss_mib": 94.9,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_ok601.ndjson",
+      "rc": 0,
+      "wall_s": 0.39,
+      "user_s": 0.37,
+      "sys_s": 0.01,
+      "peak_rss_mib": 115.1,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_ok601.ndjson",
+      "rc": 0,
+      "wall_s": 0.45,
+      "user_s": 0.44,
+      "sys_s": 0.0,
+      "peak_rss_mib": 75.9,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_ok601_j1.json",
+      "rc": 0,
+      "wall_s": 0.15,
+      "user_s": 0.14,
+      "sys_s": 0.01,
+      "peak_rss_mib": 172.5,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.ok534",
+    "kind": "peeled",
+    "words": 1000,
+    "leaves": 0,
+    "ndjson_bytes": 721879,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_ok534.ndjson",
+      "rc": 0,
+      "wall_s": 0.28,
+      "user_s": 0.27,
+      "sys_s": 0.01,
+      "peak_rss_mib": 107.6,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_ok534.ndjson",
+      "rc": 0,
+      "wall_s": 0.42,
+      "user_s": 0.41,
+      "sys_s": 0.01,
+      "peak_rss_mib": 126.2,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_ok534.ndjson",
+      "rc": 0,
+      "wall_s": 0.48,
+      "user_s": 0.47,
+      "sys_s": 0.0,
+      "peak_rss_mib": 81.9,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_ok534_j1.json",
+      "rc": 0,
+      "wall_s": 0.21,
+      "user_s": 0.19,
+      "sys_s": 0.01,
+      "peak_rss_mib": 264.7,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.seg2552",
+    "kind": "segment",
+    "words": 100,
+    "leaves": 1,
+    "ndjson_bytes": 782855,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_seg2552.ndjson",
+      "rc": 0,
+      "wall_s": 0.06,
+      "user_s": 0.05,
+      "sys_s": 0.0,
+      "peak_rss_mib": 21.7,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_seg2552.ndjson",
+      "rc": 0,
+      "wall_s": 0.15,
+      "user_s": 0.14,
+      "sys_s": 0.0,
+      "peak_rss_mib": 33.1,
+      "message": "con-ron: accepted 364 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_seg2552.ndjson",
+      "rc": 0,
+      "wall_s": 0.15,
+      "user_s": 0.15,
+      "sys_s": 0.0,
+      "peak_rss_mib": 21.9,
+      "message": "con-leche: accepted 364 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_seg2552_j1.json",
+      "rc": 0,
+      "wall_s": 0.02,
+      "user_s": 0.02,
+      "sys_s": 0.0,
+      "peak_rss_mib": 28.8,
+      "message": "Checked 468 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.seg626",
+    "kind": "segment",
+    "words": 401,
+    "leaves": 2,
+    "ndjson_bytes": 788878,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_seg626.ndjson",
+      "rc": 0,
+      "wall_s": 0.13,
+      "user_s": 0.12,
+      "sys_s": 0.0,
+      "peak_rss_mib": 50.6,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_seg626.ndjson",
+      "rc": 0,
+      "wall_s": 0.24,
+      "user_s": 0.23,
+      "sys_s": 0.0,
+      "peak_rss_mib": 64.9,
+      "message": "con-ron: accepted 364 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_seg626.ndjson",
+      "rc": 0,
+      "wall_s": 0.26,
+      "user_s": 0.25,
+      "sys_s": 0.0,
+      "peak_rss_mib": 41.0,
+      "message": "con-leche: accepted 364 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_seg626_j1.json",
+      "rc": 0,
+      "wall_s": 0.08,
+      "user_s": 0.07,
+      "sys_s": 0.0,
+      "peak_rss_mib": 84.8,
+      "message": "Checked 468 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.seg2425",
+    "kind": "segment",
+    "words": 700,
+    "leaves": 1,
+    "ndjson_bytes": 796201,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_seg2425.ndjson",
+      "rc": 0,
+      "wall_s": 0.2,
+      "user_s": 0.19,
+      "sys_s": 0.0,
+      "peak_rss_mib": 79.7,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_seg2425.ndjson",
+      "rc": 0,
+      "wall_s": 0.33,
+      "user_s": 0.32,
+      "sys_s": 0.0,
+      "peak_rss_mib": 96.2,
+      "message": "con-ron: accepted 366 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_seg2425.ndjson",
+      "rc": 0,
+      "wall_s": 0.37,
+      "user_s": 0.36,
+      "sys_s": 0.0,
+      "peak_rss_mib": 62.5,
+      "message": "con-leche: accepted 366 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_seg2425_j1.json",
+      "rc": 0,
+      "wall_s": 0.13,
+      "user_s": 0.12,
+      "sys_s": 0.0,
+      "peak_rss_mib": 161.6,
+      "message": "Checked 470 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.seg231",
+    "kind": "segment",
+    "words": 999,
+    "leaves": 333,
+    "ndjson_bytes": 782091,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_seg231.ndjson",
+      "rc": 0,
+      "wall_s": 0.43,
+      "user_s": 0.41,
+      "sys_s": 0.01,
+      "peak_rss_mib": 166.6,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_seg231.ndjson",
+      "rc": 0,
+      "wall_s": 0.52,
+      "user_s": 0.5,
+      "sys_s": 0.01,
+      "peak_rss_mib": 180.3,
+      "message": "con-ron: accepted 364 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_seg231.ndjson",
+      "rc": 0,
+      "wall_s": 0.65,
+      "user_s": 0.64,
+      "sys_s": 0.01,
+      "peak_rss_mib": 118.8,
+      "message": "con-leche: accepted 364 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_seg231_j1.json",
+      "rc": 0,
+      "wall_s": 0.27,
+      "user_s": 0.25,
+      "sys_s": 0.01,
+      "peak_rss_mib": 266.6,
+      "message": "Checked 468 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.seg1549",
+    "kind": "segment",
+    "words": 1000,
+    "leaves": 4,
+    "ndjson_bytes": 801123,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_seg1549.ndjson",
+      "rc": 0,
+      "wall_s": 0.28,
+      "user_s": 0.27,
+      "sys_s": 0.01,
+      "peak_rss_mib": 107.9,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_seg1549.ndjson",
+      "rc": 0,
+      "wall_s": 0.42,
+      "user_s": 0.41,
+      "sys_s": 0.01,
+      "peak_rss_mib": 125.8,
+      "message": "con-ron: accepted 364 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_seg1549.ndjson",
+      "rc": 0,
+      "wall_s": 0.49,
+      "user_s": 0.48,
+      "sys_s": 0.0,
+      "peak_rss_mib": 80.8,
+      "message": "con-leche: accepted 364 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_seg1549_j1.json",
+      "rc": 0,
+      "wall_s": 0.21,
+      "user_s": 0.19,
+      "sys_s": 0.01,
+      "peak_rss_mib": 265.4,
+      "message": "Checked 468 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.Bench.big0",
+    "kind": "default-peeling chunk",
+    "words": 5869,
+    "leaves": 0,
+    "ndjson_bytes": 817036,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_big0.ndjson",
+      "rc": 0,
+      "wall_s": 1.68,
+      "user_s": 1.62,
+      "sys_s": 0.05,
+      "peak_rss_mib": 579.9,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_big0.ndjson",
+      "rc": 0,
+      "wall_s": 2.15,
+      "user_s": 2.03,
+      "sys_s": 0.08,
+      "peak_rss_mib": 631.3,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_big0.ndjson",
+      "rc": 0,
+      "wall_s": 2.57,
+      "user_s": 2.47,
+      "sys_s": 0.06,
+      "peak_rss_mib": 403.7,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_big0_j1.json",
+      "rc": 0,
+      "wall_s": 1.41,
+      "user_s": 1.3,
+      "sys_s": 0.09,
+      "peak_rss_mib": 1297.1,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   },
+   {
+    "theorem": "N12Replay.Bench.big12",
+    "kind": "default-peeling chunk",
+    "words": 5972,
+    "leaves": 0,
+    "ndjson_bytes": 818924,
+    "kernels": {
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/one_big12.ndjson",
+      "rc": 0,
+      "wall_s": 1.8,
+      "user_s": 1.73,
+      "sys_s": 0.05,
+      "peak_rss_mib": 602.9,
+      "message": "Lean default kernel accepts the solution"
+     },
+     "con-ron j1": {
+      "cmd": "$TC/con-ron --jobs=1 scratch/meas/one_big12.ndjson",
+      "rc": 0,
+      "wall_s": 2.15,
+      "user_s": 2.06,
+      "sys_s": 0.07,
+      "peak_rss_mib": 714.0,
+      "message": "con-ron: accepted 321 declarations (--verified)"
+     },
+     "con-leche j1": {
+      "cmd": "$TC/con-leche --jobs=1 scratch/meas/one_big12.ndjson",
+      "rc": 0,
+      "wall_s": 2.64,
+      "user_s": 2.59,
+      "sys_s": 0.04,
+      "peak_rss_mib": 440.4,
+      "message": "con-leche: accepted 321 declarations (--verified)"
+     },
+     "nanoda j1": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_one_big12_j1.json",
+      "rc": 0,
+      "wall_s": 1.48,
+      "user_s": 1.37,
+      "sys_s": 0.1,
+      "peak_rss_mib": 1308.3,
+      "message": "Checked 402 declarations with no typechecker errors, 1 pretty printer errors: ["
+     }
+    }
+   }
+  ],
+  "base": {
+   "export": {
+    "cmd": "lake env $TC/leanexport N101213VM -- N101213VM.env12_wfScalars",
+    "rc": 0,
+    "wall_s": 1.19,
+    "user_s": 0.43,
+    "sys_s": 0.72,
+    "peak_rss_mib": 895.0,
+    "message": "",
+    "ndjson_bytes": 156049
+   },
+   "kernels": {
+    "leanchecker-paranoid": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/base.ndjson",
+     "rc": 0,
+     "wall_s": 0.01,
+     "user_s": 0.0,
+     "sys_s": 0.0,
+     "peak_rss_mib": 9.4,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "con-ron j1": {
+     "cmd": "$TC/con-ron --jobs=1 scratch/meas/base.ndjson",
+     "rc": 0,
+     "wall_s": 0.0,
+     "user_s": 0.0,
+     "sys_s": 0.0,
+     "peak_rss_mib": 13.6,
+     "message": "con-ron: accepted 75 declarations (--verified)"
+    },
+    "con-leche j1": {
+     "cmd": "$TC/con-leche --jobs=1 scratch/meas/base.ndjson",
+     "rc": 0,
+     "wall_s": 0.01,
+     "user_s": 0.0,
+     "sys_s": 0.0,
+     "peak_rss_mib": 11.8,
+     "message": "con-leche: accepted 75 declarations (--verified)"
+    },
+    "nanoda j1": {
+     "cmd": "$TC/nanoda_bin scratch/meas/nanoda_base_j1.json",
+     "rc": 0,
+     "wall_s": 0.0,
+     "user_s": 0.0,
+     "sys_s": 0.0,
+     "peak_rss_mib": 3.2,
+     "message": "Checked 105 declarations with no typechecker errors, 1 pretty printer errors: ["
+    }
+   }
+  },
+  "fit_rss_mib_vs_words": {
+   "leanchecker-paranoid": {
+    "intercept_mib": 10.4,
+    "kib_per_word": 100.5,
+    "time_intercept_s": -0.001,
+    "ms_per_word": 0.2829
+   },
+   "con-ron j1": {
+    "intercept_mib": 20.0,
+    "kib_per_word": 112.9,
+    "time_intercept_s": 0.101,
+    "ms_per_word": 0.3282
+   },
+   "con-leche j1": {
+    "intercept_mib": 14.5,
+    "kib_per_word": 70.5,
+    "time_intercept_s": 0.084,
+    "ms_per_word": 0.4131
+   },
+   "nanoda j1": {
+    "intercept_mib": 18.5,
+    "kib_per_word": 222.2,
+    "time_intercept_s": -0.036,
+    "ms_per_word": 0.2314
+   }
+  }
+ },
+ "big": {
+  "uptime": "14:11  up 4 days,  2:56, 45 users, load averages: 19.46 17.46 16.76",
+  "export": {
+   "cmd": "lake env $TC/leanexport N12Replay.Bench.Big0 N12Replay.Bench.Big1 N12Replay.Bench.Big2 N12Replay.Bench.Big3 -- N12Replay.Bench.big0 N12Replay.Bench.big1 N12Replay.Bench.big2 N12Replay.Bench.big3 N12Replay.Bench.big4 N12Replay.Bench.big5 N12Replay.Bench.big6 N12Replay.Bench.big7 N12Replay.Bench.big8 N12Replay.Bench.big9 N12Replay.Bench.big10 N12Replay.Bench.big11 N12Replay.Bench.big12 N12Replay.Bench.big13 N12Replay.Bench.big14 N12Replay.Bench.big15",
+   "rc": 0,
+   "wall_s": 2.4,
+   "user_s": 1.68,
+   "sys_s": 0.67,
+   "peak_rss_mib": 893.8,
+   "message": "",
+   "ndjson_bytes": 2585669
+  },
+  "words": 94501,
+  "kernels": {
+   "leanchecker-paranoid": {
+    "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/big16.ndjson",
+    "rc": 0,
+    "wall_s": 27.42,
+    "user_s": 27.05,
+    "sys_s": 0.34,
+    "peak_rss_mib": 645.7,
+    "message": "Lean default kernel accepts the solution"
+   },
+   "nanoda j4": {
+    "cmd": "$TC/nanoda_bin scratch/meas/nanoda_big16_j4.json",
+    "rc": 0,
+    "wall_s": 7.45,
+    "user_s": 27.62,
+    "sys_s": 1.71,
+    "peak_rss_mib": 5246.0,
+    "message": "Checked 477 declarations with no typechecker errors, 1 pretty printer errors: ["
+   },
+   "con-ron j16": {
+    "cmd": "$TC/con-ron --jobs=16 scratch/meas/big16.ndjson",
+    "rc": 0,
+    "wall_s": 6.26,
+    "user_s": 70.77,
+    "sys_s": 2.55,
+    "peak_rss_mib": 10924.0,
+    "message": "con-ron: accepted 396 declarations (--verified)"
+   },
+   "con-leche j18": {
+    "cmd": "$TC/con-leche --jobs=18 scratch/meas/big16.ndjson",
+    "rc": 0,
+    "wall_s": 5.21,
+    "user_s": 50.25,
+    "sys_s": 1.05,
+    "peak_rss_mib": 6838.1,
+    "message": "con-leche: accepted 396 declarations (--verified)"
+   },
+   "con-ron j1": {
+    "cmd": "$TC/con-ron --jobs=1 scratch/meas/big16.ndjson",
+    "rc": 0,
+    "wall_s": 32.63,
+    "user_s": 32.17,
+    "sys_s": 0.44,
+    "peak_rss_mib": 776.7,
+    "message": "con-ron: accepted 396 declarations (--verified)"
+   },
+   "nanoda j1": {
+    "cmd": "$TC/nanoda_bin scratch/meas/nanoda_big16_j1.json",
+    "rc": 0,
+    "wall_s": 24.31,
+    "user_s": 22.72,
+    "sys_s": 1.56,
+    "peak_rss_mib": 1319.4,
+    "message": "Checked 477 declarations with no typechecker errors, 1 pretty printer errors: ["
+   }
+  }
+ },
+ "walk": {
+  "uptime": "14:15  up 4 days,  2:59, 45 users, load averages: 8.38 13.50 15.27",
+  "visits": 170507,
+  "leaves": 75114,
+  "ndjson_bytes": {
+   "walk": 517961,
+   "fp": 532528
+  },
+  "runs": [
+   {
+    "base": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/walk_base.ndjson",
+     "rc": 0,
+     "wall_s": 0.02,
+     "user_s": 0.02,
+     "sys_s": 0.0,
+     "peak_rss_mib": 10.5,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "walk": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/walk.ndjson",
+     "rc": 0,
+     "wall_s": 38.96,
+     "user_s": 35.11,
+     "sys_s": 0.62,
+     "peak_rss_mib": 2279.5,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "fp": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/fp.ndjson",
+     "rc": 0,
+     "wall_s": 47.9,
+     "user_s": 39.67,
+     "sys_s": 0.82,
+     "peak_rss_mib": 2331.5,
+     "message": "Lean default kernel accepts the solution"
+    }
+   },
+   {
+    "base": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/walk_base.ndjson",
+     "rc": 0,
+     "wall_s": 0.03,
+     "user_s": 0.03,
+     "sys_s": 0.0,
+     "peak_rss_mib": 10.5,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "walk": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/walk.ndjson",
+     "rc": 0,
+     "wall_s": 38.03,
+     "user_s": 35.89,
+     "sys_s": 0.84,
+     "peak_rss_mib": 2279.5,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "fp": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/fp.ndjson",
+     "rc": 0,
+     "wall_s": 39.2,
+     "user_s": 36.35,
+     "sys_s": 0.7,
+     "peak_rss_mib": 2332.1,
+     "message": "Lean default kernel accepts the solution"
+    }
+   },
+   {
+    "base": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/walk_base.ndjson",
+     "rc": 0,
+     "wall_s": 0.02,
+     "user_s": 0.02,
+     "sys_s": 0.0,
+     "peak_rss_mib": 10.8,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "walk": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/walk.ndjson",
+     "rc": 0,
+     "wall_s": 36.76,
+     "user_s": 34.7,
+     "sys_s": 0.56,
+     "peak_rss_mib": 2279.6,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "fp": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/fp.ndjson",
+     "rc": 0,
+     "wall_s": 35.53,
+     "user_s": 34.87,
+     "sys_s": 0.62,
+     "peak_rss_mib": 2328.7,
+     "message": "Lean default kernel accepts the solution"
+    }
+   }
+  ],
+  "other_kernels_walk": {
+   "con-ron j1": {
+    "cmd": "$TC/con-ron --jobs=1 scratch/meas/walk.ndjson",
+    "rc": 0,
+    "wall_s": 34.66,
+    "user_s": 32.43,
+    "sys_s": 0.67,
+    "peak_rss_mib": 2180.9,
+    "message": "con-ron: accepted 264 declarations (--verified)"
+   },
+   "con-leche j1": {
+    "cmd": "$TC/con-leche --jobs=1 scratch/meas/walk.ndjson",
+    "rc": 0,
+    "wall_s": 51.78,
+    "user_s": 46.16,
+    "sys_s": 0.26,
+    "peak_rss_mib": 1418.3,
+    "message": "con-leche: accepted 264 declarations (--verified)"
+   },
+   "nanoda j1": {
+    "cmd": "$TC/nanoda_bin scratch/meas/nanoda_walk_j1.json",
+    "rc": 0,
+    "wall_s": 43.69,
+    "user_s": 29.21,
+    "sys_s": 1.44,
+    "peak_rss_mib": 2627.2,
+    "message": "Checked 345 declarations with no typechecker errors, 1 pretty printer errors: ["
+   }
+  },
+  "walk_user_s_net": 34.68,
+  "walk_ms_per_visit": 0.20339,
+  "walk_ms_per_leaf": 0.4617,
+  "fp_user_s_net": 34.85,
+  "fp_ms_per_visit": 0.20439,
+  "fp_ms_per_leaf": 0.46396
+ },
+ "pair": {
+  "uptime": "14:21  up 4 days,  3:05, 45 users, load averages: 33.17 19.99 17.27",
+  "words": 31862,
+  "chunks": 32,
+  "ndjson_bytes": {
+   "generic": 1408382,
+   "specialised": 1401256
+  },
+  "runs": [
+   {
+    "generic": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_gen.ndjson",
+     "rc": 0,
+     "wall_s": 11.88,
+     "user_s": 10.19,
+     "sys_s": 0.09,
+     "peak_rss_mib": 143.0,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "specialised": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_spec.ndjson",
+     "rc": 0,
+     "wall_s": 10.33,
+     "user_s": 9.89,
+     "sys_s": 0.09,
+     "peak_rss_mib": 164.8,
+     "message": "Lean default kernel accepts the solution"
+    }
+   },
+   {
+    "generic": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_gen.ndjson",
+     "rc": 0,
+     "wall_s": 12.34,
+     "user_s": 10.09,
+     "sys_s": 0.1,
+     "peak_rss_mib": 154.2,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "specialised": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_spec.ndjson",
+     "rc": 0,
+     "wall_s": 16.6,
+     "user_s": 9.56,
+     "sys_s": 0.11,
+     "peak_rss_mib": 142.1,
+     "message": "Lean default kernel accepts the solution"
+    }
+   },
+   {
+    "generic": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_gen.ndjson",
+     "rc": 0,
+     "wall_s": 16.4,
+     "user_s": 9.84,
+     "sys_s": 0.12,
+     "peak_rss_mib": 142.8,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "specialised": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_spec.ndjson",
+     "rc": 0,
+     "wall_s": 13.05,
+     "user_s": 9.69,
+     "sys_s": 0.1,
+     "peak_rss_mib": 151.9,
+     "message": "Lean default kernel accepts the solution"
+    }
+   },
+   {
+    "generic": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_gen.ndjson",
+     "rc": 0,
+     "wall_s": 11.69,
+     "user_s": 9.51,
+     "sys_s": 0.09,
+     "peak_rss_mib": 142.9,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "specialised": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_spec.ndjson",
+     "rc": 0,
+     "wall_s": 11.79,
+     "user_s": 9.75,
+     "sys_s": 0.12,
+     "peak_rss_mib": 164.8,
+     "message": "Lean default kernel accepts the solution"
+    }
+   },
+   {
+    "generic": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_gen.ndjson",
+     "rc": 0,
+     "wall_s": 13.17,
+     "user_s": 10.25,
+     "sys_s": 0.09,
+     "peak_rss_mib": 143.1,
+     "message": "Lean default kernel accepts the solution"
+    },
+    "specialised": {
+     "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/frag_spec.ndjson",
+     "rc": 0,
+     "wall_s": 12.83,
+     "user_s": 10.19,
+     "sys_s": 0.11,
+     "peak_rss_mib": 164.9,
+     "message": "Lean default kernel accepts the solution"
+    }
+   }
+  ],
+  "generic_user_s_min": 9.51,
+  "generic_user_s_median": 10.09,
+  "generic_ms_per_word_min": 0.29847,
+  "generic_ms_per_word_median": 0.31668,
+  "specialised_user_s_min": 9.56,
+  "specialised_user_s_median": 9.75,
+  "specialised_ms_per_word_min": 0.30004,
+  "specialised_ms_per_word_median": 0.30601,
+  "specialised_over_generic_min": 1.0053,
+  "specialised_over_generic_median": 0.9663
+ },
+ "top": {
+  "uptime": "14:54  up 4 days,  3:38, 46 users, load averages: 52.03 41.43 34.06",
+  "words": 3403557,
+  "export": {
+   "cmd": "lake env $TC/leanexport N12Replay.Top -- N12Replay.n12_program_accepted",
+   "rc": 0,
+   "wall_s": 281.09,
+   "user_s": 166.23,
+   "sys_s": 1.79,
+   "peak_rss_mib": 962.9,
+   "message": "",
+   "ndjson_bytes": 75302291
+  },
+  "ndjson_mib": 71.81,
+  "kernels": {
+   "leanchecker-paranoid": {
+    "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/n12_top.ndjson",
+    "rc": 0,
+    "wall_s": 2734.64,
+    "user_s": 1707.03,
+    "sys_s": 14.86,
+    "peak_rss_mib": 325.7,
+    "message": "Lean default kernel accepts the solution"
+   },
+   "nanoda j4": {
+    "cmd": "$TC/nanoda_bin scratch/meas/nanoda_n12_top_j4.json",
+    "rc": 0,
+    "wall_s": 355.72,
+    "user_s": 1028.97,
+    "sys_s": 74.14,
+    "peak_rss_mib": 2025.8,
+    "message": "Checked 15314 declarations with no typechecker errors, 1 pretty printer errors: ["
+   }
+  },
+  "leanchecker_paranoid_ms_per_word_user": 0.50154,
+  "leanchecker_paranoid_ms_per_word_wall": 0.80347,
+  "uptime_after": "15:50  up 4 days,  4:35, 46 users, load averages: 36.54 35.98 40.46"
+ },
+ "slope": {
+  "uptime": "16:04  up 4 days,  4:48, 46 users, load averages: 45.42 42.04 41.59",
+  "rows": [
+   {
+    "theorems": 60,
+    "words": 60000,
+    "leaves": 15000,
+    "ndjson_bytes": 856940,
+    "kernels": {
+     "nanoda j4": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_segs60_j4.json",
+      "rc": 0,
+      "wall_s": 4.72,
+      "user_s": 13.38,
+      "sys_s": 0.77,
+      "peak_rss_mib": 690.5,
+      "load_before": [
+       45.42,
+       42.04,
+       41.59
+      ],
+      "load_after": [
+       44.99,
+       42.01,
+       41.58
+      ],
+      "message": "Checked 645 declarations with no typechecker errors, 1 pretty printer errors: ["
+     },
+     "con-ron j16": {
+      "cmd": "$TC/con-ron --jobs=16 scratch/meas/segs60.ndjson",
+      "rc": 0,
+      "wall_s": 5.44,
+      "user_s": 42.26,
+      "sys_s": 0.66,
+      "peak_rss_mib": 1989.6,
+      "load_before": [
+       44.99,
+       42.01,
+       41.58
+      ],
+      "load_after": [
+       44.59,
+       41.97,
+       41.57
+      ],
+      "message": "con-ron: accepted 541 declarations (--verified)"
+     },
+     "con-leche j18": {
+      "cmd": "$TC/con-leche --jobs=18 scratch/meas/segs60.ndjson",
+      "rc": 0,
+      "wall_s": 3.82,
+      "user_s": 29.95,
+      "sys_s": 0.38,
+      "peak_rss_mib": 1711.8,
+      "load_before": [
+       44.59,
+       41.97,
+       41.57
+      ],
+      "load_after": [
+       44.7,
+       42.04,
+       41.6
+      ],
+      "message": "con-leche: accepted 541 declarations (--verified)"
+     },
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/segs60.ndjson",
+      "rc": 0,
+      "wall_s": 22.31,
+      "user_s": 18.95,
+      "sys_s": 0.15,
+      "peak_rss_mib": 140.6,
+      "load_before": [
+       44.7,
+       42.04,
+       41.6
+      ],
+      "load_after": [
+       42.07,
+       41.61,
+       41.45
+      ],
+      "message": "Lean default kernel accepts the solution"
+     }
+    }
+   },
+   {
+    "theorems": 240,
+    "words": 236945,
+    "leaves": 30751,
+    "ndjson_bytes": 3049508,
+    "kernels": {
+     "nanoda j4": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_segs240_j4.json",
+      "rc": 0,
+      "wall_s": 23.54,
+      "user_s": 64.06,
+      "sys_s": 3.91,
+      "peak_rss_mib": 1030.2,
+      "load_before": [
+       43.03,
+       41.82,
+       41.53
+      ],
+      "load_after": [
+       41.2,
+       41.47,
+       41.41
+      ],
+      "message": "Checked 1186 declarations with no typechecker errors, 1 pretty printer errors: ["
+     },
+     "con-ron j16": {
+      "cmd": "$TC/con-ron --jobs=16 scratch/meas/segs240.ndjson",
+      "rc": 0,
+      "wall_s": 21.01,
+      "user_s": 159.2,
+      "sys_s": 1.85,
+      "peak_rss_mib": 2028.4,
+      "load_before": [
+       41.2,
+       41.47,
+       41.41
+      ],
+      "load_after": [
+       44.5,
+       42.19,
+       41.66
+      ],
+      "message": "con-ron: accepted 1082 declarations (--verified)"
+     },
+     "con-leche j18": {
+      "cmd": "$TC/con-leche --jobs=18 scratch/meas/segs240.ndjson",
+      "rc": 0,
+      "wall_s": 19.65,
+      "user_s": 156.06,
+      "sys_s": 1.5,
+      "peak_rss_mib": 1757.6,
+      "load_before": [
+       44.5,
+       42.19,
+       41.66
+      ],
+      "load_after": [
+       45.4,
+       42.54,
+       41.81
+      ],
+      "message": "con-leche: accepted 1082 declarations (--verified)"
+     },
+     "leanchecker-paranoid": {
+      "cmd": "$TC/leanchecker-paranoid --from-export scratch/meas/segs240.ndjson",
+      "rc": 0,
+      "wall_s": 120.41,
+      "user_s": 102.65,
+      "sys_s": 0.98,
+      "peak_rss_mib": 175.2,
+      "load_before": [
+       45.4,
+       42.54,
+       41.81
+      ],
+      "load_after": [
+       35.51,
+       39.86,
+       40.84
+      ],
+      "message": "Lean default kernel accepts the solution"
+     }
+    }
+   },
+   {
+    "theorems": 960,
+    "words": 919639,
+    "leaves": 46736,
+    "ndjson_bytes": 17218735,
+    "kernels": {
+     "nanoda j4": {
+      "cmd": "$TC/nanoda_bin scratch/meas/nanoda_segs960_j4.json",
+      "rc": 0,
+      "wall_s": 83.31,
+      "user_s": 231.48,
+      "sys_s": 17.56,
+      "peak_rss_mib": 1442.2,
+      "load_before": [
+       35.71,
+       39.43,
+       40.64
+      ],
+      "load_after": [
+       36.72,
+       38.84,
+       40.29
+      ],
+      "message": "Checked 3392 declarations with no typechecker errors, 1 pretty printer errors: ["
+     },
+     "con-ron j16": {
+      "cmd": "$TC/con-ron --jobs=16 scratch/meas/segs960.ndjson",
+      "rc": 0,
+      "wall_s": 78.08,
+      "user_s": 614.41,
+      "sys_s": 5.43,
+      "peak_rss_mib": 2017.2,
+      "load_before": [
+       36.72,
+       38.84,
+       40.29
+      ],
+      "load_after": [
+       47.85,
+       41.69,
+       41.24
+      ],
+      "message": "con-ron: accepted 3288 declarations (--verified)"
+     },
+     "con-leche j18": {
+      "cmd": "$TC/con-leche --jobs=18 scratch/meas/segs960.ndjson",
+      "rc": 0,
+      "wall_s": 92.59,
+      "user_s": 733.47,
+      "sys_s": 6.45,
+      "peak_rss_mib": 1771.3,
+      "load_before": [
+       47.85,
+       41.69,
+       41.24
+      ],
+      "load_after": [
+       50.93,
+       44.29,
+       42.28
+      ],
+      "message": "con-leche: accepted 3288 declarations (--verified)"
+     }
+    }
+   }
+  ],
+  "fit_rss_mib_vs_total_words": {
+   "nanoda j4": {
+    "intercept_mib": 730.4,
+    "kib_per_word": 0.8179
+   },
+   "con-ron j16": {
+    "intercept_mib": 2004.2,
+    "kib_per_word": 0.019
+   },
+   "con-leche j18": {
+    "intercept_mib": 1724.4,
+    "kib_per_word": 0.0568
+   }
+  },
+  "ndjson_bytes_per_word": 19.51
+ }
+}
