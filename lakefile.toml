@@ -71,3 +71,6 @@ name = "N13Replay"
 
 [[lean_lib]]
 name = "N101213CoreSound"
+
+[[lean_lib]]
+name = "N101213CoreRootSound"
