@@ -7,3 +7,5 @@ public import N101213Core.Lemma31
 public import N101213Core.LocalLeaf
 public import N101213Core.Cone
 public import N101213Core.Congruence
+public import N101213Core.Global
+public import N101213Core.Sanity
