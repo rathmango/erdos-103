@@ -77,3 +77,6 @@ name = "N101213CoreRootSound"
 
 [[lean_lib]]
 name = "N13Final"
+
+[[lean_lib]]
+name = "N101213Release"

@@ -1,0 +1,17 @@
+{
+  "challenge_module": "N101213Release.Challenge",
+  "solution_module": "N101213Release.Solution",
+  "theorem_names": [
+    "N101213Release.erdos103_n10",
+    "N101213Release.erdos103_n10_seal",
+    "N101213Release.erdos103_n12",
+    "N101213Release.erdos103_n13",
+    "N101213Release.erdos103_n13_seal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
