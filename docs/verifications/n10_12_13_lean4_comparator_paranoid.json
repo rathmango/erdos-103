@@ -1,0 +1,37 @@
+{
+ "schema": "lake-comparator-paranoid-receipt-v1",
+ "purpose": "Six-kernel lake comparator --paranoid check of the five compared theorems of the integrated n = 10, 12, 13 Lean release",
+ "command": "lake comparator --config N101213Release/comparator_n10_12_13.json --paranoid --inadvisably-no-sandbox",
+ "platform": "macOS 26.6 (arm64); --inadvisably-no-sandbox because bwrap requires Linux namespaces; official Palomar CI runs the same check under bwrap",
+ "toolchain": "leanprover/lean4:v4.36.0",
+ "commit_checked": "e7567388c7367f3173a9fa92224d6a0da153a9e3",
+ "lean_tree_clean": true,
+ "file_sha256_at_commit": {
+  "N101213Release/comparator_n10_12_13.json": "ec587722c79b5e2ba8a93ff443c877162d3e3d57c025c1908e673f8a5abb51ed",
+  "N101213Release/Challenge.lean": "a1b91588b2c6d2fdc32bdbfd8fd92932618e8ed2a8f76b61bf80e89d92449218",
+  "N101213Release/Solution.lean": "b14291072f0a8e56cdd13bf0d48a7930db8c41d8c217efca817eda6e5bc44cf1",
+  "lakefile.toml": "83f9fd680581fe3440ed3a72c0109a8bcf418f5d6f7ab3aa229cfaffca7cb4cf",
+  "lake-manifest.json": "6f86766f64328c55d2b5fc6c427e916702e94bd95a9c329c7b4992d235858390",
+  "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+ },
+ "theorem_names": [
+  "N101213Release.erdos103_n10",
+  "N101213Release.erdos103_n10_seal",
+  "N101213Release.erdos103_n12",
+  "N101213Release.erdos103_n13",
+  "N101213Release.erdos103_n13_seal"
+ ],
+ "started_utc": "2026-12-11T15:07:12Z",
+ "finished_utc": "2026-12-11T18:00:57Z",
+ "rc": 0,
+ "kernels_accepting": [
+  "Lean paranoid kernel",
+  "lean4lean kernel",
+  "nanoda kernel",
+  "con-leche kernel",
+  "con-ron kernel",
+  "Lean default kernel"
+ ],
+ "ok_msg": true,
+ "log_full": "WARNING: Sandbox disabled, this run is not trustworthy.\nResolving dependencies\nBuilding N101213Release.Challenge\n⚠ [5022/5023] Replayed N101213Release.Challenge\nwarning: N101213Release/Challenge.lean:97:15: declaration uses `sorry`\nwarning: N101213Release/Challenge.lean:118:15: declaration uses `sorry`\nwarning: N101213Release/Challenge.lean:137:15: declaration uses `sorry`\nwarning: N101213Release/Challenge.lean:143:15: declaration uses `sorry`\nwarning: N101213Release/Challenge.lean:162:15: declaration uses `sorry`\nBuild completed successfully (5023 jobs).\nExporting #[Quot, Quot.mk, Quot.lift, Quot.ind, N101213Release.erdos103_n10, N101213Release.erdos103_n10_seal, N101213Release.erdos103_n12, N101213Release.erdos103_n13, N101213Release.erdos103_n13_seal, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from N101213Release.Challenge\nBuilding N101213Release.Solution\nBuild completed successfully (5723 jobs).\nExporting #[Quot, Quot.mk, Quot.lift, Quot.ind, N101213Release.erdos103_n10, N101213Release.erdos103_n10_seal, N101213Release.erdos103_n12, N101213Release.erdos103_n13, N101213Release.erdos103_n13_seal, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from N101213Release.Solution\nRunning Lean paranoid kernel on solution\nLean paranoid kernel accepts the solution\nRunning lean4lean kernel on solution\n[anonymous]:thmDecl _private.N12Cert.Frames.0.N12Cert.qs12c_frame._proof_1_1: lean4lean took 4199\n[anonymous]:thmDecl _private.N13Cert.CheckEnclosure.0.N13Cert.enclosureCheck13_true._proof_1_1: lean4lean took 1462\n[anonymous]:thmDecl _private.N10Cert.CheckEnclosure.0.N10Cert.enclosureCheck10_true._proof_1_1: lean4lean took 2396\n[anonymous]:thmDecl _private.N10Cert.CheckF0.0.N10Cert.Z10_0_check._proof_1_1: lean4lean took 2776\n[anonymous]:thmDecl _private.N10Cert.CheckF4.0.N10Cert.Z10_4_check._proof_1_1: lean4lean took 2934\n[anonymous]:thmDecl _private.N10Cert.CheckF2.0.N10Cert.Z10_2_check._proof_1_1: lean4lean took 2787\n[anonymous]:thmDecl _private.N10Cert.CheckF1.0.N10Cert.Z10_1_check._proof_1_1: lean4lean took 2809\n[anonymous]:thmDecl _private.N10Cert.CheckF3.0.N10Cert.Z10_3_check._proof_1_1: lean4lean took 2756\n[anonymous]:thmDecl _private.N13Cert.CheckF3.0.N13Cert.Z13_3_check._proof_1_1: lean4lean took 13970\n[anonymous]:thmDecl _private.N13Cert.Frames.0.N13Cert.Q13_eq_ref._proof_1_1: lean4lean took 1393\n[anonymous]:thmDecl _private.N13Cert.CheckF4.0.N13Cert.Z13_4_check._proof_1_1: lean4lean took 16603\n[anonymous]:thmDecl _private.N13Cert.CheckF2.0.N13Cert.Z13_2_check._proof_1_1: lean4lean took 13818\n[anonymous]:thmDecl _private.N13Cert.CheckF1.0.N13Cert.Z13_1_check._proof_1_1: lean4lean took 11888\n[anonymous]:thmDecl _private.N13Cert.CheckF0.0.N13Cert.Z13_0_check._proof_1_1: lean4lean took 12605\n[anonymous]:thmDecl _private.N13Cert.CheckF5.0.N13Cert.Z13_5_check._proof_1_1: lean4lean took 11036\n[anonymous]:thmDecl _private.N13Bridge.Tables13.0.N13Bridge.chunkTablesCheck13._proof_1_1: lean4lean took 1057\n[anonymous]:thmDecl _private.N12Cert.CheckF4.0.N12Cert.Z12_4_check._proof_1_1: lean4lean took 4494\n[anonymous]:thmDecl _private.N12Cert.CheckF5.0.N12Cert.Z12_5_check._proof_1_1: lean4lean took 4485\n[anonymous]:thmDecl _private.N12Cert.CheckF1.0.N12Cert.Z12_1_check._proof_1_1: lean4lean took 4522\n[anonymous]:thmDecl _private.N12Cert.CheckF2.0.N12Cert.Z12_2_check._proof_1_1: lean4lean took 4535\n[anonymous]:thmDecl _private.N12Cert.CheckF0.0.N12Cert.Z12_0_check._proof_1_1: lean4lean took 4514\n[anonymous]:thmDecl _private.N12Cert.CheckF3.0.N12Cert.Z12_3_check._proof_1_1: lean4lean took 4497\nchecked 70134 declarations\nlean4lean kernel accepts the solution\nRunning nanoda kernel on solution\nnanoda kernel accepts the solution\nRunning con-leche kernel on solution\ncon-leche: 2 inductive blocks modelled in-process: Lean.Syntax, N101213VM.BoxCovered (47 generated records, checked by the fold as declarations and not counted as records of the file)\ncon-leche: accepted 70133 declarations (--verified)\ncon-leche kernel accepts the solution\nRunning con-ron kernel on solution\ncon-ron: 2 inductive blocks modelled in-process: Lean.Syntax, N101213VM.BoxCovered (47 generated records, checked by the fold as declarations and not counted as records of the file)\ncon-ron: accepted 70133 declarations (--verified)\ncon-ron kernel accepts the solution\nRunning Lean default kernel on solution\nLean default kernel accepts the solution\nYour solution is okay!\n"
+}
