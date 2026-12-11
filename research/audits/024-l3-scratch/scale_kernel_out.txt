@@ -1,0 +1,2 @@
+lake env lean l3_scratch/ScaleKernel.lean  18.55s user 2.77s system 81% cpu 26.283 total
+exit=0
