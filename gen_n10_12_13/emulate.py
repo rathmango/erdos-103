@@ -8,7 +8,8 @@ truncated subtraction of the ISA).  No floats, no square roots, no data division
 Usage (from the repository root):
     python3 -B -I gen_n10_12_13/emulate.py --n 12 [--jobs 16] [--timeout 3600]
 
-Reads   gen_n10_12_13/build/n<N>/{env.json, root.bin, chunks_*.bin}
+Reads   gen_n10_12_13/build/n<N>/{env.json, root.bin, chunks_*.bin}  (+ cores.bin when
+        root_sweep = 2, ISA 6.5; + the JSON given by --subset, ISA 9.1, harness only)
 Writes  gen_n10_12_13/build/n<N>/trace_<s>.txt   per chunk: struct digest, box digest,
                                                   max relative depth, delegate depths
         gen_n10_12_13/build/n<N>/roots.bin       emitted root boxes (ISA 6), sorted
@@ -222,11 +223,22 @@ def pn_less(x, y):
     return x[0] + y[1] < y[0] + x[1]
 
 
-def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=None):
+def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=None, core_q=None):
     """Run one chunk.  Returns (struct_hex, box_hex, max_rel_depth, delegate_depths).
     Raises Reject.  `st` (Counter) and `fm` (list) collect statistics / field maxima.
-    `hook(box, terms)` (harness only) is called at every FFIN before the separation test."""
-    n, k, U, U2, L, S = env.n, env.k, env.U, env.U2, env.L, env.S
+    `hook(kind, box, data)` (harness only, ISA 9.1) is called before the terminal test of
+    every Farkas, cone and local leaf.
+    `core_q` (ISA 4.10): run a core body on q + 2 points; `key` holds the q cell boxes."""
+    k, U, U2, L, S = env.k, env.U, env.U2, env.L, env.S
+    nenv = env.n                       # FTERM codes are always decoded with the size's n
+    core = core_q is not None
+    if core:
+        if not 1 <= core_q <= k or deps:
+            raise Reject("core: bad size or dependencies")
+        n = core_q + 2
+        k = core_q
+    else:
+        n = nenv
     if st is None:
         st = Counter()
     if fm is None:
@@ -289,8 +301,8 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
             if code > fm[7]:
                 fm[7] = code
             e = code >> 1
-            i = e // n
-            j = e % n
+            i = e // nenv
+            j = e % nenv
             if not i < j < n:
                 raise Reject("FTERM: bad edge")
             if not fopen:
@@ -401,7 +413,7 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
             if not fopen:
                 raise Reject("FFIN without terms")
             if hook is not None:
-                hook([v - S for v in cur], list(fterms))
+                hook("F", [v - S for v in cur], list(fterms))
             mpos = 0
             mneg = 0
             for t in range(0, 4 * n, 2):
@@ -424,6 +436,8 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
         elif op == 6:
             if fopen:
                 raise Reject("CONE while Farkas open")
+            if core:
+                raise Reject("CONE in a core body")
             if w >> 56:
                 raise Reject("CONE: bits above field")
             a = (w >> 3) & 1
@@ -442,6 +456,8 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
             hyabs = OFF - hyf if hyneg else hyf - OFF
             if hxabs == 0 and hyabs == 0:
                 raise Reject("CONE: zero direction")
+            if hook is not None:
+                hook("C", [v - S for v in cur], (a, hxf - OFF, hyf - OFF))
             if hxabs > fm[3]:
                 fm[3] = hxabs
             if hyabs > fm[3]:
@@ -484,6 +500,8 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
         elif op == 7:
             if fopen:
                 raise Reject("LOCAL while Farkas open")
+            if core:
+                raise Reject("LOCAL in a core body")
             if w >> (8 + 4 * k):
                 raise Reject("LOCAL: bits above field")
             f = (w >> 3) & 7
@@ -499,6 +517,8 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
                 if v >= k or (seen >> v) & 1:
                     raise Reject("LOCAL: not a bijection")
                 seen |= 1 << v
+            if hook is not None:
+                hook("L", [v - S for v in cur], (f, sx, sy, list(pi)))
             tab = env.T[f][sx][sy]
             for s in range(k):
                 x_lo, x_hi, y_lo, y_hi = tab[pi[s]]
@@ -514,6 +534,8 @@ def run_chunk(env: Env, key, deps, words, st=None, fm=None, trace=True, hook=Non
         else:  # op == 2
             if fopen:
                 raise Reject("CTRL while Farkas open")
+            if core:
+                raise Reject("CTRL in a core body")
             if w >> 5 or (w >> 3) != 0:
                 raise Reject("CTRL: only DELEGATE is valid in the tree VM")
             if dep_i >= len(deps):
@@ -594,6 +616,51 @@ def read_root_bin(path: Path, n: int):
     return segs
 
 
+def read_cores_bin(path: Path):
+    """ISA 8.4.  Returns a list of (cells, words)."""
+    data = path.read_bytes()
+    (nc,) = struct.unpack_from("<I", data, 0)
+    pos = 4
+    cores = []
+    for _ in range(nc):
+        (q,) = struct.unpack_from("<I", data, pos)
+        pos += 4
+        cells = struct.unpack_from(f"<{q}I", data, pos)
+        pos += 4 * q
+        (nw,) = struct.unpack_from("<I", data, pos)
+        pos += 4
+        words = struct.unpack_from(f"<{nw}Q", data, pos)
+        pos += 8 * nw
+        cores.append((tuple(cells), words))
+    if pos != len(data):
+        raise Reject("cores.bin: trailing bytes")
+    return cores
+
+
+def check_cores(env: Env, cores, st: Counter, fm):
+    """ISA 4.10 / 6.5: every core of the table must be refuted.  Returns the cell masks."""
+    masks = []
+    for cid, (cells, words) in enumerate(cores):
+        q = len(cells)
+        if not 1 <= q <= env.k or any(not c < env.m for c in cells) \
+                or any(cells[t] >= cells[t + 1] for t in range(q - 1)):
+            raise Reject(f"core {cid}: bad cell list")
+        key = []
+        mask = 0
+        for c in cells:
+            key.extend(env.cells[c])
+            mask |= 1 << c
+        try:
+            run_chunk(env, key, [], words, st, fm, trace=False, core_q=q)
+        except Reject as exc:
+            raise Reject(f"core {cid}: {exc}")
+        st["core_words"] += len(words)
+        st["core_cells"] += q
+        masks.append(mask)
+    st["cores"] = len(cores)
+    return masks
+
+
 def is_min_lex(env: Env, cells) -> bool:
     mask = 0
     for c in cells:
@@ -612,11 +679,13 @@ def is_min_lex(env: Env, cells) -> bool:
 class RootRun:
     """One segment of the root-layer DFS."""
 
-    def __init__(self, env: Env, words, sweep: bool, st: Counter, fm) -> None:
+    def __init__(self, env: Env, words, sweep: bool, st: Counter, fm, core_masks=None) -> None:
         self.env = env
         self.words = words
         self.pos = 0
         self.sweep = sweep
+        self.core_masks = core_masks          # not None: core-table mode (ISA 6.5)
+        self.core_hits = Counter()
         self.roots = []
         self.segdeps = []
         self.st = st
@@ -666,6 +735,46 @@ class RootRun:
         env = self.env
         d = len(P)
         v = P[-1]
+        if self.core_masks is not None:
+            self.nodes[d] += 1
+            pos = self.pos
+            words = self.words
+            while pos < len(words) and words[pos] == 0:
+                pos += 1
+            if pos < len(words):
+                w = words[pos]
+                if (w & 31) == (2 | (3 << 3)) and (w >> 27) == mask:
+                    if w >> 57:
+                        raise Reject("CORE: bits above field")
+                    self.pos = pos + 1
+                    t = (w >> 5) & 3
+                    cid = (w >> 7) & 0xFFFFF
+                    if cid >= len(self.core_masks):
+                        raise Reject("CORE: bad core id")
+                    cm = self.core_masks[cid]
+                    if t:
+                        im = 0
+                        gt = env.g[t - 1]
+                        while cm:
+                            lsb = cm & -cm
+                            im |= 1 << gt[lsb.bit_length() - 1]
+                            cm ^= lsb
+                        cm = im
+                    if cm & ~mask:
+                        raise Reject("CORE: image of the core is not inside the prefix")
+                    self.st["rw_core"] += 1
+                    self.st["core_closed_depth_%d" % d] += 1
+                    self.core_hits[cid] += 1
+                    return
+            nb = box[:4 * (d + 1)] + env.cells[v]
+            if d == env.k:
+                if not is_min_lex(env, P):
+                    raise Reject("root layer: non-canonical clique reached a leaf")
+                self.st["canonical_leaves"] += 1
+                self.roots.append((P, nb))
+                return
+            self.descend(P, mask, imgs, avail, nb)
+            return
         if self.sweep:
             w = self.next_word()
             if w == (2 | (2 << 3)):
@@ -720,10 +829,17 @@ class RootRun:
             self.child(P + (v,), nm, ni, nxt, box)
 
 
-def run_root_layer(env: Env, segs, st: Counter, fm, sweep=None):
+def run_root_layer(env: Env, segs, st: Counter, fm, sweep=None, core_masks=None):
     """Returns (roots sorted by cells, per-depth node counts)."""
     if sweep is None:
         sweep = env.root_sweep == 1
+    if env.root_sweep == 2:
+        if core_masks is None:
+            raise Reject("root layer: core table missing")
+        if len(segs) != 1 or segs[0][0] != ():
+            raise Reject("root layer: core mode needs exactly the top segment")
+    else:
+        core_masks = None
     by_prefix = {}
     for prefix, box, words in segs:
         if prefix in by_prefix:
@@ -735,7 +851,7 @@ def run_root_layer(env: Env, segs, st: Counter, fm, sweep=None):
     nodes = Counter()
     hit = set()
     for prefix, (box, words) in by_prefix.items():
-        run = RootRun(env, words, sweep, st, fm)
+        run = RootRun(env, words, sweep, st, fm, core_masks)
         d = len(prefix)
         if any(not c < env.m for c in prefix) or any(prefix[t] >= prefix[t + 1] for t in range(d - 1)):
             raise Reject("root layer: bad segment prefix")
@@ -764,6 +880,8 @@ def run_root_layer(env: Env, segs, st: Counter, fm, sweep=None):
             raise Reject("root layer: segment words left over")
         roots.extend(run.roots)
         nodes.update(run.nodes)
+        if core_masks is not None:
+            st["cores_referenced"] = len(run.core_hits)
         for P, b in run.segdeps:
             if P not in by_prefix:
                 raise Reject("root layer: SEG without segment")
@@ -875,6 +993,8 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     ap.add_argument("--timeout", type=int, default=3600)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--subset", default="", help="harness (ISA 9.1): JSON list of root indices to cover")
+    ap.add_argument("--root-only", action="store_true", help="run the root layer only (no chunks, no covering)")
     args = ap.parse_args()
     signal.alarm(args.timeout)
     t0 = time.time()
@@ -893,7 +1013,11 @@ def main() -> int:
         rst["segments"] = len(segs)
         rst["root_words"] = sum(len(s[2]) for s in segs)
         rst["max_segment_words"] = max(len(s[2]) for s in segs)
-        roots, rnodes = run_root_layer(env, segs, rst, fm_root)
+        core_masks = None
+        if env.root_sweep == 2:
+            core_masks = check_cores(env, read_cores_bin(build / "cores.bin"), rst, fm_root)
+            rst["root_words"] += rst["core_words"] + rst["core_cells"]
+        roots, rnodes = run_root_layer(env, segs, rst, fm_root, core_masks=core_masks)
     except Reject as exc:
         problems.append(f"root layer REJECT: {exc}")
     t_root = time.time() - t0
@@ -909,7 +1033,7 @@ def main() -> int:
     # --- chunks ---
     t1 = time.time()
     _G["env"] = env
-    shard_files = sorted(str(p) for p in build.glob("chunks_*.bin"))
+    shard_files = [] if args.root_only else sorted(str(p) for p in build.glob("chunks_*.bin"))
     tot = Counter()
     fm = [0] * 16
     all_chunks = []
@@ -937,10 +1061,22 @@ def main() -> int:
         problems.append(f"... {len(rejects)} chunk rejects in total")
 
     # --- covering (ISA section 5) ---
-    cover_problems, absdepth, dups = check_cover(all_chunks, roots)
+    cover_roots = roots
+    scope = "full"
+    if args.subset:
+        scope = "subset"
+        want = json.loads(Path(args.subset).read_text())
+        if any(not 0 <= r < len(roots) for r in want) or len(set(want)) != len(want):
+            problems.append("subset: bad root index list")
+            want = []
+        cover_roots = [roots[r] for r in want]
+    if args.root_only:
+        scope = "root-only"
+        cover_roots = []
+    cover_problems, absdepth, dups = check_cover(all_chunks, cover_roots)
     problems.extend(cover_problems)
     tot["duplicate_root_keys"] = dups
-    if not roots:
+    if not roots and not args.root_only:
         problems.append("root layer emitted no roots")
 
     names = ["narrow_k", "split_cut", "farkas_w", "cone_abs_h", "", "key_coord_max", "key_coord_min",
@@ -948,10 +1084,14 @@ def main() -> int:
     fmax = {names[t]: fm[t] for t in range(len(names)) if names[t]}
     fmax["narrow_k"] = max(fm[0], fm_root[0])
     leaves = tot["nodes_I"] + tot["nodes_C"] + tot["nodes_F"] + tot["nodes_L"]
+    if scope == "subset" and leaves != len(cover_roots) + tot["nodes_S"]:
+        problems.append("subset: leaves != listed roots + splits (a chunk tree outside the subset)")
     summary = {
         "schema": "erdos103_n10_12_13_emulate_v1",
         "n": n,
         "verdict": "ACCEPT" if not problems else "REJECT",
+        "scope": scope,
+        "roots_covered": len(cover_roots),
         "problems": problems,
         "root_layer": {
             "stats": dict(rst),
@@ -964,7 +1104,7 @@ def main() -> int:
         "tree": dict(tot),
         "leaves": leaves,
         "splits": tot["nodes_S"],
-        "leaves_eq_roots_plus_splits": leaves == len(roots) + tot["nodes_S"],
+        "leaves_eq_roots_plus_splits": leaves == len(cover_roots) + tot["nodes_S"],
         "max_depth": absdepth,
         "field_maxima": fmax,
         "field_max_bits": {key: v.bit_length() for key, v in fmax.items()},

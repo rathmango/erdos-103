@@ -1,0 +1,133 @@
+{
+ "schema": "erdos103_n10_12_13_tamper_v1",
+ "n": 13,
+ "mutations": 16,
+ "rejected": 16,
+ "verdict": "PASS",
+ "not_applicable_no_target_in_build": [
+  "T10_local_swap_perm",
+  "T11_local_duplicate_perm"
+ ],
+ "rows": [
+  {
+   "mutation": "T01_narrow_hi_witness_minus_1",
+   "description": "NARROW HI rule: k -> k-1 (bound tighter than justified)",
+   "target": "chunks_008.bin#0 word 0 (0x22cfe4a90e08)",
+   "rejected": true,
+   "emulator_says": "NARROW HI: witness too small"
+  },
+  {
+   "mutation": "T02_narrow_lo_witness_plus_1",
+   "description": "NARROW LO rule: k -> k+1 (bound tighter than justified)",
+   "target": "chunks_008.bin#0 word 1 (0x92a5ef8a108)",
+   "rejected": true,
+   "emulator_says": "NARROW LO: witness too large"
+  },
+  {
+   "mutation": "T03_narrow_claim_empty",
+   "description": "NARROW: set e=1 on a narrowing that leaves the box non-empty",
+   "target": "chunks_008.bin#0 word 0 (0x22cfe4a90e08)",
+   "rejected": true,
+   "emulator_says": "NARROW: e bit but box not empty"
+  },
+  {
+   "mutation": "T04_empty_flip_sub",
+   "description": "EMPTY: gap test <-> reach test",
+   "target": "chunks_008.bin#0 word 167 (0x48b)",
+   "rejected": true,
+   "emulator_says": "EMPTY gap: not separated"
+  },
+  {
+   "mutation": "T05_split_cut_outside",
+   "description": "SPLIT: cut -> cut + U (outside the interval)",
+   "target": "chunks_008.bin#0 word 9 (0x2f40000051)",
+   "rejected": true,
+   "emulator_says": "SPLIT: cut not strictly inside"
+  },
+  {
+   "mutation": "T06_split_wrong_point",
+   "description": "SPLIT: idx -> another free point",
+   "target": "chunks_008.bin#0 word 9 (0x2f40000051)",
+   "rejected": true,
+   "emulator_says": "SPLIT: cut not strictly inside"
+  },
+  {
+   "mutation": "T07_farkas_weight_bitflip",
+   "description": "FTERM: flip bit 26 of the weight",
+   "target": "chunks_008.bin#0 word 128 (0x687490024)",
+   "rejected": true,
+   "emulator_says": "FFIN: not separating",
+   "reference_differential": {
+    "scanned": 1
+   }
+  },
+  {
+   "mutation": "T08_farkas_drop_term",
+   "description": "FTERM: delete one term",
+   "target": "chunks_008.bin#0 word 128 (0x687490024)",
+   "rejected": true,
+   "emulator_says": "FFIN: not separating",
+   "reference_differential": {
+    "scanned": 1
+   }
+  },
+  {
+   "mutation": "T09_cone_negate_direction",
+   "description": "CONE: (hx, hy) -> (-hx, -hy)",
+   "target": "chunks_008.bin#0 word 3858 (0x4c42aa81829a66)",
+   "rejected": true,
+   "emulator_says": "CONE: diameter separation"
+  },
+  {
+   "mutation": "T12_delegate_word_dropped",
+   "description": "DELEGATE: delete the word from the chunk",
+   "target": "chunks_008.bin#0 word 11 (0x2)",
+   "rejected": true,
+   "emulator_says": "DELEGATE: box differs from dependency key"
+  },
+  {
+   "mutation": "T13_delegate_key_plus_1",
+   "description": "DELEGATE: dependency key coordinate + 1",
+   "target": "chunks_008.bin#0 dep 0",
+   "rejected": true,
+   "emulator_says": "DELEGATE: box differs from dependency key"
+  },
+  {
+   "mutation": "T14_cover_drop_peeled_chunk",
+   "description": "covering: delete a delegated (peeled) chunk",
+   "target": "chunk index 1",
+   "rejected": true,
+   "emulator_says": "covering: 1 dependency keys have no chunk"
+  },
+  {
+   "mutation": "T15_cover_drop_root_chunk",
+   "description": "covering: delete the chunk of a root-layer box",
+   "target": "chunk index 0",
+   "rejected": true,
+   "emulator_says": "covering: 1 root-layer boxes have no chunk"
+  },
+  {
+   "mutation": "T16_truncate_last_word",
+   "description": "chunk: delete the last word",
+   "target": "chunks_008.bin#0",
+   "rejected": true,
+   "emulator_says": "chunk not closed"
+  },
+  {
+   "mutation": "T17_root_narrow_witness",
+   "description": "root layer (n=13): NARROW witness weakened by 1",
+   "target": "segment 0 prefix [0, 1, 3, 4, 7, 9, 10] word 8",
+   "rejected": true,
+   "emulator_says": "Reject: NARROW HI: witness too small"
+  },
+  {
+   "mutation": "T18_root_drop_segment",
+   "description": "root layer (n=13): delete a delegated segment",
+   "target": "segment 0 prefix [0, 1, 3, 4, 7, 9, 10]",
+   "rejected": true,
+   "emulator_says": "Reject: root layer: SEG without segment"
+  }
+ ],
+ "shards_scanned": 64,
+ "seconds": 10.6
+}

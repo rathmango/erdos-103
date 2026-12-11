@@ -1,0 +1,90 @@
+{
+ "schema": "erdos103_n10_12_13_emulate_v1",
+ "n": 13,
+ "verdict": "ACCEPT",
+ "scope": "root-only",
+ "roots_covered": 0,
+ "problems": [],
+ "root_layer": {
+  "stats": {
+   "segments": 1,
+   "root_words": 363366,
+   "max_segment_words": 149477,
+   "w_empty": 2446,
+   "nodes_I": 2446,
+   "narrow_I": 75302,
+   "core_words": 187293,
+   "core_cells": 26596,
+   "w_fterm": 10954,
+   "w_ffin": 1475,
+   "nodes_F": 1475,
+   "narrow_F": 71920,
+   "nodes_S": 796,
+   "narrow_S": 24400,
+   "w_split": 796,
+   "cores": 3125,
+   "rw_core": 149477,
+   "core_closed_depth_3": 5,
+   "core_closed_depth_4": 49,
+   "core_closed_depth_5": 249,
+   "core_closed_depth_9": 28144,
+   "core_closed_depth_11": 65502,
+   "canonical_leaves": 24992,
+   "core_closed_depth_10": 41424,
+   "core_closed_depth_8": 10043,
+   "core_closed_depth_7": 3331,
+   "core_closed_depth_6": 729,
+   "core_closed_depth_2": 1,
+   "cores_referenced": 3125
+  },
+  "nodes_per_depth": [
+   8,
+   80,
+   452,
+   1965,
+   6616,
+   17972,
+   37307,
+   64023,
+   95933,
+   108177,
+   90494
+  ],
+  "nodes_total": 423027,
+  "roots": 24992,
+  "roots_sha256": "f9c2f5d2639b0eaab59d9162c9d840278dd5d272d14bf105727c9cb7cb4fb7d7",
+  "pool_cells": 30
+ },
+ "tree": {
+  "duplicate_root_keys": 0
+ },
+ "leaves": 0,
+ "splits": 0,
+ "leaves_eq_roots_plus_splits": true,
+ "max_depth": 0,
+ "field_maxima": {
+  "narrow_k": 301989888,
+  "split_cut": 0,
+  "farkas_w": 0,
+  "cone_abs_h": 0,
+  "key_coord_max": 0,
+  "key_coord_min": 0,
+  "farkas_code": 0,
+  "farkas_terms": 0
+ },
+ "field_max_bits": {
+  "narrow_k": 29,
+  "split_cut": 0,
+  "farkas_w": 0,
+  "cone_abs_h": 0,
+  "key_coord_max": 0,
+  "key_coord_min": 0,
+  "farkas_code": 0,
+  "farkas_terms": 0
+ },
+ "total_words": 363366,
+ "seconds": {
+  "root_layer": 1.6,
+  "chunks": 0.0
+ }
+}

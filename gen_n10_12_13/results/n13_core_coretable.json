@@ -1,0 +1,129 @@
+{
+ "schema": "erdos103_n13_coretable_v1",
+ "n": 13,
+ "options": {
+  "thr": 10,
+  "lp_depth": 2,
+  "split_nodes": 0,
+  "split_depth": 99,
+  "body_opt": 24,
+  "body_nodes": 31
+ },
+ "pass1": {
+  "visits": 423029,
+  "closures": 149476,
+  "survivors": 24994,
+  "cores": 3150,
+  "childless_prefixes": 66845,
+  "seconds": 967.5
+ },
+ "pass1_stats": {
+  "lp_tests": 206768,
+  "filter_tests": 29224,
+  "core_kind_I": 1340,
+  "body_regen_tried": 2792,
+  "body_regen_won": 2141,
+  "body_words_saved": 76604,
+  "core_kind_F": 1029,
+  "core_kind_split": 781,
+  "not_reproduced": 7
+ },
+ "childless_prefixes_without_word": 66845,
+ "cores_built": 3150,
+ "cores_referenced": 3125,
+ "core_body_words": 187293,
+ "core_cell_entries": 26596,
+ "core_cells_hist": {
+  "2": 1,
+  "3": 4,
+  "4": 47,
+  "5": 79,
+  "6": 159,
+  "7": 376,
+  "8": 792,
+  "9": 813,
+  "10": 634,
+  "11": 220
+ },
+ "core_body_words_hist_by_5": {
+  "0": 2,
+  "5": 57,
+  "10": 63,
+  "15": 100,
+  "20": 184,
+  "25": 232,
+  "30": 247,
+  "35": 257,
+  "40": 213,
+  "45": 197,
+  "50": 189,
+  "55": 191,
+  "60": 140,
+  "65": 148,
+  "70": 112,
+  "75": 92,
+  "80": 84,
+  "85": 65,
+  "90": 68,
+  "95": 57,
+  "100": 427
+ },
+ "core_tree_nodes_max": 11,
+ "cores_with_split": 774,
+ "closed_prefixes": 149477,
+ "closed_prefixes_by_depth": [
+  0,
+  1,
+  5,
+  49,
+  249,
+  729,
+  3331,
+  10043,
+  28144,
+  41424,
+  65502
+ ],
+ "closures_by_image": {
+  "0": 70524,
+  "1": 47899,
+  "2": 9325,
+  "3": 21729
+ },
+ "references_per_core": {
+  "max": 43942,
+  "median": 3,
+  "top10": [
+   43942,
+   6650,
+   6607,
+   3533,
+   3209,
+   2625,
+   2619,
+   2172,
+   1768,
+   1584
+  ]
+ },
+ "prefix_visits": 423027,
+ "prefix_visits_by_depth": [
+  8,
+  80,
+  452,
+  1965,
+  6616,
+  17972,
+  37307,
+  64023,
+  95933,
+  108177,
+  90494
+ ],
+ "surviving_roots": 24992,
+ "root_layer_data_words": 363366,
+ "seconds": {
+  "pass1": 967.5,
+  "pass2": 9.9
+ }
+}

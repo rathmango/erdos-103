@@ -1,0 +1,138 @@
+{
+ "schema": "erdos103_n13_g2_report_v1",
+ "n": 13,
+ "regen_tag": "_g2_core",
+ "arm": "both",
+ "input": "core",
+ "core_tag": "_core",
+ "options": {
+  "opts": {},
+  "scales": [
+   [
+    4,
+    64
+   ],
+   [
+    64,
+    512
+   ]
+  ],
+  "nv": 4,
+  "variants": [
+   {
+    "topk": 9,
+    "score": "pow",
+    "pw": 1.5
+   },
+   {
+    "topk": 6,
+    "score": "prod"
+   },
+   {
+    "topk": 6,
+    "score": "pow",
+    "pw": 1.5
+   },
+   {
+    "topk": 1,
+    "thr": 5
+   }
+  ],
+  "budget": 6000,
+  "repair": true
+ },
+ "sample_seed": 20261211,
+ "tree_words_estimate": 3120011,
+ "se": 95962,
+ "ci95": [
+  2931926,
+  3308095
+ ],
+ "classes_estimate": {
+  "narrow": 2546510,
+  "split": 72264,
+  "fterm": 403716,
+  "terminal": 97441,
+  "delegate": 80
+ },
+ "exact_tree_words_total": 103654404,
+ "strata": {
+  "A": {
+   "N": 337,
+   "n": 337,
+   "closed_by_core_in_sample": 0,
+   "sample_words": 853339,
+   "mean": 2532.163,
+   "sd": 5566.143,
+   "max": 47691,
+   "stratum_total": 853339,
+   "stratum_se": 0,
+   "exact_words_stratum": 54339919,
+   "classes_estimate": {
+    "narrow": 616303,
+    "split": 25139,
+    "fterm": 186341,
+    "terminal": 25476,
+    "delegate": 80
+   }
+  },
+  "B": {
+   "N": 3029,
+   "n": 300,
+   "closed_by_core_in_sample": 0,
+   "sample_words": 80328,
+   "mean": 267.76,
+   "sd": 290.818,
+   "max": 2375,
+   "stratum_total": 811045,
+   "stratum_se": 48274,
+   "exact_words_stratum": 29849785,
+   "classes_estimate": {
+    "narrow": 656041,
+    "split": 20365,
+    "fterm": 111245,
+    "terminal": 23394,
+    "delegate": 0
+   }
+  },
+  "C": {
+   "N": 30294,
+   "n": 300,
+   "closed_by_core_in_sample": 84,
+   "sample_words": 14415,
+   "mean": 48.05,
+   "sd": 47.654,
+   "max": 245,
+   "stratum_total": 1455627,
+   "stratum_se": 82935,
+   "exact_words_stratum": 16412314,
+   "classes_estimate": {
+    "narrow": 1274166,
+    "split": 26760,
+    "fterm": 106130,
+    "terminal": 48571,
+    "delegate": 0
+   }
+  },
+  "D": {
+   "N": 98868,
+   "n": 1000,
+   "closed_by_core_in_sample": 1000,
+   "sample_words": 0,
+   "mean": 0.0,
+   "sd": 0.0,
+   "max": 0,
+   "stratum_total": 0,
+   "stratum_se": 0,
+   "exact_words_stratum": 3052386,
+   "classes_estimate": {
+    "narrow": 0,
+    "split": 0,
+    "fterm": 0,
+    "terminal": 0,
+    "delegate": 0
+   }
+  }
+ },
+ "regen_seconds": 848.8
+}

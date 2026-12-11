@@ -1,0 +1,674 @@
+{
+ "schema": "erdos103_m0b_summary_v1",
+ "G1": {
+  "root": 122824,
+  "thresholds": {
+   "pass_at_most": 90000,
+   "stop_at_least": 360000
+  },
+  "arms": {
+   "exact": {
+    "tag": "_g1_exact",
+    "arm": "exact",
+    "input": "m0",
+    "roots": 1,
+    "words": 1801948,
+    "narrow": 1569921,
+    "split": 25571,
+    "fterm": 180505,
+    "terminal": 25572,
+    "delegate": 379,
+    "nodes": {
+     "S": 0,
+     "I": 0,
+     "F": 0,
+     "C": 0,
+     "L": 0
+    },
+    "exact_words": 1801948,
+    "seconds": 0.7,
+    "emulator": {
+     "verdict": "ACCEPT",
+     "scope": "subset",
+     "roots_covered": 1,
+     "leaves": 25572,
+     "splits": 25571,
+     "leaves_eq_roots_plus_splits": true,
+     "tree_words": 1801948,
+     "root_layer_words": 12140989,
+     "max_depth": 39,
+     "field_max_bits": {
+      "narrow_k": 29,
+      "split_cut": 30,
+      "farkas_w": 27,
+      "cone_abs_h": 20,
+      "key_coord_max": 30,
+      "key_coord_min": 29,
+      "farkas_code": 9,
+      "farkas_terms": 5
+     }
+    },
+    "reference_leaf_check": {
+     "verdict": "PASS",
+     "accepted": {
+      "farkas": 12312,
+      "cone": 2772,
+      "local": 0
+     },
+     "core_farkas_accepted": 0
+    },
+    "tamper": null
+   },
+   "collapse": {
+    "tag": "_g1_collapse",
+    "arm": "collapse",
+    "input": "m0",
+    "roots": 1,
+    "words": 208165,
+    "narrow": 196487,
+    "split": 2496,
+    "fterm": 6644,
+    "terminal": 2497,
+    "delegate": 41,
+    "nodes": {
+     "S": 2496,
+     "I": 1597,
+     "F": 477,
+     "C": 423,
+     "L": 0
+    },
+    "exact_words": 1801948,
+    "seconds": 420.8,
+    "emulator": {
+     "verdict": "ACCEPT",
+     "scope": "subset",
+     "roots_covered": 1,
+     "leaves": 2497,
+     "splits": 2496,
+     "leaves_eq_roots_plus_splits": true,
+     "tree_words": 208165,
+     "root_layer_words": 12140989,
+     "max_depth": 32,
+     "field_max_bits": {
+      "narrow_k": 29,
+      "split_cut": 30,
+      "farkas_w": 28,
+      "cone_abs_h": 20,
+      "key_coord_max": 30,
+      "key_coord_min": 29,
+      "farkas_code": 9,
+      "farkas_terms": 5
+     }
+    },
+    "reference_leaf_check": {
+     "verdict": "PASS",
+     "accepted": {
+      "farkas": 477,
+      "cone": 423,
+      "local": 0
+     },
+     "core_farkas_accepted": 0
+    },
+    "tamper": null
+   },
+   "delete": {
+    "tag": "_g1_delete",
+    "arm": "delete",
+    "input": "m0",
+    "roots": 1,
+    "words": 602452,
+    "narrow": 370683,
+    "split": 25571,
+    "fterm": 180505,
+    "terminal": 25572,
+    "delegate": 121,
+    "nodes": {
+     "S": 25571,
+     "I": 10488,
+     "F": 12312,
+     "C": 2772,
+     "L": 0
+    },
+    "exact_words": 1801948,
+    "seconds": 112.1,
+    "emulator": {
+     "verdict": "ACCEPT",
+     "scope": "subset",
+     "roots_covered": 1,
+     "leaves": 25572,
+     "splits": 25571,
+     "leaves_eq_roots_plus_splits": true,
+     "tree_words": 602452,
+     "root_layer_words": 12140989,
+     "max_depth": 39,
+     "field_max_bits": {
+      "narrow_k": 29,
+      "split_cut": 30,
+      "farkas_w": 27,
+      "cone_abs_h": 20,
+      "key_coord_max": 30,
+      "key_coord_min": 29,
+      "farkas_code": 9,
+      "farkas_terms": 5
+     }
+    },
+    "reference_leaf_check": {
+     "verdict": "PASS",
+     "accepted": {
+      "farkas": 12312,
+      "cone": 2772,
+      "local": 0
+     },
+     "core_farkas_accepted": 0
+    },
+    "tamper": {
+     "verdict": "PASS",
+     "rejected": 16,
+     "mutations": 16,
+     "not_applicable": [
+      "T10_local_swap_perm",
+      "T11_local_duplicate_perm"
+     ]
+    }
+   },
+   "both": {
+    "tag": "_g1_both",
+    "arm": "both",
+    "input": "m0",
+    "roots": 1,
+    "words": 63690,
+    "narrow": 40665,
+    "split": 2496,
+    "fterm": 18020,
+    "terminal": 2497,
+    "delegate": 12,
+    "nodes": {
+     "S": 2496,
+     "I": 368,
+     "F": 1706,
+     "C": 423,
+     "L": 0
+    },
+    "exact_words": 1801948,
+    "seconds": 498.0,
+    "emulator": {
+     "verdict": "ACCEPT",
+     "scope": "subset",
+     "roots_covered": 1,
+     "leaves": 2497,
+     "splits": 2496,
+     "leaves_eq_roots_plus_splits": true,
+     "tree_words": 63690,
+     "root_layer_words": 12140989,
+     "max_depth": 32,
+     "field_max_bits": {
+      "narrow_k": 29,
+      "split_cut": 30,
+      "farkas_w": 28,
+      "cone_abs_h": 20,
+      "key_coord_max": 30,
+      "key_coord_min": 29,
+      "farkas_code": 9,
+      "farkas_terms": 5
+     }
+    },
+    "reference_leaf_check": {
+     "verdict": "PASS",
+     "accepted": {
+      "farkas": 1706,
+      "cone": 423,
+      "local": 0
+     },
+     "core_farkas_accepted": 0
+    },
+    "tamper": {
+     "verdict": "PASS",
+     "rejected": 16,
+     "mutations": 16,
+     "not_applicable": [
+      "T10_local_swap_perm",
+      "T11_local_duplicate_perm"
+     ]
+    }
+   }
+  },
+  "both_words": 63690,
+  "verdict": "PASS",
+  "supplementary_both_from_raw_cell_box": 36800,
+  "lemma_log": {
+   "interval_leaves": 10488,
+   "split_nodes_tested": 25571,
+   "entry_bounds": {
+    "split_nodes_with_a_hit": 0,
+    "total_hits": 0,
+    "hits_by_lemmas_of_own_descendants": 0
+   },
+   "post_pass_bounds": {
+    "split_nodes_with_a_hit": 53,
+    "share_of_split_nodes_x10000": 20,
+    "total_hits": 464,
+    "hits_by_lemmas_of_own_descendants": 44
+   },
+   "support_points_free_median": 6,
+   "support_points_incl_anchors_median": 7
+  }
+ },
+ "G2": {
+  "thresholds": {
+   "go_at_most": 3800000,
+   "reuse_band_at_most": 6800000,
+   "n10_total_at_most": 4000000
+  },
+  "n13_projection": {
+   "_core": {
+    "input": "core",
+    "core_tag": "_core",
+    "tree_words_estimate": 3120011,
+    "se": 95962,
+    "ci95": [
+     2931926,
+     3308095
+    ],
+    "classes_estimate": {
+     "narrow": 2546510,
+     "split": 72264,
+     "fterm": 403716,
+     "terminal": 97441,
+     "delegate": 80
+    },
+    "strata": {
+     "A": {
+      "N": 337,
+      "n": 337,
+      "closed_by_core_in_sample": 0,
+      "sample_words": 853339,
+      "mean": 2532.163,
+      "sd": 5566.143,
+      "max": 47691,
+      "stratum_total": 853339,
+      "stratum_se": 0,
+      "exact_words_stratum": 54339919
+     },
+     "B": {
+      "N": 3029,
+      "n": 300,
+      "closed_by_core_in_sample": 0,
+      "sample_words": 80328,
+      "mean": 267.76,
+      "sd": 290.818,
+      "max": 2375,
+      "stratum_total": 811045,
+      "stratum_se": 48274,
+      "exact_words_stratum": 29849785
+     },
+     "C": {
+      "N": 30294,
+      "n": 300,
+      "closed_by_core_in_sample": 84,
+      "sample_words": 14415,
+      "mean": 48.05,
+      "sd": 47.654,
+      "max": 245,
+      "stratum_total": 1455627,
+      "stratum_se": 82935,
+      "exact_words_stratum": 16412314
+     },
+     "D": {
+      "N": 98868,
+      "n": 1000,
+      "closed_by_core_in_sample": 1000,
+      "sample_words": 0,
+      "mean": 0.0,
+      "sd": 0.0,
+      "max": 0,
+      "stratum_total": 0,
+      "stratum_se": 0,
+      "exact_words_stratum": 3052386
+     }
+    },
+    "band": "GO",
+    "ci95_upper_within_go": true,
+    "emulator": {
+     "verdict": "ACCEPT",
+     "scope": "subset",
+     "roots_covered": 853,
+     "leaves": 28274,
+     "splits": 27421,
+     "leaves_eq_roots_plus_splits": true,
+     "tree_words": 948082,
+     "root_layer_words": 363366,
+     "max_depth": 75,
+     "field_max_bits": {
+      "narrow_k": 29,
+      "split_cut": 30,
+      "farkas_w": 28,
+      "cone_abs_h": 20,
+      "key_coord_max": 30,
+      "key_coord_min": 29,
+      "farkas_code": 9,
+      "farkas_terms": 5
+     }
+    },
+    "reference_leaf_check": {
+     "verdict": "PASS",
+     "accepted": {
+      "farkas": 18765,
+      "cone": 2509,
+      "local": 8
+     },
+     "core_farkas_accepted": 1475
+    },
+    "tamper": {
+     "verdict": "PASS",
+     "rejected": 21,
+     "mutations": 21,
+     "not_applicable": []
+    }
+   },
+   "_m0": {
+    "input": "m0",
+    "core_tag": null,
+    "tree_words_estimate": 4137578,
+    "se": 100776,
+    "ci95": [
+     3940058,
+     4335098
+    ],
+    "classes_estimate": {
+     "narrow": 3333110,
+     "split": 78119,
+     "fterm": 515602,
+     "terminal": 210647,
+     "delegate": 101
+    },
+    "strata": {
+     "A": {
+      "N": 337,
+      "n": 337,
+      "closed_by_core_in_sample": 0,
+      "sample_words": 947958,
+      "mean": 2812.932,
+      "sd": 7247.656,
+      "max": 65805,
+      "stratum_total": 947958,
+      "stratum_se": 0,
+      "exact_words_stratum": 54339919
+     },
+     "B": {
+      "N": 3029,
+      "n": 300,
+      "closed_by_core_in_sample": 0,
+      "sample_words": 77345,
+      "mean": 257.817,
+      "sd": 308.913,
+      "max": 2372,
+      "stratum_total": 780927,
+      "stratum_se": 51278,
+      "exact_words_stratum": 29849785
+     },
+     "C": {
+      "N": 30294,
+      "n": 300,
+      "closed_by_core_in_sample": 0,
+      "sample_words": 16184,
+      "mean": 53.947,
+      "sd": 47.12,
+      "max": 564,
+      "stratum_total": 1634260,
+      "stratum_se": 82004,
+      "exact_words_stratum": 16412314
+     },
+     "D": {
+      "N": 98868,
+      "n": 1000,
+      "closed_by_core_in_sample": 0,
+      "sample_words": 7833,
+      "mean": 7.833,
+      "sd": 9.102,
+      "max": 61,
+      "stratum_total": 774433,
+      "stratum_se": 28313,
+      "exact_words_stratum": 3052386
+     }
+    },
+    "band": "GO only with core/in-tree reuse",
+    "ci95_upper_within_go": false,
+    "emulator": {
+     "verdict": "ACCEPT",
+     "scope": "subset",
+     "roots_covered": 1937,
+     "leaves": 32877,
+     "splits": 30940,
+     "leaves_eq_roots_plus_splits": true,
+     "tree_words": 1049320,
+     "root_layer_words": 12140989,
+     "max_depth": 70,
+     "field_max_bits": {
+      "narrow_k": 29,
+      "split_cut": 30,
+      "farkas_w": 28,
+      "cone_abs_h": 20,
+      "key_coord_max": 30,
+      "key_coord_min": 29,
+      "farkas_code": 9,
+      "farkas_terms": 5
+     }
+    },
+    "reference_leaf_check": {
+     "verdict": "PASS",
+     "accepted": {
+      "farkas": 21202,
+      "cone": 3021,
+      "local": 13
+     },
+     "core_farkas_accepted": 0
+    },
+    "tamper": null
+   }
+  },
+  "n13_full_regeneration_core_design": {
+   "tag": "_regen",
+   "arm": "both",
+   "input": "core",
+   "roots": 24992,
+   "words": 3095170,
+   "narrow": 2513341,
+   "split": 72761,
+   "fterm": 411235,
+   "terminal": 97753,
+   "delegate": 80,
+   "nodes": {
+    "S": 72761,
+    "I": 49588,
+    "F": 43998,
+    "C": 4159,
+    "L": 8
+   },
+   "exact_words": 98932379,
+   "seconds": 1467.1,
+   "emulator": {
+    "verdict": "ACCEPT",
+    "scope": "full",
+    "roots_covered": 24992,
+    "leaves": 97753,
+    "splits": 72761,
+    "leaves_eq_roots_plus_splits": true,
+    "tree_words": 3095170,
+    "root_layer_words": 363366,
+    "max_depth": 75,
+    "field_max_bits": {
+     "narrow_k": 29,
+     "split_cut": 30,
+     "farkas_w": 28,
+     "cone_abs_h": 20,
+     "key_coord_max": 30,
+     "key_coord_min": 29,
+     "farkas_code": 9,
+     "farkas_terms": 5
+    }
+   },
+   "reference_leaf_check": {
+    "verdict": "PASS",
+    "accepted": {
+     "farkas": 43998,
+     "cone": 4159,
+     "local": 8
+    },
+    "core_farkas_accepted": 1475
+   },
+   "tamper": {
+    "verdict": "PASS",
+    "rejected": 21,
+    "mutations": 21,
+    "not_applicable": []
+   }
+  },
+  "n10_full": {
+   "tag": "_regen",
+   "arm": "both",
+   "input": "m0",
+   "roots": 61726,
+   "words": 1171780,
+   "narrow": 856808,
+   "split": 31287,
+   "fterm": 190645,
+   "terminal": 93013,
+   "delegate": 27,
+   "nodes": {
+    "S": 31287,
+    "I": 62563,
+    "F": 24603,
+    "C": 5837,
+    "L": 10
+   },
+   "exact_words": 16399358,
+   "seconds": 1791.9,
+   "emulator": {
+    "verdict": "ACCEPT",
+    "scope": "full",
+    "roots_covered": 61726,
+    "leaves": 93013,
+    "splits": 31287,
+    "leaves_eq_roots_plus_splits": true,
+    "tree_words": 1171780,
+    "root_layer_words": 0,
+    "max_depth": 59,
+    "field_max_bits": {
+     "narrow_k": 26,
+     "split_cut": 27,
+     "farkas_w": 28,
+     "cone_abs_h": 20,
+     "key_coord_max": 27,
+     "key_coord_min": 26,
+     "farkas_code": 8,
+     "farkas_terms": 5
+    }
+   },
+   "reference_leaf_check": {
+    "verdict": "PASS",
+    "accepted": {
+     "farkas": 24603,
+     "cone": 5837,
+     "local": 10
+    },
+    "core_farkas_accepted": 0
+   },
+   "tamper": {
+    "verdict": "PASS",
+    "rejected": 16,
+    "mutations": 16,
+    "not_applicable": []
+   }
+  },
+  "n10_verdict": "PASS"
+ },
+ "G3": {
+  "gate_inclusive_word_equivalents": 1200000,
+  "cores_referenced": 3125,
+  "cores_built": 3150,
+  "core_cells_hist": {
+   "2": 1,
+   "3": 4,
+   "4": 47,
+   "5": 79,
+   "6": 159,
+   "7": 376,
+   "8": 792,
+   "9": 813,
+   "10": 634,
+   "11": 220
+  },
+  "cores_with_split": 774,
+  "refutation_body_words_counted_once": 187293,
+  "core_cell_entries": 26596,
+  "core_words_one_per_closed_prefix": 149477,
+  "closed_prefixes_by_depth": [
+   0,
+   1,
+   5,
+   49,
+   249,
+   729,
+   3331,
+   10043,
+   28144,
+   41424,
+   65502
+  ],
+  "prefix_visits": 423027,
+  "prefix_visits_by_depth": [
+   8,
+   80,
+   452,
+   1965,
+   6616,
+   17972,
+   37307,
+   64023,
+   95933,
+   108177,
+   90494
+  ],
+  "childless_prefixes_without_word": 66845,
+  "surviving_roots": 24992,
+  "data_words_total": 363366,
+  "max_visit_price_for_gate": 1.978,
+  "emulator_root_layer": {
+   "verdict": "ACCEPT",
+   "scope": "root-only",
+   "cores_checked": 3125,
+   "cores_referenced": 3125,
+   "visits": 423027,
+   "roots": 24992
+  },
+  "seconds": {
+   "pass1": 967.5,
+   "pass2": 9.9
+  }
+ },
+ "n13_total_core_design": {
+  "tree_words": 3095170,
+  "root_layer_data_words": 363366,
+  "data_words_total": 3458536,
+  "prefix_visits": 423027,
+  "budget": 5000000,
+  "max_visit_price_for_budget": 3.644
+ },
+ "emulator_regression_on_m0_programs": {
+  "10": {
+   "verdict": "ACCEPT",
+   "total_words": 16399358,
+   "identical_to_m0_result": true
+  },
+  "12": {
+   "verdict": "ACCEPT",
+   "total_words": 3402562,
+   "identical_to_m0_result": true
+  },
+  "13": {
+   "verdict": "ACCEPT",
+   "total_words": 115795393,
+   "identical_to_m0_result": true
+  }
+ }
+}

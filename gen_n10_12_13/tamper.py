@@ -33,7 +33,8 @@ sys.path.insert(0, str(HERE))
 import importlib.util  # noqa: E402
 
 import emulate  # noqa: E402
-from emulate import Env, Reject, check_cover, read_chunks, read_root_bin, run_chunk, run_root_layer  # noqa: E402
+from emulate import (Env, Reject, check_cores, check_cover, read_chunks, read_cores_bin, read_root_bin,  # noqa: E402
+                     run_chunk, run_root_layer)
 
 MUTATIONS = [
     ("T01_narrow_hi_witness_minus_1", "NARROW HI rule: k -> k-1 (bound tighter than justified)"),
@@ -54,6 +55,11 @@ MUTATIONS = [
     ("T16_truncate_last_word", "chunk: delete the last word"),
     ("T17_root_narrow_witness", "root layer (n=13): NARROW witness weakened by 1"),
     ("T18_root_drop_segment", "root layer (n=13): delete a delegated segment"),
+    ("T19_core_mask_bitflip", "core table: flip one prefix-mask bit of a CORE word"),
+    ("T20_core_wrong_core", "core table: CORE word names a core whose image is not inside the prefix"),
+    ("T21_core_body_truncated", "core table: delete the last word of a core body"),
+    ("T22_core_body_witness", "core table: weaken a NARROW witness inside a core body by 1"),
+    ("T23_core_word_dropped", "core table: delete a CORE word (the prefix is searched; its roots have no chunk)"),
 ]
 
 
@@ -79,6 +85,7 @@ def main() -> int:
     ap.add_argument("--build", default="")
     ap.add_argument("--timeout", type=int, default=1800)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--subset", default="", help="JSON list of root indices covered by this build (ISA 9.1)")
     args = ap.parse_args()
     signal.alarm(args.timeout)
     t0 = time.time()
@@ -104,7 +111,7 @@ def main() -> int:
         ordinal = sum(1 for w in words[:wi] if (w & 7) == 5)
         seen = []
         try:
-            run_chunk(env, key, deps, mw, trace=False, hook=lambda b, t: seen.append((b, t)))
+            run_chunk(env, key, deps, mw, trace=False, hook=lambda kind, b, t: seen.append((b, t)) if kind == "F" else None)
             emu_rej, msg = False, "ACCEPTED"
         except Reject as exc:
             emu_rej, msg = True, str(exc)
@@ -205,21 +212,36 @@ def main() -> int:
                 rej, msg = try_chunk(env, key, deps, words[:-1])
                 record("T16_truncate_last_word", where0, rej, msg)
                 want.discard("T16_truncate_last_word")
-    for name in sorted(want):
-        record(name, "no suitable word found in the build", False, "NOT RUN")
+    not_applicable = set(want)        # no word of that kind exists in this build
+
+    def subset_of(rs):
+        if not args.subset:
+            return rs
+        want_idx = json.loads(Path(args.subset).read_text())
+        return [rs[i] for i in want_idx if i < len(rs)]
 
     # --- covering mutations (all chunks) ---
     st = Counter()
     fm = [0] * 16
     segs = read_root_bin(build / "root.bin", n)
-    roots, _ = run_root_layer(env, segs, st, fm)
+    cores = []
+    core_masks = None
+    if env.root_sweep == 2:
+        cores = read_cores_bin(build / "cores.bin")
+        core_masks = check_cores(env, cores, Counter(), [0] * 16)
+    all_roots, _ = run_root_layer(env, segs, st, fm, core_masks=core_masks)
+    roots = subset_of(all_roots)
     base_problems, _, _ = check_cover(light, roots)
     assert not base_problems, base_problems
     dep_keys = {d for (_, deps, _, _) in light for d in deps}
     root_keys = {tuple(box[8:]) for _, box in roots}
-    peeled_i = next(i for i, c in enumerate(light) if c[0] in dep_keys)
-    probs, _, _ = check_cover(light[:peeled_i] + light[peeled_i + 1:], roots)
-    record("T14_cover_drop_peeled_chunk", f"chunk index {peeled_i}", bool(probs), "; ".join(probs) or "ACCEPTED")
+    peeled_i = next((i for i, c in enumerate(light) if c[0] in dep_keys), None)
+    if peeled_i is None:
+        not_applicable.add("T14_cover_drop_peeled_chunk")
+    else:
+        probs, _, _ = check_cover(light[:peeled_i] + light[peeled_i + 1:], roots)
+        record("T14_cover_drop_peeled_chunk", f"chunk index {peeled_i}", bool(probs),
+               "; ".join(probs) or "ACCEPTED")
     root_i = next(i for i, c in enumerate(light) if c[0] in root_keys and c[0] not in dep_keys)
     probs, _, _ = check_cover(light[:root_i] + light[root_i + 1:], roots)
     record("T15_cover_drop_root_chunk", f"chunk index {root_i}", bool(probs), "; ".join(probs) or "ACCEPTED")
@@ -227,7 +249,7 @@ def main() -> int:
     # --- root-layer mutations (only when the root layer carries words) ---
     applicable = [name for name, _ in MUTATIONS]
     if env.root_sweep == 1:
-        ref_roots = [(c, b) for c, b in roots]
+        ref_roots = [(c, b) for c, b in all_roots]
 
         def root_outcome(msegs):
             try:
@@ -235,7 +257,7 @@ def main() -> int:
             except Reject as exc:
                 return True, f"Reject: {exc}"
             if r2 != ref_roots:
-                probs2, _, _ = check_cover(light, r2)
+                probs2, _, _ = check_cover(light, subset_of(r2))
                 if probs2:
                     return True, "root boxes changed; " + "; ".join(probs2)
                 return False, "root boxes changed but still covered"
@@ -257,8 +279,68 @@ def main() -> int:
         si = next(i for i, s in enumerate(segs) if len(s[0]) >= 1)
         rej, msg = root_outcome(segs[:si] + segs[si + 1:])
         record("T18_root_drop_segment", f"segment {si} prefix {list(segs[si][0])}", rej, msg)
+        applicable = applicable[:18]
+    elif env.root_sweep == 2:
+        ref_keys = {tuple(b[8:]) for _c, b in all_roots}
+        chunk_keys = {c[0] for c in light}
+        words = list(segs[0][2])
+
+        def core_outcome(mwords, mcores=None):
+            try:
+                masks = core_masks if mcores is None else check_cores(env, mcores, Counter(), [0] * 16)
+                r2, _ = run_root_layer(env, [((), segs[0][1], tuple(mwords))], Counter(), [0] * 16,
+                                       core_masks=masks)
+            except Reject as exc:
+                return True, f"Reject: {exc}"
+            extra = [b for _c, b in r2 if tuple(b[8:]) not in ref_keys]
+            if any(tuple(b[8:]) not in chunk_keys for b in extra):
+                return True, f"{len(extra)} new root boxes, not all covered by a chunk"
+            return False, "ACCEPTED"
+
+        w0 = words[0]
+        rej, msg = core_outcome([w0 ^ (1 << 27)] + words[1:])
+        record("T19_core_mask_bitflip", "CORE word 0", rej, msg)
+        for wi in range(min(len(words), 200)):
+            w = words[wi]
+            cid = (w >> 7) & 0xFFFFF
+            ncid = (cid + 1) % len(cores)
+            mw = list(words)
+            mw[wi] = (w & ~(0xFFFFF << 7)) | (ncid << 7)
+            rej, msg = core_outcome(mw)
+            record("T20_core_wrong_core", f"CORE word {wi}: core {cid} -> {ncid}", rej, msg)
+            if rej:
+                break
+        mc = list(cores)
+        mc[0] = (cores[0][0], cores[0][1][:-1])
+        rej, msg = core_outcome(words, mc)
+        record("T21_core_body_truncated", "core 0", rej, msg)
+        done = False
+        for ci, (cells, cw) in enumerate(cores):
+            for wi, w in enumerate(cw):
+                if (w & 7) == 0 and not (w & 16) and ((w >> 14) & 3) < 2 and (w >> 17) > 0:
+                    mw = list(cw)
+                    mw[wi] = w - (1 << 17)
+                    mc = list(cores)
+                    mc[ci] = (cells, tuple(mw))
+                    rej, msg = core_outcome(words, mc)
+                    record("T22_core_body_witness", f"core {ci} word {wi}", rej, msg)
+                    done = True
+                    break
+            if done:
+                break
+        if not done:
+            not_applicable.add("T22_core_body_witness")
+        # a CORE word that closes a complete clique (depth k): without it the clique is a root
+        wi = next((t for t, w in enumerate(words) if (w >> 27).bit_count() == k), None)
+        if wi is None:
+            not_applicable.add("T23_core_word_dropped")
+        else:
+            rej, msg = core_outcome(words[:wi] + words[wi + 1:])
+            record("T23_core_word_dropped", f"CORE word {wi} (depth-{k} prefix)", rej, msg)
+        applicable = applicable[:16] + applicable[18:]
     else:
         applicable = applicable[:16]
+    applicable = [name for name in applicable if name not in not_applicable]
 
     rows = []
     for name, desc in MUTATIONS:
@@ -275,6 +357,7 @@ def main() -> int:
         "mutations": len(rows),
         "rejected": sum(1 for r in rows if r["rejected"]),
         "verdict": "PASS" if rows and all(r["rejected"] for r in rows) and len(rows) >= 10 else "FAIL",
+        "not_applicable_no_target_in_build": sorted(not_applicable),
         "rows": rows,
         "shards_scanned": scanned,
         "seconds": round(time.time() - t0, 1),

@@ -1,0 +1,165 @@
+{
+ "schema": "erdos103_n10_12_13_tamper_v1",
+ "n": 13,
+ "mutations": 21,
+ "rejected": 21,
+ "verdict": "PASS",
+ "not_applicable_no_target_in_build": [],
+ "rows": [
+  {
+   "mutation": "T01_narrow_hi_witness_minus_1",
+   "description": "NARROW HI rule: k -> k-1 (bound tighter than justified)",
+   "target": "chunks_000.bin#0 word 0 (0x226f49de0488)",
+   "rejected": true,
+   "emulator_says": "NARROW HI: witness too small"
+  },
+  {
+   "mutation": "T02_narrow_lo_witness_plus_1",
+   "description": "NARROW LO rule: k -> k+1 (bound tighter than justified)",
+   "target": "chunks_000.bin#0 word 1 (0x4805f8ec0c8)",
+   "rejected": true,
+   "emulator_says": "NARROW LO: witness too large"
+  },
+  {
+   "mutation": "T03_narrow_claim_empty",
+   "description": "NARROW: set e=1 on a narrowing that leaves the box non-empty",
+   "target": "chunks_000.bin#0 word 0 (0x226f49de0488)",
+   "rejected": true,
+   "emulator_says": "NARROW: e bit but box not empty"
+  },
+  {
+   "mutation": "T04_empty_flip_sub",
+   "description": "EMPTY: gap test <-> reach test",
+   "target": "chunks_000.bin#0 word 30 (0x89b)",
+   "rejected": true,
+   "emulator_says": "EMPTY gap: not separated"
+  },
+  {
+   "mutation": "T05_split_cut_outside",
+   "description": "SPLIT: cut -> cut + U (outside the interval)",
+   "target": "chunks_000.bin#0 word 17 (0x286256f0e1)",
+   "rejected": true,
+   "emulator_says": "SPLIT: cut not strictly inside"
+  },
+  {
+   "mutation": "T06_split_wrong_point",
+   "description": "SPLIT: idx -> another free point",
+   "target": "chunks_000.bin#0 word 17 (0x286256f0e1)",
+   "rejected": true,
+   "emulator_says": "SPLIT: cut not strictly inside"
+  },
+  {
+   "mutation": "T07_farkas_weight_bitflip",
+   "description": "FTERM: flip bit 26 of the weight",
+   "target": "chunks_000.bin#0 word 76 (0x5575c36024)",
+   "rejected": true,
+   "emulator_says": "FFIN: not separating",
+   "reference_differential": {
+    "scanned": 1
+   }
+  },
+  {
+   "mutation": "T08_farkas_drop_term",
+   "description": "FTERM: delete one term",
+   "target": "chunks_000.bin#0 word 76 (0x5575c36024)",
+   "rejected": true,
+   "emulator_says": "FFIN: not separating",
+   "reference_differential": {
+    "scanned": 1
+   }
+  },
+  {
+   "mutation": "T09_cone_negate_direction",
+   "description": "CONE: (hx, hy) -> (-hx, -hy)",
+   "target": "chunks_000.bin#0 word 817 (0x430241f6bc8c1e)",
+   "rejected": true,
+   "emulator_says": "CONE: diameter separation"
+  },
+  {
+   "mutation": "T10_local_swap_perm",
+   "description": "LOCAL: swap two entries of the permutation",
+   "target": "chunks_018.bin#7 word 3771 (0xa3870954162a7)",
+   "rejected": true,
+   "emulator_says": "LOCAL: outside frame radius"
+  },
+  {
+   "mutation": "T11_local_duplicate_perm",
+   "description": "LOCAL: permutation entry duplicated (not a bijection)",
+   "target": "chunks_018.bin#7 word 3771 (0xa3870954162a7)",
+   "rejected": true,
+   "emulator_says": "LOCAL: not a bijection"
+  },
+  {
+   "mutation": "T12_delegate_word_dropped",
+   "description": "DELEGATE: delete the word from the chunk",
+   "target": "chunks_004.bin#0 word 10 (0x2)",
+   "rejected": true,
+   "emulator_says": "NARROW HI: witness too small"
+  },
+  {
+   "mutation": "T13_delegate_key_plus_1",
+   "description": "DELEGATE: dependency key coordinate + 1",
+   "target": "chunks_004.bin#0 dep 0",
+   "rejected": true,
+   "emulator_says": "DELEGATE: box differs from dependency key"
+  },
+  {
+   "mutation": "T14_cover_drop_peeled_chunk",
+   "description": "covering: delete a delegated (peeled) chunk",
+   "target": "chunk index 1565",
+   "rejected": true,
+   "emulator_says": "covering: 1 dependency keys have no chunk"
+  },
+  {
+   "mutation": "T15_cover_drop_root_chunk",
+   "description": "covering: delete the chunk of a root-layer box",
+   "target": "chunk index 0",
+   "rejected": true,
+   "emulator_says": "covering: 1 root-layer boxes have no chunk"
+  },
+  {
+   "mutation": "T16_truncate_last_word",
+   "description": "chunk: delete the last word",
+   "target": "chunks_000.bin#0",
+   "rejected": true,
+   "emulator_says": "chunk not closed"
+  },
+  {
+   "mutation": "T19_core_mask_bitflip",
+   "description": "core table: flip one prefix-mask bit of a CORE word",
+   "target": "CORE word 0",
+   "rejected": true,
+   "emulator_says": "Reject: root layer: segment words left over"
+  },
+  {
+   "mutation": "T20_core_wrong_core",
+   "description": "core table: CORE word names a core whose image is not inside the prefix",
+   "target": "CORE word 0: core 0 -> 1",
+   "rejected": true,
+   "emulator_says": "Reject: CORE: image of the core is not inside the prefix"
+  },
+  {
+   "mutation": "T21_core_body_truncated",
+   "description": "core table: delete the last word of a core body",
+   "target": "core 0",
+   "rejected": true,
+   "emulator_says": "Reject: core 0: chunk not closed"
+  },
+  {
+   "mutation": "T22_core_body_witness",
+   "description": "core table: weaken a NARROW witness inside a core body by 1",
+   "target": "core 0 word 4",
+   "rejected": true,
+   "emulator_says": "Reject: core 0: NARROW HI: witness too small"
+  },
+  {
+   "mutation": "T23_core_word_dropped",
+   "description": "core table: delete a CORE word (the prefix is searched; its roots have no chunk)",
+   "target": "CORE word 6 (depth-11 prefix)",
+   "rejected": true,
+   "emulator_says": "1 new root boxes, not all covered by a chunk"
+  }
+ ],
+ "shards_scanned": 64,
+ "seconds": 13.6
+}
