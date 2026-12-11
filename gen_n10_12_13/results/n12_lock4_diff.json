@@ -1,0 +1,997 @@
+{
+ "all_agree": true,
+ "certificate_sha256": "175e88672382823f2184c9def4302f167331235c6bd74c4f8fc2f59b29324002",
+ "frames": [
+  {
+   "anchor": [
+    0,
+    11
+   ],
+   "enclosure_equals_reference": true,
+   "frame": 0,
+   "lean_checked_tampers": [
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][7]: 1524519052838 -> 0",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/50",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 500000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    }
+   ],
+   "lean_model_verdicts_untampered": {
+    "Frame31Z.check": true,
+    "check": true,
+    "checkFast": true
+   },
+   "max_lhs_over_directions": "0.680735444291",
+   "sweep": [
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/1000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/200",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 3/250",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/75",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 7/500",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 29/2000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 3/200",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 26"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/10",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/2",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 99/100",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 100000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 999999999999",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1000000000001",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 2000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 10000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][7]: 1524519052838 -> 762259526419",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][7]: 1524519052838 -> 1372067147554",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][7]: 1524519052838 -> 1676970958121",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][7]: 1524519052838 -> 3049038105676",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 0, dir 0"
+    }
+   ],
+   "sweep_accepted": 14,
+   "sweep_rejected": 7,
+   "values_equal_reference_all_40_directions": true
+  },
+  {
+   "anchor": [
+    1,
+    4
+   ],
+   "enclosure_equals_reference": true,
+   "frame": 1,
+   "lean_checked_tampers": [
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][12]: 1524519052838 -> 0",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/50",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 500000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    }
+   ],
+   "lean_model_verdicts_untampered": {
+    "Frame31Z.check": true,
+    "check": true,
+    "checkFast": true
+   },
+   "max_lhs_over_directions": "0.680735444291",
+   "sweep": [
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/1000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/200",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 3/250",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/75",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 7/500",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 29/2000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 3/200",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 11"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/10",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/2",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 99/100",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 100000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 999999999999",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1000000000001",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 2000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 10000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][12]: 1524519052838 -> 762259526419",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][12]: 1524519052838 -> 1372067147554",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][12]: 1524519052838 -> 1676970958121",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][12]: 1524519052838 -> 3049038105676",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 1, dir 0"
+    }
+   ],
+   "sweep_accepted": 14,
+   "sweep_rejected": 7,
+   "values_equal_reference_all_40_directions": true
+  },
+  {
+   "anchor": [
+    2,
+    4
+   ],
+   "enclosure_equals_reference": true,
+   "frame": 2,
+   "lean_checked_tampers": [
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][12]: 1341506350946 -> 0",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/50",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 500000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    }
+   ],
+   "lean_model_verdicts_untampered": {
+    "Frame31Z.check": true,
+    "check": true,
+    "checkFast": true
+   },
+   "max_lhs_over_directions": "0.680735444291",
+   "sweep": [
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/1000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/200",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 3/250",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/75",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 7/500",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 29/2000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 3/200",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 18"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/10",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/2",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 99/100",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 100000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 999999999999",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1000000000001",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 2000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 10000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][12]: 1341506350946 -> 670753175473",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][12]: 1341506350946 -> 1207355715851",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][12]: 1341506350946 -> 1475656986040",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][12]: 1341506350946 -> 2683012701892",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 2, dir 0"
+    }
+   ],
+   "sweep_accepted": 14,
+   "sweep_rejected": 7,
+   "values_equal_reference_all_40_directions": true
+  },
+  {
+   "anchor": [
+    3,
+    8
+   ],
+   "enclosure_equals_reference": true,
+   "frame": 3,
+   "lean_checked_tampers": [
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][1]: 1341506350946 -> 0",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/50",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 1"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 500000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    }
+   ],
+   "lean_model_verdicts_untampered": {
+    "Frame31Z.check": true,
+    "check": true,
+    "checkFast": true
+   },
+   "max_lhs_over_directions": "0.680735444291",
+   "sweep": [
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/1000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/200",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 3/250",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/75",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 7/500",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 29/2000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 3/200",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 6"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/10",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/2",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 99/100",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 100000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 999999999999",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1000000000001",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 2000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 10000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][1]: 1341506350946 -> 670753175473",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][1]: 1341506350946 -> 1207355715851",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][1]: 1341506350946 -> 1475656986040",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][1]: 1341506350946 -> 2683012701892",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 3, dir 0"
+    }
+   ],
+   "sweep_accepted": 14,
+   "sweep_rejected": 7,
+   "values_equal_reference_all_40_directions": true
+  },
+  {
+   "anchor": [
+    6,
+    11
+   ],
+   "enclosure_equals_reference": true,
+   "frame": 4,
+   "lean_checked_tampers": [
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][20]: 1933012701892 -> 0",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/50",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 500000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    }
+   ],
+   "lean_model_verdicts_untampered": {
+    "Frame31Z.check": true,
+    "check": true,
+    "checkFast": true
+   },
+   "max_lhs_over_directions": "0.680735444291",
+   "sweep": [
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/1000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/200",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 3/250",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/75",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 7/500",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 29/2000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 3/200",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 11"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/10",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/2",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 99/100",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 100000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 999999999999",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1000000000001",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 2000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 10000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][20]: 1933012701892 -> 966506350946",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][20]: 1933012701892 -> 1739711431702",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][20]: 1933012701892 -> 2126313972081",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][20]: 1933012701892 -> 3866025403784",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 4, dir 0"
+    }
+   ],
+   "sweep_accepted": 14,
+   "sweep_rejected": 7,
+   "values_equal_reference_all_40_directions": true
+  },
+  {
+   "anchor": [
+    7,
+    8
+   ],
+   "enclosure_equals_reference": true,
+   "frame": 5,
+   "lean_checked_tampers": [
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][1]: 1000000000000 -> 0",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/50",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 1"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 500000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    }
+   ],
+   "lean_model_verdicts_untampered": {
+    "Frame31Z.check": true,
+    "check": true,
+    "checkFast": true
+   },
+   "max_lhs_over_directions": "0.680735444291",
+   "sweep": [
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/1000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/200",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 3/250",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 1/75",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 7/500",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "R_f: 1/100 -> 29/2000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 3/200",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 3"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/10",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 1/2",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "R_f: 1/100 -> 99/100",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weight_scale: 1000000000000 -> 100000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 999999999999",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1000000000001",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 2000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weight_scale: 1000000000000 -> 10000000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][1]: 1000000000000 -> 500000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][1]: 1000000000000 -> 900000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": true,
+     "perturbation": "weights[0][1]: 1000000000000 -> 1100000000000",
+     "reference": "ACCEPT"
+    },
+    {
+     "agree": true,
+     "lean_model_accepts": false,
+     "perturbation": "weights[0][1]: 1000000000000 -> 2000000000000",
+     "reference": "Lock 4 interval Lemma 3.1 failed at frame 5, dir 0"
+    }
+   ],
+   "sweep_accepted": 15,
+   "sweep_rejected": 6,
+   "values_equal_reference_all_40_directions": true
+  }
+ ],
+ "reference_verdict_untampered": "ACCEPT"
+}
