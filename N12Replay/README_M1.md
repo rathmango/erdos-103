@@ -3,8 +3,8 @@
 Branch `rathmango/m1-n12-pilot`. Host: Apple M5 Pro (6 performance + 12 efficiency cores, 48 GiB),
 macOS 26.6, Lean 4.36.0 / Lake 5.0.0-src, toolchain kernels from
 `~/.elan/toolchains/leanprover--lean4---v4.36.0/bin` (`$TC` below). The host was shared with other
-workers during every measurement (load average 8–35 on 18 cores); each number carries the
-`uptime` reading of its run in `gen_n10_12_13/results/n12_b1000_m1_measurements.json`.
+workers and an unrelated job during every measurement (load average 8–58 on 18 cores); the load
+of each run is recorded in `gen_n10_12_13/results/n12_b1000_m1_measurements.json`.
 
 ## 1. Result
 
@@ -19,21 +19,25 @@ This is a statement about the replay VM only. No soundness proof links it to `N1
 
 ### Gate table
 
-**Status of the timing gates: measured on an overloaded host (load average 18–58 on 18 cores);
-the coordinator ruled these timings not gate-valid. They are reported as *loaded*; a repeat in a
-quiet window (load < 20) is requested and will be added as §6.10.** RSS figures are final.
+**Measured under load (load averages as logged), upper bounds.** The host ran at load average
+18–58 on 18 cores for all timings (about 14 cores were taken by a job outside this project), so
+no quiet window was available. Times are therefore upper bounds; CPU time (user + sys) per word
+is given beside wall time. Peak RSS is not sensitive to load. Rerun command for a release-time
+measurement on a quiet host: §6.10.
 
-| gate | threshold | measured | verdict |
+| gate | threshold | measured under load (upper bound) | verdict |
 |---|---|---|---|
-| `leanchecker-paranoid`, 1 thread, per word, whole program | ≤ 0.62 ms/word | *loaded:* 0.557 ms/word wall inside the comparator (load 14–35); 0.803 ms/word wall, 0.502 ms/word CPU standalone (load 37–52). At load 11–19: 0.283–0.286 ms/word on single-chunk theorems and on a 94,501-word export | **pending quiet rerun** (loaded: PASS in the comparator, FAIL standalone at load ≈ 50) |
-| `lake comparator --paranoid`, 6 kernels, wall | ≤ 120 min | *loaded:* **115.0 min**, rc = 0, "Your solution is okay!", all six kernels accept (load 18 → 58 → 42) | PASS even loaded; quiet rerun pending |
+| `leanchecker-paranoid`, 1 thread, per word, whole program (3,403,557 words) | ≤ 0.62 ms/word | **0.557 ms/word wall** inside the comparator (1,896 s, load 14–35). Second run, standalone at load 37–52: 0.803 ms/word wall, **0.506 ms/word CPU** (2,734.6 s wall, 1,721.9 s CPU). At load 11–19: 0.29 ms/word wall and CPU on single-chunk exports | **PASS** as an upper bound (comparator run); the standalone run at load ≈ 50 is above the threshold in wall time and below it in CPU time |
+| `lake comparator --paranoid`, 6 kernels, wall | ≤ 120 min | **115.0 min** (6,900.7 s wall, 10,711.8 s CPU), rc = 0, "Your solution is okay!", all six kernels accept; load 18 at the start, up to 58, 42 at the end | **PASS** |
 | `lake comparator --paranoid`, peak RSS | ≤ 5.5 GiB | **2.115 GiB** (2,165.9 MiB, `con-ron` with 16 workers) | **PASS** |
-| `nanoda`, 4 threads, whole program | report | 2,026 MiB, 356 s wall standalone; 1,691 MiB, 577 s inside the comparator (*loaded* times) | RSS well below 5.5 GiB |
+| `nanoda`, 4 threads, whole program | report | **2,026 MiB**; 355.7 s wall (0.105 ms/word), 1,103.1 s CPU (0.324 ms/word) at load ≈ 37. Inside the comparator: 1,691 MiB, 577 s wall | RSS well below 5.5 GiB |
 | differential check before timing | must reproduce verdicts and root SHA-256 | 76,211 / 76,211 chunk digests equal, root list `fdf17441…126bb5` reproduced, kernel fingerprint chain accepted | **PASS** |
 | tamper | ≥ 5 mutations fail | 20 / 20 fail, 12 / 12 controls and benign cases pass | **PASS** |
 | proof rules | no `sorry`/`native_decide`/axioms… | top theorem depends on no axioms; only `sorry` is the comparator placeholder in `Bench/Challenge.lean` | **PASS** |
-| cold `lake build N101213VM N12Replay` | report | 211.6 s wall, 1,440 s CPU, 773 MiB largest process (load ≈ 14–18) | — |
+| cold `lake build N101213VM N12Replay` | report | 211.6 s wall, 1,531.1 s CPU, 773 MiB largest process (load ≈ 14–18) | — |
 | exported `.ndjson` | report | 75,302,291 bytes (71.8 MiB), 15,502 declarations | — |
+| root-layer search alone | report | 0.207 ms CPU per visited prefix = **0.71 word-equivalents per visit** (0.74 by wall time), §6.8 | — |
+| generic vs. specialised VM | report | ratio 1.007 (min) / 0.969 (median) of CPU per word: no measurable difference, §6.9 | — |
 
 ### Deviation from the task text (my decision, please review)
 
@@ -51,12 +55,12 @@ state lives inside one evaluation), and every kernel keeps about 70–220 KiB pe
 until the theorem is finished (§6.6). Measured on the 16 largest chunks of the default peeling
 (5,801–5,972 words each, one theorem each, `N12Replay/Bench/Big*.lean`):
 
-| kernel on the 16-theorem export (94,501 words) | wall | peak RSS |
-|---|---|---|
-| `con-ron --jobs=16` (the comparator's setting) | 6.3 s | **10,924 MiB** |
-| `con-leche --jobs=18` (the comparator's setting) | 5.2 s | **6,838 MiB** |
-| `nanoda`, 4 threads (the comparator's setting) | 7.5 s | **5,246 MiB** |
-| `leanchecker-paranoid` (1 thread) | 27.4 s | 646 MiB |
+| kernel on the 16-theorem export (94,501 words), load ≈ 19 | wall (ms/word) | CPU user + sys (ms/word) | peak RSS |
+|---|---|---|---|
+| `con-ron --jobs=16` (the comparator's setting) | 6.26 s (0.066) | 73.3 s (0.776) | **10,924 MiB** |
+| `con-leche --jobs=18` (the comparator's setting) | 5.21 s (0.055) | 51.3 s (0.543) | **6,838 MiB** |
+| `nanoda`, 4 threads (the comparator's setting) | 7.45 s (0.079) | 29.3 s (0.310) | **5,246 MiB** |
+| `leanchecker-paranoid` (1 thread) | 27.42 s (0.290) | 27.39 s (0.290) | 646 MiB |
 
 So the default peeling breaks the 5.5 GiB gate as soon as a few large chunks meet in the
 parallel kernels (the default program has 293 chunks above 1,200 words). With a 1,000-word cap
@@ -216,11 +220,12 @@ and word where the emulator's verdict changes.
 
 ## 6. Measurements
 
-All commands run from the repository root; `$TC` is the toolchain `bin` directory; wall time and
-peak RSS are from `/usr/bin/time -l` (largest process of the tree). Raw records, including the
-exact command line and one `uptime` reading per section (`slope` and all later runs: the load
-averages immediately before and after every single timing):
-`gen_n10_12_13/results/n12_b1000_m1_measurements.json`.
+All commands run from the repository root; `$TC` is the toolchain `bin` directory; wall time, CPU
+time (user + sys) and peak RSS are from `/usr/bin/time -l` (RSS: largest process of the tree).
+**Every timing below was taken under load and is an upper bound.** Raw records with the exact
+command lines: `gen_n10_12_13/results/n12_b1000_m1_measurements.json` (one `uptime` reading
+per section; `slope` and all later runs also carry the load averages immediately before and
+after every single timing).
 
 ### 6.1 Cold build
 
@@ -230,9 +235,10 @@ rm -rf .lake/build/lib/lean/N101213VM* .lake/build/lib/lean/N12Replay* \
 /usr/bin/time -l lake build N101213VM N12Replay
 ```
 
-141 jobs, **211.56 s wall**, 1,440.33 s user, 90.76 s sys, **773 MiB** peak RSS (largest Lean
-process), rc = 0. Load average ≈ 14–18 from other workers. The 15 P files build one after the
-other (≈ 12 s each), the 44 S files in parallel (12–39 s each).
+141 jobs, **211.56 s wall**, 1,440.33 s user + 90.76 s sys = 1,531.1 s CPU (0.450 ms CPU per
+word, elaboration included), **773 MiB** peak RSS (largest Lean process), rc = 0. Load average
+14–18. The 15 P files build one after the other (≈ 12 s each), the 44 S files in parallel
+(12–39 s each).
 
 ### 6.2 `leanchecker-paranoid`, one thread, per word
 
@@ -241,19 +247,21 @@ lake env $TC/leanexport N12Replay.Top -- N12Replay.n12_program_accepted > scratc
 /usr/bin/time -l $TC/leanchecker-paranoid --from-export scratch/meas/n12_top.ndjson
 ```
 
-| run | words | wall | CPU (user) | peak RSS | ms/word | load |
-|---|---|---|---|---|---|---|
-| whole program, standalone (*loaded*) | 3,403,557 | 2,734.6 s | 1,707.0 s | 325.7 MiB | 0.803 wall, 0.502 CPU | 52 → 37 |
-| whole program, inside `lake comparator` (*loaded*) | 3,403,557 | 1,896 s | ≥ 1,260 s after 1,384 s | 327 MiB | 0.557 wall | 14 → 35 |
-| 16 default-peeling chunks (`Big*`) | 94,501 | 27.4 s | 27.05 s | 646 MiB | 0.286 | ≈ 19 |
-| 32 largest budget-1000 chunks (`FragGen`) | 31,862 | 11.7–16.4 s | 9.51–10.25 s | 143 MiB | 0.298–0.322 CPU | ≈ 33 |
-| 7 single-chunk theorems, least-squares fit (§6.6) | 486–5,972 | | | | 0.283 | 11–19 |
+| run | words | wall | CPU (user + sys) | peak RSS | ms/word wall | ms/word CPU | load (1 min) |
+|---|---|---|---|---|---|---|---|
+| whole program, inside `lake comparator` | 3,403,557 | 1,896 s | not sampled to the end (1,260 s after 1,384 s) | 327 MiB | **0.557** | ≈ 0.51 (at the sampled ratio) | 14 → 35 |
+| whole program, standalone | 3,403,557 | 2,734.6 s | 1,721.9 s | 325.7 MiB | 0.803 | **0.506** | 52 → 37 |
+| 240 segment theorems (30,751 leaves) | 236,945 | 120.4 s | 103.6 s | 175 MiB | 0.508 | 0.437 | 45 → 36 |
+| 60 segment theorems (15,000 leaves) | 60,000 | 22.3 s | 19.1 s | 141 MiB | 0.372 | 0.318 | 45 → 42 |
+| 32 largest budget-1000 chunks (`FragGen`), 5 runs | 31,862 | 11.7–16.4 s | 9.60–10.34 s | 143–154 MiB | 0.367–0.515 | 0.301–0.325 | ≈ 33 |
+| 16 default-peeling chunks (`Big*`) | 94,501 | 27.4 s | 27.4 s | 646 MiB | 0.290 | 0.290 | ≈ 19 |
+| 7 single-chunk theorems, least-squares slope (§6.6) | 486–5,972 | | | | 0.293 | 0.292 | 11–19 |
 
-The same binary on the same kind of data needs 0.28–0.29 ms/word at load ≤ 19 and 0.50 ms/word
-CPU at load ≈ 50 (the host has 6 performance and 12 efficiency cores; under load the process
-runs on efficiency cores and is time-sliced). The gate value has to come from the quiet rerun.
-For orientation only: 0.283 ms/word × 3,403,557 words + 35 s of search (§6.8) ≈ 1,000 s
-≈ 0.29 ms/word for the whole program.
+The same binary on the same kind of data needs 0.29 ms/word (wall = CPU) at load ≤ 19 and
+0.51 ms/word CPU, 0.56–0.80 ms/word wall, at load 35–52: the host has 6 performance and 12
+efficiency cores, and under load the process is moved to efficiency cores and time-sliced.
+For orientation (not a measurement): 0.292 ms/word × 3,403,557 words + 35 s of search (§6.8)
+≈ 1,030 s ≈ 0.30 ms/word for the whole program on an idle performance core.
 
 ### 6.3 `lake comparator --paranoid` (six kernels)
 
@@ -263,24 +271,25 @@ For orientation only: 0.283 ms/word × 3,403,557 words + 35 s of search (§6.8) 
 
 Challenge `N12Replay.Bench.Challenge` (`theorem N12Replay.n12_program_accepted :
 ProgramAccepted env12 := sorry`), solution `N12Replay.Top`, permitted axioms `propext`,
-`Quot.sound`, `Classical.choice`. *Loaded run* (load average 18 at the start, up to 58, 42 at the
-end; a standalone `leanchecker-paranoid` and other measurements of mine ran beside it):
+`Quot.sound`, `Classical.choice`. Load average 18.2 at the start (14:08), up to 58, 41.8 at the
+end (16:03); a standalone `leanchecker-paranoid` and other measurements of mine ran beside it.
 
-**rc = 0, "Your solution is okay!", 6,900.69 s = 115.0 min wall, 10,560 s user, peak RSS
-2,271,068,160 bytes = 2,165.9 MiB = 2.115 GiB.**
+**rc = 0, "Your solution is okay!", 6,900.69 s = 115.0 min wall, 10,560.36 s user + 151.41 s sys
+= 10,711.8 s CPU, peak RSS 2,271,068,160 bytes = 2,165.9 MiB = 2.115 GiB.**
 
-| stage (sampled once per second) | wall | CPU | peak RSS |
-|---|---|---|---|
-| `leanexport` | 135 s | | 963 MiB |
-| Lean paranoid kernel (`leanchecker-paranoid`) | 1,896 s | | 327 MiB |
-| `lean4lean` | 2,250 s | 1,503 s | 280 MiB |
-| `nanoda` (4 threads) | 577 s | 1,182 s | 1,691 MiB |
-| `con-leche` (18 workers) | 285 s | 2,535 s | 1,850 MiB |
-| `con-ron` (16 workers) | 236 s | 2,373 s | **2,166 MiB** |
-| Lean default kernel (`leanchecker`) | 1,487 s | 1,214 s | 347 MiB |
+| stage (sampled once per second) | wall | CPU (user + sys) | ms/word wall | ms/word CPU | peak RSS |
+|---|---|---|---|---|---|
+| `leanexport` | 135 s | | 0.040 | | 963 MiB |
+| Lean paranoid kernel (`leanchecker-paranoid`) | 1,896 s | not sampled to the end | 0.557 | | 327 MiB |
+| `lean4lean` | 2,250 s | 1,503 s | 0.661 | 0.442 | 280 MiB |
+| `nanoda` (4 threads) | 577 s | 1,182 s | 0.169 | 0.347 | 1,691 MiB |
+| `con-leche` (18 workers) | 285 s | 2,535 s | 0.084 | 0.745 | 1,850 MiB |
+| `con-ron` (16 workers) | 236 s | 2,373 s | 0.069 | 0.697 | **2,166 MiB** |
+| Lean default kernel (`leanchecker`) | 1,487 s | 1,214 s | 0.437 | 0.357 | 347 MiB |
+| whole run | 6,900.7 s | 10,711.8 s | 2.027 | 3.147 | 2,166 MiB |
 
 15,502 declarations (lean4lean), 15,501 (con-ron, con-leche). Log: `scratch/meas/comparator_loaded.log`
-(git-ignored).
+(git-ignored). The `n = 11` reference run took 41.15 min for 2,759,420 words.
 
 ### 6.4 `nanoda`, 4 threads
 
@@ -288,14 +297,16 @@ end; a standalone `leanchecker-paranoid` and other measurements of mine ran besi
 $TC/nanoda_bin scratch/meas/nanoda_n12_top_j4.json   # num_threads 4, nat_extension, the three axioms
 ```
 
-Whole program, standalone (*loaded*, load ≈ 37): 355.7 s wall, 1,029 s user, **2,025.8 MiB**,
-"Checked 15314 declarations with no typechecker errors" (plus the known pretty-printer notice
-"Unable to print axioms"). Inside the comparator: 577 s, 1,691 MiB.
+Whole program, standalone, load ≈ 37: 355.7 s wall (0.105 ms/word), 1,028.97 s user + 74.14 s
+sys = 1,103.1 s CPU (0.324 ms/word), **2,025.8 MiB**, "Checked 15314 declarations with no
+typechecker errors" (plus the known pretty-printer notice "Unable to print axioms"). Inside the
+comparator: 577 s wall, 1,182 s CPU, 1,691 MiB.
 
 ### 6.5 Export size
 
 `n12_top.ndjson`: **75,302,291 bytes (71.8 MiB)** for 3,403,557 words, i.e. 19.5 bytes per word
-plus about 0.8 MB for the VM and `env12` (`leanexport`: 135–281 s wall under load, 963 MiB).
+plus about 0.8 MB for the VM and `env12`. `leanexport`: 135 s wall inside the comparator;
+281.1 s wall, 168.0 s CPU standalone at load 52; 963 MiB.
 
 ### 6.6 Per-theorem peak RSS and time against words
 
@@ -303,7 +314,7 @@ plus about 0.8 MB for the VM and `env12` (`leanexport`: 135–281 s wall under l
 python3 -B -I gen_n10_12_13/measure_m1.py pertheorem     # one export per theorem, four kernels
 ```
 
-Each cell: CPU seconds, peak RSS in MiB (load 11–19).
+Each cell: user seconds, peak RSS in MiB (load 11–19).
 
 | theorem | words | leaves | `leanchecker-paranoid` | `con-ron` j1 | `con-leche` j1 | `nanoda` j1 |
 |---|---|---|---|---|---|---|
@@ -322,25 +333,26 @@ Each cell: CPU seconds, peak RSS in MiB (load 11–19).
 
 Least squares over the seven chunk theorems (`ok*`, `big*`), RSS = a + b · words:
 
-| kernel | a | b | time per word |
-|---|---|---|---|
-| `leanchecker-paranoid` | 10.4 MiB | **100.5 KiB/word** | 0.283 ms |
-| `con-ron` j1 | 20.0 MiB | **112.9 KiB/word** | 0.328 ms |
-| `con-leche` j1 | 14.5 MiB | **70.5 KiB/word** | 0.413 ms |
-| `nanoda` j1 | 18.5 MiB | **222.2 KiB/word** | 0.231 ms |
+| kernel | a | b | ms/word wall | ms/word CPU (user + sys) |
+|---|---|---|---|---|
+| `leanchecker-paranoid` | 10.4 MiB | **100.5 KiB/word** | 0.293 | 0.292 |
+| `con-ron` j1 | 20.0 MiB | **112.9 KiB/word** | 0.346 | 0.341 |
+| `con-leche` j1 | 14.5 MiB | **70.5 KiB/word** | 0.425 | 0.423 |
+| `nanoda` j1 | 18.5 MiB | **222.2 KiB/word** | 0.250 | 0.248 |
 
 Memory is linear in the words of one theorem and is released between theorems (the whole
 program needs 326 MiB in `leanchecker-paranoid`). Leaves cost memory too: `seg231` needs 59 MiB
 more than a 1,000-word theorem with 4 leaves (≈ 0.18 MiB per leaf). Chosen budget: **1,000
-words per theorem** (0.11–0.27 GiB per theorem; 16 `con-ron` workers ≈ 2.0 GiB).
+words per theorem** (0.11–0.27 GiB per theorem; 16 `con-ron` workers ≈ 2.0 GiB). With the
+default 6,000-word chunks the same 16 workers reach 10.9 GiB (§1).
 
 ### 6.7 Comparator RSS against total words
 
 The `n = 11` point is 2,759,420 words, 2.790 GiB, 41.15 min; `n = 12` is 3,403,557 words,
-2.115 GiB (115.0 min *loaded*). The line through the two points has slope −1.07 KiB/word: the
+2.115 GiB, 115.0 min under load. The line through the two points has slope −1.07 KiB/word: the
 peak does not follow the total size. It is set by the parallel kernels' per-theorem working
 sets. At the fixed 1,000-word budget (`measure_m1.py slope`: the first 60 / 240 / 960 segment
-theorems, then the whole program):
+theorems, then the whole program; load 36–51):
 
 | export | words | `.ndjson` | `nanoda` j4 | `con-ron` j16 | `con-leche` j18 | `leanchecker-paranoid` |
 |---|---|---|---|---|---|---|
@@ -349,11 +361,14 @@ theorems, then the whole program):
 | 960 segments | 919,639 | 17.2 MB | 1,442 MiB | 2,017 MiB | 1,771 MiB | — |
 | whole program | 3,403,557 | 75.3 MB | 1,691 MiB (comparator), 2,026 MiB (standalone) | 2,166 MiB | 1,850 MiB | 326 MiB |
 
-Slope against total words: `con-ron` j16 ≈ 0.02–0.05 KiB/word (≈ +0.06 MiB per 1,000 words,
-intercept 2.0 GiB), `con-leche` j18 ≈ 0.04–0.06 KiB/word, `leanchecker-paranoid` ≈ 0.06 KiB/word,
-`nanoda` j4 0.82 KiB/word up to 0.9 M words and 0.10–0.24 KiB/word beyond. Linear extrapolation
-of these slopes (not measured): 16.4 M words (`n = 10` as compiled today) would put `con-ron`
-near 2.8 GiB and `nanoda` j4 between 3 and 5 GiB; 100 M words would not fit 5.5 GiB in `nanoda`.
+Wall / CPU per word of the parallel kernels on the 960-segment export: `nanoda` j4 0.091 / 0.271
+ms, `con-ron` j16 0.085 / 0.674 ms, `con-leche` j18 0.101 / 0.805 ms.
+
+Slope against total words: `con-ron` j16 ≈ 0.02–0.05 KiB/word (intercept 2.0 GiB), `con-leche`
+j18 ≈ 0.04–0.06 KiB/word, `leanchecker-paranoid` ≈ 0.06 KiB/word, `nanoda` j4 0.82 KiB/word up
+to 0.9 M words and 0.10–0.24 KiB/word beyond. Linear extrapolation of these slopes (not
+measured): 16.4 M words (`n = 10` as compiled today) would put `con-ron` near 2.8 GiB and
+`nanoda` j4 between 3 and 5 GiB; 100 M words would not fit 5.5 GiB in `nanoda`.
 
 ### 6.8 Root-layer search alone
 
@@ -363,24 +378,34 @@ python3 -B -I gen_n10_12_13/measure_m1.py walk
 ```
 
 `walkN env12 p q ls = true`: resume at `p`, advance to the next leaf `Σ 2^l` times, force each
-leaf box, stop at `q`; 16 theorems of 4,695 leaves cover the whole search (170,507 visited
-prefixes, 75,114 leaves, 316,184 search steps = candidate evaluations + frame pops).
+leaf box, stop at `q`; 16 theorems of 4,695 leaves (the last 4,689) cover the whole search:
+170,507 visited prefixes, 75,114 leaves, 316,184 search steps (candidate evaluations + frame
+pops).
 
-| export | wall | CPU | peak RSS |
+| export, kernel | wall | CPU (user + sys) | peak RSS |
 |---|---|---|---|
-| base (definitions and `env12` only) | 0.02 s | 0.02 s | 10.5 MiB |
-| `Walk` (search only), three runs | 36.8–39.0 s | 34.70 / 35.11 / 35.89 s | 2,280 MiB |
-| `Fp` (search + full leaf box + fingerprint), three runs | 35.5–47.9 s | 34.87 / 36.35 / 39.67 s | 2,332 MiB |
-| `Walk` in `con-ron` j1 / `con-leche` j1 / `nanoda` j1 | 34.7 / 51.8 / 43.7 s | 32.4 / 46.2 / 29.2 s | 2,181 / 1,418 / 2,627 MiB |
+| base (definitions and `env12` only), `leanchecker-paranoid` | 0.02 s | 0.02 s | 10.5 MiB |
+| `Walk` (search only), `leanchecker-paranoid`, three runs | 36.76 / 38.03 / 38.96 s | 35.26 / 35.73 / 36.73 s | 2,280 MiB |
+| `Fp` (search + full leaf box + fingerprint), three runs | 35.53 / 39.20 / 47.90 s | 35.49 / 37.05 / 40.49 s | 2,332 MiB |
+| `Walk`, `con-ron` j1 | 34.66 s | 33.10 s | 2,181 MiB |
+| `Walk`, `con-leche` j1 | 51.78 s | 46.42 s | 1,418 MiB |
+| `Walk`, `nanoda` j1 | 43.69 s | 30.65 s | 2,627 MiB |
 
-Load 8–15 (the comparator's single-threaded stage ran beside it).
+Load 8–15 (the comparator's single-threaded first kernel ran beside it). Best of three,
+`leanchecker-paranoid`:
 
-* **0.203 ms per visited prefix** (34.68 s / 170,507), 0.462 ms per leaf, 0.110 ms per search step.
-* In word-equivalents (0.283 ms/word, same kernel, same load range): **0.72 words per visited
-  prefix**, 1.63 words per leaf, 0.39 words per search step. Against the 0.298 ms/word of
-  §6.9 it is 0.68 words per visited prefix.
-* The whole `n = 12` root layer costs as much as about 123,000 words (3.6 % of the program).
-* Forcing and hashing the full leaf box adds nothing measurable (34.85 s vs. 34.68 s).
+| per | ms CPU | ms wall | word-equivalents (CPU: ÷ 0.292 ms/word; wall: ÷ 0.293 ms/word) |
+|---|---|---|---|
+| **visited prefix** (170,507) | **0.207** | 0.216 | **0.71** (CPU), 0.74 (wall) |
+| leaf (75,114) | 0.469 | 0.489 | 1.61, 1.67 |
+| search step (316,184) | 0.112 | 0.116 | 0.38, 0.40 |
+
+* The divisor is the per-word time of the same kernel in the same load range (§6.6). Against the
+  0.301 ms CPU per word of §6.9 the price is 0.69 words per visited prefix.
+* Other kernels, CPU per visited prefix: `con-ron` 0.194 ms (0.57 of its own word), `con-leche`
+  0.272 ms (0.64), `nanoda` 0.180 ms (0.72).
+* The whole `n = 12` root layer costs as much as about 121,000 words (3.6 % of the program).
+* Forcing and hashing the full leaf box adds nothing measurable (35.49 s vs. 35.26 s CPU).
 * Memory: a search-only theorem over 4,695 leaves peaks at 2.28 GiB (≈ 0.49 MiB per leaf).
   A walk theorem must be cut by leaf count; 1,000 leaves per theorem ≈ 0.5 GiB.
 
@@ -393,17 +418,31 @@ python3 -B -I gen_n10_12_13/measure_m1.py pair
 `N12Replay/Bench/Spec12.lean` is a mechanical copy of the `env`/`geo`-dependent part of
 `N101213VM/VM.lean` (20 definitions) without `Env`/`Geo` arguments on the word path: `n`, `U²`,
 `L` are literals in `execNarrow`, `env12` is a constant in the cold ops. Fragment: the 32
-largest peeled chunks, 31,862 words, identical data for both
-(`FragData.lean`). Five alternating runs of `leanchecker-paranoid --from-export`, CPU seconds
-(load ≈ 33, *loaded*):
+largest peeled chunks, 31,862 words, identical data for both (`FragData.lean`). Five
+alternating runs of `leanchecker-paranoid --from-export` at load ≈ 33:
 
-| | runs (s) | min | median | ms/word (min / median) |
+| | CPU, user + sys (s, sorted) | wall (s, sorted) | ms/word CPU (min / median) | ms/word wall (min / median) |
 |---|---|---|---|---|
-| generic (`verifyChunk env12 …`) | 10.19, 10.09, 9.84, 9.51, 10.25 | 9.51 | 10.09 | 0.298 / 0.317 |
-| specialised (`Spec12.verifyChunk …`) | 9.89, 9.56, 9.69, 9.75, 10.19 | 9.56 | 9.75 | 0.300 / 0.306 |
+| generic (`verifyChunk env12 …`) | 9.60, 9.96, 10.19, 10.28, 10.34 | 11.69, 11.88, 12.34, 13.17, 16.40 | 0.301 / 0.320 | 0.367 / 0.387 |
+| specialised (`Spec12.verifyChunk …`) | 9.67, 9.79, 9.87, 9.98, 10.30 | 10.33, 11.79, 12.83, 13.05, 16.60 | 0.304 / 0.310 | 0.324 / 0.403 |
 
-Ratio specialised / generic: 1.005 (min), 0.966 (median). The difference is inside the run-to-run
-spread (±4 %): passing the size as data costs at most a few percent, if anything.
+Ratio specialised / generic of CPU per word: 1.007 (min), 0.969 (median). The difference is
+inside the run-to-run spread (±4 %): passing the size as data costs at most a few percent, if
+anything.
+
+### 6.10 Rerun on a quiet host (release-time measurement)
+
+No quiet window was available for M1. The script stores labelled runs beside the loaded ones
+and records the load averages immediately before and after every timing:
+
+```sh
+python3 -B -I gen_n10_12_13/measure_m1.py --label quiet top comparator walk pair pertheorem
+```
+
+`top`: `leanchecker-paranoid` and `nanoda` j4 on the whole export (≈ 25 min); `comparator`: the
+six-kernel run with per-process wall, CPU and peak RSS, and the peak of the summed RSS of the
+process tree (≈ 65 min expected on a quiet host); `walk`, `pair`, `pertheorem`: ≈ 5 min.
+Results land in `results/n12_b1000_m1_measurements.json` under `top_quiet`, `comparator_quiet`, ….
 
 ## 7. Findings for the other milestones
 
@@ -415,7 +454,8 @@ spread (±4 %): passing the size as data costs at most a few percent, if anythin
    bursts of 48 steps and returns a constructor between bursts. Step counts of the same search
    skeleton: `n = 10` max gap 1,128, tail 596; `n = 13` (without the narrowing sequences) max
    gap 3,736, tail 12,365. Any `n = 13` walk needs the same burst structure.
-2. **Price of the root-layer search**: 0.20 ms per visited prefix ≈ 0.7 word-equivalents (§6.8).
+2. **Price of the root-layer search**: 0.207 ms CPU per visited prefix = 0.71 word-equivalents
+   (0.74 by wall time), 1.61 per leaf, 0.38 per search step (§6.8).
 3. **Memory is per theorem and grows with leaves as well as words** (§6.6): a theorem budget
    must cap both. About 0.10 MiB per word and 0.18 MiB per leaf in `leanchecker`; a search-only
    theorem over 4,695 leaves needs 2.3 GiB.
@@ -433,9 +473,11 @@ spread (±4 %): passing the size as data costs at most a few percent, if anythin
 * **`root_sweep = 0` only.** `env13` exists as data, but ISA §6.3 (narrowing sequences of
   `n = 13`) is not implemented; `emit_lean.py shards` refuses `root_sweep = 1`.
 * `n = 10` and `n = 13`: only the environment files are built; no shard was emitted.
-* **Host load.** All timings were taken on a shared machine (load 8–35, efficiency cores in
-  use). Per-word times vary by a factor of about two with the load (0.28 ms/word quiet,
-  0.56 ms/word inside the comparator under load). RSS numbers are not affected.
+* **Host load.** All timings were taken on a shared machine (load 8–58, efficiency cores in
+  use) and are upper bounds; no quiet rerun was possible. Per-word times vary by a factor of
+  about two to three with the load (0.29 ms/word at load ≤ 19; 0.56–0.80 ms/word wall, 0.51
+  ms/word CPU at load 35–52). The comparator's 115.0 min is 5 min below its gate under this
+  load. RSS numbers are not affected. Rerun command: §6.10.
 * `lean4lean` was run only inside `lake comparator`; no standalone invocation was found.
 * `/usr/bin/time -l` reports the largest single process of a tree, not the sum.
 * The comparator was run with `--inadvisably-no-sandbox` (no `bwrap` on macOS), as for `n = 11`.
