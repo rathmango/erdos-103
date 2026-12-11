@@ -1,0 +1,402 @@
+# Replay ISA for the n = 10, 12, 13 Lean VM (Erdős Problem #103)
+
+Status: `[L-PROBE]` (Milestone M0 of Decision 017). Generic in `n ∈ {10, 12, 13}`.
+This document is the single source for `emulate.py`. `compile.py` targets it.
+
+The VM is **witness-carrying and Nat-only**: every word is a natural number, every state
+component is a natural number, and the checker uses only `+`, truncated `-` (written `∸`),
+`*`, `=`, `≤`, `<`, `max`, `min` and fixed-width field extraction (`div`/`mod` by a power of
+two when unpacking a word). It never takes a square root and never divides a data value.
+Integer square roots used by the reference FBBT are supplied as operands and only squared.
+
+Reference semantics: `gpu_certified/phase1/verify_exact_cert.py` (functions
+`enumerate_canonical_roots_exact`, `sweep_row_2sweep_flat`, `propagate_5sweep_flat`,
+`verify_cone_flat`, `verify_farkas_flat`, `verify_local_flat`, `verify_global_tree_exact`).
+
+---
+
+## 1. Geometry, units, shift
+
+A normalised configuration has `n` points; point 0 is `(0, 0)`, point 1 is `(U, 0)`, points
+`2 … n-1` are free. Grid unit: the diameter is `U`. Every pair distance squared lies in
+`[L, U²]` (`L = L_n = ⌊U²/z_n*⌋`, so the true minimum distance squared is `≥ L`).
+
+| n | U | L | ny | shift S = 2U | max shifted coord 3U |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| 12 | 2^25 = 33554432 | 133020603725856 | 8 | 67108864 | 100663296 (27 bits) |
+| 10 | 2^25 = 33554432 | 145965703161741 | 8 | 67108864 | 100663296 (27 bits) |
+| 13 | 9·2^25 = 301989888 | 9184044689683951 | 9 | 603979776 | 905969664 (30 bits) |
+
+**Shift.** A reference coordinate `v` (x in `[0, U]`, y in `[-7U/8, 7U/8]`) is stored as
+`v + S` on **both** axes, `S = 2U`. Then every stored coordinate lies in `[9U/8, 3U]`, and
+because every witness satisfies `k ≤ U`, no subtraction `c ∸ k` in a narrowing step is ever
+truncated on certificate data (truncation is still sound, see 4.2). Pair differences, gaps,
+reaches, Farkas forms and cone dot products are translation invariant, so the shift never
+enters a real-number argument except through the anchors `A0 = (S, S)`, `A1 = (S+U, S)` and
+the LOCAL table (already shifted).
+
+A **box** is `n` points × 4 naturals `(x0, x1, y0, y1)` (closed intervals, shifted).
+`gap(a,b,c,d) = max(a ∸ d, c ∸ b)` and `reach(a,b,c,d) = max(b ∸ c, d ∸ a)` for intervals
+`[a,b]`, `[c,d]`: the least and greatest `|p - q|` over `p ∈ [a,b]`, `q ∈ [c,d]` (both exact
+for non-empty intervals).
+
+## 2. Environment (per size, constant data)
+
+`env.json` (schema `erdos103_n10_12_13_vm_env_v1`): `n, k = n-2, U, U2 = U², L, S, nx = 4,
+ny, root_sweep ∈ {0,1}` and `frames[f].T[sx][sy][t] = [x_lo, x_hi, y_lo, y_hi]` (shifted
+naturals; `t` indexes the frame's moving vertices in increasing vertex order).
+
+**LOCAL table.** With `Q̃_f[sx][sy][t] = (qx_lo, qx_hi, qy_lo, qy_hi)` the reference's
+transformed rational frame enclosure (`1 - Q_f` on x if `sx`, `-Q_f` on y if `sy`) and `R_f`
+the frame radius,
+
+```
+x_lo = ⌈U·(qx_hi − R_f)⌉ + S      x_hi = ⌊U·(qx_lo + R_f)⌋ + S      (same for y)
+```
+
+so for integers `lx ≤ hx`: `x_lo ≤ lx+S ∧ hx+S ≤ x_hi  ⟺  hx/U − qx_lo ≤ R_f ∧ qx_hi − lx/U ≤ R_f`
+(the reference test). Lean obligation (once per table entry, rational arithmetic):
+`x_lo − S ≥ U·(qx_hi − R_f)` and `x_hi − S ≤ U·(qx_lo + R_f)`; only these two inequalities are
+needed for soundness.
+
+**Cells (derived, not trusted).** `DX = U/4`, `DY = 7U/(4·ny)`, `YMAX = 7U/8`. Cell
+`(ix, iy)`, `0 ≤ ix < 4`, `0 ≤ iy < ny`, id `ny·ix + iy`, is the box
+`[ix·DX, (ix+1)·DX] × [−YMAX + iy·DY, −YMAX + (iy+1)·DY]` (then shifted). Two boxes are
+**compatible** iff `gap_x² + gap_y² ≤ U2` and `reach_x² + reach_y² ≥ L`. A cell is **valid**
+iff compatible with both anchor boxes. The **pool** is the list of valid cells in increasing
+id; pool index `v ∈ [0, m)`. (`m = 28` for n = 10, 12; `m = 30` for n = 13.) The V4 maps on
+cell ids, `ρ1(ix,iy) = (3−ix, iy)`, `ρ2(ix,iy) = (ix, ny−1−iy)`, `ρ3 = ρ1∘ρ2`, preserve the
+pool; `g_t(v)` denotes the induced maps on pool indices.
+
+## 3. Word layout
+
+A word is a natural `< 2^60`. Bits `[0,3)` are the opcode. Word `0` is `NOP` (padding).
+Field notation `name@lsb(width)`.
+
+| op | name | fields | bits used |
+| :-- | :-- | :-- | :-- |
+| 0 | `NARROW` | `s@3(1) e@4(1) r@5(1) i@6(4) j@10(4) kind@14(3) k@17(32)` | 49 |
+| 1 | `SPLIT` | `idx@3(4) ax@7(1) cut@8(32)` | 40 |
+| 2 | `CTRL` | `sub@3(2)`: 0 `DELEGATE`, 1 `PASS`, 2 `SEG` | 5 |
+| 3 | `EMPTY` | `sub@3(1) i@4(4) j@8(4)` | 12 |
+| 4 | `FTERM` | `code@3(9) w@12(32)` | 44 |
+| 5 | `FFIN` | — | 3 |
+| 6 | `CONE` | `a@3(1) wi@4(4) wj@8(4) hx@12(22) hy@34(22)` | 56 |
+| 7 | `LOCAL` | `f@3(3) sx@6(1) sy@7(1) π_s@(8+4s)(4)` for `s = 0 … k−1` | 8 + 4k ≤ 52 |
+
+Any bit set above the "bits used" column makes the word invalid (reject).
+`kind = 4·axis + rule`, `axis ∈ {0 = x, 1 = y}`, `rule ∈ {0 HI_LO, 1 HI_HI, 2 LO_HI, 3 LO_LO}`.
+`cut` is a shifted coordinate. `hx, hy` are stored as `h + 2^21`. `code = 2·(i·n + j) + t`.
+Operand maxima measured on the three certificates are in section 10.
+
+## 4. Tree VM
+
+### 4.1 State
+
+`ok, active : Bool; cur, snap : Box; stack : List Box; deps : List Key; F : FarkasAcc;
+fopen : Bool`. A **key** is points `2 … n−1` of a box (`4k` naturals); `unpack(key)` adds the
+anchors `(S,S,S,S)` and `(S+U,S+U,S,S)` as points 0, 1.
+
+Init for a chunk `(root, deps, words)`: `ok = active = true`, `cur = snap = unpack(root)`,
+`stack = []`, `F = 0`, `fopen = false`. Words run in order; `NOP` is skipped; any failed
+requirement sets `ok = false` (reject). A word executed while `active = false` rejects.
+
+`close()` (the current box is finished): if `stack = []` then `active := false`, else pop
+`b`, `cur := b`, `snap := b`. In both cases `F := 0`, `fopen := false`.
+
+Invariant used by soundness: **`cur ⊆ snap` pointwise**, and both enclose every admissible
+configuration still to be covered in the current box.
+
+### 4.2 `NARROW` — one FBBT interval-end update with an integer witness
+
+Requirements: `fopen = false`, `r = 0`, `i ≠ j`, `i, j < n`.
+If `s = 1`: `snap := cur` first. Let `[a, b]` = interval of point `i` on `axis` in **cur**;
+`[c, d]` = interval of point `j` on `axis` in **snap**; `gapO`, `reachO` = gap and reach of
+the **other** axis intervals of `i` and `j` in **snap**.
+
+| rule | requirement | update |
+| :-- | :-- | :-- |
+| 0 `HI_LO` | `U2 ≤ k·k + gapO·gapO` | `a' = max(a, c ∸ k)`, `b' = b` |
+| 1 `HI_HI` | `U2 ≤ k·k + gapO·gapO` | `a' = a`, `b' = min(b, d + k)` |
+| 2 `LO_HI` | `k·k + reachO·reachO ≤ L` and `b < c + k` | `a' = a`, `b' = min(b, d ∸ k)` |
+| 3 `LO_LO` | `k·k + reachO·reachO ≤ L` and `d < a + k` | `a' = max(a, c + k)`, `b' = b` |
+
+Then: if `a' > b'` require `e = 1` and `close()` (box proved empty); otherwise require
+`e = 0` and write `[a', b']` into `cur` (only `cur` changes).
+
+Why a snapshot: the reference 5-sweep updates the four intervals of a pair **simultaneously**
+from the pre-step box. The first emitted word of a pair-step has `s = 1`, the others `s = 0`,
+so partner bounds and gaps are read from the pre-step box, exactly as the reference does. The
+2-sweep (root layer) is sequential: every word has `s = 1`. Reading from an older box is
+sound because `cur ⊆ snap`.
+
+Real-number facts (for all admissible configurations with `p = p_i`, `q = p_j` inside `snap`,
+`p` inside `cur`; `a` = the narrowed axis, `o` = the other axis):
+
+- HI: `|p−q|² ≤ U²` and `|p_o − q_o| ≥ gapO` give `(p_a − q_a)² ≤ U² − gapO² ≤ k²`, hence
+  `q_a − k ≤ p_a ≤ q_a + k`, hence `p_a ≥ c − k` and `p_a ≤ d + k`.
+- LO: `|p−q|² ≥ L` and `|p_o − q_o| ≤ reachO` give `(p_a − q_a)² ≥ L − reachO² ≥ k²`, hence
+  `|p_a − q_a| ≥ k`. If `b < c + k` then `p_a − q_a < k`, so `p_a − q_a ≤ −k`, so `p_a ≤ d − k`.
+  If `d < a + k` then `q_a − p_a < k`, so `p_a − q_a ≥ k`, so `p_a ≥ c + k`.
+- Truncation: `c ∸ k ≤ max(0, c − k)` is still a lower bound for a natural `p_a`; `d ∸ k ≥ d − k`
+  is still an upper bound.
+
+### 4.3 `EMPTY` — emptiness by one pair
+
+Requirements: `fopen = false`, `i ≠ j`, `i, j < n`. Read both points from **cur**.
+`sub = 0`: require `U2 < gap_x² + gap_y²`. `sub = 1`: require `reach_x² + reach_y² < L`.
+Then `close()`.
+
+Facts: `|p−q|² ≥ gap_x² + gap_y² > U²` contradicts `|p−q| ≤ U`;
+`|p−q|² ≤ reach_x² + reach_y² < L` contradicts `|p−q|² ≥ L`.
+
+### 4.4 `SPLIT`
+
+Requirements: `fopen = false`, `2 ≤ idx < n`. Let `[a, b]` = interval of point `idx` on `ax`
+in `cur`. Require `a < cut < b`. Push `cur` with that interval replaced by `[cut, b]`; then
+`cur :=` `cur` with the interval replaced by `[a, cut]`; `snap := cur`.
+
+Fact: `[a, b] = [a, cut] ∪ [cut, b]`.
+
+### 4.5 `CTRL/DELEGATE`
+
+Requirements: `fopen = false`, `sub = 0`, `deps = key :: rest`, `cur = unpack(key)` (all `4n`
+naturals equal). Then `deps := rest`, `close()`. `sub ∈ {1, 2}` reject in the tree VM.
+
+Fact: the box is covered by another chunk theorem (inductive covering predicate, section 5).
+
+### 4.6 `FTERM` / `FFIN` — Farkas leaf
+
+`FTERM`: require `w > 0`; `t = code mod 2`, `e = code div 2`, `i = e div n`, `j = e mod n`;
+require `i < j < n`. Set `fopen := true`. Read points `i`, `j` from `cur` (never modified
+while `fopen`). With `sxp = ix0 + ix1`, `sxn = jx0 + jx1`, `|sx| = |sxp − sxn|` (likewise y),
+the accumulator `F` holds per point four naturals `(xp, xn, yp, yn)` (positive and negative
+parts of the x and y coefficients) and `(rp, rn)` (positive and negative parts of the
+right-hand side).
+
+- `t = 0` (lower, `|p_i − p_j|² ≥ L`): coefficient of `x_i` gets `−w·sx`, of `x_j` gets
+  `+w·sx` (so if `sxn ≤ sxp`: `xn_i += w·|sx|`, `xp_j += w·|sx|`; else `xp_i += w·|sx|`,
+  `xn_j += w·|sx|`); same for y. With `ax = ix0 − jx1`, `bx = ix1 − jx0` (integers, `ax ≤ bx`):
+  the right-hand side gets `−w·(L + ax·bx + ay·by)`. Nat form of `ax·bx`: if `jx1 ≤ ix0`,
+  `+(ix0 ∸ jx1)·(ix1 ∸ jx0)`; else if `ix1 ≤ jx0`, `+(jx1 ∸ ix0)·(jx0 ∸ ix1)`; else
+  `−(jx1 ∸ ix0)·(ix1 ∸ jx0)`. Positive contributions of `L + ax·bx + ay·by` go to `rn`,
+  negative ones to `rp`, each times `w`.
+- `t = 1` (upper, `|p_i − p_j|² ≤ U²`): coefficient of `x_i` gets `+4w·sx`, of `x_j` gets
+  `−4w·sx`; same for y; `rp += w·(4·U2 + |sx|² + |sy|²)`.
+
+`FFIN`: require `fopen`. `mp = Σ_i (xp_i ∸ xn_i)·x0_i + (yp_i ∸ yn_i)·y0_i` over the
+coordinates whose net coefficient is `≥ 0`, `mn = Σ_i (xn_i ∸ xp_i)·x1_i + (yn_i ∸ yp_i)·y1_i`
+over those whose net coefficient is `< 0`. Require `rp + mn < mp + rn`. Then `close()`.
+
+Facts: (lower) for `d_x ∈ [ax, bx]`: `(d_x − ax)(d_x − bx) ≤ 0`, so `d_x² ≤ sx·d_x − ax·bx`;
+adding y: `L ≤ |d|² ≤ sx·d_x + sy·d_y − ax·bx − ay·by`. (upper) `(2d_x − sx)² ≥ 0`, so
+`4·sx·d_x ≤ 4·d_x² + sx²`; adding y: `4sx·d_x + 4sy·d_y ≤ 4U² + sx² + sy²`. Every term adds
+opposite coefficients to `i` and `j`, so the accumulated linear form `ℓ` has coefficient sum
+zero on each axis and is translation invariant (the shift is harmless). Each admissible
+configuration in the box has `ℓ ≤ rhs`; the minimum of `ℓ` over the box is `mp − mn`
+(lower end for coefficients `≥ 0`, upper end otherwise); `mp − mn > rp − rn` leaves no
+admissible configuration.
+
+### 4.7 `CONE`
+
+Requirements: `fopen = false`; `cur[0] = (S,S,S,S)` and `cur[1] = (S+U,S+U,S,S)`; `wi < wj < n`;
+`(hx, hy) ≠ (0, 0)` after removing the offset `2^21`. Let `sMax = reach_x² + reach_y²` of
+points `wi, wj` in `cur`; `AX = S + a·U`, `AY = S`. For every `j ≠ a` with box
+`(bx0, bx1, by0, by1)`:
+
+- `dxMin = gap(AX,AX,bx0,bx1)`, `dyMin = gap(AY,AY,by0,by1)`. If `dxMin² + dyMin² ≤ sMax`,
+  require `min((AX−bx0)·hx, (AX−bx1)·hx) + min((AY−by0)·hy, (AY−by1)·hy) > 0`.
+- `dxMax = reach(AX,AX,bx0,bx1)`, `dyMax = reach(AY,AY,by0,by1)`. If `dxMax² + dyMax² ≥ U2`,
+  require `max((AX−bx0)·hx, (AX−bx1)·hx) + max((AY−by0)·hy, (AY−by1)·hy) < 0`.
+
+(Nat form: each signed product is a pair `(pos, neg)`; a sum is positive iff
+`Σneg < Σpos`.) Then `close()`.
+
+Facts: `sMax ≥ |p_wi − p_wj|² ≥` (minimum pair distance)². For every configuration in the box
+and every `j ≠ a`: if `|A − p_j|²` can be `≤` the minimum pair distance squared (only when
+`dxMin² + dyMin² ≤ sMax`) then `(A − p_j)·h > 0`; if `|A − p_j|` can equal the diameter `U`
+(only when `dxMax² + dyMax² ≥ U²`) then `(A − p_j)·h < 0`. A linear form over a box attains
+its extrema at interval ends. Consequence (Decision 017, item 2): moving anchor `a` by `εh`
+strictly increases every distance that could be minimal and strictly decreases every distance
+that could be the diameter; the `z0` synthesis consumes exactly this statement. Choosing
+`(wi, wj)` as the first pair minimising reach² makes the test identical to the reference's
+`S_max` rule; any other pair gives a stricter, still sound test.
+
+### 4.8 `LOCAL`
+
+Requirements: `fopen = false`; anchors as in 4.7; `f <` number of frames; `π_0 … π_{k−1}` is a
+bijection of `{0 … k−1}` (each `π_s < k`, all distinct); for every `s`:
+`T[f][sx][sy][π_s]` contains the box of point `2 + s` (`x_lo ≤ x0`, `x1 ≤ x_hi`, `y_lo ≤ y0`,
+`y1 ≤ y_hi`). Then `close()`.
+
+Fact: by section 2, containment in `T` is the reference's rational test
+`hx/U − q_lo ≤ R_f ∧ q_hi − lx/U ≤ R_f` on both axes against the transformed enclosure
+`Q̃_f` of frame vertex `mov_f[π_s]`; Lemma 3.1 then forces equality with the frame.
+
+### 4.9 Acceptance
+
+A chunk is accepted iff after its last word `ok ∧ ¬active ∧ stack = [] ∧ deps = [] ∧ ¬fopen`.
+
+## 5. Covering
+
+`BoxCovered(key)` is the inductive predicate generated by: a chunk `(root, deps, words)` that
+is accepted and whose `deps` are all `BoxCovered` gives `BoxCovered(root)`. The whole tree
+layer is accepted iff every chunk is accepted, every dependency key is the root key of some
+chunk, the dependency relation is well founded, and every root key produced by the root
+layer (section 6) is the root key of some chunk.
+
+## 6. Root layer
+
+A **prefix** is a strictly increasing list of pool indices `P = [c_1 < … < c_d]`, `d ≤ k`;
+free point `1 + t` lives in cell `c_t`. The root layer is a deterministic depth-first search
+driven by the checker; the word stream only supplies narrowing witnesses (n = 13) and
+segment delegations. It emits the list of **root boxes** in lexicographic order of `P`.
+
+### 6.1 Deterministic search order and pruning (all sound)
+
+`children(P, avail)`, with `need = k − d`: scan `tmp = avail` from the lowest index; while
+`popcount(tmp) ≥ need`: take the lowest `v` of `tmp`, remove it, `nxt = tmp ∩ compat(v)`;
+
+1. **count rule**: skip `v` if `popcount(nxt) < need − 1`;
+2. **irreparable symmetry rule**: with `M = P ∪ {v}` and `M_t = g_t(M)` for `t = 1,2,3`:
+   skip `v` if for some `t` the set `E = (M_t \ M) ∩ [0, v)` is non-empty and, for
+   `e = min E`, `(M \ M_t) ∩ [0, e) = ∅`;
+3. otherwise `v` is a child, visited with `avail := nxt`.
+
+`avail` for the empty prefix is the whole pool; `compat(v)` is the set of pool cells
+compatible with `v` (section 2). At `d = k` rule 2 is exactly the reference's full-orbit
+`min_lex` test (`M` is canonical iff for each `t` with `M_t ≠ M` the lowest element of
+`M △ M_t` belongs to `M`); the emulator re-checks that test independently at every leaf.
+
+Facts: (cells) every free point of an admissible configuration lies in a valid cell, and no
+cell contains two points (`DX² + DY² < L`), so the sorted cell list is a strictly increasing
+`k`-clique of `compat`; (count) fewer than `need − 1` candidates leave no completion;
+(symmetry) if `e ∈ g(M) \ M`, `e < v`, and every `s ∈ M` below `e` has `s ∈ g(M)`, then for
+every completion `C ⊇ M` whose new cells exceed `v`: `e ∈ g(C) \ C` and no element of
+`C \ g(C)` is below `e`, so `g(C) <_lex C`; `C` is then represented by a lexicographically
+smaller V4 image (induction on `<_lex`, V4 acts by isometries fixing the anchor pair as a set).
+
+### 6.2 State
+
+`box` (points `0 … 1 + d` meaningful), entry box for the empty prefix: the two anchors.
+`root_sweep = 0` (n = 10, 12): no words are read; a leaf emits the raw box
+(anchors + the `k` cell boxes). `root_sweep = 1` (n = 13): see 6.3.
+
+### 6.3 Narrowing sequences (`root_sweep = 1`)
+
+When a child `v` of `P` is reached, read the next word:
+
+- `CTRL/SEG`: the subtree of `P + [v]` is delegated to the segment with prefix `P + [v]` and
+  entry box = the current `box` (of `P`). Nothing else is read for this child.
+- otherwise set point `1 + (d+1)` of a copy of `box` to cell `v` and run a **sequence**
+  starting with this word on the copy.
+
+A sequence is one of: the single word `CTRL/PASS` (no narrowing); or `NARROW`/`EMPTY` words
+executed with tree-VM semantics (4.2, 4.3) restricted to points `i, j <` number of placed
+points, ending at the first `NARROW` with `r = 1` (alive), or at a `NARROW` with `e = 1` or an
+`EMPTY` (the prefix is **dead**: no admissible configuration, skip the subtree). In a
+sequence `r = 1` with `e = 1` is invalid.
+
+If the node is alive and `d + 1 < k`, recurse. If `d + 1 = k` (leaf): run one more sequence
+(the reference's second sweep) on the box; if alive, emit `(P + [v], box)` as a root.
+
+The reference's per-depth row sweep and final 2-sweep are reproduced by the compiler's choice
+of words; soundness only needs 4.2/4.3.
+
+### 6.4 Segments
+
+A segment is `(P, entry box, words)`. The top segment has `P = []`. A segment with
+`P = P' + [v]` starts exactly as "child `v` of `P'` is reached" with `box` = its entry box
+(its first word is never `SEG`), with `avail`, masks and images recomputed from `P`. The root
+layer is accepted iff every segment consumes exactly its words, every `SEG` hit matches a
+segment (same prefix, same entry box on the placed points), and the top segment is present.
+
+## 7. One-line fact index
+
+| op | real-number fact |
+| :-- | :-- |
+| `NARROW` HI | `(p_a − q_a)² ≤ U² − gapO² ≤ k²` ⇒ `q_a − k ≤ p_a ≤ q_a + k` |
+| `NARROW` LO | `(p_a − q_a)² ≥ L − reachO² ≥ k²` ⇒ `\|p_a − q_a\| ≥ k`; one side excluded by `b < c + k` or `d < a + k` |
+| `EMPTY` 0 | `gap_x² + gap_y² > U²` ⇒ no pair with `\|p − q\| ≤ U` |
+| `EMPTY` 1 | `reach_x² + reach_y² < L` ⇒ no pair with `\|p − q\|² ≥ L` |
+| `SPLIT` | `[a, b] = [a, cut] ∪ [cut, b]` |
+| `DELEGATE` | covered by another chunk (inductive predicate) |
+| `FTERM` 0 | `d_x ∈ [ax, bx]` ⇒ `d_x² ≤ (ax+bx)·d_x − ax·bx` |
+| `FTERM` 1 | `4·s·d ≤ 4·d² + s²` for all reals |
+| `FFIN` | a linear form with zero coefficient sums attains its box minimum at interval ends; `min ℓ > rhs ≥ ℓ` is impossible |
+| `CONE` | reach² of any pair bounds the minimum distance² from above; linear forms attain extrema at interval ends |
+| `LOCAL` | integer containment in `T` ⇔ rational `R_f`-containment in `Q̃_f` (section 2) |
+| root: cell | a point within `U` of both anchors has `\|y\| ≤ (√3/2)U < YMAX`; `DX² + DY² < L` |
+| root: count | not enough compatible cells left ⇒ no completion |
+| root: symmetry | section 6.1 ⇒ a V4 image is lexicographically smaller |
+
+## 8. Container formats (little endian)
+
+### 8.1 `chunks_<s>.bin`
+
+Repeated records until end of file:
+`u32 n_words, u32 n_deps, key (4k × u32), deps (n_deps × 4k × u32), words (n_words × u64)`.
+
+### 8.2 `root.bin`
+
+`u32 n_segments`, then per segment: `u32 d`, `d × u32` prefix cells, `4n × u32` entry box
+(points not yet placed are 0), `u32 n_words`, `n_words × u64`.
+
+### 8.3 `sidecar_<s>.txt` (harness only, never read by the VM)
+
+One line per chunk of `chunks_<s>.bin`, same order: `<root_idx> <path>`; `path` is a string
+over `{L, R}` from the root of that tree, `-` for the empty path.
+
+## 9. Differential trace (harness)
+
+Inside a chunk a **node** begins at the chunk start, after a `SPLIT` (left child) and after
+each `close()` that pops the stack (right child). Its **terminal** is the first of: `SPLIT`
+(type `S`), `EMPTY` or `NARROW` with `e = 1` (type `I`), `CONE` (`C`), `FFIN` (`F`), `LOCAL`
+(`L`), `DELEGATE` (pseudo-type `D`). Coordinates below are unshifted (`value − S`), big
+endian two's complement.
+
+Per chunk two SHA-256 digests over the nodes in execution order:
+
+- `struct`: `S`: `b"S" idx(1) ax(1) cut(8)`; `C`: `b"C" a(1) hx(4) hy(4)`;
+  `F`: `b"F" count(1)` then per term `code(2) w(4)`; `L`: `b"L" f(1) sx(1) sy(1) π(k bytes)`;
+  `I`: `b"I"`; `D`: `b"D"`.
+- `box`: for every node `b"N"` + the box at node start (`4n` × 5 bytes); then, unless the
+  type is `I`, the box at the terminal (`4n` × 5 bytes) (for `D` node start = terminal: the
+  box is written twice).
+
+Relative depth: chunk root 0, children of a `SPLIT` one more. The emulator reports per
+chunk the maximum relative depth and the relative depth of each `DELEGATE`.
+
+## 10. Operand-width table
+
+Measured maxima over the three ACTUAL certificates. "cert" is a direct scan of the
+certificate JSON (`widths.py`); "emu" is the maximum the independent emulator saw while
+decoding every word of the compiled programs. Both agree wherever both exist. Machine
+readable copy: `results/operand_widths.json` (regenerate with
+`python3 -B -I gen_n10_12_13/widths.py`).
+
+| field | width (bits) | n = 12 max (bits) | n = 10 max (bits) | n = 13 max (bits) | least margin |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `NARROW.k` witness (emu) | 32 | 33554432 = U (26) | 33554432 = U (26) | 301989888 = U (29) | 3 bits |
+| `SPLIT.cut` shifted (cert = emu) | 32 | 97479114 (27) | 98419643 (27) | 888827097 (30) | 2 bits |
+| raw signed cut `|cut|` (cert) | — | (25) | (25) | (29) | — |
+| `SPLIT.idx` (cert) | 4 | 11 | 9 | 12 | value < 16 |
+| point index `i`, `j` | 4 | 11 | 9 | 12 | value < 16 |
+| `FTERM.w` (cert = emu) | 32 | 100000000 (27) | 100000000 (27) | 100000000 (27) | 5 bits |
+| `FTERM.code` (cert = emu) | 9 | 263 | 179 | 311 | structural max `2(n²−1)+1` = 287 / 199 / 337 < 512 |
+| Farkas terms per leaf (cert = emu) | unbounded list | 20 | 17 | 23 | — |
+| `CONE` `|hx|`, `|hy|` (cert = emu) | 22 (offset 2^21) | 1000000 (20) | 1000000 (20) | 1000000 (20) | 1 bit |
+| `LOCAL.f` (cert) | 3 | 0 | 4 | 4 | value < 8 |
+| `LOCAL.π` entry (cert) | 4 | 9 | 7 | 10 | value < 16 |
+| `LOCAL` word | 8 + 4k | 48 | 40 | 52 | 8 bits below 60 |
+| shifted coordinate in state and keys | 32 | 100663296 = 3U (27) | 100663296 = 3U (27) | 892839151 seen, 905969664 = 3U bound (30) | 2 bits |
+| widest word (`CONE`) | 60 | 56 | 56 | 56 | 4 bits |
+
+The 27-bit cut and 26-bit contraction fields of the n = 11 VM would overflow at n = 13
+(30-bit cuts, 29-bit witnesses); the 32-bit fields above hold all three sizes with at least
+2 bits of margin, and the shift `S = 2U` is the same formula for all sizes.
+
+Derived magnitudes inside the checks (naturals, no field limit; listed for the cost model):
+`U²` has 51 / 51 / 57 bits; `k² + gapO²` is below 53 / 53 / 59 bits; a Farkas accumulator
+(`≤ 23` terms, `w ≤ 10^8`, coordinates `≤ 3U`, four coordinate coefficients per term) is
+below 60 / 60 / 63 bits; a cone dot product is below 47 / 47 / 51 bits.

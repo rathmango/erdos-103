@@ -1,0 +1,144 @@
+{
+ "schema": "erdos103_n10_12_13_compile_stats_v1",
+ "n": 10,
+ "mode": "sliced",
+ "certificate_gz_sha256": "696c8bcd9bd7dbbc5955907c9bd166b14fd72b0e14812c5612f4a66d2b7f67aa",
+ "budget_words_per_chunk": 6000,
+ "root_budget_words_per_segment": 6000,
+ "shards": 64,
+ "root_layer": {
+  "canonical_leaves": 61726,
+  "sym_pruned": 37932,
+  "count_pruned": 252,
+  "segments": 1,
+  "root_words_total": 0,
+  "max_segment_words": 0,
+  "pool_cells": 28,
+  "nodes_per_depth": [
+   7,
+   71,
+   375,
+   1516,
+   4685,
+   12156,
+   28476,
+   61726
+  ],
+  "nodes_total": 109012,
+  "row_words_per_depth": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "roots": 61726
+ },
+ "tree": {
+  "nodes_I": 156446,
+  "tree_nodes": 594722,
+  "narrow_I": 3165865,
+  "trivial_root_words": 689795,
+  "chunks": 63670,
+  "delegates": 1944,
+  "words": 13985763,
+  "max_chunk_words": 6000,
+  "fterm_words": 1299664,
+  "nodes_F": 129623,
+  "narrow_F": 3641769,
+  "nodes_S": 266498,
+  "nodes_C": 42142,
+  "narrow_S": 3763242,
+  "narrow_C": 1674375,
+  "nodes_L": 13,
+  "narrow_L": 628
+ },
+ "max_depth": 67,
+ "nontrivial_tree_words": {
+  "count": 4510,
+  "sum": 13295968,
+  "min": 22,
+  "p50": 252,
+  "p90": 4291,
+  "p99": 49096,
+  "max": 602064,
+  "largest_10": [
+   [
+    133833,
+    4305
+   ],
+   [
+    142779,
+    4863
+   ],
+   [
+    154926,
+    11155
+   ],
+   [
+    175202,
+    6145
+   ],
+   [
+    189546,
+    6321
+   ],
+   [
+    257293,
+    12057
+   ],
+   [
+    355195,
+    14617
+   ],
+   [
+    363930,
+    15621
+   ],
+   [
+    441673,
+    25987
+   ],
+   [
+    602064,
+    33423
+   ]
+  ]
+ },
+ "trivial_root_words_hist_bucket10": {
+  "0": 29560,
+  "1": 18003,
+  "2": 5505,
+  "3": 2326,
+  "4": 1015,
+  "5": 493,
+  "6": 206,
+  "7": 87,
+  "8": 13,
+  "9": 8
+ },
+ "chunk_words_hist_bucket500": {
+  "0": 60093,
+  "1": 506,
+  "2": 242,
+  "3": 181,
+  "4": 119,
+  "5": 125,
+  "6": 253,
+  "7": 359,
+  "8": 371,
+  "9": 469,
+  "10": 449,
+  "11": 502,
+  "12": 1
+ },
+ "total_words": 13985763,
+ "seconds": {
+  "header": 1.2,
+  "root_layer": 0.2,
+  "trees": 32.3
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "schema": "erdos103_n10_12_13_diffgate_v1",
+ "n": 13,
+ "mode": "exact",
+ "verdict": "PASS",
+ "gates": {
+  "G1_emulator_accept": true,
+  "G2_counts": true,
+  "G3_depth": true,
+  "G4_root_boxes_bit_identical": true,
+  "G5_struct_digests": true,
+  "G6_box_digests_all_nodes": true,
+  "G7_coverage": true
+ },
+ "reference": {
+  "total_cliques": 4534920,
+  "v4_canonical_cliques": 1133982,
+  "roots": 132528,
+  "roots_sha256": "efcf8fc701634b951629b4a59d4fc4c1a3ed5076b545e288131f1d332ee0ad3c",
+  "counts": {
+   "interval": 893895,
+   "cone": 77345,
+   "dual": 385829,
+   "local": 23,
+   "split": 1224564
+  },
+  "depth": 97,
+  "total_leaves": 1357092
+ },
+ "compared": {
+  "roots": 132528,
+  "chunks": 147486,
+  "nodes": 2581656,
+  "nodes_with_box_equality": 2581656,
+  "delegates": 14958,
+  "struct_mismatch": 0,
+  "box_mismatch": 0,
+  "depth_mismatch": 0,
+  "leaf_type_counts_ref_replay": {
+   "I": 893895,
+   "C": 77345,
+   "F": 385829,
+   "L": 23,
+   "S": 1224564
+  },
+  "first_mismatches": []
+ },
+ "emulator": {
+  "roots_sha256": "efcf8fc701634b951629b4a59d4fc4c1a3ed5076b545e288131f1d332ee0ad3c",
+  "max_depth": 97,
+  "total_words": 115795393
+ },
+ "seconds": 295.4
+}

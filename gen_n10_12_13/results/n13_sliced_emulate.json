@@ -1,0 +1,93 @@
+{
+ "schema": "erdos103_n10_12_13_emulate_v1",
+ "n": 13,
+ "verdict": "ACCEPT",
+ "problems": [],
+ "root_layer": {
+  "stats": {
+   "segments": 3035,
+   "root_words": 12140989,
+   "max_segment_words": 6000,
+   "rw_narrow": 11594712,
+   "rw_empty": 511040,
+   "dead_prefix": 252095,
+   "canonical_leaves": 391473,
+   "dead_leaf": 258945,
+   "rw_pass": 32203,
+   "rw_seg": 3034
+  },
+  "nodes_per_depth": [
+   8,
+   80,
+   469,
+   2114,
+   7574,
+   22425,
+   53945,
+   113269,
+   222223,
+   383516,
+   560459
+  ],
+  "nodes_total": 1366082,
+  "roots": 132528,
+  "roots_sha256": "efcf8fc701634b951629b4a59d4fc4c1a3ed5076b545e288131f1d332ee0ad3c",
+  "pool_cells": 30
+ },
+ "tree": {
+  "chunks": 144589,
+  "words": 84411266,
+  "max_chunk_words": 6000,
+  "w_empty": 893895,
+  "nodes_I": 893895,
+  "narrow_I": 23664303,
+  "w_cone": 77345,
+  "nodes_C": 77345,
+  "narrow_C": 4993261,
+  "nodes_S": 1224564,
+  "narrow_S": 28003382,
+  "w_split": 1224564,
+  "w_fterm": 5293980,
+  "w_ffin": 385829,
+  "nodes_F": 385829,
+  "narrow_F": 19861013,
+  "w_delegate": 12061,
+  "narrow_D": 0,
+  "w_local": 23,
+  "local_frame_4": 7,
+  "nodes_L": 23,
+  "narrow_L": 1610,
+  "local_frame_0": 9,
+  "local_frame_1": 7,
+  "duplicate_root_keys": 0
+ },
+ "leaves": 1357092,
+ "splits": 1224564,
+ "leaves_eq_roots_plus_splits": true,
+ "max_depth": 97,
+ "field_maxima": {
+  "narrow_k": 301989888,
+  "split_cut": 888827097,
+  "farkas_w": 100000000,
+  "cone_abs_h": 1000000,
+  "key_coord_max": 892839151,
+  "key_coord_min": 342448861,
+  "farkas_code": 311,
+  "farkas_terms": 23
+ },
+ "field_max_bits": {
+  "narrow_k": 29,
+  "split_cut": 30,
+  "farkas_w": 27,
+  "cone_abs_h": 20,
+  "key_coord_max": 30,
+  "key_coord_min": 29,
+  "farkas_code": 9,
+  "farkas_terms": 5
+ },
+ "total_words": 96552255,
+ "seconds": {
+  "root_layer": 22.4,
+  "chunks": 21.0
+ }
+}

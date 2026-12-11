@@ -1,0 +1,105 @@
+{
+ "schema": "erdos103_n10_12_13_diffgate_v1",
+ "n": 10,
+ "mode": "sliced (G6 box equality not applicable; boxes are supersets by design)",
+ "verdict": "PASS",
+ "gates": {
+  "G1_emulator_accept": true,
+  "G2_counts": true,
+  "G3_depth": true,
+  "G4_root_boxes_bit_identical": true,
+  "G5_struct_digests": true,
+  "G6_box_digests_all_nodes": true,
+  "G7_coverage": true
+ },
+ "reference": {
+  "total_cliques": 246246,
+  "v4_canonical_cliques": 61726,
+  "roots": 61726,
+  "roots_sha256": "983b461b1d73da8ebe0fc9efdfe73083c7de68c7781dca5299abadc1cb970966",
+  "counts": {
+   "interval": 156446,
+   "cone": 42142,
+   "dual": 129623,
+   "local": 13,
+   "split": 266498
+  },
+  "depth": 67,
+  "total_leaves": 328224
+ },
+ "compared": {
+  "roots": 61726,
+  "chunks": 63670,
+  "nodes": 594722,
+  "nodes_with_box_equality": 0,
+  "delegates": 1944,
+  "struct_mismatch": 0,
+  "box_mismatch": 5570,
+  "depth_mismatch": 0,
+  "leaf_type_counts_ref_replay": {
+   "I": 156446,
+   "C": 42142,
+   "F": 129623,
+   "L": 13,
+   "S": 266498
+  },
+  "first_mismatches": [
+   [
+    "007",
+    186,
+    11911
+   ],
+   [
+    "007",
+    188,
+    12039
+   ],
+   [
+    "007",
+    253,
+    16199
+   ],
+   [
+    "007",
+    258,
+    16519
+   ],
+   [
+    "007",
+    357,
+    22855
+   ],
+   [
+    "003",
+    185,
+    11843
+   ],
+   [
+    "003",
+    186,
+    11907
+   ],
+   [
+    "003",
+    191,
+    12227
+   ],
+   [
+    "003",
+    245,
+    15683
+   ],
+   [
+    "003",
+    253,
+    16195
+   ]
+  ]
+ },
+ "emulator": {
+  "roots_sha256": "983b461b1d73da8ebe0fc9efdfe73083c7de68c7781dca5299abadc1cb970966",
+  "max_depth": 67,
+  "total_words": 13985763
+ },
+ "seconds": 24.3
+}

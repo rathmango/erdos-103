@@ -1,0 +1,187 @@
+{
+ "schema": "erdos103_n13_nogood_measurement_v1",
+ "population": {
+  "canonical_cliques": 1133982,
+  "nontrivial_roots": 33660,
+  "killed_at_depth_0": 1100322
+ },
+ "sample_size": 10000,
+ "seed": 103,
+ "refuter": "5-sweep FBBT iterated, at most 6 rounds",
+ "sample": {
+  "cores_found": 10000,
+  "distinct_raw": 1236,
+  "distinct_mod_V4": 790,
+  "size_hist_over_sampled_cliques": {
+   "2": 3968,
+   "3": 765,
+   "4": 2220,
+   "5": 1221,
+   "6": 847,
+   "7": 577,
+   "8": 301,
+   "9": 88,
+   "10": 13
+  },
+  "size_hist_over_distinct_mod_V4": {
+   "2": 1,
+   "3": 4,
+   "4": 45,
+   "5": 78,
+   "6": 136,
+   "7": 222,
+   "8": 215,
+   "9": 76,
+   "10": 13
+  }
+ },
+ "sample_doubled": {
+  "cores_found": 20000,
+  "distinct_raw": 1781,
+  "distinct_mod_V4": 1101,
+  "size_hist_over_sampled_cliques": {
+   "2": 7936,
+   "3": 1511,
+   "4": 4561,
+   "5": 2410,
+   "6": 1639,
+   "7": 1124,
+   "8": 618,
+   "9": 172,
+   "10": 28,
+   "11": 1
+  },
+  "size_hist_over_distinct_mod_V4": {
+   "2": 1,
+   "3": 4,
+   "4": 46,
+   "5": 80,
+   "6": 152,
+   "7": 292,
+   "8": 361,
+   "9": 138,
+   "10": 26,
+   "11": 1
+  }
+ },
+ "new_distinct_mod_V4_in_second_half": 311,
+ "saturates": false,
+ "held_out_hit_rates": {
+  "first_quarter": {
+   "table_masks_V4_closed": 1566,
+   "held_out_hits": 9841,
+   "held_out_size": 10000
+  },
+  "first_half": {
+   "table_masks_V4_closed": 2212,
+   "held_out_hits": 9900,
+   "held_out_size": 10000
+  },
+  "sample": {
+   "table_masks_V4_closed": 3130,
+   "held_out_hits": 9939,
+   "held_out_size": 10000
+  },
+  "sample_doubled": {
+   "table_masks_V4_closed": 4368,
+   "held_out_hits": 9970,
+   "held_out_size": 10000
+  }
+ },
+ "prefix_dfs_with_table_from_doubled_sample": {
+  "nodes_visited": 444623,
+  "pruned_prefixes": 175434,
+  "surviving_leaves": 30595,
+  "surviving_killed": 2952,
+  "surviving_nontrivial": 27643,
+  "pruned_per_depth": [
+   0,
+   1,
+   5,
+   50,
+   245,
+   1277,
+   6026,
+   13861,
+   32916,
+   48286,
+   72767
+  ]
+ },
+ "plain_dfs_nodes_no_sweep_no_nogood": 2283125,
+ "closure_over_whole_population": {
+  "rounds": [
+   {
+    "cores_added_from_survivors": 2952,
+    "table_masks_V4_closed": 8080,
+    "nodes_visited": 431539,
+    "pruned_prefixes": 173066,
+    "surviving_leaves": 26525,
+    "surviving_killed": 0,
+    "surviving_nontrivial": 26525
+   }
+  ],
+  "killed_cliques_not_refuted_by_this_fbbt": 0,
+  "final_table_masks_V4_closed": 8080,
+  "final_distinct_cores_mod_V4": 2034,
+  "final_core_size_hist_mod_V4": {
+   "2": 1,
+   "3": 4,
+   "4": 46,
+   "5": 81,
+   "6": 160,
+   "7": 352,
+   "8": 609,
+   "9": 486,
+   "10": 259,
+   "11": 36
+  },
+  "final_pruned_per_depth": [
+   0,
+   1,
+   5,
+   50,
+   245,
+   1278,
+   6044,
+   14206,
+   33897,
+   49045,
+   68295
+  ],
+  "nontrivial_roots_hit_by_table": 7135
+ },
+ "refutation_words": {
+  "distinct_mod_V4_cores_of_doubled_sample": {
+   "nogoods": 1100,
+   "not_refuted_by_this_fbbt": 1,
+   "sum_words": 142195,
+   "median": 104,
+   "p90": 253,
+   "max": 655
+  },
+  "distinct_mod_V4_cores_after_closure": {
+   "nogoods": 2031,
+   "not_refuted_by_this_fbbt": 3,
+   "sum_words": 304308,
+   "median": 125,
+   "p90": 281,
+   "max": 767
+  },
+  "V4_closed_table_after_closure": {
+   "nogoods": 8055,
+   "not_refuted_by_this_fbbt": 25,
+   "sum_words": 1213431,
+   "median": 124,
+   "p90": 283,
+   "max": 772
+  }
+ },
+ "notes": {
+  "fbbt_runs": 518243
+ },
+ "seconds": {
+  "first_sample": 116.3,
+  "total": 201.4
+ }
+}

@@ -1,0 +1,381 @@
+{
+ "schema": "erdos103_n10_12_13_operand_widths_v1",
+ "sizes": {
+  "12": {
+   "U": 33554432,
+   "shift_S": 67108864,
+   "rows": [
+    {
+     "field": "NARROW.k (witness)",
+     "certificate_scan_max": null,
+     "emulator_max": 33554432,
+     "max_bits": 26,
+     "field_bits": 32,
+     "margin_bits": 6,
+     "within_field": true,
+     "note": "k <= U always"
+    },
+    {
+     "field": "SPLIT.cut (shifted)",
+     "certificate_scan_max": 97479114,
+     "emulator_max": 97479114,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": "raw |cut| max 30370250 (25 bits)"
+    },
+    {
+     "field": "SPLIT.idx",
+     "certificate_scan_max": 11,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "point index i, j",
+     "certificate_scan_max": 11,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "n - 1"
+    },
+    {
+     "field": "FTERM.w",
+     "certificate_scan_max": 100000000,
+     "emulator_max": 100000000,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "FTERM.code",
+     "certificate_scan_max": 263,
+     "emulator_max": 263,
+     "max_bits": 9,
+     "field_bits": 9,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "structural max 2(n^2-1)+1 = 287"
+    },
+    {
+     "field": "CONE |hx|,|hy|",
+     "certificate_scan_max": 1000000,
+     "emulator_max": 1000000,
+     "max_bits": 20,
+     "field_bits": 21,
+     "margin_bits": 1,
+     "within_field": true,
+     "note": "stored as h + 2^21 in 22 bits"
+    },
+    {
+     "field": "LOCAL.f",
+     "certificate_scan_max": 0,
+     "emulator_max": null,
+     "max_bits": 0,
+     "field_bits": 3,
+     "margin_bits": 3,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "LOCAL.pi entry",
+     "certificate_scan_max": 9,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "k = 10 slots, 8 + 4k = 48 bits"
+    },
+    {
+     "field": "coordinate (shifted)",
+     "certificate_scan_max": 100663296,
+     "emulator_max": 100663296,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": "state/keys; bound 3U"
+    }
+   ],
+   "derived": {
+    "U2_bits": 51,
+    "k2_plus_gap2_bound_bits": 53,
+    "farkas_accumulator_bound_bits": 60,
+    "cone_dot_bound_bits": 47,
+    "word_bits": 60
+   },
+   "certificate_counts": {
+    "I": 12181,
+    "C": 456,
+    "F": 3712,
+    "L": 5,
+    "S": 14710,
+    "farkas_terms_total": 48460
+   },
+   "certificate_max_depth": 37,
+   "max_nontrivial_root_index": 74803,
+   "max_farkas_terms": 20,
+   "emulator_summary_present": true
+  },
+  "10": {
+   "U": 33554432,
+   "shift_S": 67108864,
+   "rows": [
+    {
+     "field": "NARROW.k (witness)",
+     "certificate_scan_max": null,
+     "emulator_max": 33554432,
+     "max_bits": 26,
+     "field_bits": 32,
+     "margin_bits": 6,
+     "within_field": true,
+     "note": "k <= U always"
+    },
+    {
+     "field": "SPLIT.cut (shifted)",
+     "certificate_scan_max": 98419643,
+     "emulator_max": 98419643,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": "raw |cut| max 31310779 (25 bits)"
+    },
+    {
+     "field": "SPLIT.idx",
+     "certificate_scan_max": 9,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "point index i, j",
+     "certificate_scan_max": 9,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "n - 1"
+    },
+    {
+     "field": "FTERM.w",
+     "certificate_scan_max": 100000000,
+     "emulator_max": 100000000,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "FTERM.code",
+     "certificate_scan_max": 179,
+     "emulator_max": 179,
+     "max_bits": 8,
+     "field_bits": 9,
+     "margin_bits": 1,
+     "within_field": true,
+     "note": "structural max 2(n^2-1)+1 = 199"
+    },
+    {
+     "field": "CONE |hx|,|hy|",
+     "certificate_scan_max": 1000000,
+     "emulator_max": 1000000,
+     "max_bits": 20,
+     "field_bits": 21,
+     "margin_bits": 1,
+     "within_field": true,
+     "note": "stored as h + 2^21 in 22 bits"
+    },
+    {
+     "field": "LOCAL.f",
+     "certificate_scan_max": 4,
+     "emulator_max": null,
+     "max_bits": 3,
+     "field_bits": 3,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "LOCAL.pi entry",
+     "certificate_scan_max": 7,
+     "emulator_max": null,
+     "max_bits": 3,
+     "field_bits": 4,
+     "margin_bits": 1,
+     "within_field": true,
+     "note": "k = 8 slots, 8 + 4k = 40 bits"
+    },
+    {
+     "field": "coordinate (shifted)",
+     "certificate_scan_max": 100663296,
+     "emulator_max": 100663296,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": "state/keys; bound 3U"
+    }
+   ],
+   "derived": {
+    "U2_bits": 51,
+    "k2_plus_gap2_bound_bits": 53,
+    "farkas_accumulator_bound_bits": 60,
+    "cone_dot_bound_bits": 47,
+    "word_bits": 60
+   },
+   "certificate_counts": {
+    "I": 99230,
+    "C": 42142,
+    "F": 129623,
+    "L": 13,
+    "S": 266498,
+    "farkas_terms_total": 1299664
+   },
+   "certificate_max_depth": 67,
+   "max_nontrivial_root_index": 61113,
+   "max_farkas_terms": 17,
+   "emulator_summary_present": true
+  },
+  "13": {
+   "U": 301989888,
+   "shift_S": 603979776,
+   "rows": [
+    {
+     "field": "NARROW.k (witness)",
+     "certificate_scan_max": null,
+     "emulator_max": 301989888,
+     "max_bits": 29,
+     "field_bits": 32,
+     "margin_bits": 3,
+     "within_field": true,
+     "note": "k <= U always"
+    },
+    {
+     "field": "SPLIT.cut (shifted)",
+     "certificate_scan_max": 888827097,
+     "emulator_max": 888827097,
+     "max_bits": 30,
+     "field_bits": 32,
+     "margin_bits": 2,
+     "within_field": true,
+     "note": "raw |cut| max 284847321 (29 bits)"
+    },
+    {
+     "field": "SPLIT.idx",
+     "certificate_scan_max": 12,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "point index i, j",
+     "certificate_scan_max": 12,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "n - 1"
+    },
+    {
+     "field": "FTERM.w",
+     "certificate_scan_max": 100000000,
+     "emulator_max": 100000000,
+     "max_bits": 27,
+     "field_bits": 32,
+     "margin_bits": 5,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "FTERM.code",
+     "certificate_scan_max": 311,
+     "emulator_max": 311,
+     "max_bits": 9,
+     "field_bits": 9,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "structural max 2(n^2-1)+1 = 337"
+    },
+    {
+     "field": "CONE |hx|,|hy|",
+     "certificate_scan_max": 1000000,
+     "emulator_max": 1000000,
+     "max_bits": 20,
+     "field_bits": 21,
+     "margin_bits": 1,
+     "within_field": true,
+     "note": "stored as h + 2^21 in 22 bits"
+    },
+    {
+     "field": "LOCAL.f",
+     "certificate_scan_max": 4,
+     "emulator_max": null,
+     "max_bits": 3,
+     "field_bits": 3,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": ""
+    },
+    {
+     "field": "LOCAL.pi entry",
+     "certificate_scan_max": 10,
+     "emulator_max": null,
+     "max_bits": 4,
+     "field_bits": 4,
+     "margin_bits": 0,
+     "within_field": true,
+     "note": "k = 11 slots, 8 + 4k = 52 bits"
+    },
+    {
+     "field": "coordinate (shifted)",
+     "certificate_scan_max": 905969664,
+     "emulator_max": 892839151,
+     "max_bits": 30,
+     "field_bits": 32,
+     "margin_bits": 2,
+     "within_field": true,
+     "note": "state/keys; bound 3U"
+    }
+   ],
+   "derived": {
+    "U2_bits": 57,
+    "k2_plus_gap2_bound_bits": 59,
+    "farkas_accumulator_bound_bits": 63,
+    "cone_dot_bound_bits": 51,
+    "word_bits": 60
+   },
+   "certificate_counts": {
+    "I": 795027,
+    "C": 77345,
+    "F": 385829,
+    "L": 23,
+    "S": 1224564,
+    "farkas_terms_total": 5293980
+   },
+   "certificate_max_depth": 97,
+   "max_nontrivial_root_index": 132515,
+   "max_farkas_terms": 23,
+   "emulator_summary_present": true
+  }
+ },
+ "all_within_field": true
+}
