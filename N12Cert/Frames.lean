@@ -22,7 +22,7 @@ For every frame `f : Fin 6` (anchor pair = diameter edge `f` of the certificate)
 Facts, each for all `f`:
 
 * `Z12_check` — the Lemma 3.1 check passes (kernel evaluation, files `CheckF0` … `CheckF5`);
-* `Z12_anchors`, `Z12_edges`, `Z12_params`, `Z12_wt_length` — the frame data is the
+* `Z12_anchors`, `Z12_edges`, `Z12_params`, `F12_params`, `Z12_wt_length` — the frame data is the
   certificate's: anchors = diameter edge `f`; edges = the 21 unit edges followed by the 5 other
   diameter edges; `R_f = 1/100`, `W = 10¹²`; every weight row has one weight per edge;
 * `Q12_eq_bracket` — the enclosure is the reference's `a + b · [sqrt3Lo, sqrt3Hi]`;
@@ -104,6 +104,13 @@ theorem Z12_edges : ∀ f : Fin 6, (Z12 f).edges =
 theorem Z12_params : ∀ f : Fin 6, (Z12 f).Rn = 1 ∧ (Z12 f).Rd = 100 ∧
     (Z12 f).W = 1000000000000 ∧ (Z12 f).D = D12 ∧ (Z12 f).edges.length = 26 := by
   decide +kernel
+
+/-- The rational frame certificate has `R_f = 1/100` and `W = 10¹²`. -/
+theorem F12_params (f : Fin 6) : (F12 f).R = 1 / 100 ∧ (F12 f).W = 1000000000000 := by
+  obtain ⟨h1, h2, h3, -, -⟩ := Z12_params f
+  refine ⟨?_, h3⟩
+  show ((Z12 f).Rn : ℚ) / ((Z12 f).Rd : ℚ) = 1 / 100
+  rw [h1, h2]; norm_num
 
 /-- Every direction of a moving vertex has exactly one weight per edge (so `List.zip` in the
 check drops nothing). -/
