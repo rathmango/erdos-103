@@ -106,7 +106,9 @@ For each `n` the final theorem combines two parts.
    `N10Cert` and `N13Cert` on top of `N101213Core`. They contain the exact candidate
    configuration and the root `z` (interval arithmetic and a rational univariate
    representation for `n = 10, 13`), the Lemma 3.1 local-rigidity frames, and
-   `n{10,12,13}_conditional : Cover_n → (statement)`. `Cover_n` says that every canonical root
+   `n{10,12,13}_conditional : Cover_n → (statement)`. `N101213Core` also reuses the basic minimiser lemmas of
+   the `n ≤ 8` entry (`Erdos103/Minimiser.lean`: existence of minimisers, `IsMinimiser.diam_eq`,
+   `minDiam_le_of_mem`, `one_le_h`), unchanged. `Cover_n` says that every canonical root
    region of the branch-and-bound search is closed.
 2. **The cover, by kernel evaluation.** A Nat-only replay VM (`N101213VM`, with the core-table
    extension `N101213CoreVM` for `n = 13`) runs a generated replay program (`N12Replay`,

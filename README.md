@@ -17,6 +17,9 @@ Core definitions (`Plane`, `IsSeparated'`, `separatedSets`, `IsMinimiser`, `Cong
 
 **Status disclaimer:** Erdős Problem #103 itself ($h(n) \to \infty$), its weaker variant $h(n) \ge 2$ for all large $n$, and global optimality at $n = 48, 55, 61, 91$ remain **open**. Every proof under `Erdos103/` and `Solution.lean` is strictly `sorry`-free, contains zero `native_decide`, and depends only on the standard Lean axioms `[propext, Quot.sound, Classical.choice]`.
 
+
+**Lean 4 releases in this repository.** `Erdos103/` + [`Challenge.lean`](Challenge.lean) (`n ≤ 8` and related results, `PALOMAR-2026-11-30-000030`); [`N11Gate2/`](N11Gate2/) (`n = 11`, `PALOMAR-2026-12-09-000040`); [`N101213Release/`](N101213Release/README.md) (`n = 10, 12, 13`: exact minimum diameters and `h(n) = 1`, integrated release; statements, scope and verification record in [`N101213Release/README.md`](N101213Release/README.md)).
+
 ---
 
 ## Verified Compared Theorems (`Challenge.lean` / `Solution.lean` / `comparator.json`)

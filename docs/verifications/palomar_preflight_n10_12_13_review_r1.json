@@ -1,0 +1,493 @@
+{
+ "outcome": "revision_required",
+ "summary": "The five compared theorems state D(n) and h(n) = 1 for n = 10, 12, 13 faithfully over core definitions identical to the earlier entries and to Formal Conjectures, and the result has a credible research audience in discrete geometry. Two correctable defects require revision: the Challenge docstrings of the two _seal theorems overstate the precision of their root brackets, and the review and verification metadata cite a comparator receipt, pre-flight reports and a workflow document that are absent from the reviewed commit.",
+ "scores": {
+  "statement_alignment": 3,
+  "definition_fidelity": 5,
+  "notability": 4,
+  "literature": 4,
+  "clarity": 4
+ },
+ "warnings": [
+  "The review and verification account cites evidence that is not in the reviewed commit. formalization.yaml review.notes and N101213Release/README.md §4.3 name docs/verifications/n10_12_13_lean4_comparator_paranoid.json as the receipt of the six-kernel `lake comparator --paranoid` run that automation.methods[0].tool_setup says was performed; review.reviewers and README §4.4 list a pre-flight review archived in docs/verifications/palomar_preflight_n10_12_13_review.json, and README §4.4 cites a mechanical report docs/verifications/palomar_preflight_n10_12_13_mechanical.json; automation.methods[0].framework points to AGENTS.md. None of these four files exists at commit 1fafac26f9d50c23a0bdb422222e86cd52c95613, so the stated local comparator run and the listed pre-flight review cannot be checked from the pinned evidence, and the review metadata overstates the recorded basis of checking. Commit the cited files at the submitted commit, each identifying the commit it checked, or remove or reword these claims and pointers.",
+  "The docstrings of N101213Release.erdos103_n10_seal and N101213Release.erdos103_n13_seal (N101213Release/Challenge.lean:114-116 and :157-159) say the root is isolated in an interval of width below 2·10⁻⁵⁰ and 3·10⁻⁵⁰ respectively, but the brackets in the statements have widths 11899478113889597·10⁻⁵⁰ ≈ 1.19·10⁻³⁴ and 2000000000001·10⁻⁵⁰ ≈ 2.0·10⁻³⁸. The compared statements therefore pin z₁₀* and z₁₃* to about 34 and 38 decimal places, not the advertised 50, and are materially weaker than their docstrings. The docstrings also say the bracket contains the paper's 30-digit enclosure, whereas it lies inside that enclosure. The theorems are correct as Lean statements, so the prose must change: state the actual widths (or number of correct decimals) and that each bracket lies inside the paper's 30-digit enclosure, or tighten the Lean brackets to the claimed widths. Keep the phrase 'isolate z in a 50-decimal bracket' in project.description consistent with the correction (the endpoints are written to 50 decimals)."
+ ],
+ "requested_changes": [
+  "Make the verification and review pointers resolve at the submitted commit: add docs/verifications/n10_12_13_lean4_comparator_paranoid.json, docs/verifications/palomar_preflight_n10_12_13_mechanical.json and docs/verifications/palomar_preflight_n10_12_13_review.json (each recording the commit it checked), or remove or reword the claims that rely on them in formalization.yaml (automation.methods[0].tool_setup, review.reviewers, review.notes) and N101213Release/README.md §4.3-§4.4; and replace the AGENTS.md pointer in automation.methods[0].framework with a document present at the commit, or remove it.",
+  "Correct the docstrings of N101213Release.erdos103_n10_seal and N101213Release.erdos103_n13_seal in N101213Release/Challenge.lean to give the actual bracket widths (about 1.19·10⁻³⁴ and 2.0·10⁻³⁸) and to say that each bracket lies inside the paper's 30-digit enclosure, or tighten the Lean brackets to the stated widths; align the '50-decimal bracket' wording in project.description with the correction, then rebuild and rerun Comparator on the new commit."
+ ],
+ "checks": [
+  {
+   "step": "classification",
+   "outcome": "neutral",
+   "summary": "All five codes describe the result: exact minimum diameters and congruence uniqueness of unit-separated planar point sets, an Erdős problem in discrete geometry. No code is off-topic.",
+   "findings": [],
+   "scores": {
+    "classification": 5,
+    "clarity": null,
+    "provenance": null,
+    "statement_alignment": null,
+    "definition_fidelity": null,
+    "auditability": null,
+    "notability": null,
+    "literature": null,
+    "proof_alignment": null
+   },
+   "trust_level": null,
+   "sources_checked": [
+    "formalization_metadata",
+    "challenge_source",
+    "mechanical_report",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/formalization.yaml",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/Challenge.lean",
+    "PalomarRegistry/PalomarSubmission@351a8fde2398f75215fc3e4ada37061d0ef4f151:taxonomies/arxiv-categories.json",
+    "PalomarRegistry/PalomarSubmission@351a8fde2398f75215fc3e4ada37061d0ef4f151:taxonomies/msc2020-codes.json"
+   ],
+   "declarations_checked": [],
+   "codes_checked": [
+    "arxiv:math.MG",
+    "arxiv:math.CO",
+    "msc2020:52C15",
+    "msc2020:52C10",
+    "msc2020:52A40"
+   ],
+   "internal_notes": [
+    {
+     "evidence": "arxiv:math.MG (Metric Geometry); Challenge.lean minDiam/h over EuclideanSpace ℝ (Fin 2)",
+     "message": "Extremal Euclidean point configurations are discrete metric geometry; primary fit."
+    },
+    {
+     "evidence": "arxiv:math.CO (Combinatorics); branch-and-bound over contact graphs, finite congruence classes",
+     "message": "Discrete-geometry and combinatorial-optimisation content of the statement and proof; plausible."
+    },
+    {
+     "evidence": "msc2020:52C15 Packing and covering in 2 dimensions",
+     "message": "Unit-separated point sets of minimal diameter are a planar packing problem; direct fit."
+    },
+    {
+     "evidence": "msc2020:52C10 Erdős problems and related topics of discrete geometry",
+     "message": "Erdős Problem #103 instance; exact fit. The companion manuscript lists 52C10 as primary (main.tex:73)."
+    },
+    {
+     "evidence": "msc2020:52A40 Inequalities and extremum problems involving convexity in convex geometry",
+     "message": "Diameter-minimisation extremum problem; the manuscript also lists 52A40 as primary. Plausible."
+    }
+   ]
+  },
+  {
+   "step": "metadata",
+   "outcome": "failure",
+   "summary": "Authorship, maintainership, sources, licence, AI involvement and scope are recorded accurately and in detail. The review and verification account cites a comparator receipt, two pre-flight reports and a workflow document that do not exist at the reviewed commit, so those claims cannot be checked.",
+   "findings": [
+    {
+     "severity": "error",
+     "location": "N101213Release/formalization.yaml (automation.methods[0].framework, automation.methods[0].tool_setup, review.reviewers, review.notes); N101213Release/README.md §4.3-§4.4",
+     "message": "The review and verification account cites evidence that is not in the reviewed commit. formalization.yaml review.notes and N101213Release/README.md §4.3 name docs/verifications/n10_12_13_lean4_comparator_paranoid.json as the receipt of the six-kernel `lake comparator --paranoid` run that automation.methods[0].tool_setup says was performed; review.reviewers and README §4.4 list a pre-flight review archived in docs/verifications/palomar_preflight_n10_12_13_review.json, and README §4.4 cites a mechanical report docs/verifications/palomar_preflight_n10_12_13_mechanical.json; automation.methods[0].framework points to AGENTS.md. None of these four files exists at commit 1fafac26f9d50c23a0bdb422222e86cd52c95613, so the stated local comparator run and the listed pre-flight review cannot be checked from the pinned evidence, and the review metadata overstates the recorded basis of checking. Commit the cited files at the submitted commit, each identifying the commit it checked, or remove or reword these claims and pointers."
+    }
+   ],
+   "scores": {
+    "classification": null,
+    "clarity": 4,
+    "provenance": 3,
+    "statement_alignment": null,
+    "definition_fidelity": null,
+    "auditability": null,
+    "notability": null,
+    "literature": null,
+    "proof_alignment": null
+   },
+   "trust_level": null,
+   "sources_checked": [
+    "formalization_metadata",
+    "challenge_source",
+    "project_readme",
+    "mechanical_report",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/formalization.yaml",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/README.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/ADVISORIES.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/SHA256SUMS",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:README.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:LICENSE",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:paper_n10_12_13/main.tex",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/024-m2-n101213core-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/025-m3a-n12cert-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/026-m4a-n10cert-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/027-m5a-n13cert-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/028-m3b-rootcover-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/029-n12-slice-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/030-n10-slice-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/031-n13-slice-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/seals/009-spec008-n10-12-13-paper-constants.seal.json",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:docs/verifications/ (tree listing; n10_12_13 files absent)",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:AGENTS.md (absent)"
+   ],
+   "declarations_checked": [],
+   "codes_checked": [],
+   "internal_notes": [
+    {
+     "evidence": "Operator note: evidence source",
+     "message": "The provided worktree was checked out at 5facba2 (no N101213Release/); all files were read from commit 1fafac26f9d50c23a0bdb422222e86cd52c95613 (branch research/n10-12-13-lean4, the Stage A commit) via git archive/show, read-only."
+    },
+    {
+     "evidence": "formalization.yaml project.authors, project.responsible_maintainers",
+     "message": "Both list only Mingyu Jeong (github rathmango, ORCID 0009-0004-7781-2004), a human; Leiden rule satisfied. AI models appear only in automation.methods and review.reviewers, which is permitted."
+    },
+    {
+     "evidence": "formalization.yaml automation.methods[0]; paper_n10_12_13/main.tex:745-746",
+     "message": "Material AI involvement (lead planning, worker milestones, audits) is disclosed with model names and roles; the companion manuscript separately discloses AI assistance. Roles are distinct and not contradictory."
+    },
+    {
+     "evidence": "git ls-tree of the commit",
+     "message": "Missing at the commit: AGENTS.md (untracked on this branch before the commit), docs/verifications/n10_12_13_lean4_comparator_paranoid.json, docs/verifications/palomar_preflight_n10_12_13_mechanical.json, docs/verifications/palomar_preflight_n10_12_13_review.json. Present and resolved: research/audits/024-031, research/debates/ (13 files), research/decisions/ (19 files, incl. 017, 018), research/seals/009, gen_n10_12_13/ISA.md, regen.py, rechunk.py, regen_check.py, emulate.py, gpu_certified/phase1/verify_exact_cert.py, research/audits/SCRATCH_LEAN_FILES.md, every README_M* cited in ADVISORIES.md."
+    },
+    {
+     "evidence": "Brief: comparator run status",
+     "message": "The full lake comparator --paranoid run on this commit was reported as in progress at review time. No conclusion is drawn about its result; the finding concerns only the absence of the cited receipt and reports."
+    },
+    {
+     "evidence": "research/audits/024-031 headers; ADVISORIES.md table",
+     "message": "Verdicts PASS with 0 blockers in all eight; advisory counts 12,10,8,8,9,10,10,7 match the reports and sum to 74. Figures cited in README §4 (10,789 theorems swept in audit 029; 246 MB and 300 MB paranoid exports; 22,044 constants in 031) appear in the reports."
+    },
+    {
+     "evidence": "sources[0] (companion manuscript) relationship formalizes; other sources background",
+     "message": "Source-based origin is consistent: the Lean entry formalizes Theorem 1.1 of the author's manuscript; the note discloses the exact scope, the unformalized parts and the manuscript's unrefereed status (under submission)."
+    },
+    {
+     "evidence": "related_formalizations: PALOMAR-2026-11-30-000030 and -12-09-000040 marked independent",
+     "message": "Solution imports Erdos103.Defs from the earlier development, so builds-on would also fit; the notes disclose the shared definitions and design, so the label is not misleading. Not material."
+    },
+    {
+     "evidence": "N101213Release/SHA256SUMS",
+     "message": "Hashes of Challenge.lean, Solution.lean, comparator config, Erdos103/Defs.lean, N10/12/13Final.lean, lakefile.toml, lake-manifest.json and lean-toolchain match the committed files."
+    },
+    {
+     "evidence": "Root README.md at the commit",
+     "message": "Project-level README describes other entries (n <= 8, n = 11) and is silent on this configuration; it does not misstate it. Narrative for this entry is in Challenge docs, formalization.yaml and N101213Release/README.md."
+    },
+    {
+     "evidence": "review.status agent-reviewed; review.notes",
+     "message": "Accurate for the eight AI audits; the notes state that no external human peer review has occurred."
+    }
+   ]
+  },
+  {
+   "step": "statement_alignment",
+   "outcome": "failure",
+   "summary": "erdos103_n10, erdos103_n12 and erdos103_n13 state the exact minimum diameters and h(n) = 1 as advertised, with polynomials matching the paper and a unique root in each closed bracket. The docstrings of the two _seal theorems overstate the precision of their root brackets by many orders of magnitude.",
+   "findings": [
+    {
+     "severity": "error",
+     "declarations": [
+      "N101213Release.erdos103_n10_seal",
+      "N101213Release.erdos103_n13_seal"
+     ],
+     "location": "N101213Release/Challenge.lean:114-116, 157-159; formalization.yaml project.description",
+     "message": "The docstrings of N101213Release.erdos103_n10_seal and N101213Release.erdos103_n13_seal (N101213Release/Challenge.lean:114-116 and :157-159) say the root is isolated in an interval of width below 2·10⁻⁵⁰ and 3·10⁻⁵⁰ respectively, but the brackets in the statements have widths 11899478113889597·10⁻⁵⁰ ≈ 1.19·10⁻³⁴ and 2000000000001·10⁻⁵⁰ ≈ 2.0·10⁻³⁸. The compared statements therefore pin z₁₀* and z₁₃* to about 34 and 38 decimal places, not the advertised 50, and are materially weaker than their docstrings. The docstrings also say the bracket contains the paper's 30-digit enclosure, whereas it lies inside that enclosure. The theorems are correct as Lean statements, so the prose must change: state the actual widths (or number of correct decimals) and that each bracket lies inside the paper's 30-digit enclosure, or tighten the Lean brackets to the claimed widths. Keep the phrase 'isolate z in a 50-decimal bracket' in project.description consistent with the correction (the endpoints are written to 50 decimals)."
+    }
+   ],
+   "scores": {
+    "classification": null,
+    "clarity": null,
+    "provenance": null,
+    "statement_alignment": 3,
+    "definition_fidelity": null,
+    "auditability": null,
+    "notability": null,
+    "literature": null,
+    "proof_alignment": null
+   },
+   "trust_level": null,
+   "sources_checked": [
+    "challenge_source",
+    "formalization_metadata",
+    "project_readme",
+    "comparator_config",
+    "lakefile",
+    "lean_toolchain",
+    "mechanical_report",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/Challenge.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/comparator_n10_12_13.json",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/formalization.yaml",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/README.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:paper_n10_12_13/main.tex",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:paper_n10_12_13/generated/pub_macros.tex",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/seals/009-spec008-n10-12-13-paper-constants.seal.json",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/030-n10-slice-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:lakefile.toml",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:lean-toolchain"
+   ],
+   "declarations_checked": [
+    "N101213Release.erdos103_n10",
+    "N101213Release.erdos103_n10_seal",
+    "N101213Release.erdos103_n12",
+    "N101213Release.erdos103_n13",
+    "N101213Release.erdos103_n13_seal"
+   ],
+   "codes_checked": [],
+   "internal_notes": [
+    {
+     "evidence": "Challenge.lean:97-173 vs main.tex eq:p10, eq:p13 (exact parse)",
+     "message": "P10 (deg 22, 23 terms) and P13 (deg 18, 19 terms) appear four times each (z and w forms in the base and _seal theorems), all identical, monic, and coefficient-for-coefficient equal to the manuscript displays."
+    },
+    {
+     "evidence": "Exact Sturm sequences over Q (independent script)",
+     "message": "P10 has 6 real roots, exactly one in (7.71, 7.72], P10(7.71) < 0 < P10(7.72); P13 has 4 real roots, exactly one in (9.93, 9.94], with nonzero endpoint values. Closed vs open brackets (fidelity.divergences (i)) is therefore immaterial. Real roots 6 and 4 agree with the manuscript, which the entry does not state."
+    },
+    {
+     "evidence": "Seal brackets vs pub_macros PubConstZTenThirtyLo/Hi, PubConstZThirteenThirtyLo/Hi",
+     "message": "Each 50-decimal-endpoint bracket has a sign change, contains exactly one root, lies inside the 1/100 bracket and inside the paper's 30-digit enclosure. Roots: 7.71345516415620188759045662664676167487... and 9.93003578877303090506449538089586082834212... Widths exactly 11899478113889597e-50 and 2000000000001e-50. Audit 030 independently records the n = 10 width 1.19e-34. Seal 009's n = 12 bracket (not used here) has width 1e-50."
+    },
+    {
+     "evidence": "erdos103_n12; main.tex eq:d12",
+     "message": "minDiam 12 = sqrt(5 + 2 sqrt 3) ≈ 2.909312911176, matching the manuscript's D(12) enclosure; the statement is exact."
+    },
+    {
+     "evidence": "Erdos103.h semantics under the hypotheses",
+     "message": "h n = 1 holds iff some minimiser exists and any two minimisers are congruent (iSup over finite pairwise-noncongruent families in ℕ∞); this includes the existence of S_n* (README §2 row), as claimed."
+    },
+    {
+     "evidence": "Totalized operations",
+     "message": "Real.sqrt z: z >= 7.71 or 9.93 > 0, so the negative-argument default is excluded. minDiam = sInf over a nonempty set bounded below by 0 (Metric.diam >= 0), so sInf ∅ = 0 is not reached; h n = 1 provides an attaining minimiser. The existential with its uniqueness clause pins z, so the statements are not vacuous."
+    },
+    {
+     "evidence": "project.description, status.scope, fidelity.divergences, Challenge module doc",
+     "message": "Exclusions (irreducibility, real-root counts, D(n) enclosures, Q(sqrt 3)^2 realization, certificate sizes, Theorem 1.2, Corollary 1.3, other n, h(n) -> infinity) are disclosed consistently in all three places."
+    },
+    {
+     "evidence": "Challenge.lean:15-21 module doc",
+     "message": "Lists diamImage and minDiam among definitions that 'restate' formal-conjectures; they are auxiliary (formalization.yaml says so). Wording imprecision only; not material."
+    },
+    {
+     "evidence": "Comparator status",
+     "message": "Comparator acceptance is not asserted here; the full run was pending. Statement agreement between Solution.lean and Challenge.lean was checked by reading: the five types are textually identical."
+    }
+   ]
+  },
+  {
+   "step": "definition_fidelity",
+   "outcome": "neutral",
+   "summary": "The eight Challenge definitions are byte-identical to those of the earlier entries and correspond to Formal Conjectures' Erdős #103 definitions; none of their totalized operations is reachable under the theorem hypotheses. The Challenge imports Mathlib alone.",
+   "findings": [],
+   "scores": {
+    "classification": null,
+    "clarity": null,
+    "provenance": null,
+    "statement_alignment": null,
+    "definition_fidelity": 5,
+    "auditability": 5,
+    "notability": null,
+    "literature": null,
+    "proof_alignment": null
+   },
+   "trust_level": "high",
+   "sources_checked": [
+    "challenge_source",
+    "formalization_metadata",
+    "project_readme",
+    "comparator_config",
+    "mechanical_report",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/Challenge.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N11Gate2/N11FullChallenge.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:Challenge.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:Erdos103/Defs.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/README.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:lake-manifest.json",
+    "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/main/FormalConjectures/ErdosProblems/103.lean",
+    "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842:Mathlib/Topology/MetricSpace/Bounded.lean",
+    "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842:Mathlib/Order/Filter/Extr.lean",
+    "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842:Mathlib/Logic/Pairwise.lean",
+    "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842:Mathlib/Topology/MetricSpace/Isometry.lean",
+    "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842:Mathlib/Analysis/InnerProductSpace/PiL2.lean",
+    "leanprover-community/mathlib4@fc4f59e577feb1a4956671bc04ac18aaaf8cd842:Mathlib/Algebra/Order/Archimedean/Real/Basic.lean"
+   ],
+   "declarations_checked": [
+    "N101213Release.erdos103_n10",
+    "N101213Release.erdos103_n10_seal",
+    "N101213Release.erdos103_n12",
+    "N101213Release.erdos103_n13",
+    "N101213Release.erdos103_n13_seal"
+   ],
+   "codes_checked": [],
+   "internal_notes": [
+    {
+     "evidence": "diff of the Erdos103 namespace block",
+     "message": "Challenge.lean:48-88 is byte-identical to N11Gate2/N11FullChallenge.lean (PALOMAR-2026-12-09-000040) and to the core block of the root Challenge.lean, and equal to Erdos103/Defs.lean up to the end of minDiam (the Solution side)."
+    },
+    {
+     "evidence": "formal-conjectures FormalConjectures/ErdosProblems/103.lean (fetched, main branch)",
+     "message": "separatedSets, IsMinimiser, Congruent and h agree verbatim up to ℝ²/Plane and Metric.IsSeparated'/Erdos103.IsSeparated'; minDiam and diamImage are project-local auxiliaries, as disclosed."
+    },
+    {
+     "evidence": "Mathlib definitions (read from the local .lake/packages/mathlib checkout built with this manifest)",
+     "message": "Metric.diam = toReal of ediam (finite sets are bounded, so it is the maximum distance); IsMinOn f s a = ∀ x ∈ s, f a ≤ f x; Set.Pairwise ranges over distinct elements; IsometryEquiv is a bijective isometry, so Congruent quantifies over all of E(2) including reflections; EuclideanSpace.edist_eq is the L2 distance, so IsSeparated' 1 means Euclidean distance >= 1; Real sInf ∅ = 0. The local checkout's revision was not independently re-verified against the manifest SHA."
+    },
+    {
+     "evidence": "Effective-domain analysis",
+     "message": "Metric.diam's unbounded-set default and Real.sInf's empty/unbounded defaults are excluded (finite sets; nonempty diamImage bounded below by 0). h is an iSup in the complete lattice ℕ∞, so infinitely many classes give ⊤, not a junk value."
+    },
+    {
+     "evidence": "Auditability: mechanical report challenge block",
+     "message": "177 lines, 10,226 bytes, eight Mathlib imports, trust_level high; no project-local import. Definitions are short and docstringed; the long integers are explicit and appear in the README in decimal form."
+    },
+    {
+     "evidence": "comparator_n10_12_13.json",
+     "message": "definition_names is empty, so no definition value is supplied by the Solution; permitted axioms are the standard three."
+    }
+   ]
+  },
+  {
+   "step": "literature_notability",
+   "outcome": "neutral",
+   "summary": "Exact minimum diameters with congruence uniqueness for 10, 12 and 13 points extend the Bateman–Erdős (n <= 7), Bezdek–Fodor (n = 8) and recent n = 9 results and are of clear interest to discrete-geometry researchers. Sources and attributions are accurate.",
+   "findings": [],
+   "scores": {
+    "classification": null,
+    "clarity": null,
+    "provenance": null,
+    "statement_alignment": null,
+    "definition_fidelity": null,
+    "auditability": null,
+    "notability": 4,
+    "literature": 4,
+    "proof_alignment": null
+   },
+   "trust_level": null,
+   "sources_checked": [
+    "formalization_metadata",
+    "challenge_source",
+    "project_readme",
+    "comparator_config",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/formalization.yaml",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/README.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:paper_n10_12_13/main.tex",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:README.md",
+    "https://erich-friedman.github.io/packing/maxmin/",
+    "https://api.crossref.org/works/10.1007/s11590-010-0185-y",
+    "https://hexagonmath.org/2612.00404v1",
+    "https://raw.githubusercontent.com/google-deepmind/formal-conjectures/main/FormalConjectures/ErdosProblems/103.lean"
+   ],
+   "declarations_checked": [
+    "N101213Release.erdos103_n10",
+    "N101213Release.erdos103_n10_seal",
+    "N101213Release.erdos103_n12",
+    "N101213Release.erdos103_n13",
+    "N101213Release.erdos103_n13_seal"
+   ],
+   "codes_checked": [],
+   "internal_notes": [
+    {
+     "evidence": "Selected results: D(n) and h(n) = 1 for n = 10, 12, 13",
+     "message": "Determining optimal configurations exactly is a classical discrete-geometry problem (Bateman–Erdős 1951; Bezdek–Fodor JCTA 1999 for the single case n = 8). Three new exact cases with uniqueness are plausibly paper-worthy (the companion manuscript is under journal submission). Audience: discrete and computational geometers working on packing and extremal point configurations and Erdős problems, and the computer-assisted-proof community."
+    },
+    {
+     "evidence": "Friedman, Minimizing the Ratio of Maximum to Minimum Distance (fetched)",
+     "message": "Credits n = 12 (r^2 = 5 + 2 sqrt 3) to Ingo Rechenberg 2006 and n = 10, 13 to David Cantrell February 2009, as recorded; listed values r^2 ≈ 7.713, 8.464, 9.930 match the proved z values."
+    },
+    {
+     "evidence": "Crossref record for doi:10.1007/s11590-010-0185-y",
+     "message": "Audet, Fournier, Hansen, Messine, 'A note on diameters of point sets', Optim. Lett. 4(4), 585-595 (2010): matches."
+    },
+    {
+     "evidence": "hexagonmath.org/2612.00404v1 (abstract page)",
+     "message": "Confirms Huang's n = 9 result (degree-13 polynomial, uniqueness) and local reconstructions for 10 <= n <= 20. The page neither confirms nor contradicts 'leaves global optimality open for n >= 10'; consistent with main.tex §1.2. Not material."
+    },
+    {
+     "evidence": "https://www.erdosproblems.com/103",
+     "message": "Returned HTTP 403 to the reviewer's fetcher; reviewer-side limitation only. The problem statement is corroborated by the formal-conjectures file (erdos_103 and two_le marked research open)."
+    },
+    {
+     "evidence": "Bateman–Erdős 1951, Bezdek–Fodor 1999, Erdős 1994 Math. Pannon. 5(2)",
+     "message": "Bibliographic data consistent with the manuscript's literature section and with standard citations for #103."
+    },
+    {
+     "evidence": "Novelty and priority",
+     "message": "The metadata claims no unsupported priority; 'confirms global optimality' is consistent with the external archive, which now marks these cases as proved. No earlier proof of n = 10, 12 or 13 was found."
+    },
+    {
+     "evidence": "related_formalizations",
+     "message": "Prior Lean entries from the same repository and formal-conjectures are listed with accurate notes; this entry's theorems are distinct from theirs."
+    }
+   ]
+  },
+  {
+   "step": "proof_account",
+   "outcome": "neutral",
+   "summary": "The proof account in the README and metadata (certified algebra and Lemma 3.1 frames, conditional theorems on a cover hypothesis, kernel-evaluated replay programs with soundness proofs) matches the Solution and the final theorem files.",
+   "findings": [],
+   "scores": {
+    "classification": null,
+    "clarity": null,
+    "provenance": null,
+    "statement_alignment": null,
+    "definition_fidelity": null,
+    "auditability": null,
+    "notability": null,
+    "literature": null,
+    "proof_alignment": 4
+   },
+   "trust_level": null,
+   "sources_checked": [
+    "solution_source",
+    "formalization_metadata",
+    "challenge_source",
+    "project_readme",
+    "comparator_config",
+    "mechanical_report",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/Solution.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/README.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Release/formalization.yaml",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N10Final.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N12Final.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N13Final.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N10Cert/Main.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213Sound/Inst10.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213RootSound/Inst10.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213RootSound/Inst12.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213CoreRootSound/Inst13.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N101213CoreSound/Inst13.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N10Replay/Top.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N12Replay/Top.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:N13Replay/Top.lean",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/026-m4a-n10cert-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/027-m5a-n13cert-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/029-n12-slice-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/030-n10-slice-l3-audit.md",
+    "rathmango/erdos-103@1fafac26f9d50c23a0bdb422222e86cd52c95613:research/audits/031-n13-slice-l3-audit.md"
+   ],
+   "declarations_checked": [
+    "N101213Release.erdos103_n10",
+    "N101213Release.erdos103_n10_seal",
+    "N101213Release.erdos103_n12",
+    "N101213Release.erdos103_n13",
+    "N101213Release.erdos103_n13_seal"
+   ],
+   "codes_checked": [],
+   "internal_notes": [
+    {
+     "evidence": "Solution.lean:22-104",
+     "message": "erdos103_n10/n12/n13 are the final theorems verbatim; the _seal forms rewrite zSealLo/zSealHi via Rat.mkRat_eq_div, push_cast, norm_num, as README §4.2 says."
+    },
+    {
+     "evidence": "N10Final.lean, N12Final.lean, N13Final.lean",
+     "message": "Each final theorem is n{10,12,13}_conditional applied to a cover obtained from the accepted replay program (cover10_of_accepted, cover12_of_accepted, cover13 via n13_rootLayer and coreClosed13_of_coreOK), matching README §3."
+    },
+    {
+     "evidence": "N10Cert/Main.lean:36-45",
+     "message": "Cover10 quantifies over admissible scaled configurations and requires a BoxClosed grid box; n10_global derives minDiam, minimality, congruence of every minimiser and h 10 = 1 from global_soundness_of_boxCover, as the account says."
+    },
+    {
+     "evidence": "git grep over the closure's .lean files",
+     "message": "No sorry, admit, native_decide, ofReduceBool, axiom or implemented_by in any .lean file outside the Bench directories (only Markdown mentions); 148 replay files use decide +kernel. Matches 'zero native_decide'."
+    },
+    {
+     "evidence": "Replay sizes in README §3",
+     "message": "N12Replay (3,403,557 words, 76,211 chunks) and N10Replay (1,172,129 words, 62,102 chunks) match the Top.lean headers. The n = 13 total 3,459,325 could not be reconciled from the listed header components (3,432,729 before root-layer non-CORE words); implementation detail, not material."
+    },
+    {
+     "evidence": "Axioms (brief)",
+     "message": "#print axioms for the five compared theorems gives [propext, Classical.choice, Quot.sound]; consistent with the account. Comparator acceptance is not claimed here because the run was pending."
+    }
+   ]
+  }
+ ]
+}
