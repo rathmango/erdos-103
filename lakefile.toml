@@ -59,3 +59,6 @@ name = "N13Bridge"
 
 [[lean_lib]]
 name = "N10Replay"
+
+[[lean_lib]]
+name = "N10Final"
