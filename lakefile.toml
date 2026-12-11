@@ -29,3 +29,6 @@ name = "N11Gate2"
 
 [[lean_lib]]
 name = "N101213Core"
+
+[[lean_lib]]
+name = "N12Cert"
