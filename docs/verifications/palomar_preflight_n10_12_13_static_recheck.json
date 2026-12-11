@@ -1,0 +1,272 @@
+{
+ "schema": "palomar-local-preflight-v1",
+ "checked_at": "2026-12-11T23:17:09Z",
+ "status": "pass",
+ "upstream_pins": {
+  "PalomarPolicy": "4edd8c6c26840049501177ee876baa45d4cb998b",
+  "PalomarSubmission": "351a8fde2398f75215fc3e4ada37061d0ef4f151",
+  "PalomarReviewer": "4acb103d4c37335bd2db9256e4bea2cd2a3d2bdd"
+ },
+ "source": {
+  "repo_root": "<repo-root>",
+  "project_path": "",
+  "commit": "9df733c087921f69670fc5a715498266980ba529",
+  "branch": "research/n10-12-13-lean4",
+  "dirty": false
+ },
+ "checks": {
+  "repository_hygiene": {
+   "files_scanned": 1548,
+   "total_bytes": 323536583,
+   "compiled_artifacts": [],
+   "lfs_files": [],
+   "submodule_errors": []
+  },
+  "lean_sources": {
+   "files_checked": 628,
+   "module_required": true,
+   "maximum_lines": 10000,
+   "issues": []
+  },
+  "lean_execution": {
+   "skipped": true
+  }
+ },
+ "errors": [],
+ "warnings": [],
+ "lean_toolchain": "leanprover/lean4:v4.36.0",
+ "lean_toolchain_minimum": "v4.35.0-rc2",
+ "lakefile": {
+  "path": "lakefile.toml",
+  "format": "toml",
+  "sha256": "83f9fd680581fe3440ed3a72c0109a8bcf418f5d6f7ab3aa229cfaffca7cb4cf"
+ },
+ "comparator": {
+  "path": "N101213Release/comparator_n10_12_13.json",
+  "sha256": "ec587722c79b5e2ba8a93ff443c877162d3e3d57c025c1908e673f8a5abb51ed",
+  "challenge_module": "N101213Release.Challenge",
+  "solution_module": "N101213Release.Solution",
+  "theorem_names": [
+   "N101213Release.erdos103_n10",
+   "N101213Release.erdos103_n10_seal",
+   "N101213Release.erdos103_n12",
+   "N101213Release.erdos103_n13",
+   "N101213Release.erdos103_n13_seal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+   "propext",
+   "Quot.sound",
+   "Classical.choice"
+  ]
+ },
+ "challenge": {
+  "path": "N101213Release/Challenge.lean",
+  "module": "N101213Release.Challenge",
+  "sha256": "a1b91588b2c6d2fdc32bdbfd8fd92932618e8ed2a8f76b61bf80e89d92449218",
+  "lines": 179,
+  "bytes": 10478,
+  "direct_imports": [
+   "Mathlib.Analysis.InnerProductSpace.PiL2",
+   "Mathlib.Analysis.Real.Sqrt",
+   "Mathlib.Data.ENat.Lattice",
+   "Mathlib.Order.Bounds.Defs",
+   "Mathlib.Order.ConditionallyCompleteLattice.Basic",
+   "Mathlib.Topology.MetricSpace.Bounded",
+   "Mathlib.Topology.MetricSpace.Isometry",
+   "Mathlib.Topology.MetricSpace.MetricSeparated"
+  ],
+  "trust_level": "high"
+ },
+ "solution": {
+  "path": "N101213Release/Solution.lean",
+  "module": "N101213Release.Solution",
+  "sha256": "b14291072f0a8e56cdd13bf0d48a7930db8c41d8c217efca817eda6e5bc44cf1"
+ },
+ "license": {
+  "path": "LICENSE",
+  "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "declared_identifier": "Apache-2.0",
+  "local_check": "match"
+ },
+ "formalization": {
+  "path": "N101213Release/formalization.yaml",
+  "sha256": "171da1110b02ad637591438efb04b858954d89b0ddf973fedd19a21f0a76f65c",
+  "valid": true,
+  "project_name": "Exact minimum diameters and congruence uniqueness for Erdős Problem #103 at n = 10, 12, 13",
+  "declared_license": "Apache-2.0",
+  "classification": {
+   "arxiv": [
+    "math.MG",
+    "math.CO"
+   ],
+   "msc2020": [
+    "52C15",
+    "52C10",
+    "52A40"
+   ]
+  },
+  "provenance": {
+   "result_origin": "source-based",
+   "repository_role": "substantive-development",
+   "responsible_maintainers": [
+    {
+     "name": "Mingyu Jeong",
+     "github": "rathmango",
+     "orcid": "0009-0004-7781-2004"
+    }
+   ],
+   "mathematical_sources": [
+    {
+     "title": "Exact Minimum Diameters of Ten, Twelve, and Thirteen Unit-Separated Planar Points: Algebraic Realizations and Congruence Uniqueness",
+     "authors": [
+      {
+       "name": "Mingyu Jeong"
+      }
+     ],
+     "relationship": "formalizes",
+     "identifier": "doi:10.5281/zenodo.25035738",
+     "location": "paper_n10_12_13/main.tex",
+     "note": "Companion manuscript. It is archived at Zenodo (DOI 10.5281/zenodo.25035738, concept DOI 10.5281/zenodo.25035737) and as Hexagon preprint hexagon:2612.01031, and is under submission to Mathematics of Computation. This Lean 4 entry unconditionally formalizes the exact-diameter and congruence-uniqueness conclusions of Theorem 1.1: D(12) = sqrt(5 + 2 sqrt 3); D(10) = sqrt(z10) and D(13) = sqrt(z13), with z10 and z13 the unique real roots of the stated degree-22 and degree-18 polynomials in [7.71, 7.72] and [9.93, 9.94] and isolated in brackets of width about 1.19e-34 and 2.0e-38 that lie inside the paper's 30-digit enclosures; and h(10) = h(12) = h(13) = 1. It does not state the irreducibility or the total real-root counts of the polynomials, the 30-digit enclosures of D(n), the Q(sqrt 3)^2 realization at n = 12, or the certificate sizes. Theorem 1.2 (symmetry groups C1, D3, Z2 and chirality) and Corollary 1.3 (unit equilateral triangle counts 2, 7, 2) are outside the scope of this entry.",
+     "type": "paper"
+    },
+    {
+     "title": "The minimum diameter of nine planar points with pairwise distances at least one",
+     "authors": [
+      {
+       "name": "Hanchu Huang"
+      }
+     ],
+     "relationship": "background",
+     "location": "https://hexagonmath.org/2612.00404v1",
+     "note": "Settles n = 9 (h(9) = 1) by an exact integer and rational branch-and-bound proof. It introduces the integer branch-and-bound, Farkas relaxation and local rigidity paradigm that the companion manuscript extends to n = 10, 12, 13, and leaves global optimality open for n >= 10.",
+     "type": "paper"
+    },
+    {
+     "title": "Geometrical extrema suggested by a lemma of Besicovitch",
+     "authors": [
+      {
+       "name": "Paul Bateman"
+      },
+      {
+       "name": "Paul Erdős"
+      }
+     ],
+     "relationship": "background",
+     "identifier": "doi:10.1080/00029890.1951.11999682",
+     "location": "The American Mathematical Monthly 58(5), 306-314 (1951)",
+     "note": "Determines exact minimum diameters and uniqueness (h(n) = 1) for all n <= 7.",
+     "type": "paper"
+    },
+    {
+     "title": "Minimal diameter of certain sets in the plane",
+     "authors": [
+      {
+       "name": "András Bezdek"
+      },
+      {
+       "name": "Ferenc Fodor"
+      }
+     ],
+     "relationship": "background",
+     "identifier": "doi:10.1006/jcta.1998.2889",
+     "location": "Journal of Combinatorial Theory, Series A 85(1), 105-111 (1999)",
+     "note": "Determines D(8) = 1 / (2 sin(pi/14)), with h(8) = infinity via a movable interior point.",
+     "type": "paper"
+    },
+    {
+     "title": "Some problems in number theory, combinatorics and combinatorial geometry",
+     "authors": [
+      {
+       "name": "Paul Erdős"
+      }
+     ],
+     "relationship": "background",
+     "location": "Mathematica Pannonica 5(2), 261-269 (1994)",
+     "note": "Poses Erdős Problem #103 asking whether h(n) -> infinity as n -> infinity (still open).",
+     "type": "paper"
+    },
+    {
+     "title": "A note on diameters of point sets",
+     "authors": [
+      {
+       "name": "Charles Audet"
+      },
+      {
+       "name": "Xavier Fournier"
+      },
+      {
+       "name": "Pierre Hansen"
+      },
+      {
+       "name": "Frédéric Messine"
+      }
+     ],
+     "relationship": "background",
+     "identifier": "doi:10.1007/s11590-010-0185-y",
+     "location": "Optimization Letters 4(4), 585-595 (2010)",
+     "note": "Computes optimization upper bounds on D(n) for small planar point sets up to n = 30.",
+     "type": "paper"
+    },
+    {
+     "title": "Erdős Problem #103",
+     "authors": [],
+     "relationship": "background",
+     "contributors": [
+      {
+       "name": "Thomas Bloom",
+       "role": "problem-curator"
+      },
+      {
+       "name": "Paul Erdős",
+       "role": "problem-proposer"
+      }
+     ],
+     "location": "https://www.erdosproblems.com/103",
+     "note": "Canonical online problem page and literature record for Erdős Problem #103.",
+     "type": "web discussion"
+    },
+    {
+     "title": "Minimizing the Ratio of Maximum to Minimum Distance",
+     "authors": [
+      {
+       "name": "Erich Friedman"
+      }
+     ],
+     "relationship": "background",
+     "contributors": [
+      {
+       "name": "Ingo Rechenberg",
+       "role": "record-contributor"
+      },
+      {
+       "name": "David Cantrell",
+       "role": "record-contributor"
+      }
+     ],
+     "location": "https://erich-friedman.github.io/packing/maxmin/",
+     "note": "Benchmark archive crediting the candidate n = 12 configuration (squared diameter 5 + 2 sqrt 3) to Ingo Rechenberg (2006) and the n = 10 and n = 13 candidates to David Cantrell (February 2009). The compared theorems prove that these candidate diameters are the exact global minima and that the minimizers are unique up to isometry.",
+     "type": "web discussion"
+    }
+   ],
+   "related_formalizations": [
+    {
+     "identifier": "PALOMAR-2026-11-30-000030",
+     "relationship": "builds-on",
+     "note": "Prior Palomar entry from this repository (n <= 8 exact classifications, planar lattice obstructions, constructive families). This entry uses its core definitions (Erdos103.Plane .. Erdos103.minDiam from Erdos103/Defs.lean) and reuses its basic lemmas on minimisers from Erdos103/Minimiser.lean (exists_isMinimiser, IsMinimiser.diam_eq, isMinimiser_iff_diam_eq, minDiam_le_of_mem, one_le_h), imported by N101213Core and used in the global soundness theorem from which minDiam n = sqrt(z) and h n = 1 are concluded. Both files are unchanged since that entry. The theorems proved here (n = 10, 12, 13) are distinct."
+    },
+    {
+     "identifier": "PALOMAR-2026-12-09-000040",
+     "relationship": "independent",
+     "note": "Prior Palomar entry from this repository (n = 11: exact D(11) and h(11) = infinity). This entry uses the same core definitions and the same overall design (certified core algebra, local-rigidity frames named after Lemma 3.1 of Huang 2026, kernel-evaluated replay of a branch-and-bound certificate) with new libraries; no N11Gate2 file is imported or modified."
+    },
+    {
+     "identifier": "google-deepmind/formal-conjectures",
+     "relationship": "adapts",
+     "note": "Core problem definitions (Plane, IsSeparated', separatedSets, IsMinimiser, Congruent, h) correspond to FormalConjectures/ErdosProblems/103.lean and FormalConjecturesForMathlib's Metric.IsSeparated' up to the Plane/R^2 abbreviation and the Erdos103.IsSeparated' namespace. N101213Release/Challenge.lean restates them over Mathlib alone, together with the auxiliary diamImage and minDiam definitions of PALOMAR-2026-11-30-000030."
+    }
+   ]
+  }
+ },
+ "runner_note": "Static re-run (--skip-lean) of the unmodified palomar-preflight checker on clean commit 9df733c, after documentation-only changes (README, formalization.yaml, ADVISORIES.md, SHA256SUMS) to add0ebb. No Lean source, comparator configuration or build file differs from e756738, the commit of the six-check comparator receipt (docs/verifications/n10_12_13_lean4_comparator_paranoid.json), or from af014dd, the commit of the full Stage A report (docs/verifications/palomar_preflight_n10_12_13_mechanical.json)."
+}
