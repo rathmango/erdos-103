@@ -12,3 +12,6 @@ public import N101213Core.Congruence
 public import N101213Core.Global
 public import N101213Core.BoxRules
 public import N101213Core.Sanity
+public import N101213Core.LPoly
+public import N101213Core.QIvArith
+public import N101213Core.RUR

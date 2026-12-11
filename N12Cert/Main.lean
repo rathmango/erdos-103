@@ -10,10 +10,10 @@ public import N12Cert.Frames
 The covering hypothesis is the one of `N101213Core.global_soundness_of_boxCover` at
 `k = 10`, `U = U12 = 2²⁵`, `z = z12 = 5 + 2√3`, `S = S12`: every admissible normalized
 configuration is, up to relabelling and a planar isometry (`GridEquiv`), an admissible
-configuration lying in a `BoxClosed` product box. Every other hypothesis of the closing
-theorem is proved in `Candidate.lean`; the leaf rules that produce `BoxClosed` need only
-`cutoff12` (interval, FBBT and Farkas rules) and `boxClosed_local_n12` (local leaves), all
-proved here. No hypothesis about the candidate, the frames or the cutoff remains.
+configuration lying in a `BoxClosed` product box. Every other hypothesis of the closing theorem
+is proved in `Candidate.lean`; the leaf rules that produce `BoxClosed` need only `cutoff12`
+(interval, FBBT and Farkas rules) and `boxClosed_local_n12` (local leaves), all proved here. No
+hypothesis about the candidate, the frames or the cutoff remains.
 -/
 
 @[expose] public section

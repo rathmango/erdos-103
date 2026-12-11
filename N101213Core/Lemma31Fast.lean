@@ -3,7 +3,12 @@ module
 public import N101213Core.Lemma31
 
 /-!
-# `n = 10, 12, 13` core (M3a): a kernel-cheaper form of the Lemma 3.1 check (audit 024, ADV-4)
+# `n = 10, 12, 13` core (M3a): a division-free form of the Lemma 3.1 check (audit 024, ADV-4)
+
+Measured (audit 025, ADV-1): in the kernel `checkFast` costs the same as `check` (16.8 s vs
+17.2 s on frame 0 of `n = 12`), because both are dominated by `ℚ` normalization. The form that
+is cheaper is the integer one, `Frame31Z.check` of `Lemma31Int.lean` (about 3x); `checkFast` is
+the bridge between `Frame31.check` and that integer form.
 
 `Frame31.check` evaluates, per residual coordinate, `max(|t - hi / W|, |t - lo / W|)` where
 `[lo, hi]` is the column interval; `maxAbsQ` mentions each of its two arguments up to three
