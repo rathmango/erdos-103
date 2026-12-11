@@ -1,0 +1,6 @@
+l3_scratch/tamper/T17_env_L_plus1.lean:8:2: error: Tactic `decide` proved that the proposition
+  ↑(let __src := env10;
+          { geo := { n := 10, U2 := env10.geo.U2, L := env10.geo.L + 1 }, U := __src.U, S := __src.S, SU := __src.SU,
+            k := __src.k, frames := __src.frames, m := __src.m, bm := __src.bm, pool := __src.pool }).geo.L =
+    L10
+is false

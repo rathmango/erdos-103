@@ -1,0 +1,13 @@
+l3_scratch/tamper/T13_cell_box_moved.lean:12:47: error: Tactic `decide` proved that the proposition
+  ∀ v < (pool grid10).length,
+    boxInt env10.S
+        ((envP 3 fun c =>
+                  {
+                    box :=
+                      let __src := c.box;
+                      { x0 := __src.x0, x1 := c.box.x1 + 1, y0 := __src.y0, y1 := __src.y1 },
+                    idx := c.idx, bitB := c.bitB, row := c.row, rowRev := c.rowRev, w := c.w, rbit := c.rbit,
+                    g1 := c.g1, g2 := c.g2, g3 := c.g3 }).pool.getD
+            v default).box =
+      cellBox grid10 (poolCell grid10 v)
+is false

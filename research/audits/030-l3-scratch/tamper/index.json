@@ -1,0 +1,106 @@
+{
+ "T01_seg_end_shifted": [
+  "FAIL",
+  "seg865 with the end position of seg866 (boundary moved without chunks)."
+ ],
+ "T02_seg_merge_control": [
+  "PASS",
+  "seg865 and seg866 merged into one segment with consistent positions."
+ ],
+ "T03_seg_text_control": [
+  "PASS",
+  "seg865 re-typed from decoded words (decoder/encoder control)."
+ ],
+ "T04_seg_chunks_swapped": [
+  "FAIL",
+  "seg865 with its two leaf chunks exchanged (chunks moved to the other root)."
+ ],
+ "T05_word_empty_j": [
+  "FAIL",
+  "seg865, leaf 2, word 13: EMPTY sub=1 i=9 j=8 -> j=7."
+ ],
+ "T06_word_narrow_axis": [
+  "FAIL",
+  "seg865, leaf 2, word 12: NARROW kind 7 -> 3 (axis bit flipped)."
+ ],
+ "T07_delegate_key_moved": [
+  "FAIL",
+  "peeled chunk 3 with dependency k1 instead of k2."
+ ],
+ "T08_delegate_control": [
+  "PASS",
+  "peeled chunk 3 with its own dependency list [k2]."
+ ],
+ "T09_frame_xhi_outward": [
+  "FAIL",
+  "env10 frame 0, T[0][0], vertex entry 0: x_hi + 1 (enclosure moved outward)."
+ ],
+ "T10_frame_ylo_outward": [
+  "FAIL",
+  "env10 frame 4, T[1][1], entry 0: y_lo - 1 (enclosure moved outward)."
+ ],
+ "T11_frame_inward_control": [
+  "PASS",
+  "env10 frame 0, T[0][0], entry 0: x_hi - 1 (moved inward: still sound)."
+ ],
+ "T12_row_digit_flip": [
+  "FAIL",
+  "env10 pool cell 5: compatibility digit 32^9 of row flipped."
+ ],
+ "T13_cell_box_moved": [
+  "FAIL",
+  "env10 pool cell 3: x_hi + 1 of its cell box."
+ ],
+ "T14_L_plus1_cutoff": [
+  "FAIL",
+  "cutoff test with L10 + 1."
+ ],
+ "T15_L_plus1_false": [
+  "PASS",
+  "proof that the cutoff L10 + 1 <= U10^2 / z10 is false."
+ ],
+ "T16_cutoff_wide_bracket": [
+  "FAIL",
+  "cutoff from the published bracket end 7.72 instead of zCertHi."
+ ],
+ "T17_env_L_plus1": [
+  "FAIL",
+  "env10 with geo.L + 1 against L10."
+ ],
+ "T18_env_S_plus1": [
+  "FAIL",
+  "env10 with S + 1: scalar check."
+ ],
+ "T19_bracket_wider": [
+  "FAIL",
+  "Bracket10 7.71 .. 7.73 (outside the published bracket)."
+ ],
+ "T20_bracket_left_of_root": [
+  "FAIL",
+  "Bracket10 7.71 .. 7.713455164156 (left of the root: no sign change)."
+ ],
+ "T09n_frame_xhi_outward_false": [
+  "PASS",
+  "negation of T09_frame_xhi_outward"
+ ],
+ "T10n_frame_ylo_outward_false": [
+  "PASS",
+  "negation of T10_frame_ylo_outward"
+ ],
+ "T14n_L_plus1_cutoff_false": [
+  "PASS",
+  "negation of T14_L_plus1_cutoff"
+ ],
+ "T16n_cutoff_wide_bracket_false": [
+  "PASS",
+  "negation of T16_cutoff_wide_bracket"
+ ],
+ "T19n_bracket_wider_false": [
+  "PASS",
+  "negation of T19_bracket_wider"
+ ],
+ "T20n_bracket_left_of_root_false": [
+  "PASS",
+  "negation of T20_bracket_left_of_root"
+ ]
+}

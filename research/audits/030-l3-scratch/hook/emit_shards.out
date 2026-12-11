@@ -1,0 +1,21 @@
+{
+ "n": 10,
+ "build": "n10_regen_b1000",
+ "budget": 1000,
+ "namespace": "N10Replay",
+ "search": {
+  "visits": 109012,
+  "evals": 147196,
+  "pops": 47287,
+  "leaves": 61726,
+  "roots_sha256": "983b461b1d73da8ebe0fc9efdfe73083c7de68c7781dca5299abadc1cb970966"
+ },
+ "max_leaves": 250,
+ "total_words": 1172129,
+ "chunks": 62102,
+ "segments": 973,
+ "peeled": 376,
+ "chains": 16,
+ "complete": true
+}
+files: 23, max lines 8943, bytes 20929005

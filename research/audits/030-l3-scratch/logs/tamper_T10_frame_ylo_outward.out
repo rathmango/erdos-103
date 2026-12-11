@@ -1,0 +1,21 @@
+l3_scratch/tamper/T10_frame_ylo_outward.lean:15:26: error: Tactic `decide` failed to reduce
+  @decide
+    (chunkTablesCheck
+        (envF 4 fun fr =>
+          { t00 := fr.t00, t01 := fr.t01, t10 := fr.t10,
+            t11 := bump (fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 - 1, y1 := b.y1 }) fr.t11 })
+        U10 Fs10 =
+      true)
+    (instDecidableEqBool
+      (chunkTablesCheck
+        (envF 4 fun fr =>
+          { t00 := fr.t00, t01 := fr.t01, t10 := fr.t10,
+            t11 := bump (fun b => { x0 := b.x0, x1 := b.x1, y0 := b.y0 - 1, y1 := b.y1 }) fr.t11 })
+        U10 Fs10)
+      true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((F10 0).R.num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯

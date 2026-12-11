@@ -1,0 +1,27 @@
+20:16  up 4 days, 9 hrs, 48 users, load averages: 36.96 40.52 41.90
+Fri Dec 11 20:16:13 KST 2026
+WARNING: Sandbox disabled, this run is not trustworthy.
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+      646.87 real       588.93 user         3.09 sys
+           941735936  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               90144  page reclaims
+                   8  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  14  voluntary context switches
+              305867  involuntary context switches
+        266097235139  instructions retired
+         52775819849  cycles elapsed
+           423019696  peak memory footprint
+exit=0
+20:27  up 4 days,  9:11, 48 users, load averages: 48.19 50.34 46.63
+Fri Dec 11 20:27:00 KST 2026

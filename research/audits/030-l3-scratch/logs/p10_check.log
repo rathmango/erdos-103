@@ -1,0 +1,26 @@
+20:17  up 4 days,  9:02, 48 users, load averages: 51.18 43.59 42.89
+Lean expr: z ^ 22 - 16 * z ^ 21 + 83 * z ^ 20 - 132 * z ^ 19 + 240 * z ^ 18 - 8260 * z ^ 17 + 72477 * z ^ 16 - 328324 * z ^ 15 + 971449 * z ^ 14 - 2184966 * z ^ 13 + 4394183 * z ^ 12 - 8779564 * z ^ 11 + 16603299 * z ^ 10 - 26716230 * z ^ 9 + 34351525 * z ^ 8 - 34449092 * z ^ 7 + 26633235 * z ^ 6 - 15671358 * z ^ 5 + 6869635 * z ^ 4 - 2160096 * z ^ 3 + 456488 * z ^ 2 - 57530 * z + 3241
+deg 22 22 22 22
+expr==list True list==cert True cert==paper True
+nonzero terms in expr 23 monic True
+sturm chain length 23 last const True real roots 6
+roots in (7.71,7.72]: 1 P(7.71)<0 True P(7.72)>0 True
+z_lo z_hi sign change True one root 1
+z_exact30_lo z_exact30_hi sign change True one root 1
+z_exact12_lo z_exact12_hi sign change True one root 1
+z_bracket_lo z_bracket_hi sign change True one root 1
+cert z_bracket width 1.1899478113889595e-34 sign True
+zSealLo True
+zSealHi True
+zSeal30Lo True
+zSeal30Hi True
+zSeal12Lo True
+zSeal12Hi True
+zCertLo/Hi = cert True True
+root ~ 7.713455164156202 digits 7713455164156201887590456626646761674870845457
+L == floor(U^2/z): L*zhi <= U^2 True (L+1)*zlo > U^2 True
+seal L_n True grid_U True cert L_n True
+real 2.17
+user 2.00
+sys 0.05
+20:17  up 4 days,  9:02, 48 users, load averages: 51.18 43.59 42.89

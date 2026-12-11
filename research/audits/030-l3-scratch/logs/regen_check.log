@@ -1,0 +1,58 @@
+19:48  up 4 days,  8:33, 48 users, load averages: 42.41 49.15 50.26
+{
+ "schema": "erdos103_n10_12_13_regen_check_v1",
+ "n": 10,
+ "tag": "_regen_b1000",
+ "verdict": "PASS",
+ "problems": [],
+ "chunks": 62102,
+ "tree_words": 1172129,
+ "reference_accepted": {
+  "farkas": 24603,
+  "cone": 5837,
+  "local": 10
+ },
+ "core_table": {},
+ "emulator": {
+  "verdict": "ACCEPT",
+  "scope": "full",
+  "roots_covered": 61726,
+  "roots_emitted": 61726,
+  "leaves": 93013,
+  "splits": 31287,
+  "leaves_eq_roots_plus_splits": true,
+  "total_words": 1172129,
+  "max_depth": 59,
+  "field_maxima": {
+   "narrow_k": 33554432,
+   "split_cut": 98452742,
+   "farkas_w": 134217728,
+   "cone_abs_h": 1000000,
+   "key_coord_max": 100663296,
+   "key_coord_min": 37748736,
+   "farkas_code": 179,
+   "farkas_terms": 17
+  }
+ },
+ "seconds": 2.0
+}
+        2.07 real         3.37 user         0.10 sys
+           373538816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               37833  page reclaims
+                  94  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  84  voluntary context switches
+                2039  involuntary context switches
+         18013307860  instructions retired
+          4639395667  cycles elapsed
+           362693328  peak memory footprint
+exit=0
+19:48  up 4 days,  8:33, 48 users, load averages: 42.41 49.15 50.26

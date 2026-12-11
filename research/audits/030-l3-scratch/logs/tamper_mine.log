@@ -1,0 +1,21 @@
+T01_seg_end_shifted rc=1 secs=2 load=41.67 43.26 43.39 | l3_scratch/tamper/T01_seg_end_shifted.lean:7:86: error: Tactic `decide` proved that the proposition
+T02_seg_merge_control rc=0 secs=1 load=41.67 43.26 43.39 | 
+T03_seg_text_control rc=1 secs=1 load=41.67 43.26 43.39 | l3_scratch/tamper/T03_seg_text_control.lean:12:30: error: failed to synthesize
+T04_seg_chunks_swapped rc=1 secs=2 load=40.58 43.00 43.30 | l3_scratch/tamper/T04_seg_chunks_swapped.lean:11:83: error: Tactic `decide` proved that the proposition
+T05_word_empty_j rc=1 secs=2 load=40.58 43.00 43.30 | l3_scratch/tamper/T05_word_empty_j.lean:11:83: error: Tactic `decide` proved that the proposition
+T06_word_narrow_axis rc=1 secs=1 load=40.58 43.00 43.30 | l3_scratch/tamper/T06_word_narrow_axis.lean:11:83: error: Tactic `decide` proved that the proposition
+T07_delegate_key_moved rc=1 secs=2 load=40.37 42.92 43.26 | l3_scratch/tamper/T07_delegate_key_moved.lean:7:54: error: Tactic `decide` proved that the proposition
+T08_delegate_control rc=0 secs=2 load=40.37 42.92 43.26 | 
+T09_frame_xhi_outward rc=1 secs=3 load=40.26 42.85 43.24 | l3_scratch/tamper/T09_frame_xhi_outward.lean:15:26: error: Tactic `decide` failed to reduce
+T10_frame_ylo_outward rc=1 secs=4 load=41.92 43.16 43.34 | l3_scratch/tamper/T10_frame_ylo_outward.lean:15:26: error: Tactic `decide` failed to reduce
+T11_frame_inward_control rc=0 secs=4 load=41.92 43.16 43.34 | 
+T12_row_digit_flip rc=1 secs=4 load=42.25 43.20 43.36 | l3_scratch/tamper/T12_row_digit_flip.lean:12:35: error: Tactic `decide` proved that the proposition
+T13_cell_box_moved rc=1 secs=4 load=42.07 43.15 43.34 | l3_scratch/tamper/T13_cell_box_moved.lean:12:47: error: Tactic `decide` proved that the proposition
+T14_L_plus1_cutoff rc=1 secs=4 load=40.94 42.90 43.25 | l3_scratch/tamper/T14_L_plus1_cutoff.lean:7:64: error: Tactic `decide` failed to reduce
+T15_L_plus1_false rc=0 secs=3 load=40.94 42.90 43.25 | 
+T16_cutoff_wide_bracket rc=1 secs=4 load=39.26 42.52 43.11 | l3_scratch/tamper/T16_cutoff_wide_bracket.lean:7:58: error: Tactic `decide` failed to reduce
+T17_env_L_plus1 rc=1 secs=4 load=39.80 42.57 43.13 | l3_scratch/tamper/T17_env_L_plus1.lean:8:2: error: Tactic `decide` proved that the proposition
+T18_env_S_plus1 rc=1 secs=3 load=39.66 42.50 43.10 | l3_scratch/tamper/T18_env_S_plus1.lean:7:91: error: Tactic `decide` proved that the proposition
+T19_bracket_wider rc=1 secs=3 load=39.66 42.50 43.10 | l3_scratch/tamper/T19_bracket_wider.lean:7:52: error: Tactic `decide` failed to reduce
+T20_bracket_left_of_root rc=1 secs=3 load=38.64 42.24 43.00 | l3_scratch/tamper/T20_bracket_left_of_root.lean:7:72: error: Tactic `decide` failed to reduce
+DONE

@@ -1,0 +1,65 @@
+20:04  up 4 days,  8:48, 48 users, load averages: 40.77 41.26 42.62
+control_12107                emulate=ACCEPT  lean=PASS rc=0 
+narrow_witness_plus1         emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/narrow_witness_plus1.lean:23:5: error: Tactic `decide` proved that the proposit
+control_376                  emulate=ACCEPT  lean=PASS rc=0 
+narrow_witness_minus1        emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/narrow_witness_minus1.lean:23:5: error: Tactic `decide` proved that the proposi
+narrow_kind_bit0             emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/narrow_kind_bit0.lean:23:5: error: Tactic `decide` proved that the proposition
+narrow_swap_i_j              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/narrow_swap_i_j.lean:23:5: error: Tactic `decide` proved that the proposition
+empty_sub_flip               emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/empty_sub_flip.lean:23:5: error: Tactic `decide` proved that the proposition
+control_12493                emulate=ACCEPT  lean=PASS rc=0 
+split_cut_plus1              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/split_cut_plus1.lean:28:5: error: Tactic `decide` proved that the proposition
+control_12490                emulate=ACCEPT  lean=PASS rc=0 
+split_axis_flip              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/split_axis_flip.lean:27:5: error: Tactic `decide` proved that the proposition
+control_38                   emulate=ACCEPT  lean=PASS rc=0 
+fterm_weight_plus1           emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/fterm_weight_plus1.lean:139:5: error: Tactic `decide` proved that the propositi
+control_0                    emulate=ACCEPT  lean=PASS rc=0 
+fterm_edge_next              emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/fterm_edge_next.lean:96:5: error: Tactic `decide` proved that the proposition
+fterm_weight_double          emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/fterm_weight_double.lean:96:5: error: Tactic `decide` proved that the propositi
+control_52355                emulate=ACCEPT  lean=PASS rc=0 
+cone_hx_plus1                emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/cone_hx_plus1.lean:40:5: error: Tactic `decide` proved that the proposition
+control_2                    emulate=ACCEPT  lean=PASS rc=0 
+cone_hx_plus1000             emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/cone_hx_plus1000.lean:121:5: error: Tactic `decide` proved that the proposition
+cone_wi_plus1                emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/cone_wi_plus1.lean:96:5: error: Tactic `decide` proved that the proposition
+cone_side_flip               emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/cone_side_flip.lean:96:5: error: Tactic `decide` proved that the proposition
+local_sx_flip                emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/local_sx_flip.lean:139:5: error: Tactic `decide` proved that the proposition
+control_12151                emulate=ACCEPT  lean=PASS rc=0 
+drop_last_word               emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/drop_last_word.lean:31:5: error: Tactic `decide` proved that the proposition
+swap_adjacent_words          emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/swap_adjacent_words.lean:31:5: error: Tactic `decide` proved that the propositi
+control_44068                emulate=ACCEPT  lean=PASS rc=0 
+delegate_key_plus1           emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/delegate_key_plus1.lean:36:5: error: Tactic `decide` proved that the propositio
+root_key_plus1               emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/root_key_plus1.lean:36:5: error: Tactic `decide` proved that the proposition
+control_segment              emulate=ACCEPT  lean=PASS rc=0 
+segment_wrong_end            emulate=n/a     lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/segment_wrong_end.lean:18:5: error: Tactic `decide` proved that the proposition
+segment_wrong_start          emulate=n/a     lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/segment_wrong_start.lean:18:5: error: Tactic `decide` proved that the propositi
+segment_swap_leaves          emulate=REJECT  lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/segment_swap_leaves.lean:18:5: error: Tactic `decide` proved that the propositi
+segment_drop_leaf            emulate=n/a     lean=FAIL rc=1 scratch/tamper_n10_regen_b1000/segment_drop_leaf.lean:17:5: error: Tactic `decide` proved that the proposition
+{
+ "schema": "erdos103_n10_12_13_tamper_v1",
+ "n": 10,
+ "build": "n10_regen_b1000",
+ "mutations_rejected_by_lean": 23,
+ "mutations_total": 23,
+ "controls_accepted_by_lean": 11,
+ "controls_total": 11,
+ "verdict": "PASS"
+}
+       81.81 real        42.86 user        26.43 sys
+           706887680  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             3304154  page reclaims
+                7302  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                2617  voluntary context switches
+               58906  involuntary context switches
+        369489851739  instructions retired
+         78511092602  cycles elapsed
+           201802304  peak memory footprint
+exit=0
+20:05  up 4 days,  8:49, 48 users, load averages: 51.27 44.88 43.89

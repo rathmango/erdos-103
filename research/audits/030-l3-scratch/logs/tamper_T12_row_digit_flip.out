@@ -1,0 +1,12 @@
+l3_scratch/tamper/T12_row_digit_flip.lean:12:35: error: Tactic `decide` proved that the proposition
+  ∀ v < (pool grid10).length,
+    ∀ w < (pool grid10).length,
+      ((envP 5 fun c =>
+                        { box := c.box, idx := c.idx, bitB := c.bitB, row := c.row + 32 ^ 9, rowRev := c.rowRev,
+                          w := c.w, rbit := c.rbit, g1 := c.g1, g2 := c.g2, g3 := c.g3 }).pool.getD
+                  v default).row /
+              32 ^ w %
+            2 =
+          1 ↔
+        PoolCompat grid10 v w
+is false

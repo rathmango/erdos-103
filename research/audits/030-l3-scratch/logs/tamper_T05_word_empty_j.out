@@ -1,0 +1,3 @@
+l3_scratch/tamper/T05_word_empty_j.lean:11:83: error: Tactic `decide` proved that the proposition
+  segOK env10 75440175672 75440175699 s = true
+is false

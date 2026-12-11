@@ -1,0 +1,8 @@
+l3_scratch/tamper/T18_env_S_plus1.lean:7:91: error: Tactic `decide` proved that the proposition
+  chunkTablesCheck
+      (let __src := env10;
+      { geo := __src.geo, U := __src.U, S := env10.S + 1, SU := __src.SU, k := __src.k, frames := __src.frames,
+        m := __src.m, bm := __src.bm, pool := __src.pool })
+      U10 Fs10 =
+    true
+is false

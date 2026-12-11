@@ -1,0 +1,42 @@
+19:48  up 4 days,  8:33, 48 users, load averages: 41.58 48.86 50.15
+{
+ "n": 10,
+ "build": "n10_regen_b1000",
+ "budget": 1000,
+ "namespace": "N10Replay",
+ "search": {
+  "visits": 109012,
+  "evals": 147196,
+  "pops": 47287,
+  "leaves": 61726,
+  "roots_sha256": "983b461b1d73da8ebe0fc9efdfe73083c7de68c7781dca5299abadc1cb970966"
+ },
+ "max_leaves": 250,
+ "total_words": 1172129,
+ "chunks": 62102,
+ "segments": 973,
+ "peeled": 376,
+ "chains": 16,
+ "complete": true
+}
+files: 23, max lines 8943, bytes 20929005
+        1.28 real         1.14 user         0.05 sys
+           212205568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               14969  page reclaims
+                  44  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  16  voluntary context switches
+                 574  involuntary context switches
+         16517133810  instructions retired
+          3696400561  cycles elapsed
+           201179712  peak memory footprint
+exit=0
+19:48  up 4 days,  8:33, 48 users, load averages: 42.33 48.90 50.16

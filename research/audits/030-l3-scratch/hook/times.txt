@@ -1,0 +1,11 @@
+20:07  up 4 days,  8:52, 48 users, load averages: 40.26 42.85 43.24
+compile rc=0
+emulate_src rc=0
+rechunk rc=0
+emulate_b rc=0
+rechunk_diff rc=0
+regen_check rc=0
+emit_env rc=0
+emit_shards rc=0
+20:08  up 4 days,  8:53, 48 users, load averages: 38.71 42.13 42.96
+DONE

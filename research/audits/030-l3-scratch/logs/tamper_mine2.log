@@ -1,0 +1,8 @@
+T03_seg_text_control rc=0 secs=1 load=41.14 42.52 43.07 | 
+T09n_frame_xhi_outward_false rc=0 secs=3 load=41.61 42.59 43.10 | 
+T10n_frame_ylo_outward_false rc=0 secs=4 load=41.16 42.48 43.05 | 
+T14n_L_plus1_cutoff_false rc=0 secs=3 load=41.16 42.48 43.05 | 
+T16n_cutoff_wide_bracket_false rc=0 secs=3 load=40.02 42.22 42.96 | 
+T19n_bracket_wider_false rc=0 secs=4 load=40.02 42.22 42.96 | 
+T20n_bracket_left_of_root_false rc=0 secs=3 load=39.38 42.05 42.89 | 
+DONE

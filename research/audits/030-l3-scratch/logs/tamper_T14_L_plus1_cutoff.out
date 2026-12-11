@@ -1,0 +1,8 @@
+l3_scratch/tamper/T14_L_plus1_cutoff.lean:7:64: error: Tactic `decide` failed to reduce
+  @decide (↑(L10 + 1) * zCertHi ≤ ↑U10 ^ 2) ((↑(L10 + 1) * zCertHi).instDecidableLe (↑U10 ^ 2))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - (↑(L10 + 1) * zCertHi).num with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯

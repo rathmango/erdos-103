@@ -1,0 +1,79 @@
+20:02  up 4 days,  8:46, 48 users, load averages: 42.63 41.44 42.82
+N10Final.n10_main : (∃ z,
+    N10Cert.P10 z = 0 ∧
+      771 / 100 ≤ z ∧
+        z ≤ 772 / 100 ∧
+          (∀ (w : ℝ), 771 / 100 ≤ w → w ≤ 772 / 100 → N10Cert.P10 w = 0 → w = z) ∧ Erdos103.minDiam 10 = √z) ∧
+  Erdos103.h 10 = 1
+N10Final.n10_main_existsUnique : (∃! z,
+    z ∈ Set.Icc (771 / 100) (772 / 100) ∧ N10Cert.P10 z = 0 ∧ Erdos103.minDiam 10 = √z) ∧
+  Erdos103.h 10 = 1
+N10Final.n10_main_seal : (∃ z,
+    N10Cert.P10 z = 0 ∧
+      ↑N10Cert.zSealLo ≤ z ∧
+        z ≤ ↑N10Cert.zSealHi ∧
+          (∀ (w : ℝ), ↑N10Cert.zSealLo ≤ w → w ≤ ↑N10Cert.zSealHi → N10Cert.P10 w = 0 → w = z) ∧
+            Erdos103.minDiam 10 = √z) ∧
+  Erdos103.h 10 = 1
+def N10Cert.P10 : ℝ → ℝ :=
+fun z =>
+  z ^ 22 - 16 * z ^ 21 + 83 * z ^ 20 - 132 * z ^ 19 + 240 * z ^ 18 - 8260 * z ^ 17 + 72477 * z ^ 16 - 328324 * z ^ 15 +
+                                971449 * z ^ 14 -
+                              2184966 * z ^ 13 +
+                            4394183 * z ^ 12 -
+                          8779564 * z ^ 11 +
+                        16603299 * z ^ 10 -
+                      26716230 * z ^ 9 +
+                    34351525 * z ^ 8 -
+                  34449092 * z ^ 7 +
+                26633235 * z ^ 6 -
+              15671358 * z ^ 5 +
+            6869635 * z ^ 4 -
+          2160096 * z ^ 3 +
+        456488 * z ^ 2 -
+      57530 * z +
+    3241
+def N10Cert.zSealLo : ℚ :=
+mkRat 385672758207810094379522831332338080768672744579851 50000000000000000000000000000000000000000000000000
+def N10Cert.zSealHi : ℚ :=
+mkRat 771345516415620188759045662664676173436823603049299 100000000000000000000000000000000000000000000000000
+def Erdos103.minDiam : ℕ → ℝ :=
+fun n => InfSet.sInf (Erdos103.diamImage n)
+def Erdos103.h : ℕ → ℕ∞ :=
+fun n => ⨆ S, ⨆ (_ : (∀ A ∈ S, Erdos103.IsMinimiser n A) ∧ ∀ A ∈ S, ∀ B ∈ S, A ≠ B → ¬Erdos103.Congruent A B), ↑S.card
+'N10Final.n10_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+'N10Final.n10_main_existsUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'N10Final.n10_main_seal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'N10Replay.n10_program_accepted' does not depend on any axioms
+'N101213Sound.cover10_of_accepted' depends on axioms: [propext, Classical.choice, Quot.sound]
+project modules: 104; project constants: 8261; theorems: 4802
+axiom decls in project: []; opaque decls: 0 []
+unsafe decls: 6 [N101213VM.Seg.ctorIdx._impl,
+ N101213VM.Burst.ctorIdx._impl,
+ N101213VM.RS.ctorIdx._impl,
+ N101213VM.VM.ctorIdx._impl,
+ N101213VM.Code.ctorIdx._impl,
+ N101213VM.Adv.ctorIdx._impl]
+axioms used anywhere in project constants: [Quot.sound, Classical.choice, propext]
+constants with axioms outside the standard three: 0 []
+memo axioms of n10_main: [propext, Quot.sound, Classical.choice]
+        8.81 real         4.47 user         2.02 sys
+          2817015808  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              298093  page reclaims
+                 997  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                8435  voluntary context switches
+               15689  involuntary context switches
+          3766596841  instructions retired
+          1688034238  cycles elapsed
+           128595208  peak memory footprint
+exit=0
+20:02  up 4 days,  8:47, 48 users, load averages: 43.66 41.67 42.89

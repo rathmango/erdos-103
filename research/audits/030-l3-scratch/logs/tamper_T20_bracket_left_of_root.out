@@ -1,0 +1,9 @@
+l3_scratch/tamper/T20_bracket_left_of_root.lean:7:72: error: Tactic `decide` failed to reduce
+  @decide (Bracket10 (771 / 100) (7713455164156 / 1000000000000))
+    (instDecidableBracket10 (771 / 100) (7713455164156 / 1000000000000))
+to `true` or `false`.
+
+Reduction got stuck at
+  match 0 - ((771 / 100).num + 1) with
+  | Int.ofNat m => isTrue ⋯
+  | Int.negSucc i => isFalse ⋯

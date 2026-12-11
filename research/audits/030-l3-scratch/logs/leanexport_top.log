@@ -1,0 +1,21 @@
+20:19  up 4 days,  9:04, 48 users, load averages: 43.43 42.89 42.67
+       22.01 real        17.16 user         1.26 sys
+           958562304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              105911  page reclaims
+               31785  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                6489  voluntary context switches
+               29174  involuntary context switches
+          5437709333  instructions retired
+          2584215122  cycles elapsed
+           127792272  peak memory footprint
+exit=0
+20:19  up 4 days,  9:04, 48 users, load averages: 48.88 44.04 43.08

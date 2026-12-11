@@ -1,0 +1,25 @@
+20:27  up 4 days,  9:12, 48 users, load averages: 49.37 50.47 46.80
+Fri Dec 11 20:27:33 KST 2026
+WARNING: Sandbox disabled, this run is not trustworthy.
+error: Challenge and solution theorem statement do not match: 'N10Final.n10_main'
+       16.41 real        14.73 user         0.17 sys
+           488783872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               31612  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  11  voluntary context switches
+                9743  involuntary context switches
+        256982290574  instructions retired
+         49045914768  cycles elapsed
+           424625328  peak memory footprint
+exit=1
+20:27  up 4 days,  9:12, 48 users, load averages: 51.45 51.00 47.09
+Fri Dec 11 20:27:49 KST 2026

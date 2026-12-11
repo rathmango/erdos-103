@@ -1,0 +1,55 @@
+19:48  up 4 days,  8:32, 48 users, load averages: 40.62 49.31 50.34
+{
+ "schema": "erdos103_n10_12_13_rechunk_v1",
+ "n": 10,
+ "source": "n10_l3src",
+ "build": "n10_regen_b1000",
+ "budget": 1000,
+ "roots": 61726,
+ "tree_nodes": 124300,
+ "tree_words": 1171753,
+ "source_words": 1171780,
+ "source_chunks": 61753,
+ "source_delegates": 27,
+ "words": 1172129,
+ "chunks": 62102,
+ "peeled": 376,
+ "classes": {
+  "narrow": 856808,
+  "split": 31287,
+  "fterm": 190645,
+  "terminal": 93013,
+  "delegate": 376
+ },
+ "max_chunk_words": 999,
+ "chunks_above_budget": 0,
+ "tree_sha256": "2cb35ab945cb874be48f5c84679b9d006461547d831e6049c4568aa4bf796bf9",
+ "checks": {
+  "emitter_reproduces_every_node": true,
+  "entry_boxes_equal_source_chunk_keys": true,
+  "words_equal_tree_words_plus_delegates": true,
+  "peeled_equal_delegates": true
+ },
+ "seconds": 0.8,
+ "verdict": "PASS"
+}
+        0.84 real         3.08 user         0.11 sys
+            50839552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               16072  page reclaims
+                  52  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 316  voluntary context switches
+                3811  involuntary context switches
+          1177438232  instructions retired
+           445651105  cycles elapsed
+            39469512  peak memory footprint
+exit=0
+19:48  up 4 days,  8:32, 48 users, load averages: 40.62 49.31 50.34
