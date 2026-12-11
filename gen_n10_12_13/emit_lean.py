@@ -480,15 +480,16 @@ def cover_lines(names):
     return fl.done()
 
 
-def plan_segments(root_chunks, budget: int):
+def plan_segments(root_chunks, budget: int, max_leaves: int = 0):
     """Greedy packing of consecutive leaves; a segment holds at most `budget` words unless it
-    is a single chunk.  Returns list of (first_leaf, last_leaf_exclusive)."""
+    is a single chunk, and at most `max_leaves` leaves (`0`: no leaf cap, the M1 layout).
+    Returns list of (first_leaf, last_leaf_exclusive)."""
     segs = []
     s = 0
     acc = 0
     for r, (deps, words) in enumerate(root_chunks):
         w = len(words)
-        if r > s and acc + w > budget:
+        if r > s and (acc + w > budget or (max_leaves and r - s >= max_leaves)):
             segs.append((s, r))
             s = r
             acc = 0
@@ -510,8 +511,14 @@ def write_module(outdir: Path, name: str, ns: str, doc: str, imports, body, mani
         manifest["files"].append({"module": f"{ns}.{name}", "lines": len(lines), "bytes": len(text)})
 
 
+ROOT_DOC = {
+    # n: (title of the library root module, README it points to); default: the M1 pilot text
+    10: ("replay of the regenerated `n = 10` program (Milestone M4b, Decision 018)", "README_M4b.md"),
+}
+
+
 def emit_shards(n: int, build: Path, outdir: Path, budget: int, max_lines: int, ns: str,
-                limit_segments: int = 0) -> dict:
+                limit_segments: int = 0, max_leaves: int = 0) -> dict:
     env, pool, leaves, root_chunks, peeled, stats = load_program(n, build)
     envname = f"env{n}"
     outdir.mkdir(parents=True, exist_ok=True)
@@ -519,6 +526,8 @@ def emit_shards(n: int, build: Path, outdir: Path, budget: int, max_lines: int, 
         old.unlink()
     manifest = {"n": n, "build": build.name, "budget": budget, "namespace": ns, "files": [],
                 "theorems": [], "search": stats}
+    if max_leaves:
+        manifest["max_leaves"] = max_leaves
     key_name = {}
 
     # ---- peeled chunks: explicit keys, one theorem each -------------------------------
@@ -564,7 +573,7 @@ def emit_shards(n: int, build: Path, outdir: Path, budget: int, max_lines: int, 
         pfiles.append(f"P{gi}")
 
     # ---- root segments -----------------------------------------------------------------
-    segs = plan_segments(root_chunks, budget)
+    segs = plan_segments(root_chunks, budget, max_leaves)
     if limit_segments:
         segs = segs[:limit_segments]
 
@@ -673,9 +682,10 @@ def emit_shards(n: int, build: Path, outdir: Path, budget: int, max_lines: int, 
     top.append(f"end {ns}")
     (outdir / "Top.lean").write_text("\n".join(top) + "\n")
     manifest["files"].append({"module": f"{ns}.Top", "lines": len(top) + 8, "bytes": 0})
+    title, readme = ROOT_DOC.get(
+        n, (f"exact replay of the `n = {n}` program (Milestone M1, Decision 018)", "README_M1.md"))
     (outdir.parent / f"{ns}.lean").write_text(
-        f"module\n\npublic import {ns}.Top\n\n/-! # `{ns}`: exact replay of the `n = {n}` "
-        f"program (Milestone M1, Decision 018)\n\nSee `{ns}/README_M1.md`. -/\n")
+        f"module\n\npublic import {ns}.Top\n\n/-! # `{ns}`: {title}\n\nSee `{ns}/{readme}`. -/\n")
     manifest["total_words"] = tw
     manifest["chunks"] = len(root_chunks) + len(peeled)
     manifest["segments"] = len(segs)
@@ -1145,10 +1155,16 @@ def write_bench(outdir: Path, name: str, ns: str, doc: str, imports, body: str) 
     print(f"wrote {outdir.name}/Bench/{name}.lean ({len(lines)} lines)")
 
 
-def emit_bench(n: int, build: Path, outdir: Path, ns: str, pieces: int = 16, frag: int = 32) -> int:
+def emit_bench(n: int, build: Path, outdir: Path, ns: str, pieces: int = 16, frag: int = 32,
+               walk_only: bool = False) -> int:
     env, pool, leaves, root_chunks, peeled, stats = load_program(n, build)
     envname = f"env{n}"
     (outdir / "Bench").mkdir(parents=True, exist_ok=True)
+    if ns != "N12Replay":
+        # the search-only walk definitions are size-generic: same text, other namespace
+        defs = (REPO / "N12Replay" / "Bench" / "Defs.lean").read_text()
+        assert "namespace N12Replay.Bench" in defs
+        (outdir / "Bench" / "Defs.lean").write_text(defs.replace("N12Replay", ns))
     roots, sha = read_roots_bin(build, env)
     assert sha == stats["roots_sha256"]
     cell_of = {tuple(c): v for v, c in enumerate(env.cells)}
@@ -1185,6 +1201,9 @@ def emit_bench(n: int, build: Path, outdir: Path, ns: str, pieces: int = 16, fra
                 f"Search with the leaf-box fingerprint; expected values computed from the emulator's\n"
                 f"root list (`roots.bin`, SHA-256 `{sha}`).",
                 [f"{bns}.Defs"], "\n".join(fp))
+    if walk_only:
+        (outdir / "Bench" / "bench.json").write_text(json.dumps(info, indent=1) + "\n")
+        return 0
 
     # size-specialised copy of the VM and a word-heavy fragment for the paired comparison
     write_bench(outdir, f"Spec{n}", f"{bns}.Spec{n}",
@@ -1491,6 +1510,10 @@ def main() -> int:
     ap.add_argument("--budget", type=int, default=1000, help="max words per segment theorem")
     ap.add_argument("--max-lines", type=int, default=9000)
     ap.add_argument("--limit-segments", type=int, default=0)
+    ap.add_argument("--max-leaves", type=int, default=0,
+                    help="shards: max root leaves per segment theorem (0: no cap)")
+    ap.add_argument("--pieces", type=int, default=16, help="bench: number of search-only walk theorems")
+    ap.add_argument("--walk-only", action="store_true", help="bench: only Defs, Walk and Fp")
     ap.add_argument("--run", action="store_true", help="tamper: also run Lean on the copies")
     ap.add_argument("--timeout", type=int, default=7200)
     args = ap.parse_args()
@@ -1503,12 +1526,13 @@ def main() -> int:
         return 0
     out = Path(args.out) if args.out else REPO / f"N{n}Replay"
     if args.mode == "shards":
-        emit_shards(n, build, out, args.budget, args.max_lines, f"N{n}Replay", args.limit_segments)
+        emit_shards(n, build, out, args.budget, args.max_lines, f"N{n}Replay", args.limit_segments,
+                    args.max_leaves)
         return 0
     if args.mode == "check":
         return run_check(n, build, out, args.tag)
     if args.mode == "bench":
-        return emit_bench(n, build, out, f"N{n}Replay")
+        return emit_bench(n, build, out, f"N{n}Replay", pieces=args.pieces, walk_only=args.walk_only)
     if args.mode == "tamper":
         return run_tamper(n, build, out, args.tag, args.run)
     return 1

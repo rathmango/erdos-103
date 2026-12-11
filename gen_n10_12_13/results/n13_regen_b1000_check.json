@@ -1,0 +1,41 @@
+{
+ "schema": "erdos103_n10_12_13_regen_check_v1",
+ "n": 13,
+ "tag": "_regen_b1000",
+ "verdict": "PASS",
+ "problems": [],
+ "chunks": 25861,
+ "tree_words": 3095959,
+ "reference_accepted": {
+  "farkas": 43998,
+  "cone": 4159,
+  "local": 8
+ },
+ "core_table": {
+  "cores": 3125,
+  "words": 187293,
+  "ref_ok_F": 1475
+ },
+ "emulator": {
+  "verdict": "ACCEPT",
+  "scope": "full",
+  "roots_covered": 24992,
+  "roots_emitted": 24992,
+  "leaves": 97753,
+  "splits": 72761,
+  "leaves_eq_roots_plus_splits": true,
+  "total_words": 3459325,
+  "max_depth": 75,
+  "field_maxima": {
+   "narrow_k": 301989888,
+   "split_cut": 890271097,
+   "farkas_w": 134217728,
+   "cone_abs_h": 1000000,
+   "key_coord_max": 905969664,
+   "key_coord_min": 339738624,
+   "farkas_code": 311,
+   "farkas_terms": 22
+  }
+ },
+ "seconds": 5.7
+}

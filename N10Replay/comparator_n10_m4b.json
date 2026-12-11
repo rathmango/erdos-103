@@ -1,0 +1,13 @@
+{
+  "challenge_module": "N10Replay.Bench.Challenge",
+  "solution_module": "N10Replay.Top",
+  "theorem_names": [
+    "N10Replay.n10_program_accepted"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
