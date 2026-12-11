@@ -271,7 +271,43 @@ theorem visit_valid {P avail : Finset ℕ}
       exact hcount
     · exact availR_toFinset_cons g v Qr
 
+/-- Every state `(P, avail)` of the abstract search with `|P| = k` is the set of a valid path
+`Qr` of length `k` (strictly decreasing as a reversed list). All suffixes of `Qr` (the earlier
+states of the search) are valid paths as well (`Valid.suffix`). -/
+theorem visit_leaf_path {P avail : Finset ℕ}
+    (h : Visit (PoolCompat g) (poolMaps g) k (Finset.range (pool g).length) P avail)
+    (hcard : P.card = k) :
+    ∃ Qr : List ℕ, Valid g k Qr ∧ Qr.length = k ∧ Qr.toFinset = P ∧ Qr.Pairwise (· > ·) := by
+  obtain ⟨Qr, hval, hQP, -⟩ := visit_valid h
+  have hpw := prefOK_pairwise hval.prefOK
+  refine ⟨Qr, hval, ?_, hQP, hpw⟩
+  rw [← hcard, ← hQP]
+  exact (List.toFinset_card_of_nodup (hpw.imp fun h => ne_of_gt h)).symm
+
+/-- The set `P` of a state of the abstract search consists of pool indices in range. -/
+theorem visit_subset_range {P avail : Finset ℕ}
+    (h : Visit (PoolCompat g) (poolMaps g) k (Finset.range (pool g).length) P avail) :
+    P ⊆ Finset.range (pool g).length := by
+  obtain ⟨Qr, hval, rfl, -⟩ := visit_valid h
+  intro v hv
+  exact Finset.mem_range.2 (prefOK_mem_lt hval.prefOK v (List.mem_toFinset.1 hv))
+
 /-! ### The main statement -/
+
+/-- **Soundness of the root layer, path form.** If the program of `env` is accepted and the
+tables of `env` encode the grid `g` with `k` free points, every valid path `Qr` of length `k`
+has an accepted chunk on its search state `stR env Qr`, with covered dependencies. -/
+theorem programAccepted_paths (hg : g.WF) (hT : RootTablesOK env g k)
+    (h : ProgramAccepted env) {Qr : List ℕ} (hval : Valid g k Qr) (hlen : Qr.length = k) :
+    LeafOK env Qr := by
+  have hk := hT.k_pos
+  obtain ⟨u, hu⟩ := suffix_extend (a := []) (q := Qr) List.nil_suffix
+    (by rw [List.length_nil, hlen]; exact hk)
+  have hpend : Pending g k [([], availR g [])] Qr :=
+    ⟨hval, hlen, ([], availR g []), List.mem_cons_self, u, (Valid.suffix hu hval).2.1, hu⟩
+  have hinv : Inv g k [([], availR g [])] :=
+    Or.inr ⟨[], availR g [], rfl, trivial, hk, List.suffix_refl _⟩
+  exact rootCovered_sound hg hT h [([], availR g [])] 0 hinv (resume_root hT) Qr hpend
 
 /-- **Soundness of the root layer.** If the program of `env` is accepted and the tables of
 `env` encode the grid `g` with `k` free points, then for every state `(P, avail)` of the
@@ -283,20 +319,8 @@ theorem programAccepted_leaves (hg : g.WF) (hT : RootTablesOK env g k)
       ∃ deps code, verifyFrom env (leafState env P) deps code = true ∧
         BoxListCovered (BoxCovered env) deps := by
   intro P avail hvis hcard
-  obtain ⟨Qr, hval, rfl, -⟩ := visit_valid hvis
-  have hpw := prefOK_pairwise hval.prefOK
-  have hlen : Qr.length = k := by
-    rw [← hcard]
-    exact (List.toFinset_card_of_nodup (hpw.imp fun h => ne_of_gt h)).symm
-  have hk := hT.k_pos
-  obtain ⟨u, hu⟩ := suffix_extend (a := []) (q := Qr) List.nil_suffix
-    (by rw [List.length_nil, hlen]; exact hk)
-  have hpend : Pending g k [([], availR g [])] Qr :=
-    ⟨hval, hlen, ([], availR g []), List.mem_cons_self, u, (Valid.suffix hu hval).2.1, hu⟩
-  have hinv : Inv g k [([], availR g [])] :=
-    Or.inr ⟨[], availR g [], rfl, trivial, hk, List.suffix_refl _⟩
-  obtain ⟨deps, code, hok, hdeps⟩ :=
-    rootCovered_sound hg hT h [([], availR g [])] 0 hinv (resume_root hT) Qr hpend
+  obtain ⟨Qr, hval, hlen, rfl, hpw⟩ := visit_leaf_path hvis hcard
+  obtain ⟨deps, code, hok, hdeps⟩ := programAccepted_paths hg hT h hval hlen
   rw [stR_eq_leafState env hpw (hlen ▸ hT.k_le)] at hok
   exact ⟨deps, code, hok, hdeps⟩
 

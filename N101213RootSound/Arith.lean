@@ -92,7 +92,8 @@ theorem lexLt_of_revCode_lt {m : ℕ} {A B : Finset ℕ} (hB : ∀ c ∈ B, c < 
   · exact hAB
 
 /-- **The packed symmetry test implies the irreparable symmetry rule.** Let `P` be a set of
-pool indices and `g` a map that is injective on `M = P ∪ {v}` and sends it below `m`. If `code(P) + 2^(m-v) ≤ Σ_{c ∈ M} 2^(m-1-g c)` (the right side is `code(g(M))`), then the
+pool indices and `g` a map that is injective on `M = P ∪ {v}` and sends it below `m`. If
+`code(P) + 2^(m-v) ≤ Σ_{c ∈ M} 2^(m-1-g c)` (the right side is `code(g(M))`), then the
 least element of `g(M) \ M` below `v` exists and no element of `M \ g(M)` lies below it, i.e.
 `SymPruned gs M v` for every list `gs` containing `g`. -/
 theorem symPruned_of_le {m : ℕ} {gs : List (ℕ → ℕ)} {g : ℕ → ℕ} (hg : g ∈ gs) {P : Finset ℕ}
