@@ -38,3 +38,9 @@ name = "N10Cert"
 
 [[lean_lib]]
 name = "N13Cert"
+
+[[lean_lib]]
+name = "N101213VM"
+
+[[lean_lib]]
+name = "N12Replay"

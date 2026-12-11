@@ -1,0 +1,28 @@
+{
+ "schema": "erdos103_n10_12_13_lean_check_v1",
+ "n": 12,
+ "build": "n12_b1000",
+ "roots_sha256_emulate_json": "fdf174413fd5e34e847f9f699faabe8c499096a142bde4bb16aabdd890126bb5",
+ "roots_sha256_roots_bin": "fdf174413fd5e34e847f9f699faabe8c499096a142bde4bb16aabdd890126bb5",
+ "env_text_equals_env_json": true,
+ "search_over_decoded_env": {
+  "visits": 170507,
+  "leaves": 75114,
+  "evals": 220790,
+  "pops": 95394,
+  "roots_sha256": "fdf174413fd5e34e847f9f699faabe8c499096a142bde4bb16aabdd890126bb5"
+ },
+ "segments": 2735,
+ "peeled": 1097,
+ "root_leaves_in_segments": 75114,
+ "chunks_decoded": 76211,
+ "words_decoded": 3403557,
+ "chunks_compiled": 76211,
+ "words_compiled": 3403557,
+ "text_equals_compile_output": true,
+ "emulate_rejects_on_decoded_chunks": 0,
+ "trace_digests_equal": 76211,
+ "problems": [],
+ "verdict": "PASS",
+ "seconds": 10.9
+}
