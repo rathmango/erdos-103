@@ -3,6 +3,7 @@
 # Part 2: one aggregate hash per library: the SHA-256 of the output of
 #   git ls-files -z <dir> <dir>.lean | xargs -0 shasum -a 256 | LC_ALL=C sort -k2
 # (one line '<hex>  <path>' per file, sorted by path).
+# Part 3 is listed at the end: the release documents (they change without changing any proof).
 a1b91588b2c6d2fdc32bdbfd8fd92932618e8ed2a8f76b61bf80e89d92449218  N101213Release/Challenge.lean
 b14291072f0a8e56cdd13bf0d48a7930db8c41d8c217efca817eda6e5bc44cf1  N101213Release/Solution.lean
 ec587722c79b5e2ba8a93ff443c877162d3e3d57c025c1908e673f8a5abb51ed  N101213Release/comparator_n10_12_13.json
@@ -27,3 +28,7 @@ cb52fc6f267b0523a5a70576f1f3461a20dd82f309118b3ef1988fb61b35fa70  N101213CoreVM/
 a8e5aa1c33fa33312cfef96c54f91409213e846cd1c27f768b1bc934e90e0eb1  N13Replay/ (90 files, aggregate)
 cec8f6b16f6cbdd662fd602f1a78f3ff9f7c39157b1e88b62baec339d84c643b  N101213CoreSound/ (7 files, aggregate)
 583c86ff84eb5343dc1692e54d3823919aa4354ffccf2a0e29dd4752ba70fb78  N101213CoreRootSound/ (8 files, aggregate)
+# Part 3: release documents (sha256sum format).
+1110b0ac72e7e33f6adc9a8e9b3eebe3653b3f5b643434dde4d67f6e0686d8b6  N101213Release/README.md
+124524a3aa4bd27cefd785b87ee912deb6e16567955c057ff2e0f8b57f7cb3ed  N101213Release/ADVISORIES.md
+171da1110b02ad637591438efb04b858954d89b0ddf973fedd19a21f0a76f65c  N101213Release/formalization.yaml

@@ -72,3 +72,29 @@ Three further documentation advisories were already resolved before this release
   `L13` is maximal, which soundness does not need (027-ADV-5).
 
 The full text of every advisory is in the audit reports.
+
+## 3. Reading notes added at release (not audit advisories)
+
+These two notes come from a wording review of the release documents. They are not among the 74
+audit advisories, and they concern names and labels only, not any statement or proof.
+
+* **Lemma numbering.** In the manuscript released on Zenodo (`10.5281/zenodo.25035738`), the
+  local-rigidity lemma is **Lemma 2.4** (*Unit-scale interval-tolerant local rigidity*). The
+  Lean sources call it "Lemma 3.1": the files `N101213Core/Lemma31.lean`, `Lemma31Int.lean`,
+  `Lemma31Fast.lean`, names such as `Frame31`, and docstrings and comments in `N101213Core`,
+  `N101213Sound`, `N1{0,2,3}Cert` (for example `N101213Core/Lemma31.lean:88`, "paper, proof
+  of Lemma 3.1(a)") and in `N10Final.lean`, `N13Final.lean`. The milestone READMEs, the audit
+  reports 024–031 and the paper's TeX label `lem:lemma31` use the same name. It comes from
+  Lemma 3.1 of Huang (2026), the `ℓ∞` local-rigidity lemma for `n = 9`, which Lemma 2.4 adapts.
+  Read every reference to "Lemma 3.1" of the paper in these files as manuscript Lemma 2.4. The
+  only other numbered references to the paper in the proof libraries are to Theorem 1.1,
+  Theorem 1.2 and Corollary 1.3, which match the manuscript; equations are cited by their TeX
+  labels (for example "paper eq. (farkas…)").
+* **Checker count.** `lake comparator --paranoid` runs six checks with five checker
+  implementations. Lean's own kernel runs twice (the `leanchecker-paranoid` build and the
+  default `leanchecker`), and `lean4lean`, `nanoda`, `con-leche` and `con-ron` run once each.
+  `con-ron` is a Rust port of `con-leche`, so those two are not independent of each other. The
+  phrase "six-kernel" in `docs/verifications/n10_12_13_lean4_comparator_paranoid.json` and in
+  `docs/verifications/palomar_preflight_n10_12_13_mechanical.json`, and "six kernels" or "6/6
+  kernels" in the audit reports and the research ledger, mean these six checks. Those records
+  are left unchanged.

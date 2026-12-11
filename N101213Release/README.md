@@ -22,8 +22,8 @@ The release covers the three sizes together. For each `n ∈ {10, 12, 13}` it pr
 | `comparator_n10_12_13.json` | `lake comparator` configuration (five theorems, standard axioms only) |
 | `formalization.yaml` | Palomar Registry metadata (schema v0.4) |
 | `README.md` | This document: statements, scope, verification record, reproduction |
-| `ADVISORIES.md` | Non-blocking audit advisories and documentation errata |
-| `SHA256SUMS` | Hashes of the release files, the final theorem files, the toolchain pins and every proof library |
+| `ADVISORIES.md` | Non-blocking audit advisories, documentation errata and reading notes (lemma numbering, checker count) |
+| `SHA256SUMS` | Hashes of the release files and documents, the final theorem files, the toolchain pins and every proof library |
 
 ## 1. The compared theorems
 
@@ -105,9 +105,10 @@ For each `n` the final theorem combines two parts.
 1. **Certified algebra and global soundness, conditional on a cover.** These are `N12Cert`,
    `N10Cert` and `N13Cert` on top of `N101213Core`. They contain the exact candidate
    configuration and the root `z` (interval arithmetic and a rational univariate
-   representation for `n = 10, 13`), the Lemma 3.1 local-rigidity frames, and
-   `n{10,12,13}_conditional : Cover_n → (statement)`. `N101213Core` also reuses the basic minimiser lemmas of
-   the `n ≤ 8` entry (`Erdos103/Minimiser.lean`: existence of minimisers, `IsMinimiser.diam_eq`,
+   representation for `n = 10, 13`), the local-rigidity frames of the manuscript's Lemma 2.4
+   (see *Naming* below), and `n{10,12,13}_conditional : Cover_n → (statement)`.
+   `N101213Core` also reuses the basic minimiser lemmas of the `n ≤ 8` entry
+   (`Erdos103/Minimiser.lean`: existence of minimisers, `IsMinimiser.diam_eq`,
    `minDiam_le_of_mem`, `one_le_h`), unchanged. `Cover_n` says that every canonical root
    region of the branch-and-bound search is closed.
 2. **The cover, by kernel evaluation.** A Nat-only replay VM (`N101213VM`, with the core-table
@@ -116,6 +117,16 @@ For each `n` the final theorem combines two parts.
    by `decide +kernel`, with no `native_decide`. Soundness libraries (`N101213RootSound`, `N101213Sound`,
    `N101213CoreSound`, `N101213CoreRootSound`, `N13Bridge`) prove that acceptance of the
    program implies `Cover_n`.
+
+**Naming.** The local-rigidity lemma is Lemma 2.4 (*Unit-scale interval-tolerant local
+rigidity*) of the manuscript released on Zenodo (`10.5281/zenodo.25035738`). The Lean sources
+call it "Lemma 3.1": the files `N101213Core/Lemma31.lean`, `Lemma31Int.lean` and
+`Lemma31Fast.lean`, names such as `Frame31`, and docstrings such as "paper, proof of
+Lemma 3.1(a)". The audit reports and the paper's TeX label `lem:lemma31` use the same name. It
+comes from Lemma 3.1 of Huang (2026), the `ℓ∞` local-rigidity lemma for `n = 9`, which the
+manuscript's Lemma 2.4 adapts and which the `n = 11` entry (`N11Gate2/Lemma31.lean`) also uses.
+Wherever the Lean sources or the audit reports for this release refer to "Lemma 3.1" of the
+paper, they mean manuscript Lemma 2.4. The audited Lean files are not renamed (§5).
 
 | `n` | Replay program | Final theorem |
 | :-- | :-- | :-- |
@@ -150,7 +161,7 @@ debates or decisions. The reports are archived verbatim in `research/audits/`.
 
 | Audit | Scope | Verdict |
 | :-- | :-- | :-- |
-| 024 | `N101213Core` (M2): boxes, interval/cone/Farkas/local-leaf rules, Lemma 3.1, global soundness | PASS, 0 blockers, 12 advisories |
+| 024 | `N101213Core` (M2): boxes, interval/cone/Farkas/local-leaf rules, local-rigidity lemma (Lean `Lemma31`, manuscript Lemma 2.4), global soundness | PASS, 0 blockers, 12 advisories |
 | 025 | `N12Cert` + `N101213Core` box rules (M3a) | PASS, 0 blockers, 10 advisories |
 | 026 | `N10Cert` + `N101213Core/{LPoly,QIvArith,RUR}` (M4a) | PASS, 0 blockers, 8 advisories |
 | 027 | `N13Cert` (M5a) | PASS, 0 blockers, 8 advisories |
@@ -179,17 +190,34 @@ decimals by `norm_num`. It is checked by the kernel and by the comparator run be
 
 `lake comparator --config N101213Release/comparator_n10_12_13.json --paranoid` checks that the
 Solution proves exactly the Challenge statements over the same definitions, with permitted axioms
-only. It re-checks the exported proof with six kernels: the Lean kernel in paranoid and default
-modes, `lean4lean`, `nanoda`, `con-leche`, `con-ron`. The receipt for this release is
-`docs/verifications/n10_12_13_lean4_comparator_paranoid.json`. The run was local, on macOS with
-`--inadvisably-no-sandbox`, because `bwrap` needs Linux. Official Palomar CI runs the same check
-under `bwrap`.
+only. It re-checks the exported proof six times, with five checker implementations:
+
+* Lean's own kernel, twice: the `leanchecker-paranoid` build ("Lean paranoid kernel" in the
+  comparator output) and the default `leanchecker` ("Lean default kernel");
+* the four other checkers bundled with the Lean toolchain: `lean4lean` (Mario Carneiro; a
+  reimplementation of the kernel in Lean), `nanoda` (Chris Bailey; Rust), `con-leche` (Lean FRO;
+  Lean) and `con-ron` (Lean FRO; Rust).
+
+`con-ron` is a port of `con-leche`: the code is separate but the design is shared, so these two
+are not independent of each other. All six checks accepted. The receipt for this release is
+`docs/verifications/n10_12_13_lean4_comparator_paranoid.json`. It lists the six checks under
+the comparator's labels. In the receipt and in the Stage A report, "six-kernel" means these six
+checks. The run was local, on macOS with `--inadvisably-no-sandbox`, because `bwrap` needs
+Linux. Official Palomar CI runs the same check under `bwrap`.
 
 ### 4.4 Palomar pre-flight
 
-* Stage A (mechanical): `docs/verifications/palomar_preflight_n10_12_13_mechanical.json`.
+* Stage A (mechanical): `docs/verifications/palomar_preflight_n10_12_13_mechanical.json`. It
+  ran the unmodified Palomar checker `palomar_local_check.py` through a wrapper whose only
+  change is to lift the checker's 30-minute (1800 s) limit on the `lake build` and
+  `lake comparator` subprocesses. The comparator re-checks the full kernel export of three
+  proofs and needs longer than that. Inside Stage A the comparator ran with Lean's default
+  kernel only (`--no-paranoid`, as for the `n = 11` entry). The six-check run is §4.3.
 * Stage B (independent editorial review, PalomarPolicy passes 0–6):
-  `docs/verifications/palomar_preflight_n10_12_13_review.json`.
+  `docs/verifications/palomar_preflight_n10_12_13_review.json` (outcome `neutral`, commit
+  `694df80`). Later commits change no Lean file, comparator configuration or build file. They
+  change documentation and records only: the fix for the review's one warning (reuse of
+  `Erdos103/Minimiser.lean`), and the wording of the lemma numbering and of the checker count.
 
 These are local pre-submission checks. They are not a Palomar Registry entry. No Palomar ID has
 been issued for this release.
@@ -246,5 +274,6 @@ in `paper_n10_12_13/README.md` that adds the Hexagon preprint link (commit `b5a3
 the Lean work).
 
 **File hashes (SHA-256).** See `N101213Release/SHA256SUMS`. It covers the release files, the
-core definitions, the final theorem files, the toolchain pins, and one aggregate hash for each
-library directory.
+core definitions, the final theorem files, the toolchain pins, one aggregate hash for each
+library directory, and the release documents (`README.md`, `ADVISORIES.md`,
+`formalization.yaml`).
