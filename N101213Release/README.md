@@ -57,7 +57,8 @@ P₁₃(z) = z^18 - 22 z^17 + 182 z^16 - 882 z^15 + 2638 z^14 + 2513 z^13 + 8477
 | `N101213Release.erdos103_n13` | `∃ z, P₁₃(z) = 0 ∧ 9.93 ≤ z ≤ 9.94 ∧ (z is the only root of P₁₃ in [9.93, 9.94]) ∧ minDiam 13 = √z`, and `h 13 = 1` | `N13Final.n13_main` |
 | `N101213Release.erdos103_n13_seal` | the same with the bracket `[L₁₃, H₁₃]` (below) | `N13Final.n13_main_seal` (as above) |
 
-The 50-decimal brackets of the `_seal` forms (written in Lean as `(numerator : ℝ) / 10 ^ 50`) are
+The brackets of the `_seal` forms have endpoints written to 50 decimals (in Lean as
+`(numerator : ℝ) / 10 ^ 50`):
 
 ```
 L₁₀ = 7.71345516415620188759045662664676161537345489159702
@@ -86,7 +87,7 @@ Theorem 1.2 or Corollary 1.3.
 | Thm 1.1: `h(10) = h(12) = h(13) = 1` (uniqueness modulo `E(2)`, reflections included) | `Erdos103.h n = 1` in all five theorems (`Congruent` quantifies over all isometries `Plane ≃ᵢ Plane`) | **Formalized** |
 | Thm 1.1: an optimal configuration `S_n*` exists | implied by `h n = 1` (`h n ≥ 1` needs a minimiser) | **Formalized (implicitly)** |
 | Thm 1.1: `P₁₀`, `P₁₃` are monic with the stated integer coefficients | the polynomials are written out in the statements | **Formalized** |
-| Thm 1.1: 30-digit enclosures of `z_n*` | `erdos103_n10_seal`, `erdos103_n13_seal`: the 50-decimal brackets lie inside the paper's 30-digit intervals. For `n = 12`, `z = 5 + 2√3` is exact | **Formalized** |
+| Thm 1.1: 30-digit enclosures of `z_n*` | `erdos103_n10_seal`, `erdos103_n13_seal`: the brackets (widths `≈ 1.19·10⁻³⁴` and `≈ 2.0·10⁻³⁸`) lie inside the paper's 30-digit intervals. For `n = 12`, `z = 5 + 2√3` is exact | **Formalized** |
 | Thm 1.1: 30-digit enclosures of `D(n)` | not stated. They follow from the `z` enclosures by monotonicity of `√`, but that step is not in Lean | Not formalized |
 | Thm 1.1: `P₁₀`, `P₁₃` irreducible over `ℚ`; `P₁₀` has 6 and `P₁₃` has 4 real roots in total | not stated | Not formalized |
 | Thm 1.1(b): exact realization of `S₁₂*` in `ℚ(√3)²` | used inside the proof (`N12Cert`), not part of the compared statements | Not stated |

@@ -3,7 +3,7 @@
 # Part 2: one aggregate hash per library: the SHA-256 of the output of
 #   git ls-files -z <dir> <dir>.lean | xargs -0 shasum -a 256 | LC_ALL=C sort -k2
 # (one line '<hex>  <path>' per file, sorted by path).
-5d737e7775470b340e6fbd3d01789b62998f2eedcace32bfe92a7caf4c4404f2  N101213Release/Challenge.lean
+a1b91588b2c6d2fdc32bdbfd8fd92932618e8ed2a8f76b61bf80e89d92449218  N101213Release/Challenge.lean
 b14291072f0a8e56cdd13bf0d48a7930db8c41d8c217efca817eda6e5bc44cf1  N101213Release/Solution.lean
 ec587722c79b5e2ba8a93ff443c877162d3e3d57c025c1908e673f8a5abb51ed  N101213Release/comparator_n10_12_13.json
 15bc4ad8b1d488072b91596992847e6fdeaa4c898decbd1416b2c365bb74581b  Erdos103/Defs.lean

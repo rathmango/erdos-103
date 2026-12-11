@@ -28,12 +28,12 @@ Five theorems are stated. For each `n ∈ {10, 12, 13}` they give the exact valu
 `Erdos103.minDiam n` and `Erdos103.h n = 1`:
 
 * `N101213Release.erdos103_n10`, `N101213Release.erdos103_n10_seal`: `minDiam 10 = √z` with `z`
-  the unique root of an explicit degree-22 polynomial in `[7.71, 7.72]` (resp. in a 50-decimal
-  bracket), and `h 10 = 1`;
+  the unique root of an explicit degree-22 polynomial in `[7.71, 7.72]` (resp. in a bracket
+  of width about `1.19·10⁻³⁴`), and `h 10 = 1`;
 * `N101213Release.erdos103_n12`: `minDiam 12 = √(5 + 2√3)` and `h 12 = 1`;
 * `N101213Release.erdos103_n13`, `N101213Release.erdos103_n13_seal`: `minDiam 13 = √z` with `z`
-  the unique root of an explicit degree-18 polynomial in `[9.93, 9.94]` (resp. in a 50-decimal
-  bracket), and `h 13 = 1`.
+  the unique root of an explicit degree-18 polynomial in `[9.93, 9.94]` (resp. in a bracket
+  of width about `2.0·10⁻³⁸`), and `h 13 = 1`.
 
 Scope note: the companion manuscript (Zenodo `10.5281/zenodo.25035738`) also determines the
 symmetry groups of the minimisers (Theorem 1.2) and their unit equilateral triangle counts
@@ -111,8 +111,9 @@ public theorem erdos103_n10 :
         Erdos103.minDiam 10 = Real.sqrt z) ∧
       Erdos103.h 10 = 1 := sorry
 
-/-- **`n = 10`, 50-decimal bracket.** The same statement with the root isolated in an interval
-of width below `2·10⁻⁵⁰` around `7.71345516415620188759045662664676…`; it contains the paper's
+/-- **`n = 10`, tight bracket.** The same statement with the root isolated in an interval with
+endpoints written to 50 decimals and width `11899478113889597·10⁻⁵⁰ ≈ 1.19·10⁻³⁴`, which fixes
+`z = 7.713455164156201887590456626646761…` to 33 decimals. The interval lies inside the paper's
 30-digit enclosure of `z₁₀*`. -/
 public theorem erdos103_n10_seal :
     (∃ z : ℝ,
@@ -154,9 +155,10 @@ public theorem erdos103_n13 :
         Erdos103.minDiam 13 = Real.sqrt z) ∧
       Erdos103.h 13 = 1 := sorry
 
-/-- **`n = 13`, 50-decimal bracket.** The same statement with the root isolated in an interval
-of width below `3·10⁻⁵⁰` around `9.93003578877303090506449538089586…`; it contains the paper's
-30-digit enclosure of `z₁₃*`. -/
+/-- **`n = 13`, tight bracket.** The same statement with the root isolated in an interval with
+endpoints written to 50 decimals and width `2000000000001·10⁻⁵⁰ ≈ 2.0·10⁻³⁸`, which fixes
+`z = 9.9300357887730309050644953808958608283…` to 37 decimals. The interval lies inside the
+paper's 30-digit enclosure of `z₁₃*`. -/
 public theorem erdos103_n13_seal :
     (∃ z : ℝ,
         (z ^ 18 - 22 * z ^ 17 + 182 * z ^ 16 - 882 * z ^ 15 + 2638 * z ^ 14 + 2513 * z ^ 13
