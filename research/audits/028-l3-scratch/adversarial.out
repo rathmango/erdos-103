@@ -1,0 +1,63 @@
+@root_cover : ∀ {k : ℕ} {g : Grid},
+  g.WF →
+    g.DX ^ 2 + g.DY ^ 2 < g.L →
+      ∀ {s : ℝ},
+        ↑g.L ≤ s →
+          ∀ {X : Fin (k + 2) → ℝ × ℝ},
+            Admissible g.U s X →
+              ∃ X' C, GridEquiv X X' ∧ Admissible g.U s X' ∧ RootCells g k C ∧ InBoxes (rootBox g C) X'
+@root_cover12 : ∀ {s : ℝ},
+  ↑L12 ≤ s →
+    ∀ {X : Fin 12 → ℝ × ℝ},
+      Admissible U12 s X →
+        ∃ X' C, GridEquiv X X' ∧ Admissible U12 s X' ∧ RootCells grid12 10 C ∧ InBoxes (rootBox grid12 C) X'
+@root_cover10 : ∀ {s : ℝ},
+  ↑L10 ≤ s →
+    ∀ {X : Fin 10 → ℝ × ℝ},
+      Admissible U10 s X →
+        ∃ X' C, GridEquiv X X' ∧ Admissible U10 s X' ∧ RootCells grid10 8 C ∧ InBoxes (rootBox grid10 C) X'
+@root_cover13 : ∀ {s : ℝ},
+  ↑L13 ≤ s →
+    ∀ {X : Fin 13 → ℝ × ℝ},
+      Admissible U13 s X →
+        ∃ X' C, GridEquiv X X' ∧ Admissible U13 s X' ∧ RootCells grid13 11 C ∧ InBoxes (rootBox grid13 C) X'
+cover12_of_visit : (∀ (P avail : Finset ℕ),
+    Visit (PoolCompat grid12) (poolMaps grid12) 10 (Finset.range 28) P avail →
+      P.card = 10 →
+        ∀ (C : List ℕ),
+          List.Pairwise (fun x1 x2 => x1 < x2) C →
+            C.toFinset = Finset.image (poolCell grid12) P → BoxClosed U12 z12 S12 (rootBox grid12 C)) →
+  Cover12
+cover10_of_visit : (∀ (P avail : Finset ℕ),
+    Visit (PoolCompat grid10) (poolMaps grid10) 8 (Finset.range 28) P avail →
+      P.card = 8 →
+        ∀ (C : List ℕ),
+          List.Pairwise (fun x1 x2 => x1 < x2) C →
+            C.toFinset = Finset.image (poolCell grid10) P → BoxClosed U10 z10 S10 (rootBox grid10 C)) →
+  Cover10
+cover13_of_visit : (∀ (P avail : Finset ℕ),
+    Visit (PoolCompat grid13) (poolMaps grid13) 11 (Finset.range 30) P avail →
+      P.card = 11 →
+        ∀ (C : List ℕ),
+          List.Pairwise (fun x1 x2 => x1 < x2) C →
+            C.toFinset = Finset.image (poolCell grid13) P → BoxClosed U13 z13 S13 (rootBox grid13 C)) →
+  Cover13
+@boxCover_of_visit : ∀ {k : ℕ} {g : Grid},
+  g.WF →
+    g.DX ^ 2 + g.DY ^ 2 < g.L →
+      ∀ {z : ℝ} (S : Fin (k + 2) → ℝ × ℝ),
+        ↑g.L ≤ ↑g.U ^ 2 / z →
+          (∀ (P avail : Finset ℕ),
+              Visit (PoolCompat g) (poolMaps g) k (Finset.range (pool g).length) P avail →
+                P.card = k →
+                  ∀ (C : List ℕ),
+                    List.Pairwise (fun x1 x2 => x1 < x2) C →
+                      C.toFinset = Finset.image (poolCell g) P → BoxClosed g.U z S (rootBox g C)) →
+            ∀ (s : ℝ) (X : Fin (k + 2) → ℝ × ℝ),
+              ↑g.U ^ 2 / z ≤ s →
+                Admissible g.U s X →
+                  ∃ X', GridEquiv X X' ∧ Admissible g.U s X' ∧ ∃ B, InBoxes B X' ∧ BoxClosed g.U z S B
+@symPruned_full_iff : ∀ {gs : List (ℕ → ℕ)} {M : Finset ℕ} {v : ℕ},
+  (∀ x ∈ M, x ≤ v) → (∀ g ∈ gs, Set.InjOn g ↑M) → (SymPruned gs M v ↔ ¬MinLex gs M)
+@visit_complete_full : ∀ {R : ℕ → ℕ → Prop} [inst : DecidableRel R] {gs : List (ℕ → ℕ)} {k : ℕ} {pool C : Finset ℕ},
+  C ⊆ pool → C.card = k → (∀ a ∈ C, ∀ b ∈ C, a < b → R a b) → MinLex gs C → ∃ avail, Visit R gs k pool C avail

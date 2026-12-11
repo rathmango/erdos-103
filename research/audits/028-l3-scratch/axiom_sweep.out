@@ -1,0 +1,27 @@
+constants in the four libraries: 2051; theorems: 1356; modules: 68
+union of axioms (official collectAxioms): [Quot.sound, Classical.choice, propext]
+constants outside allowed set: 0 []
+M3b-module theorems: 266; axiom-set histogram: [([propext, Quot.sound], 40),
+ ([propext], 75),
+ ([], 35),
+ ([propext, Classical.choice, Quot.sound], 116)]
+independent walk: reached 31882 constants; axioms [Quot.sound, Classical.choice, propext]; constants not found: 0 []
+        8.92 real         2.70 user         2.06 sys
+          2761097216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              230421  page reclaims
+               64689  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               10252  voluntary context switches
+               45343  involuntary context switches
+          3733628303  instructions retired
+          1298767259  cycles elapsed
+           127677608  peak memory footprint
+/usr/bin/time -l lake env lean l3_scratch/AxiomSweep.lean  2.71s user 2.07s system 53% cpu 8.926 total
