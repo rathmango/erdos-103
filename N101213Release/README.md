@@ -219,8 +219,19 @@ Linux. Official Palomar CI runs the same check under `bwrap`.
   change documentation and records only: the fix for the review's one warning (reuse of
   `Erdos103/Minimiser.lean`), and the wording of the lemma numbering and of the checker count.
 
-These are local pre-submission checks. They are not a Palomar Registry entry. No Palomar ID has
-been issued for this release.
+These are local pre-submission checks. The registry entry is §4.5.
+
+### 4.5 Palomar Registry entry
+
+Registered as [`PALOMAR-2026-12-13-000036`](https://palomar-registry.org/entry?id=PALOMAR-2026-12-13-000036&version=1)
+version 1 on 2026-12-13, trust level `high`, at commit
+`06403d798e9a9b3173b6d3bebe5855d03435ef92`. The commit is the one this package was submitted
+from; later commits change documentation and records only. The registry's official run
+(PalomarSubmission run 48903566047) re-checked the five theorems with `con-ron --verified` and
+`nanoda`. Its editorial review has outcome `neutral` and one warning, about the attribution
+sentence in the abstract of `formalization.yaml`. The correct reading is in `ADVISORIES.md` §3.
+The archival release is tag `n10-12-13-lean4-v1.0.0` (Zenodo DOI `10.5281/zenodo.25155444`). It
+adds only `.zenodo.json` and `CITATION.cff` to the registered commit.
 
 ## 5. Documentation notes from the audits
 

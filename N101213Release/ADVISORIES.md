@@ -75,8 +75,9 @@ The full text of every advisory is in the audit reports.
 
 ## 3. Reading notes added at release (not audit advisories)
 
-These two notes come from a wording review of the release documents. They are not among the 74
-audit advisories, and they concern names and labels only, not any statement or proof.
+The first two notes come from a wording review of the release documents, and the third from the
+Palomar Registry's editorial review. They are not among the 74 audit advisories, and none of
+them changes any statement or proof.
 
 * **Lemma numbering.** In the manuscript released on Zenodo (`10.5281/zenodo.25035738`), the
   local-rigidity lemma is **Lemma 2.4** (*Unit-scale interval-tolerant local rigidity*). The
@@ -98,3 +99,15 @@ audit advisories, and they concern names and labels only, not any statement or p
   `docs/verifications/palomar_preflight_n10_12_13_mechanical.json`, and "six kernels" or "6/6
   kernels" in the audit reports and the research ledger, mean these six checks. Those records
   are left unchanged.
+* **Attribution of the candidate configurations (Palomar review warning).** The editorial review
+  of `PALOMAR-2026-12-13-000036` v1 (outcome `neutral`) warned about two sentences in
+  `formalization.yaml`. The abstract says: "This confirms global optimality and uniqueness of
+  the candidate configurations credited to Ingo Rechenberg (n = 12, 2006) and David Cantrell
+  (n = 10, 13, 2009)". The note on Friedman's archive says that the compared theorems prove
+  "that these candidate diameters are the exact global minima and that the minimizers are unique
+  up to isometry". Correct reading: the compared theorems prove the exact value of `D(n)` and
+  `h(n) = 1`. They do not identify the certified minimizer with the historical point sets. For
+  `n = 10` and `n = 13`, read the candidates credited to Cantrell as numerical benchmarks that
+  match the proved values, as the manuscript's introduction does ("candidate point packings
+  matching the optimal diameters proved here were discovered numerically"). The registered
+  metadata is left unchanged.
