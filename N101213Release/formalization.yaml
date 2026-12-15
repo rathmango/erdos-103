@@ -5,7 +5,7 @@ project:
   description: |-
     This Lean 4 formalization proves the exact minimum diameter D(n) and congruence uniqueness h(n) = 1 for n = 10, 12, 13 in Erdős Problem #103. Here h(n) is the number of pairwise noncongruent unit-separated n-point planar diameter minimizers, modulo planar isometries including reflections, and the problem asks whether h(n) -> infinity. The Challenge is stated over Mathlib alone and uses the core definitions of PALOMAR-2026-11-30-000030 and PALOMAR-2026-12-09-000040, which restate those of DeepMind's Formal Conjectures over Mathlib.
 
-    For n = 12 we prove D(12) = sqrt(5 + 2 sqrt 3). For n = 10 (resp. 13) we prove D(n) = sqrt(z), where z is the unique real root in [7.71, 7.72] (resp. [9.93, 9.94]) of an explicit monic integer polynomial of degree 22 (resp. 18), and we also isolate z in a tighter bracket with endpoints written to 50 decimals (width about 1.19e-34 for n = 10 and 2.0e-38 for n = 13), which lies inside the paper's 30-digit enclosure. In all three cases Erdos103.h n = 1. This confirms global optimality and uniqueness of the candidate configurations credited to Ingo Rechenberg (n = 12, 2006) and David Cantrell (n = 10, 13, 2009). Each proof combines exact algebraic certificates for the candidate configuration and its diameter with the local-rigidity frames of the manuscript's Lemma 2.4 (called Lemma 3.1 in the Lean sources, after the local-rigidity Lemma 3.1 of Huang 2026 that Lemma 2.4 adapts). It adds kernel evaluation (decide +kernel) of a replay program for a Nat-only verification machine that closes every canonical root region of the branch-and-bound search, and soundness proofs for that machine over the reals. All five compared theorems are proved without sorry, native_decide, or nonstandard axioms.
+    For n = 12 we prove D(12) = sqrt(5 + 2 sqrt 3). For n = 10 (resp. 13) we prove D(n) = sqrt(z), where z is the unique real root in [7.71, 7.72] (resp. [9.93, 9.94]) of an explicit monic integer polynomial of degree 22 (resp. 18), and we also isolate z in a tighter bracket with endpoints written to 50 decimals (width about 1.19e-34 for n = 10 and 2.0e-38 for n = 13), which lies inside the paper's 30-digit enclosure. In all three cases Erdos103.h n = 1. Candidate configurations whose diameters numerically match these values were found by Ingo Rechenberg (n = 12, 2006) and David Cantrell (n = 10, 13, 2009); the theorems do not identify the certified minimizers with those historical point sets. Each proof combines exact algebraic certificates for the candidate configuration and its diameter with the local-rigidity frames of the manuscript's Lemma 2.4 (called Lemma 3.1 in the Lean sources, after the local-rigidity Lemma 3.1 of Huang 2026 that Lemma 2.4 adapts). It adds kernel evaluation (decide +kernel) of a replay program for a Nat-only verification machine that closes every canonical root region of the branch-and-bound search, and soundness proofs for that machine over the reals. All five compared theorems are proved without sorry, native_decide, or nonstandard axioms.
 
     This entry covers the exact-diameter and congruence-uniqueness conclusions of Theorem 1.1 of the companion manuscript (Zenodo DOI: 10.5281/zenodo.25035738). Outside its scope are the symmetry groups and chirality (Theorem 1.2) and the unit equilateral triangle counts (Corollary 1.3, the Erdős Problem #99 instances). Also outside its scope are irreducibility and real-root counts of the polynomials, enclosures of D(n) itself, all other n, and h(n) -> infinity.
   authors:
@@ -37,9 +37,8 @@ sources:
     relationship: "formalizes"
     note: >-
       Companion manuscript. It is archived at Zenodo (DOI 10.5281/zenodo.25035738, concept DOI
-      10.5281/zenodo.25035737) and as Hexagon preprint hexagon:2612.01031, and is under
-      submission to Mathematics of Computation. This Lean 4 entry unconditionally formalizes
-      the exact-diameter and congruence-uniqueness conclusions of Theorem 1.1:
+      10.5281/zenodo.25035737) and as Hexagon preprint hexagon:2612.01031. This Lean 4 entry
+      unconditionally formalizes the exact-diameter and congruence-uniqueness conclusions of Theorem 1.1:
       D(12) = sqrt(5 + 2 sqrt 3); D(10) = sqrt(z10) and D(13) = sqrt(z13), with z10 and z13
       the unique real roots of the stated degree-22 and degree-18 polynomials in [7.71, 7.72]
       and [9.93, 9.94] and isolated in brackets of width about 1.19e-34 and 2.0e-38 that lie inside the
@@ -123,8 +122,9 @@ sources:
     note: >-
       Benchmark archive crediting the candidate n = 12 configuration (squared diameter
       5 + 2 sqrt 3) to Ingo Rechenberg (2006) and the n = 10 and n = 13 candidates to David
-      Cantrell (February 2009). The compared theorems prove that these candidate diameters
-      are the exact global minima and that the minimizers are unique up to isometry.
+      Cantrell (February 2009). The compared theorems prove the exact value of D(n) and
+      h(n) = 1, which these numerical candidates match; they do not identify the certified
+      minimizers with these historical point sets.
 
 related_formalizations:
   - id: "PALOMAR-2026-11-30-000030"
@@ -211,11 +211,11 @@ automation:
       models:
         - "claude-opus-5-5"
         - "claude-fable-5-2"
-        - "codex-astra-6.2"
+        - "gpt-6.2-astra"
       framework: >-
         Human-directed multi-agent research workflow. A lead researcher (Claude
         Opus 5.5) planned milestones after blind two-stage cross-family strategy debates
-        (Claude Fable 5.2 and Codex Astra 6.2 partners; archived in research/debates/ and
+        (Claude Fable 5.2 and GPT-6.2-Astra partners; archived in research/debates/ and
         research/decisions/). Claude Fable 5.2 workers carried out the generator and Lean
         milestones. Every milestone was audited by an independent, debate-isolated Claude
         Opus 5.5 verifier in a separate workspace (reports archived in research/audits/,

@@ -109,5 +109,5 @@ them changes any statement or proof.
   `h(n) = 1`. They do not identify the certified minimizer with the historical point sets. For
   `n = 10` and `n = 13`, read the candidates credited to Cantrell as numerical benchmarks that
   match the proved values, as the manuscript's introduction does ("candidate point packings
-  matching the optimal diameters proved here were discovered numerically"). The registered
-  metadata is left unchanged.
+  matching the optimal diameters proved here were discovered numerically"). Version 1 keeps
+  this wording; `formalization.yaml` was corrected afterwards for a new version of the entry.
